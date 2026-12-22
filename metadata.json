@@ -1,0 +1,6 @@
+{
+  "name": "ClairBudget",
+  "description": "Application mobile de suivi des dépenses quotidiennes avec tableau de bord mensuel, trimestriel et annuel.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
