@@ -1185,7 +1185,7 @@ export default function App() {
         </header>
 
         {/* Scrollable Wide Content */}
-        <main className="mx-auto w-full max-w-[1440px] flex-1 py-4 pb-[calc(5.5rem+env(safe-area-inset-bottom))] pl-[calc(1rem+env(safe-area-inset-left))] pr-[calc(1rem+env(safe-area-inset-right))] sm:py-5 sm:pl-[calc(1.5rem+env(safe-area-inset-left))] sm:pr-[calc(1.5rem+env(safe-area-inset-right))] lg:px-8 lg:py-6 lg:pb-10">
+        <main className="mx-auto w-full min-w-0 max-w-[1440px] flex-1 overflow-x-clip py-4 pb-[calc(5.5rem+env(safe-area-inset-bottom))] pl-[calc(1rem+env(safe-area-inset-left))] pr-[calc(1rem+env(safe-area-inset-right))] sm:py-5 sm:pl-[calc(1.5rem+env(safe-area-inset-left))] sm:pr-[calc(1.5rem+env(safe-area-inset-right))] lg:px-8 lg:py-6 lg:pb-10">
           {/* Vercel Live Update Prompt Banner */}
           {appUpdates.showBanner && (
             <div className="no-print nb-bg-accent-soft mb-3.5 flex items-center justify-between gap-3 rounded-lg px-4 py-2.5 text-[11.5px] text-[#111113] dark:text-[#F4F4F5]">

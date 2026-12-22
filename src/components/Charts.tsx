@@ -45,8 +45,8 @@ export function InteractiveBarChart({
   const showEveryNthLabel = data.length > 20 ? 5 : data.length > 12 ? 3 : 1;
 
   return (
-    <div className="space-y-5">
-      <div className="flex items-end justify-between gap-2">
+    <div className="w-full min-w-0 space-y-5 overflow-hidden">
+      <div className="flex flex-wrap items-end justify-between gap-x-3 gap-y-1">
         <div className="min-w-0">
           <div className="truncate whitespace-nowrap text-[11px] font-medium text-[#6E6E77] dark:text-[#A1A1AA]">
             {activeDatum ? activeDatum.fullLabel : '—'}
@@ -67,30 +67,34 @@ export function InteractiveBarChart({
         </div>
       </div>
 
-      <div className="relative pt-2">
+      <div className="relative w-full min-w-0 pt-2">
         <div className="pointer-events-none absolute inset-x-0 top-2 bottom-7 flex flex-col justify-between">
-          <div className="flex items-center gap-2.5">
-            <span className="w-10 shrink-0 text-right font-mono text-[10px] text-[#A1A1AA] tabular-nums dark:text-[#71717A]">
+          <div className="flex items-center gap-2">
+            <span className="w-9 shrink-0 text-right font-mono text-[10px] text-[#A1A1AA] tabular-nums dark:text-[#71717A] sm:w-10">
               {formatShortNumber(maxValue, currency)}
             </span>
             <div className="h-px flex-1 border-t border-dashed border-[#EFEFF1] dark:border-[#26262D]" />
           </div>
-          <div className="flex items-center gap-2.5">
-            <span className="w-10 shrink-0 text-right font-mono text-[10px] text-[#A1A1AA] tabular-nums dark:text-[#71717A]">
+          <div className="flex items-center gap-2">
+            <span className="w-9 shrink-0 text-right font-mono text-[10px] text-[#A1A1AA] tabular-nums dark:text-[#71717A] sm:w-10">
               {formatShortNumber(maxValue / 2, currency)}
             </span>
             <div className="h-px flex-1 border-t border-dashed border-[#EFEFF1] dark:border-[#26262D]" />
           </div>
-          <div className="flex items-center gap-2.5">
-            <span className="w-10 shrink-0 text-right font-mono text-[10px] text-[#A1A1AA] tabular-nums dark:text-[#71717A]">
+          <div className="flex items-center gap-2">
+            <span className="w-9 shrink-0 text-right font-mono text-[10px] text-[#A1A1AA] tabular-nums dark:text-[#71717A] sm:w-10">
               0
             </span>
             <div className="h-px flex-1 bg-[#EFEFF1] dark:bg-[#26262D]" />
           </div>
         </div>
 
-        <div className="flex h-48 items-end pl-12">
-          <div className="flex h-full w-full items-end gap-[2px] sm:gap-1.5">
+        <div className="flex h-48 w-full min-w-0 items-end pl-11 sm:pl-12">
+          <div
+            className={`flex h-full w-full min-w-0 items-end ${
+              data.length > 15 ? 'gap-[1.5px] sm:gap-1' : 'gap-1 sm:gap-1.5'
+            }`}
+          >
             {data.map((item, idx) => {
               const heightPercent = maxValue > 0 ? (item.value / maxValue) * 100 : 0;
               const isActive = activeDatum?.key === item.key;
@@ -104,9 +108,9 @@ export function InteractiveBarChart({
                   onClick={() => setSelectedKey(item.key)}
                   onMouseEnter={() => setSelectedKey(item.key)}
                   aria-label={`${item.fullLabel} : ${formatCurrency(item.value, currency)}`}
-                  className="group flex h-full flex-1 flex-col items-center justify-end focus-visible:outline-none"
+                  className="group flex h-full min-w-0 flex-1 flex-col items-center justify-end focus-visible:outline-none"
                 >
-                  <div className="flex w-full flex-1 items-end justify-center pb-1">
+                  <div className="flex w-full min-w-0 flex-1 items-end justify-center pb-1">
                     <div
                       className={`w-full max-w-[32px] rounded-t-sm transition-all duration-200 ${
                         item.value === 0
@@ -122,16 +126,24 @@ export function InteractiveBarChart({
                       }}
                     />
                   </div>
-                  <span
-                    className={`h-6 pt-1.5 text-[10px] leading-none tabular-nums whitespace-nowrap ${
-                      isActive
-                        ? 'font-semibold text-[#111113] dark:text-[#F4F4F5]'
-                        : shouldShowLabel
-                          ? 'text-[#A1A1AA] dark:text-[#71717A]'
-                          : 'text-transparent select-none'
-                    }`}
-                  >
-                    {item.label}
+                  <span className="relative block h-6 w-full">
+                    {shouldShowLabel && (
+                      <span
+                        className={`pointer-events-none absolute top-1.5 whitespace-nowrap text-[9.5px] leading-none tabular-nums sm:text-[10px] ${
+                          idx === 0
+                            ? 'left-0'
+                            : idx === data.length - 1
+                              ? 'right-0'
+                              : 'left-1/2 -translate-x-1/2'
+                        } ${
+                          isActive
+                            ? 'font-semibold text-[#111113] dark:text-[#F4F4F5]'
+                            : 'text-[#A1A1AA] dark:text-[#71717A]'
+                        }`}
+                      >
+                        {item.label}
+                      </span>
+                    )}
                   </span>
                 </button>
               );
@@ -189,14 +201,14 @@ export function CategoryDonutChart({
 
   return (
     <div
-      className="relative mx-auto h-[188px] w-[188px] shrink-0 select-none"
+      className="relative mx-auto h-[188px] w-[188px] max-w-full shrink-0 select-none"
       onMouseLeave={() => onHover?.(null)}
     >
       <svg
         width={size}
         height={size}
         viewBox={`0 0 ${size} ${size}`}
-        className="-rotate-90"
+        className="h-full w-full -rotate-90"
         role="img"
         aria-label="Graphique circulaire de répartition des dépenses par catégorie"
       >
@@ -362,7 +374,7 @@ export function DailyPeakLineChart({
   const xLabelStep = data.length > 26 ? 5 : data.length > 15 ? 3 : 2;
 
   return (
-    <div className="space-y-4">
+    <div className="w-full min-w-0 space-y-4 overflow-hidden">
       {/* Compact Selected Day & Peak KPI Row */}
       <div className="flex flex-wrap items-end justify-between gap-3">
         <div className="min-w-0">
@@ -409,10 +421,10 @@ export function DailyPeakLineChart({
       </div>
 
       {/* Pure SVG Area / Line Chart */}
-      <div className="w-full overflow-hidden">
+      <div className="w-full min-w-0 overflow-hidden">
         <svg
           viewBox={`0 0 ${vbW} ${vbH}`}
-          className="h-auto w-full select-none"
+          className="block h-auto w-full max-w-full select-none"
           role="img"
           aria-label="Courbe d'évolution quotidienne des dépenses et pics de consommation"
         >

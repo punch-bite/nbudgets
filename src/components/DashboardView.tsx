@@ -571,7 +571,7 @@ export function DashboardView({
   ];
 
   return (
-    <div className="space-y-4 sm:space-y-5">
+    <div className="min-w-0 space-y-4 sm:space-y-5">
       {/* Clean Single-Line Header */}
       <div className="flex items-center justify-between gap-3 px-0.5">
         <div className="min-w-0">
@@ -1016,7 +1016,7 @@ export function DashboardView({
       ) : (
         <>
           {/* Daily Spending Evolution & Consumption Peaks (Selected Month) */}
-          <section className="rounded-lg bg-white p-5 shadow-[0_2px_14px_-6px_rgba(17,17,19,0.06)] dark:bg-[#16161A] dark:shadow-none sm:p-6">
+          <section className="min-w-0 overflow-hidden rounded-lg bg-white p-4 shadow-[0_2px_14px_-6px_rgba(17,17,19,0.06)] dark:bg-[#16161A] dark:shadow-none sm:p-6">
             <div className="mb-4 flex items-center justify-between gap-2 sm:mb-5">
               <div className="min-w-0">
                 <h2 className="truncate whitespace-nowrap text-[14px] font-semibold tracking-tight text-[#111113] dark:text-[#F4F4F5]">
@@ -1040,20 +1040,20 @@ export function DashboardView({
 
           {/* Interactive Charts Grid */}
           {currentExpenses.length > 0 && (
-            <div className="grid grid-cols-1 gap-4 lg:grid-cols-12">
-              <section className="rounded-lg bg-white p-5 shadow-[0_2px_14px_-6px_rgba(17,17,19,0.06)] dark:bg-[#16161A] dark:shadow-none sm:p-6 lg:col-span-6">
+            <div className="grid min-w-0 grid-cols-1 gap-4 lg:grid-cols-12">
+              <section className="min-w-0 overflow-hidden rounded-lg bg-white p-4 shadow-[0_2px_14px_-6px_rgba(17,17,19,0.06)] dark:bg-[#16161A] dark:shadow-none sm:p-6 lg:col-span-6">
                 <div className="mb-4 flex items-center justify-between gap-2 sm:mb-5">
-                  <h2 className="whitespace-nowrap text-[14px] font-semibold tracking-tight text-[#111113] dark:text-[#F4F4F5]">
+                  <h2 className="truncate whitespace-nowrap text-[14px] font-semibold tracking-tight text-[#111113] dark:text-[#F4F4F5]">
                     {chartTitle}
                   </h2>
-                  <span className="hidden whitespace-nowrap text-[11px] text-[#8E8E96] dark:text-[#71717A] sm:inline">
+                  <span className="hidden shrink-0 whitespace-nowrap text-[11px] text-[#8E8E96] dark:text-[#71717A] sm:inline">
                     Touchez une barre
                   </span>
                 </div>
                 <InteractiveBarChart data={chartData} currency={currency} />
               </section>
 
-              <section className="rounded-lg bg-white p-5 shadow-[0_2px_14px_-6px_rgba(17,17,19,0.06)] dark:bg-[#16161A] dark:shadow-none sm:p-6 lg:col-span-6">
+              <section className="min-w-0 overflow-hidden rounded-lg bg-white p-4 shadow-[0_2px_14px_-6px_rgba(17,17,19,0.06)] dark:bg-[#16161A] dark:shadow-none sm:p-6 lg:col-span-6">
                 <div className="mb-4 flex items-start justify-between gap-2 sm:mb-5">
                   <div className="min-w-0">
                     <h2 className="truncate whitespace-nowrap text-[14px] font-semibold tracking-tight text-[#111113] dark:text-[#F4F4F5]">
@@ -1118,7 +1118,7 @@ export function DashboardView({
                   )}
                 </div>
 
-                <div className="flex flex-col items-center gap-5 sm:flex-row sm:items-center lg:gap-6">
+                <div className="flex flex-col items-center gap-5 md:flex-row md:items-center lg:flex-col xl:flex-row xl:items-center xl:gap-6">
                   <CategoryDonutChart
                     segments={donutSegments}
                     total={donutTotal}
