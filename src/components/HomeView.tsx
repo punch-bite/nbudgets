@@ -8,6 +8,7 @@ import {
   ReceiptText,
 } from 'lucide-react';
 import {
+  BudgetProject,
   BudgetSettings,
   CurrencyCode,
   CustomCategory,
@@ -35,6 +36,7 @@ interface HomeViewProps {
   currency: CurrencyCode;
   customCategories?: CustomCategory[];
   wallets?: WalletAccount[];
+  projects?: BudgetProject[];
   budgets?: BudgetSettings;
   savingsGoal?: SavingsGoalSettings;
   selectedDate: string;
@@ -51,6 +53,7 @@ export function HomeView({
   currency,
   customCategories = [],
   wallets = DEFAULT_WALLETS,
+  projects = [],
   budgets = { byCategory: {}, updatedAt: 0 },
   savingsGoal = { updatedAt: 0 },
   selectedDate,
@@ -322,6 +325,7 @@ export function HomeView({
                   currency={currency}
                   customCategories={customCategories}
                   wallets={wallets}
+                  projects={projects}
                   onEdit={onEditExpense}
                 />
               ))}
@@ -338,6 +342,7 @@ export function HomeView({
             defaultDate={selectedDate}
             customCategories={customCategories}
             wallets={wallets}
+            projects={projects}
             onSubmit={onAddExpense}
             compact
             submitLabel="Ajouter"

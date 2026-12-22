@@ -68,5 +68,9 @@
 	<true/>
 	<key>ITSAppUsesNonExemptEncryption</key>
 	<false/>
+	<key>NSMicrophoneUsageDescription</key>
+	<string>N Budget utilise le microphone pour dicter vos dépenses, revenus et tâches à la voix.</string>
+	<key>NSSpeechRecognitionUsageDescription</key>
+	<string>N Budget utilise la reconnaissance vocale pour convertir votre voix en opérations et rappels.</string>
 </dict>
 </plist>

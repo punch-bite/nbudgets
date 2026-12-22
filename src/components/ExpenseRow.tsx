@@ -1,5 +1,6 @@
 import { ChevronRight } from 'lucide-react';
 import {
+  BudgetProject,
   CurrencyCode,
   CustomCategory,
   Expense,
@@ -16,6 +17,7 @@ interface ExpenseRowProps {
   currency: CurrencyCode;
   customCategories?: CustomCategory[];
   wallets?: WalletAccount[];
+  projects?: BudgetProject[];
   onEdit: (expense: Expense) => void;
   showDateLabel?: string;
 }
@@ -25,6 +27,7 @@ export function ExpenseRow({
   currency,
   customCategories = [],
   wallets,
+  projects,
   onEdit,
   showDateLabel,
 }: ExpenseRowProps) {
@@ -34,6 +37,10 @@ export function ExpenseRow({
   const walletLabel = wallets
     ? wallets.find((w) => w.id === resolveExpenseWalletId(expense, wallets))?.shortName
     : undefined;
+  const projectName =
+    expense.projectId && projects
+      ? projects.find((p) => p.id === expense.projectId)?.name
+      : undefined;
 
   const secondaryLabel = walletLabel || (
     expense.paymentMethod === 'carte'
@@ -77,6 +84,16 @@ export function ExpenseRow({
             ·
           </span>
           <span className="shrink-0">{secondaryLabel}</span>
+          {projectName && (
+            <>
+              <span className="shrink-0 text-[#D4D4D8] dark:text-[#3F3F46]" aria-hidden="true">
+                ·
+              </span>
+              <span className="truncate font-medium text-[#52525B] dark:text-[#D4D4D8]">
+                {projectName}
+              </span>
+            </>
+          )}
           {(showDateLabel || formattedTime) && (
             <>
               <span className="shrink-0 text-[#D4D4D8] dark:text-[#3F3F46]" aria-hidden="true">

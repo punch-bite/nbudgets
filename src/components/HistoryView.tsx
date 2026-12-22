@@ -3,6 +3,7 @@ import {
   CreditCard,
   Download,
   FileText,
+  FolderKanban,
   History,
   Plus,
   Search,
@@ -11,6 +12,7 @@ import {
   X,
 } from 'lucide-react';
 import {
+  BudgetProject,
   CurrencyCode,
   CustomCategory,
   DEFAULT_WALLETS,
@@ -31,6 +33,7 @@ interface HistoryViewProps {
   currency: CurrencyCode;
   customCategories?: CustomCategory[];
   wallets?: WalletAccount[];
+  projects?: BudgetProject[];
   onEditExpense: (expense: Expense) => void;
   onAddClick: () => void;
   onOpenReport?: () => void;
@@ -41,6 +44,7 @@ export function HistoryView({
   currency,
   customCategories = [],
   wallets = DEFAULT_WALLETS,
+  projects = [],
   onEditExpense,
   onAddClick,
   onOpenReport,
@@ -50,6 +54,7 @@ export function HistoryView({
   const [categoryFilter, setCategoryFilter] = useState<string>('all');
   const [walletFilter, setWalletFilter] = useState<string>('all');
   const [paymentFilter, setPaymentFilter] = useState<'all' | PaymentMethod>('all');
+  const [projectFilter, setProjectFilter] = useState<string>('all');
 
   const allCategories = useMemo(
     () => getAllCategories(customCategories),
@@ -67,6 +72,7 @@ export function HistoryView({
           return false;
         }
         if (paymentFilter !== 'all' && e.paymentMethod !== paymentFilter) return false;
+        if (projectFilter !== 'all' && e.projectId !== projectFilter) return false;
         if (normalizedQuery) {
           const matchLabel = e.label.toLowerCase().includes(normalizedQuery);
           const matchNote = (e.note || '').toLowerCase().includes(normalizedQuery);
@@ -81,7 +87,7 @@ export function HistoryView({
         }
         return b.createdAt - a.createdAt;
       });
-  }, [expenses, query, typeFilter, categoryFilter, walletFilter, paymentFilter, wallets]);
+  }, [expenses, query, typeFilter, categoryFilter, walletFilter, paymentFilter, projectFilter, wallets]);
 
   const groupedByDate = useMemo(() => {
     const groups: { date: string; items: Expense[]; expenseTotal: number; incomeTotal: number }[] = [];
@@ -123,7 +129,8 @@ export function HistoryView({
     typeFilter !== 'all' ||
     categoryFilter !== 'all' ||
     walletFilter !== 'all' ||
-    paymentFilter !== 'all';
+    paymentFilter !== 'all' ||
+    projectFilter !== 'all';
 
   return (
     <div className="space-y-4 sm:space-y-5">
@@ -210,7 +217,11 @@ export function HistoryView({
           )}
         </div>
 
-        <div className="grid grid-cols-1 gap-2 sm:grid-cols-3 sm:gap-3">
+        <div
+          className={`grid grid-cols-1 gap-2 sm:gap-3 ${
+            projects.length > 0 ? 'sm:grid-cols-2 lg:grid-cols-4' : 'sm:grid-cols-3'
+          }`}
+        >
           <SelectField
             compact
             value={categoryFilter}
@@ -255,6 +266,23 @@ export function HistoryView({
               </option>
             ))}
           </SelectField>
+
+          {projects.length > 0 && (
+            <SelectField
+              compact
+              value={projectFilter}
+              onChange={(e) => setProjectFilter(e.target.value)}
+              aria-label="Filtrer par projet"
+              leadingIcon={<FolderKanban className="h-3.5 w-3.5" />}
+            >
+              <option value="all">Projets</option>
+              {projects.map((p) => (
+                <option key={p.id} value={p.id}>
+                  {p.name}
+                </option>
+              ))}
+            </SelectField>
+          )}
         </div>
 
         <div className="flex flex-wrap items-center justify-between gap-2 pt-1 text-[11px] text-[#6E6E77] dark:text-[#A1A1AA]">
@@ -288,6 +316,7 @@ export function HistoryView({
                 setCategoryFilter('all');
                 setWalletFilter('all');
                 setPaymentFilter('all');
+                setProjectFilter('all');
               }}
               className="shrink-0 whitespace-nowrap font-semibold text-[#059669] hover:underline dark:text-[#34D399]"
             >
@@ -349,6 +378,7 @@ export function HistoryView({
                     currency={currency}
                     customCategories={customCategories}
                     wallets={wallets}
+                    projects={projects}
                     onEdit={onEditExpense}
                   />
                 ))}

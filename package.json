@@ -13,7 +13,11 @@
     "deploy:vercel": "vercel --prod",
     "cap:sync": "npm run build && cap sync",
     "cap:android": "cap open android",
-    "cap:ios": "cap open ios"
+    "cap:ios": "cap open ios",
+    "android:keystore": "bash scripts/android-sign.sh init",
+    "android:verify": "bash scripts/android-sign.sh verify",
+    "android:apk": "npm run cap:sync && cd android && ./gradlew assembleRelease",
+    "android:aab": "npm run cap:sync && cd android && ./gradlew bundleRelease"
   },
   "dependencies": {
     "@capacitor/android": "8",

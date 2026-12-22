@@ -1,4 +1,5 @@
 import {
+  BudgetProject,
   BudgetSettings,
   CustomCategory,
   Expense,
@@ -241,4 +242,80 @@ export function getNextInvoiceRef(invoices: SavedInvoiceRecord[], year: number):
     }
   }
   return `${prefix}${String(maxSeq + 1).padStart(3, '0')}`;
+}
+
+export interface ProjectSummary {
+  project: BudgetProject;
+  spent: number;
+  incomes: number;
+  remaining: number; // budgetLimit - spent
+  effectiveRemaining: number; // budgetLimit + incomes - spent
+  ratio: number; // spent / budgetLimit
+  percent: number;
+  status: 'ok' | 'warning' | 'exceeded';
+  linkedEntries: Expense[];
+  estimatedTasksTotal: number;
+  pendingTasksEstimated: number;
+  completedTasks: number;
+  totalTasks: number;
+}
+
+export function computeProjectSummaries(
+  projects: BudgetProject[],
+  expenses: Expense[]
+): ProjectSummary[] {
+  const byProject = new Map<string, { spent: number; incomes: number; entries: Expense[] }>();
+  for (const p of projects) {
+    byProject.set(p.id, { spent: 0, incomes: 0, entries: [] });
+  }
+
+  for (const e of expenses) {
+    if (!e.projectId) continue;
+    const bucket = byProject.get(e.projectId);
+    if (!bucket) continue;
+    bucket.entries.push(e);
+    if (isIncomeEntry(e)) bucket.incomes += e.amount;
+    else bucket.spent += e.amount;
+  }
+
+  return projects.map((project) => {
+    const bucket = byProject.get(project.id) || { spent: 0, incomes: 0, entries: [] };
+    const limit = Math.max(project.budgetLimit, 0.01);
+    const ratio = bucket.spent / limit;
+    const status: 'ok' | 'warning' | 'exceeded' =
+      ratio >= 1 ? 'exceeded' : ratio >= 0.8 ? 'warning' : 'ok';
+
+    let estimatedTasksTotal = 0;
+    let pendingTasksEstimated = 0;
+    let completedTasks = 0;
+    for (const task of project.tasks) {
+      if (task.done) completedTasks += 1;
+      if (typeof task.estimatedCost === 'number' && task.estimatedCost > 0) {
+        estimatedTasksTotal += task.estimatedCost;
+        if (!task.done) pendingTasksEstimated += task.estimatedCost;
+      }
+    }
+
+    const sortedEntries = [...bucket.entries].sort((a, b) => {
+      if (a.date !== b.date) return b.date.localeCompare(a.date);
+      if ((b.time || '') !== (a.time || '')) return (b.time || '').localeCompare(a.time || '');
+      return b.createdAt - a.createdAt;
+    });
+
+    return {
+      project,
+      spent: bucket.spent,
+      incomes: bucket.incomes,
+      remaining: project.budgetLimit - bucket.spent,
+      effectiveRemaining: project.budgetLimit + bucket.incomes - bucket.spent,
+      ratio,
+      percent: Math.round(ratio * 100),
+      status,
+      linkedEntries: sortedEntries,
+      estimatedTasksTotal,
+      pendingTasksEstimated,
+      completedTasks,
+      totalTasks: project.tasks.length,
+    };
+  });
 }

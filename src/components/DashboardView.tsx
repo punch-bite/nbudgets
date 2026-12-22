@@ -13,6 +13,7 @@ import {
   ChevronLeft,
   ChevronRight,
   FileText,
+  FolderKanban,
   Plus,
   Receipt,
   Share2,
@@ -21,6 +22,7 @@ import {
   X,
 } from 'lucide-react';
 import {
+  BudgetProject,
   BudgetSettings,
   CurrencyCode,
   CustomCategory,
@@ -33,7 +35,7 @@ import {
   getAllCategories,
   isIncomeEntry,
 } from '../types/expense';
-import { computeBudgetStatus } from '../utils/finance';
+import { computeBudgetStatus, computeProjectSummaries } from '../utils/finance';
 import {
   MONTH_NAMES_FR,
   MONTH_SHORT_FR,
@@ -63,6 +65,7 @@ interface DashboardViewProps {
   currency: CurrencyCode;
   customCategories?: CustomCategory[];
   wallets?: WalletAccount[];
+  projects?: BudgetProject[];
   budgets?: BudgetSettings;
   savingsGoal?: SavingsGoalSettings;
   nextReminder?: ReminderTask | null;
@@ -72,6 +75,7 @@ interface DashboardViewProps {
   onOpenReminders?: () => void;
   onOpenReport?: () => void;
   onOpenFinances?: (tab?: FinancesSubTab) => void;
+  onOpenProjects?: () => void;
   onOpenShare?: () => void;
 }
 
@@ -80,6 +84,7 @@ export function DashboardView({
   currency,
   customCategories = [],
   wallets = DEFAULT_WALLETS,
+  projects = [],
   budgets = { byCategory: {}, updatedAt: 0 },
   savingsGoal = { updatedAt: 0 },
   nextReminder,
@@ -89,6 +94,7 @@ export function DashboardView({
   onOpenReminders,
   onOpenReport,
   onOpenFinances,
+  onOpenProjects,
   onOpenShare,
 }: DashboardViewProps) {
   const now = useMemo(() => new Date(), []);
@@ -112,6 +118,15 @@ export function DashboardView({
   const allCategories = useMemo(
     () => getAllCategories(customCategories),
     [customCategories]
+  );
+
+  const activeProjectSummaries = useMemo(
+    () =>
+      computeProjectSummaries(
+        projects.filter((p) => p.status === 'actif'),
+        expenses
+      ).sort((a, b) => b.ratio - a.ratio),
+    [projects, expenses]
   );
 
   const handleNavigate = (delta: number) => {
@@ -993,6 +1008,98 @@ export function DashboardView({
         </button>
       )}
 
+      {/* Active Budget Projects Summary */}
+      {activeProjectSummaries.length > 0 && (
+        <section className="rounded-lg bg-white p-4 shadow-[0_2px_14px_-6px_rgba(17,17,19,0.06)] dark:bg-[#16161A] dark:shadow-none sm:p-5">
+          <div className="mb-3.5 flex items-center justify-between gap-2">
+            <div className="flex min-w-0 items-center gap-2">
+              <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-md bg-[#F2F2F5] text-[#111113] dark:bg-[#222228] dark:text-[#F4F4F5]">
+                <FolderKanban className="h-4 w-4" strokeWidth={2} />
+              </span>
+              <div className="min-w-0">
+                <h2 className="truncate whitespace-nowrap text-[13.5px] font-semibold tracking-tight text-[#111113] dark:text-[#F4F4F5]">
+                  Projets budgétaires
+                </h2>
+              </div>
+              <span className="shrink-0 whitespace-nowrap font-mono text-[11px] text-[#8E8E96] tabular-nums dark:text-[#71717A]">
+                {activeProjectSummaries.length}
+              </span>
+            </div>
+            {onOpenProjects && (
+              <button
+                type="button"
+                onClick={onOpenProjects}
+                className="inline-flex shrink-0 items-center gap-1 whitespace-nowrap rounded bg-[#F2F2F5] px-3 py-1.5 text-[11px] font-medium text-[#3F3F46] transition-colors hover:bg-[#E7E7EC] hover:text-[#111113] dark:bg-[#222228] dark:text-[#D4D4D8] dark:hover:bg-[#2B2B33] dark:hover:text-[#F4F4F5]"
+              >
+                <span>Gérer</span>
+                <ArrowRight className="h-3.5 w-3.5 shrink-0" />
+              </button>
+            )}
+          </div>
+
+          <div className="grid grid-cols-1 gap-2.5 sm:grid-cols-3">
+            {activeProjectSummaries.slice(0, 3).map((s) => {
+              const pct = Math.min(Math.max(s.ratio * 100, s.spent > 0 ? 4 : 0), 100);
+              const barColor =
+                s.status === 'exceeded'
+                  ? '#E11D48'
+                  : s.status === 'warning'
+                    ? '#D97706'
+                    : s.project.color || '#059669';
+
+              return (
+                <button
+                  key={s.project.id}
+                  type="button"
+                  onClick={onOpenProjects}
+                  className="flex min-w-0 flex-col rounded-md bg-[#F6F6F9] p-3.5 text-left transition-colors hover:bg-[#EEEEF3] dark:bg-[#1C1C22] dark:hover:bg-[#24242C]"
+                >
+                  <div className="flex w-full items-center justify-between gap-2">
+                    <span className="truncate text-[12.5px] font-semibold text-[#111113] dark:text-[#F4F4F5]">
+                      {s.project.name}
+                    </span>
+                    <span
+                      className={`shrink-0 font-mono text-[11px] font-bold tabular-nums ${
+                        s.status === 'exceeded'
+                          ? 'text-[#E11D48] dark:text-[#FB7185]'
+                          : s.status === 'warning'
+                            ? 'text-[#D97706] dark:text-[#FBBF24]'
+                            : 'text-[#059669] dark:text-[#34D399]'
+                      }`}
+                    >
+                      {s.percent}%
+                    </span>
+                  </div>
+                  <div className="mt-2 h-1.5 w-full overflow-hidden rounded-full bg-[#E6E6EC] dark:bg-[#2B2B34]">
+                    <div
+                      className="h-full rounded-full transition-all duration-300"
+                      style={{ width: `${pct}%`, backgroundColor: barColor }}
+                    />
+                  </div>
+                  <div className="mt-2 flex w-full items-center justify-between gap-1 text-[10.5px] tabular-nums">
+                    <span className="truncate text-[#6E6E77] dark:text-[#A1A1AA]">
+                      {formatCurrency(s.spent, currency, true)} /{' '}
+                      {formatCurrency(s.project.budgetLimit, currency, true)}
+                    </span>
+                    <span
+                      className={`shrink-0 font-mono font-semibold ${
+                        s.effectiveRemaining < 0
+                          ? 'text-[#E11D48] dark:text-[#FB7185]'
+                          : 'text-[#059669] dark:text-[#34D399]'
+                      }`}
+                    >
+                      {s.effectiveRemaining >= 0
+                        ? formatCurrency(s.effectiveRemaining, currency, true)
+                        : `-${formatCurrency(Math.abs(s.effectiveRemaining), currency, true)}`}
+                    </span>
+                  </div>
+                </button>
+              );
+            })}
+          </div>
+        </section>
+      )}
+
       {currentExpenses.length === 0 && recentEntries.length === 0 ? (
         <div className="flex flex-col items-center rounded-lg bg-white px-6 py-12 text-center shadow-[0_2px_12px_-6px_rgba(17,17,19,0.06)] dark:bg-[#16161A] dark:shadow-none sm:py-16">
           <div className="flex h-12 w-12 items-center justify-center rounded-md bg-[#F2F2F5] text-[#6E6E77] dark:bg-[#222228] dark:text-[#A1A1AA]">
@@ -1272,6 +1379,7 @@ export function DashboardView({
                   currency={currency}
                   customCategories={customCategories}
                   wallets={wallets}
+                  projects={projects}
                   showDateLabel={formatDateCompact(expense.date)}
                   onEdit={onEditExpense}
                 />

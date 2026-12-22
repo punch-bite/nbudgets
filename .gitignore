@@ -7,3 +7,9 @@ coverage/
 .env*
 !.env.example
 .vercel
+*.jks
+*.keystore
+android/keystore.properties
+*.p12
+*.mobileprovision
+AuthKey_*.p8

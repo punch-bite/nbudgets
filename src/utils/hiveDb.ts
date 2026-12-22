@@ -1,5 +1,6 @@
 import {
   AccentColor,
+  BudgetProject,
   BudgetSettings,
   CATEGORY_COLOR_PALETTE,
   CATEGORY_ICON_OPTIONS,
@@ -12,6 +13,8 @@ import {
   InvoiceDocType,
   InvoiceReportMode,
   PaymentMethod,
+  ProjectStatus,
+  ProjectTask,
   RecurringFrequency,
   RecurringRule,
   ReminderFrequency,
@@ -32,7 +35,7 @@ const TIME_RE = /^([01]\d|2[0-3]):[0-5]\d$/;
 const HEX_COLOR_RE = /^#[0-9a-fA-F]{6}$/;
 
 const DB_NAME = 'clairbudget_hive_local';
-const DB_VERSION = 3;
+const DB_VERSION = 4;
 const EXPENSES_BOX = 'expenses';
 const SETTINGS_BOX = 'settings';
 const REMINDERS_BOX = 'reminders';
@@ -40,6 +43,7 @@ const WALLETS_BOX = 'wallets';
 const RECURRING_BOX = 'recurring';
 const INVOICES_BOX = 'invoices';
 const CATEGORIES_BOX = 'categories';
+const PROJECTS_BOX = 'projects';
 
 const LEGACY_EXPENSES_KEY = 'clairbudget_expenses_v1';
 const LEGACY_CURRENCY_KEY = 'clairbudget_currency_v1';
@@ -52,6 +56,7 @@ const FALLBACK_RECURRING_KEY = 'nbudget_recurring_v1';
 const FALLBACK_INVOICES_KEY = 'nbudget_invoices_v1';
 const FALLBACK_CATEGORIES_KEY = 'nbudget_categories_v1';
 const FALLBACK_SAVINGS_GOAL_KEY = 'nbudget_savings_goal_v1';
+const FALLBACK_PROJECTS_KEY = 'nbudget_projects_v1';
 const VALID_ACCENTS = new Set<string>(['mono', 'green', 'violet', 'orange', 'blue']);
 
 const VALID_PAYMENTS = new Set<string>(Object.values(PaymentMethod));
@@ -61,12 +66,13 @@ const VALID_WALLET_KINDS = new Set<string>(['cash', 'bank', 'mobile_money', 'oth
 const VALID_ICON_NAMES = new Set<string>(CATEGORY_ICON_OPTIONS.map((o) => o.id));
 const VALID_DOC_TYPES = new Set<string>(['facture', 'rapport']);
 const VALID_REPORT_MODES = new Set<string>(['annuel', 'trimestriel', 'mensuel', 'libre']);
+const VALID_PROJECT_STATUSES = new Set<string>(['actif', 'termine', 'archive']);
 
 export type LocalStorageEngine = 'indexeddb' | 'localstorage';
 
 export interface LocalBackupPayload {
   app: 'N Budget' | 'ClairBudget';
-  version: 1 | 2 | 3;
+  version: 1 | 2 | 3 | 4;
   exportedAt: string;
   currency: CurrencyCode;
   expenses: Expense[];
@@ -77,6 +83,7 @@ export interface LocalBackupPayload {
   recurring?: RecurringRule[];
   invoices?: SavedInvoiceRecord[];
   customCategories?: CustomCategory[];
+  projects?: BudgetProject[];
 }
 
 export function isValidExpense(item: unknown): item is Expense {
@@ -207,6 +214,22 @@ export function isValidSavedInvoice(item: unknown): item is SavedInvoiceRecord {
   );
 }
 
+export function isValidProject(item: unknown): item is BudgetProject {
+  if (!item || typeof item !== 'object') return false;
+  const c = item as Record<string, unknown>;
+  return (
+    typeof c.id === 'string' &&
+    c.id.trim().length > 0 &&
+    c.id.length <= 120 &&
+    typeof c.name === 'string' &&
+    c.name.trim().length > 0 &&
+    typeof c.budgetLimit === 'number' &&
+    Number.isFinite(c.budgetLimit) &&
+    c.budgetLimit > 0 &&
+    c.budgetLimit <= MAX_AMOUNT
+  );
+}
+
 function sanitizeExpense(item: Expense): Expense {
   return {
     id: sanitizePlainText(item.id, 120),
@@ -216,6 +239,7 @@ function sanitizeExpense(item: Expense): Expense {
     category: sanitizePlainText(item.category, 80) || 'autre',
     paymentMethod: item.paymentMethod,
     walletId: typeof item.walletId === 'string' ? sanitizePlainText(item.walletId, 80) || undefined : undefined,
+    projectId: typeof item.projectId === 'string' ? sanitizePlainText(item.projectId, 120) || undefined : undefined,
     date: item.date,
     time: typeof item.time === 'string' && TIME_RE.test(item.time) ? item.time : undefined,
     note: typeof item.note === 'string' ? sanitizePlainText(item.note, 240) || undefined : undefined,
@@ -224,6 +248,53 @@ function sanitizeExpense(item: Expense): Expense {
         ? sanitizePlainText(item.recurringRuleId, 120) || undefined
         : undefined,
     createdAt: item.createdAt,
+  };
+}
+
+function sanitizeProjectTask(raw: unknown): ProjectTask | null {
+  if (!raw || typeof raw !== 'object') return null;
+  const t = raw as Record<string, unknown>;
+  if (typeof t.id !== 'string' || !t.id.trim() || typeof t.title !== 'string' || !t.title.trim()) {
+    return null;
+  }
+  const estimatedCost =
+    typeof t.estimatedCost === 'number' &&
+    Number.isFinite(t.estimatedCost) &&
+    t.estimatedCost > 0 &&
+    t.estimatedCost <= MAX_AMOUNT
+      ? t.estimatedCost
+      : undefined;
+  return {
+    id: sanitizePlainText(t.id, 120),
+    title: sanitizePlainText(t.title, 80),
+    estimatedCost,
+    done: Boolean(t.done),
+  };
+}
+
+function sanitizeProject(item: BudgetProject): BudgetProject {
+  const rawTasks = Array.isArray(item.tasks) ? item.tasks.slice(0, 100) : [];
+  const tasks = rawTasks
+    .map(sanitizeProjectTask)
+    .filter((t): t is ProjectTask => t !== null);
+  return {
+    id: sanitizePlainText(item.id, 120),
+    name: sanitizePlainText(item.name, 60),
+    description:
+      typeof item.description === 'string'
+        ? sanitizePlainText(item.description, 240) || undefined
+        : undefined,
+    budgetLimit: Math.min(Math.max(item.budgetLimit, 0.01), MAX_AMOUNT),
+    color: typeof item.color === 'string' && HEX_COLOR_RE.test(item.color) ? item.color : CATEGORY_COLOR_PALETTE[0],
+    status: (typeof item.status === 'string' && VALID_PROJECT_STATUSES.has(item.status)
+      ? item.status
+      : 'actif') as ProjectStatus,
+    walletId:
+      typeof item.walletId === 'string' ? sanitizePlainText(item.walletId, 80) || undefined : undefined,
+    deadline: typeof item.deadline === 'string' && DATE_RE.test(item.deadline) ? item.deadline : undefined,
+    tasks,
+    createdAt: Number.isFinite(item.createdAt) ? item.createdAt : Date.now(),
+    updatedAt: Number.isFinite(item.updatedAt) ? item.updatedAt : Date.now(),
   };
 }
 
@@ -431,6 +502,9 @@ function openHiveDb(): Promise<IDBDatabase> {
       if (!db.objectStoreNames.contains(CATEGORIES_BOX)) {
         db.createObjectStore(CATEGORIES_BOX, { keyPath: 'id' });
       }
+      if (!db.objectStoreNames.contains(PROJECTS_BOX)) {
+        db.createObjectStore(PROJECTS_BOX, { keyPath: 'id' });
+      }
     };
 
     request.onsuccess = () => {
@@ -494,6 +568,10 @@ function readFallbackInvoices(): SavedInvoiceRecord[] {
 
 function readFallbackCategories(): CustomCategory[] {
   return readLocalFallback(FALLBACK_CATEGORIES_KEY, isValidCustomCategory).map(sanitizeCustomCategory);
+}
+
+function readFallbackProjects(): BudgetProject[] {
+  return readLocalFallback(FALLBACK_PROJECTS_KEY, isValidProject).map(sanitizeProject);
 }
 
 function readFallbackSavingsGoal(): SavingsGoalSettings {
@@ -560,6 +638,7 @@ export async function initLocalHiveDb(): Promise<{
   recurring: RecurringRule[];
   invoices: SavedInvoiceRecord[];
   customCategories: CustomCategory[];
+  projects: BudgetProject[];
   currency: CurrencyCode;
   theme: ThemeMode;
   accent: AccentColor;
@@ -576,6 +655,7 @@ export async function initLocalHiveDb(): Promise<{
         RECURRING_BOX,
         INVOICES_BOX,
         CATEGORIES_BOX,
+        PROJECTS_BOX,
       ],
       'readonly'
     );
@@ -586,6 +666,7 @@ export async function initLocalHiveDb(): Promise<{
       rawRecurring,
       rawInvoices,
       rawCategories,
+      rawProjects,
       currencyRecord,
       themeRecord,
       accentRecord,
@@ -598,6 +679,7 @@ export async function initLocalHiveDb(): Promise<{
       txPromise<unknown[]>(readTx.objectStore(RECURRING_BOX).getAll()),
       txPromise<unknown[]>(readTx.objectStore(INVOICES_BOX).getAll()),
       txPromise<unknown[]>(readTx.objectStore(CATEGORIES_BOX).getAll()),
+      txPromise<unknown[]>(readTx.objectStore(PROJECTS_BOX).getAll()),
       txPromise<{ key: string; value: string } | undefined>(
         readTx.objectStore(SETTINGS_BOX).get('currency')
       ),
@@ -632,6 +714,9 @@ export async function initLocalHiveDb(): Promise<{
       : [];
     const customCategories = Array.isArray(rawCategories)
       ? rawCategories.filter(isValidCustomCategory).map(sanitizeCustomCategory)
+      : [];
+    const projects = Array.isArray(rawProjects)
+      ? rawProjects.filter(isValidProject).map(sanitizeProject)
       : [];
     const budgets = sanitizeBudgets(budgetsRecord?.value);
     const savingsGoal = sanitizeSavingsGoal(savingsGoalRecord?.value);
@@ -700,6 +785,7 @@ export async function initLocalHiveDb(): Promise<{
       recurring,
       invoices: invoices.sort((a, b) => b.createdAt - a.createdAt),
       customCategories: customCategories.sort((a, b) => a.createdAt - b.createdAt),
+      projects: projects.sort((a, b) => b.updatedAt - a.updatedAt),
       currency,
       theme,
       accent,
@@ -715,6 +801,7 @@ export async function initLocalHiveDb(): Promise<{
       recurring: readFallbackRecurring(),
       invoices: readFallbackInvoices().sort((a, b) => b.createdAt - a.createdAt),
       customCategories: readFallbackCategories(),
+      projects: readFallbackProjects().sort((a, b) => b.updatedAt - a.updatedAt),
       currency: readLegacyCurrency() || 'EUR',
       theme: loadCachedTheme(),
       accent: loadCachedAccent(),
@@ -838,6 +925,13 @@ export const putAllCustomCategoriesLocal = (cats: CustomCategory[]) =>
 export const deleteCustomCategoryLocal = (id: string) =>
   deleteGeneric(CATEGORIES_BOX, FALLBACK_CATEGORIES_KEY, id, readFallbackCategories);
 
+export const putProjectLocal = (project: BudgetProject) =>
+  putGeneric(PROJECTS_BOX, FALLBACK_PROJECTS_KEY, project, readFallbackProjects);
+export const putAllProjectsLocal = (projects: BudgetProject[]) =>
+  putAllGeneric(PROJECTS_BOX, FALLBACK_PROJECTS_KEY, projects);
+export const deleteProjectLocal = (id: string) =>
+  deleteGeneric(PROJECTS_BOX, FALLBACK_PROJECTS_KEY, id, readFallbackProjects);
+
 export async function setBudgetsLocal(budgets: BudgetSettings): Promise<void> {
   try {
     const db = await openHiveDb();
@@ -916,6 +1010,7 @@ export async function clearEntireLocalDatabase(): Promise<void> {
       RECURRING_BOX,
       INVOICES_BOX,
       CATEGORIES_BOX,
+      PROJECTS_BOX,
       SETTINGS_BOX,
     ];
     const tx = db.transaction(stores, 'readwrite');
@@ -939,6 +1034,7 @@ export async function clearEntireLocalDatabase(): Promise<void> {
     window.localStorage.removeItem(FALLBACK_RECURRING_KEY);
     window.localStorage.removeItem(FALLBACK_INVOICES_KEY);
     window.localStorage.removeItem(FALLBACK_CATEGORIES_KEY);
+    window.localStorage.removeItem(FALLBACK_PROJECTS_KEY);
     window.localStorage.removeItem(FALLBACK_SAVINGS_GOAL_KEY);
     window.localStorage.removeItem(LEGACY_CURRENCY_KEY);
     window.localStorage.removeItem('nbudget_balance_hidden_v1');
@@ -960,11 +1056,12 @@ export function exportLocalBackupJson(
     recurring?: RecurringRule[];
     invoices?: SavedInvoiceRecord[];
     customCategories?: CustomCategory[];
+    projects?: BudgetProject[];
   }
 ): number {
   const payload: LocalBackupPayload = {
     app: 'N Budget',
-    version: 3,
+    version: 4,
     exportedAt: new Date().toISOString(),
     currency,
     expenses,
@@ -975,6 +1072,7 @@ export function exportLocalBackupJson(
     recurring: extras?.recurring,
     invoices: extras?.invoices,
     customCategories: extras?.customCategories,
+    projects: extras?.projects,
   };
   const blob = new Blob([JSON.stringify(payload, null, 2)], {
     type: 'application/json;charset=utf-8;',
@@ -1000,6 +1098,7 @@ export function parseBackupJson(rawText: string): {
   recurring: RecurringRule[];
   invoices: SavedInvoiceRecord[];
   customCategories: CustomCategory[];
+  projects: BudgetProject[];
   currency?: CurrencyCode;
 } {
   if (rawText.length > MAX_BACKUP_BYTES) {
@@ -1041,6 +1140,9 @@ export function parseBackupJson(rawText: string): {
   const validCustomCategories = Array.isArray(record.customCategories)
     ? record.customCategories.slice(0, 100).filter(isValidCustomCategory).map(sanitizeCustomCategory)
     : [];
+  const validProjects = Array.isArray(record.projects)
+    ? record.projects.slice(0, 200).filter(isValidProject).map(sanitizeProject)
+    : [];
   const budgets = record.budgets ? sanitizeBudgets(record.budgets) : undefined;
   const savingsGoal = record.savingsGoal ? sanitizeSavingsGoal(record.savingsGoal) : undefined;
   const currency =
@@ -1057,6 +1159,7 @@ export function parseBackupJson(rawText: string): {
     recurring: validRecurring,
     invoices: validInvoices,
     customCategories: validCustomCategories,
+    projects: validProjects,
     currency,
   };
 }

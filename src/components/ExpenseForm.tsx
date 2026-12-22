@@ -1,4 +1,4 @@
-import { FormEvent, useEffect, useMemo, useState } from 'react';
+import { FormEvent, useEffect, useMemo, useRef, useState } from 'react';
 import {
   ArrowDownLeft,
   ArrowLeftRight,
@@ -8,11 +8,13 @@ import {
   Check,
   Clock,
   CreditCard,
+  FolderKanban,
   Smartphone,
   Trash2,
   Wallet,
 } from 'lucide-react';
 import {
+  BudgetProject,
   CURRENCY_MAP,
   CurrencyCode,
   CustomCategory,
@@ -42,9 +44,11 @@ export interface ExpenseFormValues {
   category: string;
   paymentMethod: PaymentMethod;
   walletId?: string;
+  projectId?: string;
   date: string;
   time?: string;
   note?: string;
+  idempotencyKey?: string;
 }
 
 interface ExpenseFormProps {
@@ -54,6 +58,7 @@ interface ExpenseFormProps {
   prefill?: Partial<ExpenseFormValues> | null;
   customCategories?: CustomCategory[];
   wallets?: WalletAccount[];
+  projects?: BudgetProject[];
   onSubmit: (values: ExpenseFormValues) => void;
   onCancel?: () => void;
   onDelete?: (id: string) => void;
@@ -97,6 +102,7 @@ export function ExpenseForm({
   prefill,
   customCategories = [],
   wallets = DEFAULT_WALLETS,
+  projects = [],
   onSubmit,
   onCancel,
   onDelete,
@@ -138,6 +144,9 @@ export function ExpenseForm({
   const [walletTouched, setWalletTouched] = useState<boolean>(
     Boolean(initialExpense?.walletId || prefill?.walletId)
   );
+  const [projectId, setProjectId] = useState<string>(
+    initialExpense?.projectId || prefill?.projectId || ''
+  );
   const [date, setDate] = useState<string>(
     initialExpense?.date || prefill?.date || defaultDate || today
   );
@@ -147,6 +156,15 @@ export function ExpenseForm({
   const [note, setNote] = useState<string>(initialExpense?.note || prefill?.note || '');
   const [error, setError] = useState<string>('');
   const [confirmingDelete, setConfirmingDelete] = useState(false);
+  const submittingRef = useRef(false);
+  const sessionKeyRef = useRef<string>(
+    `exp_${Date.now().toString(36)}_${Math.random().toString(36).slice(2, 8)}`
+  );
+
+  const selectableProjects = useMemo(
+    () => projects.filter((p) => p.status === 'actif' || p.id === projectId),
+    [projects, projectId]
+  );
 
   useEffect(() => {
     if (initialExpense) {
@@ -159,6 +177,7 @@ export function ExpenseForm({
         initialExpense.walletId || inferWalletIdFromPayment(initialExpense.paymentMethod, wallets)
       );
       setWalletTouched(true);
+      setProjectId(initialExpense.projectId || '');
       setDate(initialExpense.date);
       setTime(initialExpense.time || getCurrentTimeString());
       setNote(initialExpense.note || '');
@@ -173,6 +192,7 @@ export function ExpenseForm({
       setPaymentMethod(nextPay);
       setWalletId(prefill.walletId || inferWalletIdFromPayment(nextPay, wallets));
       setWalletTouched(Boolean(prefill.walletId));
+      setProjectId(prefill.projectId || '');
       setDate(prefill.date || defaultDate || today);
       setTime(prefill.time || getCurrentTimeString());
       setNote(prefill.note || '');
@@ -198,6 +218,8 @@ export function ExpenseForm({
 
   const handleSubmit = (event: FormEvent) => {
     event.preventDefault();
+    if (submittingRef.current) return;
+
     const parsedAmount = parseAmountInput(amountRaw);
     if (!Number.isFinite(parsedAmount) || parsedAmount <= 0) {
       setError('Montant invalide.');
@@ -215,6 +237,9 @@ export function ExpenseForm({
       return;
     }
 
+    submittingRef.current = true;
+    const key = sessionKeyRef.current;
+
     const roundedAmount =
       currencyMeta.decimals === 0
         ? Math.round(parsedAmount)
@@ -227,18 +252,28 @@ export function ExpenseForm({
       category,
       paymentMethod,
       walletId: walletId || inferWalletIdFromPayment(paymentMethod, wallets),
+      projectId: projectId || undefined,
       date,
       time: time || undefined,
       note: note.trim() ? note.trim().slice(0, MAX_NOTE_LENGTH) : undefined,
+      idempotencyKey: key,
     });
 
     if (!initialExpense) {
       setAmountRaw('');
       setLabel('');
       setNote('');
+      setProjectId(prefill?.projectId || '');
       setTime(getCurrentTimeString());
       setError('');
+      sessionKeyRef.current = `exp_${Date.now().toString(36)}_${Math.random()
+        .toString(36)
+        .slice(2, 8)}`;
     }
+
+    window.setTimeout(() => {
+      submittingRef.current = false;
+    }, 350);
   };
 
   const isIncome = entryType === 'income';
@@ -475,6 +510,35 @@ export function ExpenseForm({
             {wallets.map((w) => (
               <option key={w.id} value={w.id}>
                 {w.name}
+              </option>
+            ))}
+          </SelectField>
+        </div>
+      )}
+
+      {selectableProjects.length > 0 && (
+        <div>
+          <label
+            htmlFor="expense-project"
+            className="mb-1.5 block text-[11px] font-medium text-[#6E6E77] dark:text-[#A1A1AA]"
+          >
+            Projet lié (optionnel)
+          </label>
+          <SelectField
+            id="expense-project"
+            value={projectId}
+            onChange={(e) => setProjectId(e.target.value)}
+            leadingIcon={<FolderKanban className="h-4 w-4" />}
+          >
+            <option value="">Aucun projet</option>
+            {selectableProjects.map((proj) => (
+              <option key={proj.id} value={proj.id}>
+                {proj.name}
+                {proj.status === 'termine'
+                  ? ' (terminé)'
+                  : proj.status === 'archive'
+                    ? ' (archivé)'
+                    : ''}
               </option>
             ))}
           </SelectField>

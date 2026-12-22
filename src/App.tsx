@@ -8,13 +8,17 @@ import {
   BarChart3,
   Bell,
   CheckCircle2,
+  ChevronRight,
   Compass,
   FileJson,
   FileText,
+  FolderKanban,
   History,
   Home,
   Lock,
+  Mic,
   Moon,
+  MoreHorizontal,
   Plus,
   RefreshCw,
   Scale,
@@ -36,6 +40,7 @@ import { LockScreen } from './components/LockScreen';
 import { NBudgetLogo } from './components/NBudgetLogo';
 import { OnboardingStage } from './components/OnboardingStage';
 import { PWAInstallButton } from './components/PWAInstallButton';
+import { ProjectQuickLogRequest, ProjectsView } from './components/ProjectsView';
 import { ReminderForm, ReminderFormValues } from './components/ReminderForm';
 import { RemindersView } from './components/RemindersView';
 import { ReportView } from './components/ReportView';
@@ -43,9 +48,12 @@ import { SecuritySetupScreen } from './components/SecuritySetupScreen';
 import { SettingsView } from './components/SettingsView';
 import { ShareAppModal } from './components/ShareAppModal';
 import { SplashScreen } from './components/SplashScreen';
+import { VoiceAssistantModal } from './components/VoiceAssistantModal';
+import { VoiceEntryKind } from './utils/voiceParser';
 import {
   AccentColor,
   ActiveTab,
+  BudgetProject,
   BudgetSettings,
   CurrencyCode,
   CustomCategory,
@@ -82,6 +90,7 @@ import {
   clearExpensesLocal,
   deleteCustomCategoryLocal,
   deleteExpenseLocal,
+  deleteProjectLocal,
   deleteRecurringRuleLocal,
   deleteReminderLocal,
   deleteSavedInvoiceLocal,
@@ -93,12 +102,14 @@ import {
   parseBackupJson,
   putAllCustomCategoriesLocal,
   putAllExpensesLocal,
+  putAllProjectsLocal,
   putAllRecurringRulesLocal,
   putAllRemindersLocal,
   putAllSavedInvoicesLocal,
   putAllWalletsLocal,
   putCustomCategoryLocal,
   putExpenseLocal,
+  putProjectLocal,
   putRecurringRuleLocal,
   putReminderLocal,
   putSavedInvoiceLocal,
@@ -166,6 +177,7 @@ export default function App() {
   const [recurringRules, setRecurringRules] = useState<RecurringRule[]>([]);
   const [invoices, setInvoices] = useState<SavedInvoiceRecord[]>([]);
   const [customCategories, setCustomCategories] = useState<CustomCategory[]>([]);
+  const [projects, setProjects] = useState<BudgetProject[]>([]);
   const [currency, setCurrency] = useState<CurrencyCode>('EUR');
   const [theme, setTheme] = useState<ThemeMode>(() => loadCachedTheme());
   const [accent, setAccent] = useState<AccentColor>(() => loadCachedAccent());
@@ -193,9 +205,14 @@ export default function App() {
   const [selectedDate, setSelectedDate] = useState<string>(() => getTodayKey());
   const [editingExpense, setEditingExpense] = useState<Expense | null>(null);
   const [quickLogReminder, setQuickLogReminder] = useState<ReminderTask | null>(null);
+  const [projectQuickLog, setProjectQuickLog] = useState<ProjectQuickLogRequest | null>(null);
   const [reminderSheetOpen, setReminderSheetOpen] = useState(false);
   const [editingReminder, setEditingReminder] = useState<ReminderTask | null>(null);
   const [ringingReminder, setRingingReminder] = useState<ReminderTask | null>(null);
+  const [voiceSheet, setVoiceSheet] = useState<{ open: boolean; kind?: VoiceEntryKind }>({
+    open: false,
+  });
+  const [moreMenuOpen, setMoreMenuOpen] = useState(false);
   const [shareOpen, setShareOpen] = useState(false);
   const [toast, setToast] = useState<string | null>(null);
   const [notificationPermission, setNotificationPermission] =
@@ -212,6 +229,39 @@ export default function App() {
 
   const lastActivityRef = useRef<number>(Date.now());
   const recurringBootRanRef = useRef(false);
+  const processedOpKeysRef = useRef<Set<string>>(new Set());
+  const recentFingerprintsRef = useRef<Map<string, number>>(new Map());
+
+  const claimIdempotentAction = useCallback(
+    (explicitKey?: string, fingerprint?: string, dedupeWindowMs = 2500): boolean => {
+      if (explicitKey) {
+        if (processedOpKeysRef.current.has(explicitKey)) {
+          return false;
+        }
+        if (processedOpKeysRef.current.size > 400) {
+          processedOpKeysRef.current.clear();
+        }
+        processedOpKeysRef.current.add(explicitKey);
+      }
+
+      if (fingerprint) {
+        const now = Date.now();
+        for (const [k, ts] of recentFingerprintsRef.current.entries()) {
+          if (now - ts > 10000) {
+            recentFingerprintsRef.current.delete(k);
+          }
+        }
+        const prevTs = recentFingerprintsRef.current.get(fingerprint);
+        if (prevTs !== undefined && now - prevTs < dedupeWindowMs) {
+          return false;
+        }
+        recentFingerprintsRef.current.set(fingerprint, now);
+      }
+
+      return true;
+    },
+    []
+  );
 
   const showToast = useCallback((message: string) => {
     setToast(message);
@@ -248,6 +298,7 @@ export default function App() {
       setRecurringRules(result.recurring);
       setInvoices(result.invoices);
       setCustomCategories(result.customCategories);
+      setProjects(result.projects || []);
       setCurrency(result.currency);
       setTheme(result.theme);
       setAccent(result.accent);
@@ -440,22 +491,42 @@ export default function App() {
 
   const handleAddExpense = useCallback(
     (values: ExpenseFormValues) => {
+      const { idempotencyKey, ...cleanValues } = values;
+      const fingerprint = [
+        'exp',
+        cleanValues.type,
+        cleanValues.amount,
+        cleanValues.label.trim().toLowerCase(),
+        cleanValues.category,
+        cleanValues.paymentMethod,
+        cleanValues.walletId || '',
+        cleanValues.projectId || '',
+        cleanValues.date,
+      ].join('|');
+
+      if (!claimIdempotentAction(idempotencyKey, fingerprint)) {
+        return;
+      }
+
       const nextExpense: Expense = {
         id: generateId(),
-        ...values,
-        walletId: values.walletId || inferWalletIdFromPayment(values.paymentMethod, wallets),
+        ...cleanValues,
+        walletId:
+          cleanValues.walletId || inferWalletIdFromPayment(cleanValues.paymentMethod, wallets),
         createdAt: Date.now(),
       };
-      setExpenses((prev) => [nextExpense, ...prev]);
-      setSelectedDate(values.date);
+      setExpenses((prev) =>
+        prev.some((item) => item.id === nextExpense.id) ? prev : [nextExpense, ...prev]
+      );
+      setSelectedDate(cleanValues.date);
       void putExpenseLocal(nextExpense);
       showToast(
-        values.type === 'income'
-          ? `Revenu ajouté · +${formatCurrency(values.amount, currency)}`
-          : `Dépense ajoutée · ${formatCurrency(values.amount, currency)}`
+        cleanValues.type === 'income'
+          ? `Revenu ajouté · +${formatCurrency(cleanValues.amount, currency)}`
+          : `Dépense ajoutée · ${formatCurrency(cleanValues.amount, currency)}`
       );
     },
-    [currency, showToast, wallets]
+    [claimIdempotentAction, currency, showToast, wallets]
   );
 
   const handleAddFromTab = useCallback(
@@ -470,7 +541,8 @@ export default function App() {
   const handleUpdateExpense = useCallback(
     (values: ExpenseFormValues) => {
       if (!editingExpense) return;
-      const updated: Expense = { ...editingExpense, ...values };
+      const { idempotencyKey: _ignoredKey, ...cleanValues } = values;
+      const updated: Expense = { ...editingExpense, ...cleanValues };
       setExpenses((prev) => prev.map((item) => (item.id === updated.id ? updated : item)));
       setEditingExpense(null);
       void putExpenseLocal(updated);
@@ -582,7 +654,11 @@ export default function App() {
   // Invoices history CRUD
   const handleSaveInvoice = useCallback(
     (record: SavedInvoiceRecord) => {
-      setInvoices((prev) => [record, ...prev]);
+      setInvoices((prev) =>
+        prev.some((i) => i.id === record.id)
+          ? prev.map((i) => (i.id === record.id ? record : i))
+          : [record, ...prev]
+      );
       void putSavedInvoiceLocal(record);
       showToast(`Facture ${record.ref} archivée`);
     },
@@ -601,7 +677,11 @@ export default function App() {
   // Custom categories CRUD
   const handleSaveCustomCategory = useCallback(
     (cat: CustomCategory) => {
-      setCustomCategories((prev) => [...prev, cat]);
+      setCustomCategories((prev) =>
+        prev.some((c) => c.id === cat.id)
+          ? prev.map((c) => (c.id === cat.id ? cat : c))
+          : [...prev, cat]
+      );
       void putCustomCategoryLocal(cat);
       showToast(`Catégorie « ${cat.label} » ajoutée`);
     },
@@ -617,32 +697,128 @@ export default function App() {
     [showToast]
   );
 
+  // Budget Projects CRUD
+  const handleSaveProject = useCallback(
+    (project: BudgetProject) => {
+      setProjects((prev) => {
+        const exists = prev.some((p) => p.id === project.id);
+        return exists ? prev.map((p) => (p.id === project.id ? project : p)) : [project, ...prev];
+      });
+      void putProjectLocal(project);
+      showToast('Projet enregistré');
+    },
+    [showToast]
+  );
+
+  const handleDeleteProject = useCallback(
+    (id: string) => {
+      const affected = expenses
+        .filter((e) => e.projectId === id)
+        .map((e) => ({ ...e, projectId: undefined }));
+      if (affected.length > 0) {
+        const affectedIds = new Set(affected.map((a) => a.id));
+        setExpenses((prev) =>
+          prev.map((e) => (affectedIds.has(e.id) ? { ...e, projectId: undefined } : e))
+        );
+        void putAllExpensesLocal(affected);
+      }
+      setProjects((prev) => prev.filter((p) => p.id !== id));
+      void deleteProjectLocal(id);
+      showToast('Projet supprimé');
+    },
+    [expenses, showToast]
+  );
+
+  const handleSubmitProjectQuickLog = useCallback(
+    (values: ExpenseFormValues) => {
+      handleAddExpense(values);
+      if (projectQuickLog?.taskId) {
+        const target = projects.find((p) => p.id === projectQuickLog.projectId);
+        if (target) {
+          const updated: BudgetProject = {
+            ...target,
+            tasks: target.tasks.map((t) =>
+              t.id === projectQuickLog.taskId ? { ...t, done: true } : t
+            ),
+            updatedAt: Date.now(),
+          };
+          setProjects((prev) => prev.map((p) => (p.id === updated.id ? updated : p)));
+          void putProjectLocal(updated);
+        }
+      }
+      setProjectQuickLog(null);
+    },
+    [handleAddExpense, projectQuickLog, projects]
+  );
+
   // Reminders CRUD
   const handleSaveReminder = useCallback(
     (values: ReminderFormValues) => {
+      const { idempotencyKey, ...cleanValues } = values;
       if (editingReminder) {
         const updated: ReminderTask = {
           ...editingReminder,
-          ...values,
+          ...cleanValues,
           snoozeUntil: undefined,
         };
         setReminders((prev) => prev.map((item) => (item.id === updated.id ? updated : item)));
         void putReminderLocal(updated);
         showToast('Rappel mis à jour');
       } else {
+        const fingerprint = [
+          'rem',
+          cleanValues.title.trim().toLowerCase(),
+          cleanValues.time,
+          cleanValues.frequency,
+          cleanValues.date || '',
+        ].join('|');
+        if (!claimIdempotentAction(idempotencyKey, fingerprint)) {
+          setEditingReminder(null);
+          setReminderSheetOpen(false);
+          return;
+        }
         const created: ReminderTask = {
           id: generateId(),
-          ...values,
+          ...cleanValues,
           createdAt: Date.now(),
         };
-        setReminders((prev) => [created, ...prev]);
+        setReminders((prev) =>
+          prev.some((item) => item.id === created.id) ? prev : [created, ...prev]
+        );
         void putReminderLocal(created);
         showToast(`Rappel programmé · ${created.time.replace(':', 'h')}`);
       }
       setEditingReminder(null);
       setReminderSheetOpen(false);
     },
-    [editingReminder, showToast]
+    [claimIdempotentAction, editingReminder, showToast]
+  );
+
+  const handleAddVoiceReminder = useCallback(
+    (values: ReminderFormValues) => {
+      const { idempotencyKey, ...cleanValues } = values;
+      const fingerprint = [
+        'rem',
+        cleanValues.title.trim().toLowerCase(),
+        cleanValues.time,
+        cleanValues.frequency,
+        cleanValues.date || '',
+      ].join('|');
+      if (!claimIdempotentAction(idempotencyKey, fingerprint)) {
+        return;
+      }
+      const created: ReminderTask = {
+        id: generateId(),
+        ...cleanValues,
+        createdAt: Date.now(),
+      };
+      setReminders((prev) =>
+        prev.some((item) => item.id === created.id) ? prev : [created, ...prev]
+      );
+      void putReminderLocal(created);
+      showToast(`Tâche programmée · ${created.time.replace(':', 'h')}`);
+    },
+    [claimIdempotentAction, showToast]
   );
 
   const handleDeleteReminder = useCallback(
@@ -749,6 +925,7 @@ export default function App() {
       recurring: recurringRules,
       invoices,
       customCategories,
+      projects,
     });
     setLastBackupAt(ts);
     setBackupBannerDismissed(true);
@@ -763,6 +940,7 @@ export default function App() {
     recurringRules,
     invoices,
     customCategories,
+    projects,
     showToast,
   ]);
 
@@ -782,6 +960,7 @@ export default function App() {
     setRecurringRules([]);
     setInvoices([]);
     setCustomCategories([]);
+    setProjects([]);
     setPinConfig(null);
     setBiometricConfig(null);
     setIsLocked(false);
@@ -806,7 +985,8 @@ export default function App() {
         parsed.wallets.length +
         parsed.recurring.length +
         parsed.invoices.length +
-        parsed.customCategories.length;
+        parsed.customCategories.length +
+        parsed.projects.length;
       if (countAll === 0 && !parsed.budgets && !parsed.savingsGoal) {
         throw new Error('Aucune donnée valide dans ce fichier.');
       }
@@ -859,6 +1039,14 @@ export default function App() {
         setCustomCategories(Array.from(merged.values()));
       }
 
+      if (parsed.projects.length > 0) {
+        const merged = new Map<string, BudgetProject>();
+        for (const p of projects) merged.set(p.id, p);
+        for (const p of parsed.projects) merged.set(p.id, p);
+        await putAllProjectsLocal(parsed.projects);
+        setProjects(Array.from(merged.values()));
+      }
+
       if (parsed.budgets) {
         setBudgets(parsed.budgets);
         await setBudgetsLocal(parsed.budgets);
@@ -877,7 +1065,7 @@ export default function App() {
       showToast(`Sauvegarde importée (${countAll})`);
       return countAll;
     },
-    [expenses, reminders, wallets, recurringRules, invoices, customCategories, showToast]
+    [expenses, reminders, wallets, recurringRules, invoices, customCategories, projects, showToast]
   );
 
   const openFinances = useCallback((subTab: FinancesSubTab = 'portefeuilles') => {
@@ -1053,6 +1241,45 @@ export default function App() {
               <span>Finances</span>
             </span>
           </button>
+
+          <button
+            type="button"
+            onClick={() => setActiveTab('projets')}
+            className={`flex h-11 w-full items-center justify-between whitespace-nowrap rounded-md px-3.5 text-[12.5px] font-medium transition-colors ${
+              activeTab === 'projets'
+                ? 'nb-btn-accent'
+                : 'text-[#62626B] hover:bg-[#F2F2F5] hover:text-[#111113] dark:text-[#A1A1AA] dark:hover:bg-[#1E1E24] dark:hover:text-[#F4F4F5]'
+            }`}
+          >
+            <span className="inline-flex items-center gap-3">
+              <FolderKanban className="h-4 w-4 shrink-0" strokeWidth={activeTab === 'projets' ? 2.2 : 1.9} />
+              <span>Projets</span>
+            </span>
+            {projects.filter((p) => p.status === 'actif').length > 0 && (
+              <span
+                className={`font-mono text-[10.5px] tabular-nums ${
+                  activeTab === 'projets' ? 'opacity-80' : 'text-[#8E8E96] dark:text-[#71717A]'
+                }`}
+              >
+                {projects.filter((p) => p.status === 'actif').length}
+              </span>
+            )}
+          </button>
+
+          <button
+            type="button"
+            onClick={() => setVoiceSheet({ open: true })}
+            className={`flex h-11 w-full items-center justify-between whitespace-nowrap rounded-md px-3.5 text-[12.5px] font-medium transition-colors ${
+              voiceSheet.open
+                ? 'nb-btn-accent'
+                : 'text-[#62626B] hover:bg-[#F2F2F5] hover:text-[#111113] dark:text-[#A1A1AA] dark:hover:bg-[#1E1E24] dark:hover:text-[#F4F4F5]'
+            }`}
+          >
+            <span className="inline-flex items-center gap-3">
+              <Mic className="h-4 w-4 shrink-0" strokeWidth={voiceSheet.open ? 2.2 : 1.9} />
+              <span>Saisie vocale</span>
+            </span>
+          </button>
         </nav>
 
         <div className="space-y-1 p-3">
@@ -1172,19 +1399,6 @@ export default function App() {
           </div>
 
           <div className="flex items-center gap-1.5">
-            <button
-              type="button"
-              onClick={() => openFinances('portefeuilles')}
-              aria-label="Portefeuilles et budgets"
-              className={`flex h-9 w-9 items-center justify-center rounded-md transition-colors ${
-                activeTab === 'finances'
-                  ? 'nb-btn-accent'
-                  : 'bg-white/80 text-[#3F3F46] hover:bg-white dark:bg-[#16161A] dark:text-[#E4E4E7] dark:hover:bg-[#222228]'
-              }`}
-            >
-              <Wallet className="h-[17px] w-[17px]" strokeWidth={1.9} />
-            </button>
-
             <PWAInstallButton variant="icon" />
 
             <button
@@ -1321,6 +1535,7 @@ export default function App() {
                   currency={currency}
                   customCategories={customCategories}
                   wallets={wallets}
+                  projects={projects}
                   budgets={budgets}
                   savingsGoal={savingsGoal}
                   nextReminder={nextUpcomingReminder}
@@ -1330,7 +1545,23 @@ export default function App() {
                   onOpenReminders={() => setActiveTab('rappels')}
                   onOpenReport={() => setActiveTab('rapports')}
                   onOpenFinances={openFinances}
+                  onOpenProjects={() => setActiveTab('projets')}
                   onOpenShare={() => setShareOpen(true)}
+                />
+              )}
+
+              {activeTab === 'projets' && (
+                <ProjectsView
+                  currency={currency}
+                  projects={projects}
+                  expenses={expenses}
+                  wallets={wallets}
+                  customCategories={customCategories}
+                  onBack={() => setActiveTab('tableau')}
+                  onSaveProject={handleSaveProject}
+                  onDeleteProject={handleDeleteProject}
+                  onQuickLogForProject={setProjectQuickLog}
+                  onEditExpense={setEditingExpense}
                 />
               )}
 
@@ -1368,6 +1599,7 @@ export default function App() {
                   currency={currency}
                   customCategories={customCategories}
                   wallets={wallets}
+                  projects={projects}
                   budgets={budgets}
                   savingsGoal={savingsGoal}
                   selectedDate={selectedDate}
@@ -1397,6 +1629,7 @@ export default function App() {
                       prefill={addTabPrefill}
                       customCategories={customCategories}
                       wallets={wallets}
+                      projects={projects}
                       onSubmit={handleAddFromTab}
                     />
                   </div>
@@ -1430,6 +1663,7 @@ export default function App() {
                   currency={currency}
                   customCategories={customCategories}
                   wallets={wallets}
+                  projects={projects}
                   onEditExpense={setEditingExpense}
                   onAddClick={() => setActiveTab('ajouter')}
                   onOpenReport={() => setActiveTab('rapports')}
@@ -1492,32 +1726,100 @@ export default function App() {
         </main>
       </div>
 
-      {/* Mobile Bottom Tab Bar (5 crisp slots) */}
+      {/* Mobile Bottom Tab Bar (5 crisp slots ending in More) */}
       <nav
         aria-label="Navigation mobile"
         className="no-print fixed bottom-0 left-0 right-0 z-40 grid min-h-16 grid-cols-5 bg-white/94 pb-[max(0.5rem,env(safe-area-inset-bottom))] pl-[env(safe-area-inset-left)] pr-[env(safe-area-inset-right)] shadow-[0_-4px_20px_-8px_rgba(17,17,19,0.08)] backdrop-blur-md dark:bg-[#141418]/94 dark:shadow-[0_-4px_24px_-8px_rgba(0,0,0,0.45)] lg:hidden"
       >
-        {navItems.map((item) => {
+        {(
+          [
+            {
+              key: 'tableau',
+              label: 'Tableau',
+              icon: BarChart3,
+              active: !moreMenuOpen && !voiceSheet.open && activeTab === 'tableau',
+              onClick: () => {
+                setMoreMenuOpen(false);
+                setActiveTab('tableau');
+              },
+            },
+            {
+              key: 'accueil',
+              label: 'Jour',
+              icon: Home,
+              active: !moreMenuOpen && !voiceSheet.open && activeTab === 'accueil',
+              onClick: () => {
+                setMoreMenuOpen(false);
+                setActiveTab('accueil');
+              },
+            },
+            {
+              key: 'ajouter',
+              label: 'Ajouter',
+              icon: Plus,
+              isAdd: true,
+              active: !moreMenuOpen && !voiceSheet.open && activeTab === 'ajouter',
+              onClick: () => {
+                setMoreMenuOpen(false);
+                setActiveTab('ajouter');
+              },
+            },
+            {
+              key: 'vocal',
+              label: 'Vocal',
+              icon: Mic,
+              active: voiceSheet.open,
+              onClick: () => {
+                setMoreMenuOpen(false);
+                setVoiceSheet({ open: true });
+              },
+            },
+            {
+              key: 'plus',
+              label: 'Plus',
+              icon: MoreHorizontal,
+              hasBadge: pendingTodayCount > 0,
+              active:
+                moreMenuOpen ||
+                (!voiceSheet.open &&
+                  (activeTab === 'finances' ||
+                    activeTab === 'rappels' ||
+                    activeTab === 'historique' ||
+                    activeTab === 'projets' ||
+                    activeTab === 'rapports' ||
+                    activeTab === 'parametres' ||
+                    activeTab === 'legal')),
+              onClick: () => setMoreMenuOpen((prev) => !prev),
+            },
+          ] as {
+            key: string;
+            label: string;
+            icon: typeof Home;
+            isAdd?: boolean;
+            hasBadge?: boolean;
+            active: boolean;
+            onClick: () => void;
+          }[]
+        ).map((item) => {
           const Icon = item.icon;
-          const active = activeTab === item.id;
-          const isAdd = item.id === 'ajouter';
 
           return (
             <button
-              key={item.id}
+              key={item.key}
               type="button"
-              onClick={() => setActiveTab(item.id)}
-              style={active && !isAdd ? { color: 'var(--nb-accent-text)' } : undefined}
-              className={`flex min-h-[44px] flex-col items-center justify-center gap-0.5 transition-colors focus-visible:outline-none ${
-                active
+              onClick={item.onClick}
+              aria-expanded={item.key === 'plus' ? moreMenuOpen : undefined}
+              style={item.active && !item.isAdd ? { color: 'var(--nb-accent-text)' } : undefined}
+              className={`flex min-h-[44px] min-w-0 flex-col items-center justify-center gap-0.5 transition-colors focus-visible:outline-none ${
+                item.active
                   ? 'text-[#111113] dark:text-[#F4F4F5]'
                   : 'text-[#A1A1AA] hover:text-[#3F3F46] dark:text-[#71717A] dark:hover:text-[#E4E4E7]'
               }`}
             >
-              {isAdd ? (
+              {item.isAdd ? (
                 <span
                   className={`flex h-8 w-8 items-center justify-center rounded transition-colors ${
-                    active
+                    item.active
                       ? 'nb-btn-accent'
                       : 'bg-[#F4F4F5] text-[#111113] dark:bg-[#222228] dark:text-[#F4F4F5]'
                   }`}
@@ -1525,15 +1827,257 @@ export default function App() {
                   <Icon className="h-[18px] w-[18px]" strokeWidth={2.2} />
                 </span>
               ) : (
-                <Icon className="h-5 w-5" strokeWidth={active ? 2.2 : 1.8} />
+                <span className="relative inline-flex items-center justify-center">
+                  <Icon className="h-5 w-5" strokeWidth={item.active ? 2.2 : 1.8} />
+                  {item.hasBadge && (
+                    <span
+                      aria-hidden="true"
+                      className="nb-bg-accent absolute -right-1 -top-0.5 h-2 w-2 rounded-full ring-2 ring-white dark:ring-[#141418]"
+                    />
+                  )}
+                </span>
               )}
-              <span className={`whitespace-nowrap text-[10px] font-medium ${isAdd ? 'mt-0.5' : ''}`}>
+              <span
+                className={`max-w-full truncate whitespace-nowrap text-[10px] font-medium ${
+                  item.isAdd ? 'mt-0.5' : ''
+                }`}
+              >
                 {item.label}
               </span>
             </button>
           );
         })}
       </nav>
+
+      {/* Mobile Overflow Menu Sheet ("...") */}
+      <BottomSheetModal
+        open={moreMenuOpen}
+        onClose={() => setMoreMenuOpen(false)}
+        title="Plus de menus"
+      >
+        <div className="space-y-4">
+          <div className="space-y-1.5">
+            <p className="px-1 text-[10.5px] font-semibold uppercase tracking-[0.06em] text-[#8E8E96] dark:text-[#71717A]">
+              Navigation
+            </p>
+            <div className="overflow-hidden rounded-lg bg-[#F7F7FA] dark:bg-[#1C1C22]">
+              {(
+                [
+                  {
+                    id: 'finances' as ActiveTab,
+                    label: 'Finances & portefeuilles',
+                    subtitle: 'Comptes, budgets, épargne et récurrences',
+                    icon: Wallet,
+                    badge: wallets.length > 0 ? String(wallets.length) : undefined,
+                  },
+                  {
+                    id: 'rappels' as ActiveTab,
+                    label: 'Rappels & tâches',
+                    subtitle: 'Échéances, alertes et récurrences',
+                    icon: Bell,
+                    badge: pendingTodayCount > 0 ? String(pendingTodayCount) : undefined,
+                  },
+                  {
+                    id: 'historique' as ActiveTab,
+                    label: 'Journal des opérations',
+                    subtitle: 'Rechercher et filtrer tout l’historique',
+                    icon: History,
+                  },
+                  {
+                    id: 'projets' as ActiveTab,
+                    label: 'Projets budgétaires',
+                    subtitle: 'Suivi d’enveloppes et objectifs dédiés',
+                    icon: FolderKanban,
+                    badge:
+                      projects.filter((p) => p.status === 'actif').length > 0
+                        ? String(projects.filter((p) => p.status === 'actif').length)
+                        : undefined,
+                  },
+                  {
+                    id: 'rapports' as ActiveTab,
+                    label: 'Facture & rapport',
+                    subtitle: 'Reçus PDF, synthèses et exports',
+                    icon: FileText,
+                  },
+                ] as {
+                  id: ActiveTab;
+                  label: string;
+                  subtitle: string;
+                  icon: typeof Bell;
+                  badge?: string;
+                }[]
+              ).map((entry, idx) => {
+                const EntryIcon = entry.icon;
+                const isActive = activeTab === entry.id;
+                return (
+                  <button
+                    key={entry.id}
+                    type="button"
+                    onClick={() => {
+                      setMoreMenuOpen(false);
+                      if (entry.id === 'finances') {
+                        openFinances('portefeuilles');
+                      } else {
+                        setActiveTab(entry.id);
+                      }
+                    }}
+                    className={`flex min-h-[52px] w-full items-center justify-between gap-3 px-3.5 py-2.5 text-left transition-colors ${
+                      idx > 0 ? 'border-t border-black/[0.05] dark:border-white/[0.06]' : ''
+                    } ${
+                      isActive
+                        ? 'bg-[#111113]/[0.05] dark:bg-white/[0.07]'
+                        : 'hover:bg-black/[0.03] dark:hover:bg-white/[0.04]'
+                    }`}
+                  >
+                    <span className="flex min-w-0 items-center gap-3">
+                      <span
+                        className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-md ${
+                          isActive
+                            ? 'nb-btn-accent'
+                            : 'bg-white text-[#111113] dark:bg-[#25252D] dark:text-[#F4F4F5]'
+                        }`}
+                      >
+                        <EntryIcon className="h-[17px] w-[17px]" strokeWidth={1.9} />
+                      </span>
+                      <span className="min-w-0">
+                        <span className="block truncate text-[13px] font-semibold text-[#111113] dark:text-[#F4F4F5]">
+                          {entry.label}
+                        </span>
+                        <span className="block truncate text-[11px] text-[#6E6E77] dark:text-[#A1A1AA]">
+                          {entry.subtitle}
+                        </span>
+                      </span>
+                    </span>
+                    <span className="flex shrink-0 items-center gap-2">
+                      {entry.badge && (
+                        <span className="nb-bg-accent-soft nb-text-accent rounded px-2 py-0.5 font-mono text-[11px] font-semibold tabular-nums">
+                          {entry.badge}
+                        </span>
+                      )}
+                      <ChevronRight className="h-4 w-4 text-[#A1A1AA] dark:text-[#71717A]" />
+                    </span>
+                  </button>
+                );
+              })}
+            </div>
+          </div>
+
+          <div className="space-y-1.5">
+            <p className="px-1 text-[10.5px] font-semibold uppercase tracking-[0.06em] text-[#8E8E96] dark:text-[#71717A]">
+              Application
+            </p>
+            <div className="overflow-hidden rounded-lg bg-[#F7F7FA] dark:bg-[#1C1C22]">
+              <button
+                type="button"
+                onClick={() => {
+                  setMoreMenuOpen(false);
+                  setActiveTab('parametres');
+                }}
+                className="flex min-h-[48px] w-full items-center justify-between gap-3 px-3.5 py-2.5 text-left transition-colors hover:bg-black/[0.03] dark:hover:bg-white/[0.04]"
+              >
+                <span className="flex items-center gap-3">
+                  <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-md bg-white text-[#111113] dark:bg-[#25252D] dark:text-[#F4F4F5]">
+                    <Settings className="h-4 w-4" strokeWidth={1.9} />
+                  </span>
+                  <span className="text-[13px] font-medium text-[#111113] dark:text-[#F4F4F5]">
+                    Paramètres
+                  </span>
+                </span>
+                <span className="flex items-center gap-2">
+                  <span
+                    className={`font-mono text-[11px] ${
+                      appUpdates.updateAvailable
+                        ? 'nb-text-accent font-semibold'
+                        : 'text-[#6E6E77] dark:text-[#A1A1AA]'
+                    }`}
+                  >
+                    {appUpdates.updateAvailable ? 'MAJ' : currency}
+                  </span>
+                  <ChevronRight className="h-4 w-4 text-[#A1A1AA] dark:text-[#71717A]" />
+                </span>
+              </button>
+
+              <button
+                type="button"
+                onClick={() => {
+                  setMoreMenuOpen(false);
+                  setShareOpen(true);
+                }}
+                className="flex min-h-[48px] w-full items-center justify-between gap-3 border-t border-black/[0.05] px-3.5 py-2.5 text-left transition-colors hover:bg-black/[0.03] dark:border-white/[0.06] dark:hover:bg-white/[0.04]"
+              >
+                <span className="flex items-center gap-3">
+                  <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-md bg-white text-[#111113] dark:bg-[#25252D] dark:text-[#F4F4F5]">
+                    <Share2 className="h-4 w-4" strokeWidth={1.9} />
+                  </span>
+                  <span className="text-[13px] font-medium text-[#111113] dark:text-[#F4F4F5]">
+                    Partager N Budget
+                  </span>
+                </span>
+                <ChevronRight className="h-4 w-4 text-[#A1A1AA] dark:text-[#71717A]" />
+              </button>
+
+              <button
+                type="button"
+                onClick={() => {
+                  setMoreMenuOpen(false);
+                  handleOpenOnboarding();
+                }}
+                className="flex min-h-[48px] w-full items-center justify-between gap-3 border-t border-black/[0.05] px-3.5 py-2.5 text-left transition-colors hover:bg-black/[0.03] dark:border-white/[0.06] dark:hover:bg-white/[0.04]"
+              >
+                <span className="flex items-center gap-3">
+                  <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-md bg-white text-[#111113] dark:bg-[#25252D] dark:text-[#F4F4F5]">
+                    <Compass className="h-4 w-4" strokeWidth={1.9} />
+                  </span>
+                  <span className="text-[13px] font-medium text-[#111113] dark:text-[#F4F4F5]">
+                    Présentation
+                  </span>
+                </span>
+                <ChevronRight className="h-4 w-4 text-[#A1A1AA] dark:text-[#71717A]" />
+              </button>
+
+              <button
+                type="button"
+                onClick={() => {
+                  setMoreMenuOpen(false);
+                  setActiveTab('legal');
+                }}
+                className="flex min-h-[48px] w-full items-center justify-between gap-3 border-t border-black/[0.05] px-3.5 py-2.5 text-left transition-colors hover:bg-black/[0.03] dark:border-white/[0.06] dark:hover:bg-white/[0.04]"
+              >
+                <span className="flex items-center gap-3">
+                  <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-md bg-white text-[#111113] dark:bg-[#25252D] dark:text-[#F4F4F5]">
+                    <Scale className="h-4 w-4" strokeWidth={1.9} />
+                  </span>
+                  <span className="text-[13px] font-medium text-[#111113] dark:text-[#F4F4F5]">
+                    Mentions légales
+                  </span>
+                </span>
+                <ChevronRight className="h-4 w-4 text-[#A1A1AA] dark:text-[#71717A]" />
+              </button>
+
+              {hasSecurity && (
+                <button
+                  type="button"
+                  onClick={() => {
+                    setMoreMenuOpen(false);
+                    setIsLocked(true);
+                  }}
+                  className="flex min-h-[48px] w-full items-center justify-between gap-3 border-t border-black/[0.05] px-3.5 py-2.5 text-left transition-colors hover:bg-black/[0.03] dark:border-white/[0.06] dark:hover:bg-white/[0.04]"
+                >
+                  <span className="flex items-center gap-3">
+                    <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-md bg-white text-[#111113] dark:bg-[#25252D] dark:text-[#F4F4F5]">
+                      <Lock className="h-4 w-4" strokeWidth={1.9} />
+                    </span>
+                    <span className="text-[13px] font-medium text-[#111113] dark:text-[#F4F4F5]">
+                      Verrouiller l’application
+                    </span>
+                  </span>
+                  <ChevronRight className="h-4 w-4 text-[#A1A1AA] dark:text-[#71717A]" />
+                </button>
+              )}
+            </div>
+          </div>
+        </div>
+      </BottomSheetModal>
 
       {/* Edit Operation Sheet */}
       <BottomSheetModal
@@ -1547,6 +2091,7 @@ export default function App() {
             initialExpense={editingExpense}
             customCategories={customCategories}
             wallets={wallets}
+            projects={projects}
             onSubmit={handleUpdateExpense}
             onCancel={() => setEditingExpense(null)}
             onDelete={handleDeleteExpense}
@@ -1566,9 +2111,34 @@ export default function App() {
             prefill={quickLogPrefill}
             customCategories={customCategories}
             wallets={wallets}
+            projects={projects}
             submitLabel="Enregistrer"
             onSubmit={handleSubmitQuickLog}
             onCancel={() => setQuickLogReminder(null)}
+          />
+        )}
+      </BottomSheetModal>
+
+      {/* Quick Log from Project */}
+      <BottomSheetModal
+        open={Boolean(projectQuickLog)}
+        onClose={() => setProjectQuickLog(null)}
+        title={
+          projectQuickLog?.prefill.type === 'income'
+            ? 'Nouvel apport au projet'
+            : 'Nouvelle dépense du projet'
+        }
+      >
+        {projectQuickLog && (
+          <ExpenseForm
+            currency={currency}
+            prefill={projectQuickLog.prefill}
+            customCategories={customCategories}
+            wallets={wallets}
+            projects={projects}
+            submitLabel="Enregistrer"
+            onSubmit={handleSubmitProjectQuickLog}
+            onCancel={() => setProjectQuickLog(null)}
           />
         )}
       </BottomSheetModal>
@@ -1593,6 +2163,19 @@ export default function App() {
           onDelete={handleDeleteReminder}
         />
       </BottomSheetModal>
+
+      {/* Voice Assistant & Synthesis Modal */}
+      <VoiceAssistantModal
+        open={voiceSheet.open}
+        onClose={() => setVoiceSheet({ open: false })}
+        currency={currency}
+        customCategories={customCategories}
+        wallets={wallets}
+        projects={projects}
+        initialKind={voiceSheet.kind}
+        onAddExpense={handleAddExpense}
+        onAddReminder={handleAddVoiceReminder}
+      />
 
       {/* Share / Marketing Referral Sheet */}
       <BottomSheetModal

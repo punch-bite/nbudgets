@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useRef, useState } from 'react';
 import {
   CheckCircle2,
   Download,
@@ -22,16 +22,23 @@ export function PWAInstallButton({
 }: PWAInstallButtonProps) {
   const { canPromptInstall, isInstalled, isIOS, promptInstall } = usePWAInstall();
   const [guideOpen, setGuideOpen] = useState(false);
+  const promptingRef = useRef(false);
 
   const handleAction = async () => {
-    if (canPromptInstall) {
-      const result = await promptInstall();
-      if (result === 'unavailable') {
-        setGuideOpen(true);
+    if (promptingRef.current) return;
+    promptingRef.current = true;
+    try {
+      if (canPromptInstall) {
+        const result = await promptInstall();
+        if (result === 'unavailable') {
+          setGuideOpen(true);
+        }
+        return;
       }
-      return;
+      setGuideOpen(true);
+    } finally {
+      promptingRef.current = false;
     }
-    setGuideOpen(true);
   };
 
   if (isInstalled) {

@@ -1,4 +1,4 @@
-import { FormEvent, useEffect, useState } from 'react';
+import { FormEvent, useEffect, useRef, useState } from 'react';
 import {
   ArrowLeftRight,
   Banknote,
@@ -37,6 +37,7 @@ export interface ReminderFormValues {
   date?: string;
   enabled: boolean;
   note?: string;
+  idempotencyKey?: string;
 }
 
 interface ReminderFormProps {
@@ -114,6 +115,10 @@ export function ReminderForm({
   const [note, setNote] = useState(initialReminder?.note || '');
   const [error, setError] = useState('');
   const [confirmingDelete, setConfirmingDelete] = useState(false);
+  const submittingRef = useRef(false);
+  const sessionKeyRef = useRef<string>(
+    `rem_${Date.now().toString(36)}_${Math.random().toString(36).slice(2, 8)}`
+  );
 
   useEffect(() => {
     if (initialReminder) {
@@ -137,6 +142,8 @@ export function ReminderForm({
 
   const handleSubmit = (event: FormEvent) => {
     event.preventDefault();
+    if (submittingRef.current) return;
+
     const trimmedTitle = title.trim();
     if (!trimmedTitle) {
       setError('Indiquez un titre pour ce rappel.');
@@ -169,6 +176,9 @@ export function ReminderForm({
       return;
     }
 
+    submittingRef.current = true;
+    const key = sessionKeyRef.current;
+
     onSubmit({
       title: trimmedTitle.slice(0, MAX_TITLE_LENGTH),
       category,
@@ -182,7 +192,17 @@ export function ReminderForm({
           : undefined,
       enabled,
       note: note.trim() ? note.trim().slice(0, MAX_NOTE_LENGTH) : undefined,
+      idempotencyKey: key,
     });
+
+    if (!initialReminder) {
+      sessionKeyRef.current = `rem_${Date.now().toString(36)}_${Math.random()
+        .toString(36)
+        .slice(2, 8)}`;
+    }
+    window.setTimeout(() => {
+      submittingRef.current = false;
+    }, 350);
   };
 
   return (

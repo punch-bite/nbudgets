@@ -49,6 +49,7 @@ export type ActiveTab =
   | 'ajouter'
   | 'tableau'
   | 'finances'
+  | 'projets'
   | 'rappels'
   | 'historique'
   | 'rapports'
@@ -227,6 +228,29 @@ export interface ReminderTask {
   createdAt: number;
 }
 
+export type ProjectStatus = 'actif' | 'termine' | 'archive';
+
+export interface ProjectTask {
+  id: string;
+  title: string;
+  estimatedCost?: number;
+  done: boolean;
+}
+
+export interface BudgetProject {
+  id: string;
+  name: string;
+  description?: string;
+  budgetLimit: number;
+  color: string;
+  status: ProjectStatus;
+  walletId?: string;
+  deadline?: string; // YYYY-MM-DD
+  tasks: ProjectTask[];
+  createdAt: number;
+  updatedAt: number;
+}
+
 export interface Expense {
   id: string;
   type?: EntryType; // Defaults to 'expense' for full backward compatibility
@@ -235,6 +259,7 @@ export interface Expense {
   category: string;
   paymentMethod: PaymentMethod;
   walletId?: string;
+  projectId?: string;
   date: string; // YYYY-MM-DD
   time?: string; // HH:MM
   note?: string;
