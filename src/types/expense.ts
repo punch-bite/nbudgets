@@ -52,6 +52,7 @@ export type ActiveTab =
   | 'rappels'
   | 'historique'
   | 'rapports'
+  | 'parametres'
   | 'legal';
 
 export enum ReminderFrequency {

@@ -12736,6 +12736,30 @@ var Receipt = createLucideIcon("receipt", [
 * This source code is licensed under the ISC license.
 * See the LICENSE file in the root directory of this source tree.
 */
+var RefreshCw = createLucideIcon("refresh-cw", [
+	["path", {
+		d: "M3 12a9 9 0 0 1 9-9 9.75 9.75 0 0 1 6.74 2.74L21 8",
+		key: "v9h5vc"
+	}],
+	["path", {
+		d: "M21 3v5h-5",
+		key: "1q7to0"
+	}],
+	["path", {
+		d: "M21 12a9 9 0 0 1-9 9 9.75 9.75 0 0 1-6.74-2.74L3 16",
+		key: "3uifl3"
+	}],
+	["path", {
+		d: "M8 16H3v5",
+		key: "1cv678"
+	}]
+]);
+/**
+* @license lucide-react v0.546.0 - ISC
+*
+* This source code is licensed under the ISC license.
+* See the LICENSE file in the root directory of this source tree.
+*/
 var Repeat = createLucideIcon("repeat", [
 	["path", {
 		d: "m17 2 4 4-4 4",
@@ -14044,7 +14068,7 @@ function AlarmModal({ reminder, currency, customCategories = [], onLogExpense, o
 				/* @__PURE__ */ import_jsx_runtime.jsxs("div", {
 					className: "flex items-center justify-between px-5 pb-1 pt-4",
 					children: [/* @__PURE__ */ import_jsx_runtime.jsxs("div", {
-						className: "flex items-center gap-2 text-[12px] font-semibold text-[#34D399]",
+						className: "flex items-center gap-2 text-[11px] font-semibold text-[#34D399]",
 						children: [/* @__PURE__ */ import_jsx_runtime.jsx(BellRing, {
 							className: "h-4 w-4 animate-bounce",
 							strokeWidth: 2.2
@@ -14079,11 +14103,11 @@ function AlarmModal({ reminder, currency, customCategories = [], onLogExpense, o
 							children: reminder.title
 						}),
 						/* @__PURE__ */ import_jsx_runtime.jsx("p", {
-							className: "mt-1.5 text-[13px] text-white/60",
+							className: "mt-1.5 text-[12px] text-white/60",
 							children: reminder.note || `Pensez à noter votre dépense « ${cat.shortLabel} ».`
 						}),
 						reminder.estimatedAmount ? /* @__PURE__ */ import_jsx_runtime.jsx("div", {
-							className: "mt-4 font-mono text-[30px] font-bold tracking-[-0.03em] text-white tabular-nums",
+							className: "mt-4 font-mono text-[24px] font-bold tracking-[-0.03em] text-white tabular-nums",
 							children: formatCurrency(reminder.estimatedAmount, currency)
 						}) : null
 					]
@@ -14093,7 +14117,7 @@ function AlarmModal({ reminder, currency, customCategories = [], onLogExpense, o
 					children: [/* @__PURE__ */ import_jsx_runtime.jsxs("button", {
 						type: "button",
 						onClick: () => onLogExpense(reminder),
-						className: "flex h-12 w-full items-center justify-center gap-2 whitespace-nowrap rounded-md bg-white px-4 text-[14px] font-semibold text-[#111113] transition-transform hover:bg-[#F4F4F5] active:scale-[0.985]",
+						className: "flex h-12 w-full items-center justify-center gap-2 whitespace-nowrap rounded-md bg-white px-4 text-[12.5px] font-semibold text-[#111113] transition-transform hover:bg-[#F4F4F5] active:scale-[0.985]",
 						children: [/* @__PURE__ */ import_jsx_runtime.jsx(Plus, {
 							className: "h-4 w-4 shrink-0",
 							strokeWidth: 2.4
@@ -14103,12 +14127,12 @@ function AlarmModal({ reminder, currency, customCategories = [], onLogExpense, o
 						children: [/* @__PURE__ */ import_jsx_runtime.jsxs("button", {
 							type: "button",
 							onClick: () => onSnooze(reminder, 10),
-							className: "flex h-10 items-center justify-center gap-1.5 whitespace-nowrap rounded-md bg-white/[0.08] px-3 text-[13px] font-medium text-white/90 transition-colors hover:bg-white/[0.14]",
+							className: "flex h-10 items-center justify-center gap-1.5 whitespace-nowrap rounded-md bg-white/[0.08] px-3 text-[12px] font-medium text-white/90 transition-colors hover:bg-white/[0.14]",
 							children: [/* @__PURE__ */ import_jsx_runtime.jsx(Clock, { className: "h-3.5 w-3.5 shrink-0" }), /* @__PURE__ */ import_jsx_runtime.jsx("span", { children: "+10 min" })]
 						}), /* @__PURE__ */ import_jsx_runtime.jsxs("button", {
 							type: "button",
 							onClick: () => onMarkDone(reminder),
-							className: "flex h-10 items-center justify-center gap-1.5 whitespace-nowrap rounded-md bg-white/[0.08] px-3 text-[13px] font-medium text-white/90 transition-colors hover:bg-white/[0.14]",
+							className: "flex h-10 items-center justify-center gap-1.5 whitespace-nowrap rounded-md bg-white/[0.08] px-3 text-[12px] font-medium text-white/90 transition-colors hover:bg-white/[0.14]",
 							children: [/* @__PURE__ */ import_jsx_runtime.jsx(Check, { className: "h-3.5 w-3.5 shrink-0" }), /* @__PURE__ */ import_jsx_runtime.jsx("span", { children: "Déjà fait" })]
 						})]
 					})]
@@ -14150,7 +14174,7 @@ function BottomSheetModal({ open, onClose, title, children }) {
 					className: "flex items-center justify-between px-5 pb-2 pt-4",
 					children: [/* @__PURE__ */ import_jsx_runtime.jsx("h2", {
 						id: "modal-title",
-						className: "text-[16px] font-semibold tracking-tight text-[#111113] dark:text-[#F4F4F5]",
+						className: "text-[14px] font-semibold tracking-tight text-[#111113] dark:text-[#F4F4F5]",
 						children: title
 					}), /* @__PURE__ */ import_jsx_runtime.jsx("button", {
 						type: "button",
@@ -14334,15 +14358,15 @@ function InteractiveBarChart({ data, currency, emptyText = "Aucune dépense sur 
 			children: [/* @__PURE__ */ import_jsx_runtime.jsxs("div", {
 				className: "min-w-0",
 				children: [/* @__PURE__ */ import_jsx_runtime.jsx("div", {
-					className: "truncate whitespace-nowrap text-[12px] font-medium text-[#6E6E77] dark:text-[#A1A1AA]",
+					className: "truncate whitespace-nowrap text-[11px] font-medium text-[#6E6E77] dark:text-[#A1A1AA]",
 					children: activeDatum ? activeDatum.fullLabel : "—"
 				}), /* @__PURE__ */ import_jsx_runtime.jsxs("div", {
 					className: "mt-1 flex items-baseline gap-2",
 					children: [/* @__PURE__ */ import_jsx_runtime.jsx("span", {
-						className: "truncate whitespace-nowrap font-mono text-[20px] font-semibold tracking-tight text-[#111113] tabular-nums dark:text-[#F4F4F5] sm:text-2xl",
+						className: "truncate whitespace-nowrap font-mono text-[17px] font-semibold tracking-tight text-[#111113] tabular-nums dark:text-[#F4F4F5] sm:text-2xl",
 						children: activeDatum ? formatCurrency(activeDatum.value, currency) : formatCurrency(0, currency)
 					}), activeDatum && /* @__PURE__ */ import_jsx_runtime.jsxs("span", {
-						className: "shrink-0 whitespace-nowrap text-[12px] text-[#A1A1AA] tabular-nums dark:text-[#71717A]",
+						className: "shrink-0 whitespace-nowrap text-[11px] text-[#A1A1AA] tabular-nums dark:text-[#71717A]",
 						children: [
 							"(",
 							activeDatum.count,
@@ -14351,7 +14375,7 @@ function InteractiveBarChart({ data, currency, emptyText = "Aucune dépense sur 
 					})]
 				})]
 			}), /* @__PURE__ */ import_jsx_runtime.jsxs("div", {
-				className: "shrink-0 whitespace-nowrap font-mono text-[11px] text-[#A1A1AA] tabular-nums dark:text-[#71717A] sm:text-[12px]",
+				className: "shrink-0 whitespace-nowrap font-mono text-[10.5px] text-[#A1A1AA] tabular-nums dark:text-[#71717A] sm:text-[11px]",
 				children: ["Max ", formatCurrency(maxValue, currency)]
 			})]
 		}), /* @__PURE__ */ import_jsx_runtime.jsxs("div", {
@@ -14473,19 +14497,19 @@ function CategoryDonutChart({ segments, total, currency, activeId, hoveredId, on
 		}), /* @__PURE__ */ import_jsx_runtime.jsx("div", {
 			className: "pointer-events-none absolute inset-0 flex flex-col items-center justify-center px-7 text-center",
 			children: total <= 0 ? /* @__PURE__ */ import_jsx_runtime.jsx("span", {
-				className: "text-[12px] font-medium text-[#8E8E96] dark:text-[#71717A]",
+				className: "text-[11px] font-medium text-[#8E8E96] dark:text-[#71717A]",
 				children: emptyText
 			}) : /* @__PURE__ */ import_jsx_runtime.jsxs(import_jsx_runtime.Fragment, { children: [
 				/* @__PURE__ */ import_jsx_runtime.jsx("span", {
-					className: "max-w-full truncate text-[11px] font-semibold text-[#6E6E77] dark:text-[#A1A1AA]",
+					className: "max-w-full truncate text-[10.5px] font-semibold text-[#6E6E77] dark:text-[#A1A1AA]",
 					children: activeSegment ? activeSegment.label : centerLabel
 				}),
 				/* @__PURE__ */ import_jsx_runtime.jsx("span", {
-					className: "mt-0.5 max-w-full truncate font-mono text-[16px] font-bold tracking-tight text-[#111113] tabular-nums dark:text-[#F4F4F5]",
+					className: "mt-0.5 max-w-full truncate font-mono text-[14px] font-bold tracking-tight text-[#111113] tabular-nums dark:text-[#F4F4F5]",
 					children: formatCurrency(activeSegment ? activeSegment.value : total, currency, true)
 				}),
 				/* @__PURE__ */ import_jsx_runtime.jsx("span", {
-					className: "mt-0.5 font-mono text-[11px] font-medium text-[#8E8E96] tabular-nums dark:text-[#71717A]",
+					className: "mt-0.5 font-mono text-[10.5px] font-medium text-[#8E8E96] tabular-nums dark:text-[#71717A]",
 					children: activeSegment ? `${activeSegment.percent.toFixed(1)}%${activeSegment.count ? ` · ${activeSegment.count}` : ""}` : totalCount > 0 ? `${totalCount} ${totalCount > 1 ? "opér." : "opér."}` : `${segments.length} ${segments.length > 1 ? "catég." : "catég."}`
 				})
 			] })
@@ -14551,7 +14575,7 @@ function DailyPeakLineChart({ data, currency, emptyText = "Aucune dépense sur c
 				children: [/* @__PURE__ */ import_jsx_runtime.jsxs("div", {
 					className: "min-w-0",
 					children: [/* @__PURE__ */ import_jsx_runtime.jsxs("div", {
-						className: "flex items-center gap-2 text-[12px] font-medium text-[#6E6E77] dark:text-[#A1A1AA]",
+						className: "flex items-center gap-2 text-[11px] font-medium text-[#6E6E77] dark:text-[#A1A1AA]",
 						children: [/* @__PURE__ */ import_jsx_runtime.jsx("span", {
 							className: "truncate whitespace-nowrap",
 							children: activeDatum ? activeDatum.fullLabel : "—"
@@ -14562,10 +14586,10 @@ function DailyPeakLineChart({ data, currency, emptyText = "Aucune dépense sur c
 					}), /* @__PURE__ */ import_jsx_runtime.jsxs("div", {
 						className: "mt-1 flex items-baseline gap-2",
 						children: [/* @__PURE__ */ import_jsx_runtime.jsx("span", {
-							className: "font-mono text-[22px] font-bold tracking-tight text-[#111113] tabular-nums dark:text-[#F4F4F5] sm:text-[26px]",
+							className: "font-mono text-[18px] font-bold tracking-tight text-[#111113] tabular-nums dark:text-[#F4F4F5] sm:text-[21px]",
 							children: activeDatum ? formatCurrency(activeDatum.value, currency) : formatCurrency(0, currency)
 						}), activeDatum && /* @__PURE__ */ import_jsx_runtime.jsxs("span", {
-							className: "text-[12px] text-[#8E8E96] tabular-nums dark:text-[#71717A]",
+							className: "text-[11px] text-[#8E8E96] tabular-nums dark:text-[#71717A]",
 							children: [
 								"(",
 								activeDatum.count,
@@ -14576,7 +14600,7 @@ function DailyPeakLineChart({ data, currency, emptyText = "Aucune dépense sur c
 						})]
 					})]
 				}), /* @__PURE__ */ import_jsx_runtime.jsxs("div", {
-					className: "flex flex-wrap items-center gap-4 text-[12px] tabular-nums",
+					className: "flex flex-wrap items-center gap-4 text-[11px] tabular-nums",
 					children: [/* @__PURE__ */ import_jsx_runtime.jsxs("div", { children: [/* @__PURE__ */ import_jsx_runtime.jsx("div", {
 						className: "text-[10px] font-medium uppercase tracking-[0.04em] text-[#8E8E96] dark:text-[#71717A]",
 						children: "Moy. active"
@@ -14716,7 +14740,7 @@ function DailyPeakLineChart({ data, currency, emptyText = "Aucune dépense sur c
 				})
 			}),
 			/* @__PURE__ */ import_jsx_runtime.jsxs("div", {
-				className: "flex flex-wrap items-center gap-4 text-[11px] text-[#6E6E77] dark:text-[#A1A1AA]",
+				className: "flex flex-wrap items-center gap-4 text-[10.5px] text-[#6E6E77] dark:text-[#A1A1AA]",
 				children: [/* @__PURE__ */ import_jsx_runtime.jsxs("span", {
 					className: "inline-flex items-center gap-1.5",
 					children: [/* @__PURE__ */ import_jsx_runtime.jsx("span", { className: "h-2 w-2 rounded-full bg-[#E11D48]" }), /* @__PURE__ */ import_jsx_runtime.jsx("span", { children: "Pic du mois" })]
@@ -14755,10 +14779,10 @@ function ExpenseRow({ expense, currency, customCategories = [], wallets, onEdit,
 			/* @__PURE__ */ import_jsx_runtime.jsxs("div", {
 				className: "min-w-0 flex-1",
 				children: [/* @__PURE__ */ import_jsx_runtime.jsx("div", {
-					className: "truncate text-[14px] font-semibold tracking-tight text-[#111113] dark:text-[#F4F4F5]",
+					className: "truncate text-[12.5px] font-semibold tracking-tight text-[#111113] dark:text-[#F4F4F5]",
 					children: expense.label
 				}), /* @__PURE__ */ import_jsx_runtime.jsxs("div", {
-					className: "mt-0.5 flex items-center gap-1.5 overflow-hidden whitespace-nowrap text-[12px] text-[#6E6E77] dark:text-[#A1A1AA]",
+					className: "mt-0.5 flex items-center gap-1.5 overflow-hidden whitespace-nowrap text-[11px] text-[#6E6E77] dark:text-[#A1A1AA]",
 					children: [
 						/* @__PURE__ */ import_jsx_runtime.jsx("span", {
 							className: "truncate",
@@ -14787,7 +14811,7 @@ function ExpenseRow({ expense, currency, customCategories = [], wallets, onEdit,
 			/* @__PURE__ */ import_jsx_runtime.jsxs("div", {
 				className: "flex shrink-0 items-center gap-1.5 pl-1",
 				children: [/* @__PURE__ */ import_jsx_runtime.jsx("span", {
-					className: `whitespace-nowrap font-mono text-[14px] font-semibold tracking-tight tabular-nums ${income ? "text-[#059669] dark:text-[#34D399]" : "text-[#111113] dark:text-[#F4F4F5]"}`,
+					className: `whitespace-nowrap font-mono text-[12.5px] font-semibold tracking-tight tabular-nums ${income ? "text-[#059669] dark:text-[#34D399]" : "text-[#111113] dark:text-[#F4F4F5]"}`,
 					children: income ? `+${formatCurrency(expense.amount, currency)}` : formatCurrency(expense.amount, currency)
 				}), /* @__PURE__ */ import_jsx_runtime.jsx(ChevronRight, { className: "h-4 w-4 shrink-0 text-[#D4D4D8] transition-transform duration-150 group-hover:translate-x-0.5 group-hover:text-[#71717A] dark:text-[#3F3F46] dark:group-hover:text-[#A1A1AA]" })]
 			})
@@ -15035,7 +15059,7 @@ function InstantBalanceWidget({ expenses, currency, wallets = DEFAULT_WALLETS, b
 			}), /* @__PURE__ */ import_jsx_runtime.jsxs("div", {
 				className: "min-w-0",
 				children: [/* @__PURE__ */ import_jsx_runtime.jsxs("div", {
-					className: "flex items-center gap-2 text-[12px] font-medium text-[#6E6E77] dark:text-[#A1A1AA]",
+					className: "flex items-center gap-2 text-[11px] font-medium text-[#6E6E77] dark:text-[#A1A1AA]",
 					children: [
 						/* @__PURE__ */ import_jsx_runtime.jsx("span", {
 							className: "whitespace-nowrap",
@@ -15052,7 +15076,7 @@ function InstantBalanceWidget({ expenses, currency, wallets = DEFAULT_WALLETS, b
 						})
 					]
 				}), /* @__PURE__ */ import_jsx_runtime.jsx("div", {
-					className: `truncate whitespace-nowrap font-mono text-[20px] font-bold leading-tight tracking-[-0.03em] tabular-nums ${stats.instantBalance < 0 && !hidden ? "text-[#E11D48] dark:text-[#FB7185]" : "text-[#111113] dark:text-[#F4F4F5]"}`,
+					className: `truncate whitespace-nowrap font-mono text-[17px] font-bold leading-tight tracking-[-0.03em] tabular-nums ${stats.instantBalance < 0 && !hidden ? "text-[#E11D48] dark:text-[#FB7185]" : "text-[#111113] dark:text-[#F4F4F5]"}`,
 					children: maskValue(stats.instantBalance)
 				})]
 			})]
@@ -15074,7 +15098,7 @@ function InstantBalanceWidget({ expenses, currency, wallets = DEFAULT_WALLETS, b
 			}), /* @__PURE__ */ import_jsx_runtime.jsxs("button", {
 				type: "button",
 				onClick: () => setPreviewOpen(true),
-				className: "inline-flex h-10 shrink-0 items-center gap-1.5 whitespace-nowrap rounded-md bg-[#F2F2F5] px-3 text-[12px] font-semibold text-[#111113] transition-colors hover:bg-[#E7E7EC] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#111113] dark:bg-[#222228] dark:text-[#F4F4F5] dark:hover:bg-[#2C2C34] dark:focus-visible:ring-[#F4F4F5]",
+				className: "inline-flex h-10 shrink-0 items-center gap-1.5 whitespace-nowrap rounded-md bg-[#F2F2F5] px-3 text-[11px] font-semibold text-[#111113] transition-colors hover:bg-[#E7E7EC] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#111113] dark:bg-[#222228] dark:text-[#F4F4F5] dark:hover:bg-[#2C2C34] dark:focus-visible:ring-[#F4F4F5]",
 				children: [/* @__PURE__ */ import_jsx_runtime.jsx(LayoutGrid, {
 					className: "h-3.5 w-3.5 shrink-0",
 					strokeWidth: 2
@@ -15088,10 +15112,10 @@ function InstantBalanceWidget({ expenses, currency, wallets = DEFAULT_WALLETS, b
 			/* @__PURE__ */ import_jsx_runtime.jsxs("div", {
 				className: "flex items-center justify-between gap-2",
 				children: [/* @__PURE__ */ import_jsx_runtime.jsxs("div", {
-					className: "flex min-w-0 items-center gap-2 text-[12px] text-[#6E6E77] dark:text-[#A1A1AA]",
+					className: "flex min-w-0 items-center gap-2 text-[11px] text-[#6E6E77] dark:text-[#A1A1AA]",
 					children: [
 						/* @__PURE__ */ import_jsx_runtime.jsx("span", {
-							className: "truncate whitespace-nowrap text-[13px] font-semibold text-[#111113] dark:text-[#F4F4F5]",
+							className: "truncate whitespace-nowrap text-[12px] font-semibold text-[#111113] dark:text-[#F4F4F5]",
 							children: "Solde instantané"
 						}),
 						/* @__PURE__ */ import_jsx_runtime.jsx("span", {
@@ -15128,7 +15152,7 @@ function InstantBalanceWidget({ expenses, currency, wallets = DEFAULT_WALLETS, b
 						/* @__PURE__ */ import_jsx_runtime.jsxs("button", {
 							type: "button",
 							onClick: () => setPreviewOpen(true),
-							className: "nb-btn-accent inline-flex h-9 shrink-0 items-center gap-1.5 whitespace-nowrap rounded-md px-3 text-[12px] font-semibold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-offset-1",
+							className: "nb-btn-accent inline-flex h-9 shrink-0 items-center gap-1.5 whitespace-nowrap rounded-md px-3 text-[11px] font-semibold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-offset-1",
 							children: [/* @__PURE__ */ import_jsx_runtime.jsx(LayoutGrid, {
 								className: "h-3.5 w-3.5 shrink-0",
 								strokeWidth: 2.1
@@ -15138,7 +15162,7 @@ function InstantBalanceWidget({ expenses, currency, wallets = DEFAULT_WALLETS, b
 							type: "button",
 							onClick: onOpenWallets,
 							"aria-label": "Gérer les portefeuilles",
-							className: "hidden h-9 shrink-0 items-center gap-1 whitespace-nowrap rounded-md bg-[#F2F2F5] px-3 text-[12px] font-medium text-[#3F3F46] transition-colors hover:bg-[#E7E7EC] hover:text-[#111113] dark:bg-[#222228] dark:text-[#D4D4D8] dark:hover:bg-[#2C2C34] dark:hover:text-[#F4F4F5] sm:inline-flex",
+							className: "hidden h-9 shrink-0 items-center gap-1 whitespace-nowrap rounded-md bg-[#F2F2F5] px-3 text-[11px] font-medium text-[#3F3F46] transition-colors hover:bg-[#E7E7EC] hover:text-[#111113] dark:bg-[#222228] dark:text-[#D4D4D8] dark:hover:bg-[#2C2C34] dark:hover:text-[#F4F4F5] sm:inline-flex",
 							children: [/* @__PURE__ */ import_jsx_runtime.jsx("span", { children: "Gérer" }), /* @__PURE__ */ import_jsx_runtime.jsx(ArrowRight, { className: "h-3.5 w-3.5 shrink-0" })]
 						})
 					]
@@ -15149,10 +15173,10 @@ function InstantBalanceWidget({ expenses, currency, wallets = DEFAULT_WALLETS, b
 				children: [/* @__PURE__ */ import_jsx_runtime.jsxs("div", {
 					className: "min-w-0",
 					children: [/* @__PURE__ */ import_jsx_runtime.jsx("div", {
-						className: `truncate whitespace-nowrap font-mono text-[28px] font-bold leading-none tracking-[-0.04em] tabular-nums sm:text-[34px] ${stats.instantBalance < 0 && !hidden ? "text-[#E11D48] dark:text-[#FB7185]" : "text-[#111113] dark:text-[#F4F4F5]"}`,
+						className: `truncate whitespace-nowrap font-mono text-[22px] font-bold leading-none tracking-[-0.04em] tabular-nums sm:text-[26px] ${stats.instantBalance < 0 && !hidden ? "text-[#E11D48] dark:text-[#FB7185]" : "text-[#111113] dark:text-[#F4F4F5]"}`,
 						children: maskValue(stats.instantBalance)
 					}), /* @__PURE__ */ import_jsx_runtime.jsxs("div", {
-						className: "mt-2 flex flex-wrap items-center gap-x-3 gap-y-1 text-[12px]",
+						className: "mt-2 flex flex-wrap items-center gap-x-3 gap-y-1 text-[11px]",
 						children: [
 							/* @__PURE__ */ import_jsx_runtime.jsxs("span", {
 								className: `inline-flex items-center gap-1 whitespace-nowrap font-medium tabular-nums ${todayFlowColor}`,
@@ -15196,7 +15220,7 @@ function InstantBalanceWidget({ expenses, currency, wallets = DEFAULT_WALLETS, b
 							}, wallet.id);
 						})
 					}), /* @__PURE__ */ import_jsx_runtime.jsxs("div", {
-						className: "mt-1.5 flex items-center justify-between text-[11px] text-[#8E8E96] dark:text-[#71717A]",
+						className: "mt-1.5 flex items-center justify-between text-[10.5px] text-[#8E8E96] dark:text-[#71717A]",
 						children: [/* @__PURE__ */ import_jsx_runtime.jsx("span", { children: "Répartition" }), /* @__PURE__ */ import_jsx_runtime.jsx("span", {
 							className: "font-mono tabular-nums",
 							children: "100%"
@@ -15217,7 +15241,7 @@ function InstantBalanceWidget({ expenses, currency, wallets = DEFAULT_WALLETS, b
 							/* @__PURE__ */ import_jsx_runtime.jsxs("div", {
 								className: "flex w-full items-center justify-between gap-1.5",
 								children: [/* @__PURE__ */ import_jsx_runtime.jsxs("span", {
-									className: "truncate whitespace-nowrap text-[11px] font-semibold text-[#6E6E77] dark:text-[#A1A1AA] sm:text-[12px]",
+									className: "truncate whitespace-nowrap text-[10.5px] font-semibold text-[#6E6E77] dark:text-[#A1A1AA] sm:text-[11px]",
 									children: [/* @__PURE__ */ import_jsx_runtime.jsx("span", {
 										className: "sm:hidden",
 										children: wallet.shortName
@@ -15235,11 +15259,11 @@ function InstantBalanceWidget({ expenses, currency, wallets = DEFAULT_WALLETS, b
 								})]
 							}),
 							/* @__PURE__ */ import_jsx_runtime.jsx("div", {
-								className: `mt-1.5 w-full truncate whitespace-nowrap font-mono text-[13px] font-bold tracking-tight tabular-nums sm:text-[16px] ${balance < 0 && !hidden ? "text-[#E11D48] dark:text-[#FB7185]" : "text-[#111113] dark:text-[#F4F4F5]"}`,
+								className: `mt-1.5 w-full truncate whitespace-nowrap font-mono text-[12px] font-bold tracking-tight tabular-nums sm:text-[14px] ${balance < 0 && !hidden ? "text-[#E11D48] dark:text-[#FB7185]" : "text-[#111113] dark:text-[#F4F4F5]"}`,
 								children: maskValue(balance, true)
 							}),
 							/* @__PURE__ */ import_jsx_runtime.jsx("span", {
-								className: "mt-0.5 hidden whitespace-nowrap font-mono text-[10.5px] text-[#8E8E96] tabular-nums dark:text-[#71717A] sm:inline",
+								className: "mt-0.5 hidden whitespace-nowrap font-mono text-[10px] text-[#8E8E96] tabular-nums dark:text-[#71717A] sm:inline",
 								children: hidden ? "••%" : `${share}% du solde`
 							})
 						]
@@ -15278,7 +15302,7 @@ function InstantBalanceWidget({ expenses, currency, wallets = DEFAULT_WALLETS, b
 							role: "tab",
 							"aria-selected": widgetSize === item.id,
 							onClick: () => setWidgetSize(item.id),
-							className: `h-8 whitespace-nowrap rounded px-2.5 text-[12px] font-semibold transition-colors ${widgetSize === item.id ? "bg-white text-[#111113] shadow-sm dark:bg-[#2C2C34] dark:text-[#F4F4F5]" : "text-[#6E6E77] hover:text-[#111113] dark:text-[#A1A1AA] dark:hover:text-[#F4F4F5]"}`,
+							className: `h-8 whitespace-nowrap rounded px-2.5 text-[11px] font-semibold transition-colors ${widgetSize === item.id ? "bg-white text-[#111113] shadow-sm dark:bg-[#2C2C34] dark:text-[#F4F4F5]" : "text-[#6E6E77] hover:text-[#111113] dark:text-[#A1A1AA] dark:hover:text-[#F4F4F5]"}`,
 							children: item.label
 						}, item.id))
 					}), /* @__PURE__ */ import_jsx_runtime.jsx("div", {
@@ -15303,7 +15327,7 @@ function InstantBalanceWidget({ expenses, currency, wallets = DEFAULT_WALLETS, b
 							role: "tab",
 							"aria-selected": widgetTheme === item.id,
 							onClick: () => setWidgetTheme(item.id),
-							className: `h-8 whitespace-nowrap rounded px-2.5 text-[12px] font-medium transition-colors ${widgetTheme === item.id ? "bg-white text-[#111113] shadow-sm dark:bg-[#2C2C34] dark:text-[#F4F4F5]" : "text-[#6E6E77] hover:text-[#111113] dark:text-[#A1A1AA] dark:hover:text-[#F4F4F5]"}`,
+							className: `h-8 whitespace-nowrap rounded px-2.5 text-[11px] font-medium transition-colors ${widgetTheme === item.id ? "bg-white text-[#111113] shadow-sm dark:bg-[#2C2C34] dark:text-[#F4F4F5]" : "text-[#6E6E77] hover:text-[#111113] dark:text-[#A1A1AA] dark:hover:text-[#F4F4F5]"}`,
 							children: item.label
 						}, item.id))
 					})]
@@ -15317,19 +15341,19 @@ function InstantBalanceWidget({ expenses, currency, wallets = DEFAULT_WALLETS, b
 								/* @__PURE__ */ import_jsx_runtime.jsxs("div", {
 									className: "flex items-center justify-between",
 									children: [/* @__PURE__ */ import_jsx_runtime.jsx(NBudgetLogo, { size: 22 }), /* @__PURE__ */ import_jsx_runtime.jsx("span", {
-										className: `text-[11px] font-medium ${previewMutedClass}`,
+										className: `text-[10.5px] font-medium ${previewMutedClass}`,
 										children: "Solde"
 									})]
 								}),
 								/* @__PURE__ */ import_jsx_runtime.jsxs("div", { children: [/* @__PURE__ */ import_jsx_runtime.jsx("div", {
-									className: `truncate font-mono text-[22px] font-bold leading-tight tracking-[-0.03em] tabular-nums ${stats.instantBalance < 0 && !hidden ? previewNegativeColor : previewStrongClass}`,
+									className: `truncate font-mono text-[18px] font-bold leading-tight tracking-[-0.03em] tabular-nums ${stats.instantBalance < 0 && !hidden ? previewNegativeColor : previewStrongClass}`,
 									children: maskValue(stats.instantBalance, true)
 								}), /* @__PURE__ */ import_jsx_runtime.jsx("div", {
-									className: `mt-1 truncate font-mono text-[11px] font-medium tabular-nums ${previewFlowColor}`,
+									className: `mt-1 truncate font-mono text-[10.5px] font-medium tabular-nums ${previewFlowColor}`,
 									children: hidden ? "••••" : `${stats.todayNet > 0 ? "+" : ""}${formatCurrency(stats.todayNet, currency, true)} auj.`
 								})] }),
 								/* @__PURE__ */ import_jsx_runtime.jsxs("div", {
-									className: `text-[10.5px] font-medium ${previewMutedClass}`,
+									className: `text-[10px] font-medium ${previewMutedClass}`,
 									children: [stats.walletSummaries.length, " portefeuilles"]
 								})
 							]
@@ -15344,20 +15368,20 @@ function InstantBalanceWidget({ expenses, currency, wallets = DEFAULT_WALLETS, b
 										children: [/* @__PURE__ */ import_jsx_runtime.jsxs("div", {
 											className: "flex items-center gap-2",
 											children: [/* @__PURE__ */ import_jsx_runtime.jsx(NBudgetLogo, { size: 20 }), /* @__PURE__ */ import_jsx_runtime.jsx("span", {
-												className: `text-[12px] font-semibold ${previewMutedClass}`,
+												className: `text-[11px] font-semibold ${previewMutedClass}`,
 												children: "Solde instantané"
 											})]
 										}), /* @__PURE__ */ import_jsx_runtime.jsx("div", {
-											className: `mt-2 truncate font-mono text-[26px] font-bold leading-none tracking-[-0.04em] tabular-nums ${stats.instantBalance < 0 && !hidden ? previewNegativeColor : previewStrongClass}`,
+											className: `mt-2 truncate font-mono text-[21px] font-bold leading-none tracking-[-0.04em] tabular-nums ${stats.instantBalance < 0 && !hidden ? previewNegativeColor : previewStrongClass}`,
 											children: maskValue(stats.instantBalance)
 										})]
 									}), /* @__PURE__ */ import_jsx_runtime.jsxs("div", {
 										className: "text-right",
 										children: [/* @__PURE__ */ import_jsx_runtime.jsx("div", {
-											className: `text-[10.5px] font-medium ${previewMutedClass}`,
+											className: `text-[10px] font-medium ${previewMutedClass}`,
 											children: "Aujourd’hui"
 										}), /* @__PURE__ */ import_jsx_runtime.jsx("div", {
-											className: `mt-0.5 font-mono text-[12px] font-semibold tabular-nums ${previewFlowColor}`,
+											className: `mt-0.5 font-mono text-[11px] font-semibold tabular-nums ${previewFlowColor}`,
 											children: hidden ? "••••" : `${stats.todayNet > 0 ? "+" : ""}${formatCurrency(stats.todayNet, currency, true)}`
 										})]
 									})]
@@ -15370,13 +15394,13 @@ function InstantBalanceWidget({ expenses, currency, wallets = DEFAULT_WALLETS, b
 											className: `truncate text-[10px] font-medium ${previewMutedClass}`,
 											children: wallet.shortName
 										}), /* @__PURE__ */ import_jsx_runtime.jsx("div", {
-											className: `mt-0.5 truncate font-mono text-[12px] font-bold tabular-nums ${previewStrongClass}`,
+											className: `mt-0.5 truncate font-mono text-[11px] font-bold tabular-nums ${previewStrongClass}`,
 											children: maskValue(balance, true)
 										})]
 									}, wallet.id))
 								}),
 								stats.monthRemaining !== null && /* @__PURE__ */ import_jsx_runtime.jsxs("div", {
-									className: `mt-3 flex items-center justify-between text-[11px] ${previewMutedClass}`,
+									className: `mt-3 flex items-center justify-between text-[10.5px] ${previewMutedClass}`,
 									children: [/* @__PURE__ */ import_jsx_runtime.jsxs("span", { children: [
 										"Reste (",
 										stats.monthLabel,
@@ -15398,20 +15422,20 @@ function InstantBalanceWidget({ expenses, currency, wallets = DEFAULT_WALLETS, b
 										children: [/* @__PURE__ */ import_jsx_runtime.jsxs("div", {
 											className: "flex items-center gap-2",
 											children: [/* @__PURE__ */ import_jsx_runtime.jsx(NBudgetLogo, { size: 20 }), /* @__PURE__ */ import_jsx_runtime.jsx("span", {
-												className: `text-[12px] font-semibold ${previewMutedClass}`,
+												className: `text-[11px] font-semibold ${previewMutedClass}`,
 												children: "N Budget · Instantané"
 											})]
 										}), /* @__PURE__ */ import_jsx_runtime.jsx("div", {
-											className: `mt-2 truncate font-mono text-[28px] font-bold leading-none tracking-[-0.04em] tabular-nums ${stats.instantBalance < 0 && !hidden ? previewNegativeColor : previewStrongClass}`,
+											className: `mt-2 truncate font-mono text-[22px] font-bold leading-none tracking-[-0.04em] tabular-nums ${stats.instantBalance < 0 && !hidden ? previewNegativeColor : previewStrongClass}`,
 											children: maskValue(stats.instantBalance)
 										})]
 									}), /* @__PURE__ */ import_jsx_runtime.jsxs("div", {
 										className: "text-right",
 										children: [/* @__PURE__ */ import_jsx_runtime.jsx("div", {
-											className: `text-[10.5px] font-medium ${previewMutedClass}`,
+											className: `text-[10px] font-medium ${previewMutedClass}`,
 											children: "Flux du jour"
 										}), /* @__PURE__ */ import_jsx_runtime.jsx("div", {
-											className: `mt-0.5 font-mono text-[12px] font-semibold tabular-nums ${previewFlowColor}`,
+											className: `mt-0.5 font-mono text-[11px] font-semibold tabular-nums ${previewFlowColor}`,
 											children: hidden ? "••••" : `${stats.todayNet > 0 ? "+" : ""}${formatCurrency(stats.todayNet, currency, true)}`
 										})]
 									})]
@@ -15424,7 +15448,7 @@ function InstantBalanceWidget({ expenses, currency, wallets = DEFAULT_WALLETS, b
 											className: `truncate text-[10px] font-medium ${previewMutedClass}`,
 											children: wallet.shortName
 										}), /* @__PURE__ */ import_jsx_runtime.jsx("div", {
-											className: `mt-0.5 truncate font-mono text-[12px] font-bold tabular-nums ${previewStrongClass}`,
+											className: `mt-0.5 truncate font-mono text-[11px] font-bold tabular-nums ${previewStrongClass}`,
 											children: maskValue(balance, true)
 										})]
 									}, wallet.id))
@@ -15432,7 +15456,7 @@ function InstantBalanceWidget({ expenses, currency, wallets = DEFAULT_WALLETS, b
 								stats.goalTarget > 0 && /* @__PURE__ */ import_jsx_runtime.jsxs("div", {
 									className: "mt-3.5",
 									children: [/* @__PURE__ */ import_jsx_runtime.jsxs("div", {
-										className: `flex items-center justify-between text-[11px] ${previewMutedClass}`,
+										className: `flex items-center justify-between text-[10.5px] ${previewMutedClass}`,
 										children: [/* @__PURE__ */ import_jsx_runtime.jsxs("span", { children: [
 											"Objectif d’épargne (",
 											stats.monthLabel,
@@ -15452,10 +15476,10 @@ function InstantBalanceWidget({ expenses, currency, wallets = DEFAULT_WALLETS, b
 								/* @__PURE__ */ import_jsx_runtime.jsxs("div", {
 									className: "mt-3.5 space-y-1.5",
 									children: [/* @__PURE__ */ import_jsx_runtime.jsx("div", {
-										className: `text-[10.5px] font-semibold ${previewMutedClass}`,
+										className: `text-[10px] font-semibold ${previewMutedClass}`,
 										children: "Aujourd’hui"
 									}), stats.todayEntries.length === 0 ? /* @__PURE__ */ import_jsx_runtime.jsx("div", {
-										className: `rounded px-3 py-2 text-[11.5px] ${previewSubCardClass} ${previewMutedClass}`,
+										className: `rounded px-3 py-2 text-[10.5px] ${previewSubCardClass} ${previewMutedClass}`,
 										children: "Aucune opération enregistrée aujourd’hui."
 									}) : stats.todayEntries.slice(0, 2).map((entry) => {
 										const income = isIncomeEntry(entry);
@@ -15470,7 +15494,7 @@ function InstantBalanceWidget({ expenses, currency, wallets = DEFAULT_WALLETS, b
 														className: `h-3.5 w-3.5 shrink-0 ${previewMutedClass}`
 													}),
 													/* @__PURE__ */ import_jsx_runtime.jsx("span", {
-														className: `truncate text-[11.5px] font-medium ${previewStrongClass}`,
+														className: `truncate text-[10.5px] font-medium ${previewStrongClass}`,
 														children: entry.label
 													}),
 													entry.time && /* @__PURE__ */ import_jsx_runtime.jsx("span", {
@@ -15479,7 +15503,7 @@ function InstantBalanceWidget({ expenses, currency, wallets = DEFAULT_WALLETS, b
 													})
 												]
 											}), /* @__PURE__ */ import_jsx_runtime.jsx("span", {
-												className: `shrink-0 font-mono text-[11.5px] font-semibold tabular-nums ${income ? previewPositiveColor : previewStrongClass}`,
+												className: `shrink-0 font-mono text-[10.5px] font-semibold tabular-nums ${income ? previewPositiveColor : previewStrongClass}`,
 												children: hidden ? "••••" : `${income ? "+" : "−"}${formatCurrency(entry.amount, currency, true)}`
 											})]
 										}, entry.id);
@@ -15491,7 +15515,7 @@ function InstantBalanceWidget({ expenses, currency, wallets = DEFAULT_WALLETS, b
 										setPreviewOpen(false);
 										onAddClick();
 									},
-									className: `mt-3.5 flex h-9 w-full items-center justify-center gap-1.5 rounded text-[12px] font-semibold transition-colors ${previewIsDark ? "bg-white text-[#111113] hover:bg-white/90" : "bg-[#111113] text-white hover:bg-[#232329]"}`,
+									className: `mt-3.5 flex h-9 w-full items-center justify-center gap-1.5 rounded text-[11px] font-semibold transition-colors ${previewIsDark ? "bg-white text-[#111113] hover:bg-white/90" : "bg-[#111113] text-white hover:bg-[#232329]"}`,
 									children: [/* @__PURE__ */ import_jsx_runtime.jsx(Plus, {
 										className: "h-3.5 w-3.5",
 										strokeWidth: 2.2
@@ -15506,12 +15530,12 @@ function InstantBalanceWidget({ expenses, currency, wallets = DEFAULT_WALLETS, b
 					children: [/* @__PURE__ */ import_jsx_runtime.jsx("button", {
 						type: "button",
 						onClick: toggleHidden,
-						className: "flex h-11 items-center justify-center gap-2 whitespace-nowrap rounded-md bg-[#F2F2F5] px-3 text-[13px] font-semibold text-[#111113] transition-colors hover:bg-[#E7E7EC] dark:bg-[#222228] dark:text-[#F4F4F5] dark:hover:bg-[#2C2C34]",
+						className: "flex h-11 items-center justify-center gap-2 whitespace-nowrap rounded-md bg-[#F2F2F5] px-3 text-[12px] font-semibold text-[#111113] transition-colors hover:bg-[#E7E7EC] dark:bg-[#222228] dark:text-[#F4F4F5] dark:hover:bg-[#2C2C34]",
 						children: hidden ? /* @__PURE__ */ import_jsx_runtime.jsxs(import_jsx_runtime.Fragment, { children: [/* @__PURE__ */ import_jsx_runtime.jsx(Eye, { className: "h-4 w-4 shrink-0" }), /* @__PURE__ */ import_jsx_runtime.jsx("span", { children: "Afficher" })] }) : /* @__PURE__ */ import_jsx_runtime.jsxs(import_jsx_runtime.Fragment, { children: [/* @__PURE__ */ import_jsx_runtime.jsx(EyeOff, { className: "h-4 w-4 shrink-0" }), /* @__PURE__ */ import_jsx_runtime.jsx("span", { children: "Masquer" })] })
 					}), /* @__PURE__ */ import_jsx_runtime.jsx("button", {
 						type: "button",
 						onClick: () => void handleCopySnapshot(),
-						className: "nb-btn-accent flex h-11 items-center justify-center gap-2 whitespace-nowrap rounded-md px-3 text-[13px] font-semibold transition-colors",
+						className: "nb-btn-accent flex h-11 items-center justify-center gap-2 whitespace-nowrap rounded-md px-3 text-[12px] font-semibold transition-colors",
 						children: copied ? /* @__PURE__ */ import_jsx_runtime.jsxs(import_jsx_runtime.Fragment, { children: [/* @__PURE__ */ import_jsx_runtime.jsx(Check, { className: "h-4 w-4 shrink-0 text-[#34D399] dark:text-[#059669]" }), /* @__PURE__ */ import_jsx_runtime.jsx("span", { children: "Copié" })] }) : /* @__PURE__ */ import_jsx_runtime.jsxs(import_jsx_runtime.Fragment, { children: [/* @__PURE__ */ import_jsx_runtime.jsx(Copy, { className: "h-4 w-4 shrink-0" }), /* @__PURE__ */ import_jsx_runtime.jsx("span", { children: "Copier le résumé" })] })
 					})]
 				}),
@@ -15521,7 +15545,7 @@ function InstantBalanceWidget({ expenses, currency, wallets = DEFAULT_WALLETS, b
 						setPreviewOpen(false);
 						onOpenWallets();
 					},
-					className: "flex h-10 w-full items-center justify-center gap-1.5 rounded-md bg-[#F6F6F9] text-[12.5px] font-medium text-[#52525B] transition-colors hover:bg-[#ECECF1] hover:text-[#111113] dark:bg-[#1E1E24] dark:text-[#A1A1AA] dark:hover:bg-[#26262E] dark:hover:text-[#F4F4F5]",
+					className: "flex h-10 w-full items-center justify-center gap-1.5 rounded-md bg-[#F6F6F9] text-[11.5px] font-medium text-[#52525B] transition-colors hover:bg-[#ECECF1] hover:text-[#111113] dark:bg-[#1E1E24] dark:text-[#A1A1AA] dark:hover:bg-[#26262E] dark:hover:text-[#F4F4F5]",
 					children: [
 						/* @__PURE__ */ import_jsx_runtime.jsx(Wallet, { className: "h-3.5 w-3.5 shrink-0" }),
 						/* @__PURE__ */ import_jsx_runtime.jsx("span", { children: "Gérer les portefeuilles" }),
@@ -15529,7 +15553,7 @@ function InstantBalanceWidget({ expenses, currency, wallets = DEFAULT_WALLETS, b
 					]
 				}),
 				/* @__PURE__ */ import_jsx_runtime.jsx("p", {
-					className: "text-center text-[11.5px] leading-relaxed text-[#8E8E96] dark:text-[#71717A]",
+					className: "text-center text-[10.5px] leading-relaxed text-[#8E8E96] dark:text-[#71717A]",
 					children: "Aperçu en temps réel basé sur vos données locales. Les widgets natifs d’écran d’accueil iOS/Android s’activent lors de la compilation dans Xcode ou Android Studio."
 				})
 			]
@@ -15950,10 +15974,10 @@ function DashboardView({ expenses, currency, customCategories = [], wallets = DE
 				children: [/* @__PURE__ */ import_jsx_runtime.jsxs("div", {
 					className: "min-w-0",
 					children: [/* @__PURE__ */ import_jsx_runtime.jsx("h1", {
-						className: "truncate whitespace-nowrap text-[24px] font-bold tracking-[-0.03em] text-[#111113] dark:text-[#F4F4F5] sm:text-[28px]",
+						className: "truncate whitespace-nowrap text-[19px] font-bold tracking-[-0.03em] text-[#111113] dark:text-[#F4F4F5] sm:text-[22px]",
 						children: "Tableau de bord"
 					}), /* @__PURE__ */ import_jsx_runtime.jsx("p", {
-						className: "mt-0.5 hidden whitespace-nowrap text-[13px] text-[#6E6E77] dark:text-[#A1A1AA] sm:block",
+						className: "mt-0.5 hidden whitespace-nowrap text-[12px] text-[#6E6E77] dark:text-[#A1A1AA] sm:block",
 						children: "Reste à dépenser, soldes et suivi de vos budgets locaux."
 					})]
 				}), /* @__PURE__ */ import_jsx_runtime.jsxs("div", {
@@ -15962,7 +15986,7 @@ function DashboardView({ expenses, currency, customCategories = [], wallets = DE
 						type: "button",
 						onClick: onOpenReport,
 						"aria-label": "Facture et rapport annuel",
-						className: "inline-flex h-10 shrink-0 items-center gap-1.5 whitespace-nowrap rounded-md bg-white px-3.5 text-[13px] font-semibold text-[#111113] shadow-[0_2px_10px_-4px_rgba(17,17,19,0.08)] transition-colors hover:bg-[#FAFAFC] dark:bg-[#16161A] dark:text-[#F4F4F5] dark:shadow-none dark:hover:bg-[#1F1F26] sm:px-4",
+						className: "inline-flex h-10 shrink-0 items-center gap-1.5 whitespace-nowrap rounded-md bg-white px-3.5 text-[12px] font-semibold text-[#111113] shadow-[0_2px_10px_-4px_rgba(17,17,19,0.08)] transition-colors hover:bg-[#FAFAFC] dark:bg-[#16161A] dark:text-[#F4F4F5] dark:shadow-none dark:hover:bg-[#1F1F26] sm:px-4",
 						children: [/* @__PURE__ */ import_jsx_runtime.jsx(FileText, {
 							className: "h-4 w-4 shrink-0",
 							strokeWidth: 2
@@ -15973,7 +15997,7 @@ function DashboardView({ expenses, currency, customCategories = [], wallets = DE
 					}), /* @__PURE__ */ import_jsx_runtime.jsxs("button", {
 						type: "button",
 						onClick: onAddClick,
-						className: "nb-btn-accent inline-flex h-10 shrink-0 items-center gap-1.5 whitespace-nowrap rounded-md px-4 text-[13px] font-semibold shadow-[0_6px_18px_-10px_rgba(17,17,19,0.45)] transition-all active:scale-[0.985] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 dark:shadow-none",
+						className: "nb-btn-accent inline-flex h-10 shrink-0 items-center gap-1.5 whitespace-nowrap rounded-md px-4 text-[12px] font-semibold shadow-[0_6px_18px_-10px_rgba(17,17,19,0.45)] transition-all active:scale-[0.985] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 dark:shadow-none",
 						children: [/* @__PURE__ */ import_jsx_runtime.jsx(Plus, {
 							className: "h-4 w-4 shrink-0",
 							strokeWidth: 2.3
@@ -15998,11 +16022,11 @@ function DashboardView({ expenses, currency, customCategories = [], wallets = DE
 								className: "flex min-w-0 items-center gap-2 text-center",
 								children: [
 									/* @__PURE__ */ import_jsx_runtime.jsx("span", {
-										className: "truncate whitespace-nowrap text-[14px] font-semibold tracking-tight text-white/95",
+										className: "truncate whitespace-nowrap text-[12.5px] font-semibold tracking-tight text-white/95",
 										children: periodTitle
 									}),
 									periodRangeHint && /* @__PURE__ */ import_jsx_runtime.jsxs("span", {
-										className: "hidden whitespace-nowrap text-[12px] text-white/45 sm:inline",
+										className: "hidden whitespace-nowrap text-[11px] text-white/45 sm:inline",
 										children: [
 											"(",
 											periodRangeHint,
@@ -16012,7 +16036,7 @@ function DashboardView({ expenses, currency, customCategories = [], wallets = DE
 									!isCurrentPeriod && /* @__PURE__ */ import_jsx_runtime.jsx("button", {
 										type: "button",
 										onClick: handleJumpCurrent,
-										className: "shrink-0 whitespace-nowrap text-[12px] font-medium text-[#34D399] hover:underline",
+										className: "shrink-0 whitespace-nowrap text-[11px] font-medium text-[#34D399] hover:underline",
 										children: "Actuel"
 									})
 								]
@@ -16032,24 +16056,24 @@ function DashboardView({ expenses, currency, customCategories = [], wallets = DE
 							className: "min-w-0 flex-1",
 							children: [
 								/* @__PURE__ */ import_jsx_runtime.jsxs("div", {
-									className: "flex flex-wrap items-center gap-2 text-[13px] font-medium text-white/60",
+									className: "flex flex-wrap items-center gap-2 text-[12px] font-medium text-white/60",
 									children: [
 										/* @__PURE__ */ import_jsx_runtime.jsx("span", {
 											className: "whitespace-nowrap",
 											children: liveMonthStats.basis === "none" ? "Dépenses du mois" : "Reste à dépenser ce mois"
 										}),
 										liveMonthStats.basis === "budget" && liveMonthStats.globalLimit && /* @__PURE__ */ import_jsx_runtime.jsxs("span", {
-											className: "whitespace-nowrap text-[12px] text-white/45 tabular-nums",
+											className: "whitespace-nowrap text-[11px] text-white/45 tabular-nums",
 											children: ["sur ", formatCurrency(liveMonthStats.globalLimit, currency, true)]
 										}),
 										liveMonthStats.basis === "income" && /* @__PURE__ */ import_jsx_runtime.jsx("span", {
-											className: "whitespace-nowrap text-[12px] text-white/45",
+											className: "whitespace-nowrap text-[11px] text-white/45",
 											children: "Revenus − Dépenses"
 										})
 									]
 								}),
 								/* @__PURE__ */ import_jsx_runtime.jsx("div", {
-									className: `mt-2 truncate whitespace-nowrap font-mono text-[36px] font-bold leading-none tracking-[-0.04em] tabular-nums sm:text-[48px] lg:text-[54px] ${heroColorClass}`,
+									className: `mt-2 truncate whitespace-nowrap font-mono text-[28px] font-bold leading-none tracking-[-0.04em] tabular-nums sm:text-[38px] lg:text-[42px] ${heroColorClass}`,
 									children: liveMonthStats.remaining !== null ? formatCurrency(liveMonthStats.remaining, currency) : formatCurrency(liveMonthStats.expTotal, currency)
 								}),
 								liveMonthStats.basis !== "none" && /* @__PURE__ */ import_jsx_runtime.jsx("div", {
@@ -16063,7 +16087,7 @@ function DashboardView({ expenses, currency, customCategories = [], wallets = DE
 									})
 								}),
 								/* @__PURE__ */ import_jsx_runtime.jsxs("div", {
-									className: "mt-3.5 flex flex-wrap items-center gap-x-3 gap-y-1.5 text-[13px]",
+									className: "mt-3.5 flex flex-wrap items-center gap-x-3 gap-y-1.5 text-[12px]",
 									children: [
 										/* @__PURE__ */ import_jsx_runtime.jsxs("span", {
 											className: "inline-flex items-center gap-1 whitespace-nowrap text-white/75 tabular-nums",
@@ -16119,7 +16143,7 @@ function DashboardView({ expenses, currency, customCategories = [], wallets = DE
 										setPeriod(item.id);
 										setActiveCategoryId(null);
 									},
-									className: `flex h-9 items-center gap-1.5 whitespace-nowrap rounded px-4 text-[13px] font-medium transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white ${active ? "bg-white text-[#111113]" : "text-white/65 hover:text-white"}`,
+									className: `flex h-9 items-center gap-1.5 whitespace-nowrap rounded px-4 text-[12px] font-medium transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white ${active ? "bg-white text-[#111113]" : "text-white/65 hover:text-white"}`,
 									children: /* @__PURE__ */ import_jsx_runtime.jsx("span", { children: item.id === DashboardPeriod.Mois ? "Mois" : item.id === DashboardPeriod.Trimestre ? "Trimestre" : "Année" })
 								}, item.id);
 							})
@@ -16140,7 +16164,7 @@ function DashboardView({ expenses, currency, customCategories = [], wallets = DE
 								},
 								className: `flex min-w-0 flex-col items-start rounded-md px-3 py-2.5 text-left transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white sm:px-4 sm:py-3 ${active ? "bg-white/[0.14]" : "bg-white/[0.04] hover:bg-white/[0.08]"}`,
 								children: [/* @__PURE__ */ import_jsx_runtime.jsxs("span", {
-									className: `flex items-center gap-1.5 whitespace-nowrap text-[11px] font-medium sm:text-[12px] ${active ? "text-[#34D399]" : "text-white/55"}`,
+									className: `flex items-center gap-1.5 whitespace-nowrap text-[10.5px] font-medium sm:text-[11px] ${active ? "text-[#34D399]" : "text-white/55"}`,
 									children: [
 										/* @__PURE__ */ import_jsx_runtime.jsx(Icon, {
 											className: "h-3.5 w-3.5 shrink-0",
@@ -16156,7 +16180,7 @@ function DashboardView({ expenses, currency, customCategories = [], wallets = DE
 										})
 									]
 								}), /* @__PURE__ */ import_jsx_runtime.jsx("span", {
-									className: "mt-1 w-full truncate whitespace-nowrap font-mono text-[14px] font-semibold tracking-tight text-white tabular-nums sm:text-[18px]",
+									className: "mt-1 w-full truncate whitespace-nowrap font-mono text-[12.5px] font-semibold tracking-tight text-white tabular-nums sm:text-[15.5px]",
 									children: formatCurrency(item.value, currency, true)
 								})]
 							}, item.id);
@@ -16177,11 +16201,11 @@ function DashboardView({ expenses, currency, customCategories = [], wallets = DE
 							strokeWidth: 2.1
 						})
 					}), /* @__PURE__ */ import_jsx_runtime.jsx("div", {
-						className: "min-w-0 truncate text-[13px] font-semibold text-[#78350F] dark:text-[#FDE68A]",
+						className: "min-w-0 truncate text-[12px] font-semibold text-[#78350F] dark:text-[#FDE68A]",
 						children: liveMonthStats.budgetStatus.globalStatus === "exceeded" ? "Plafond mensuel global dépassé" : liveMonthStats.budgetStatus.alerts.length > 0 ? `Alerte budget : ${liveMonthStats.budgetStatus.alerts.slice(0, 2).map((a) => `${a.shortLabel} (${a.percent}%)`).join(", ")}` : "Vous approchez du plafond mensuel"
 					})]
 				}), /* @__PURE__ */ import_jsx_runtime.jsxs("span", {
-					className: "inline-flex shrink-0 items-center gap-1 whitespace-nowrap text-[12px] font-semibold text-[#92400E] dark:text-[#FCD34D]",
+					className: "inline-flex shrink-0 items-center gap-1 whitespace-nowrap text-[11px] font-semibold text-[#92400E] dark:text-[#FCD34D]",
 					children: [/* @__PURE__ */ import_jsx_runtime.jsx("span", { children: "Gérer" }), /* @__PURE__ */ import_jsx_runtime.jsx(ArrowRight, { className: "h-3.5 w-3.5" })]
 				})]
 			}),
@@ -16204,7 +16228,7 @@ function DashboardView({ expenses, currency, customCategories = [], wallets = DE
 						children: [/* @__PURE__ */ import_jsx_runtime.jsxs("div", {
 							className: "flex items-center justify-between gap-2",
 							children: [/* @__PURE__ */ import_jsx_runtime.jsxs("span", {
-								className: "truncate whitespace-nowrap text-[12px] font-semibold text-[#1E563B] dark:text-[#6EE7B7]",
+								className: "truncate whitespace-nowrap text-[11px] font-semibold text-[#1E563B] dark:text-[#6EE7B7]",
 								children: [/* @__PURE__ */ import_jsx_runtime.jsx("span", {
 									className: "sm:hidden",
 									children: period === DashboardPeriod.Mois ? "Moy. / jour" : "Moy. / mois"
@@ -16222,10 +16246,10 @@ function DashboardView({ expenses, currency, customCategories = [], wallets = DE
 						}), /* @__PURE__ */ import_jsx_runtime.jsxs("div", {
 							className: "mt-5",
 							children: [/* @__PURE__ */ import_jsx_runtime.jsx("div", {
-								className: "truncate whitespace-nowrap font-mono text-[20px] font-bold leading-tight tracking-[-0.03em] text-[#0D2E1E] tabular-nums dark:text-[#ECFDF5] sm:text-[28px]",
+								className: "truncate whitespace-nowrap font-mono text-[17px] font-bold leading-tight tracking-[-0.03em] text-[#0D2E1E] tabular-nums dark:text-[#ECFDF5] sm:text-[22px]",
 								children: formatCurrency(averageAmount, currency)
 							}), /* @__PURE__ */ import_jsx_runtime.jsx("div", {
-								className: "mt-1 whitespace-nowrap text-[12px] font-medium text-[#2F6F4F]/80 dark:text-[#6EE7B7]/70",
+								className: "mt-1 whitespace-nowrap text-[11px] font-medium text-[#2F6F4F]/80 dark:text-[#6EE7B7]/70",
 								children: averageSubtext
 							})]
 						})]
@@ -16235,7 +16259,7 @@ function DashboardView({ expenses, currency, customCategories = [], wallets = DE
 						children: [/* @__PURE__ */ import_jsx_runtime.jsxs("div", {
 							className: "flex items-center justify-between gap-2",
 							children: [/* @__PURE__ */ import_jsx_runtime.jsx("span", {
-								className: "truncate whitespace-nowrap text-[12px] font-semibold text-[#23457A] dark:text-[#93C5FD]",
+								className: "truncate whitespace-nowrap text-[11px] font-semibold text-[#23457A] dark:text-[#93C5FD]",
 								children: liveMonthStats.incTotal > 0 ? "Solde net (mois)" : "Transactions"
 							}), /* @__PURE__ */ import_jsx_runtime.jsx("span", {
 								className: "flex h-8 w-8 shrink-0 items-center justify-center rounded-md bg-[#D6E3F6] text-[#1D4ED8] dark:bg-[#1F2C42] dark:text-[#60A5FA]",
@@ -16247,10 +16271,10 @@ function DashboardView({ expenses, currency, customCategories = [], wallets = DE
 						}), /* @__PURE__ */ import_jsx_runtime.jsxs("div", {
 							className: "mt-5",
 							children: [/* @__PURE__ */ import_jsx_runtime.jsx("div", {
-								className: "truncate whitespace-nowrap font-mono text-[20px] font-bold leading-tight tracking-[-0.03em] text-[#102340] tabular-nums dark:text-[#EFF6FF] sm:text-[28px]",
+								className: "truncate whitespace-nowrap font-mono text-[17px] font-bold leading-tight tracking-[-0.03em] text-[#102340] tabular-nums dark:text-[#EFF6FF] sm:text-[22px]",
 								children: liveMonthStats.incTotal > 0 ? formatCurrency(liveMonthStats.netBalance, currency) : currentExpenses.length
 							}), /* @__PURE__ */ import_jsx_runtime.jsx("div", {
-								className: "mt-1 truncate whitespace-nowrap text-[12px] font-medium text-[#355A94]/80 tabular-nums dark:text-[#93C5FD]/70",
+								className: "mt-1 truncate whitespace-nowrap text-[11px] font-medium text-[#355A94]/80 tabular-nums dark:text-[#93C5FD]/70",
 								children: maxExpense ? `Pic : ${formatCurrency(maxExpense.amount, currency, true)}` : "Aucune dépense"
 							})]
 						})]
@@ -16260,7 +16284,7 @@ function DashboardView({ expenses, currency, customCategories = [], wallets = DE
 						children: [/* @__PURE__ */ import_jsx_runtime.jsxs("div", {
 							className: "flex items-center justify-between gap-2",
 							children: [/* @__PURE__ */ import_jsx_runtime.jsx("span", {
-								className: "truncate whitespace-nowrap text-[12px] font-semibold text-[#6E491E] dark:text-[#FCD34D]",
+								className: "truncate whitespace-nowrap text-[11px] font-semibold text-[#6E491E] dark:text-[#FCD34D]",
 								children: "Poste principal"
 							}), topCategory ? /* @__PURE__ */ import_jsx_runtime.jsx("span", {
 								className: "flex h-8 w-8 shrink-0 items-center justify-center rounded-md bg-white/80 dark:bg-white/10",
@@ -16283,10 +16307,10 @@ function DashboardView({ expenses, currency, customCategories = [], wallets = DE
 							children: [/* @__PURE__ */ import_jsx_runtime.jsxs("div", {
 								className: "flex items-baseline justify-between gap-2",
 								children: [/* @__PURE__ */ import_jsx_runtime.jsx("span", {
-									className: "truncate whitespace-nowrap text-[20px] font-bold leading-tight tracking-[-0.03em] text-[#2F1E0A] dark:text-[#FFFBEB] sm:text-[25px]",
+									className: "truncate whitespace-nowrap text-[17px] font-bold leading-tight tracking-[-0.03em] text-[#2F1E0A] dark:text-[#FFFBEB] sm:text-[20px]",
 									children: topCategory ? topCategory.fullLabel : "—"
 								}), topCategory && /* @__PURE__ */ import_jsx_runtime.jsxs("span", {
-									className: "shrink-0 whitespace-nowrap font-mono text-[13px] font-bold text-[#6E491E] tabular-nums dark:text-[#FCD34D]",
+									className: "shrink-0 whitespace-nowrap font-mono text-[12px] font-bold text-[#6E491E] tabular-nums dark:text-[#FCD34D]",
 									children: [topCategory.percent.toFixed(0), "%"]
 								})]
 							}), /* @__PURE__ */ import_jsx_runtime.jsxs("div", {
@@ -16301,7 +16325,7 @@ function DashboardView({ expenses, currency, customCategories = [], wallets = DE
 										}
 									})
 								}), /* @__PURE__ */ import_jsx_runtime.jsx("span", {
-									className: "shrink-0 whitespace-nowrap font-mono text-[12px] font-medium text-[#6E491E]/85 tabular-nums dark:text-[#FDE68A]/75",
+									className: "shrink-0 whitespace-nowrap font-mono text-[11px] font-medium text-[#6E491E]/85 tabular-nums dark:text-[#FDE68A]/75",
 									children: topCategory ? formatCurrency(topCategory.value, currency, true) : formatCurrency(0, currency)
 								})]
 							})]
@@ -16325,21 +16349,21 @@ function DashboardView({ expenses, currency, customCategories = [], wallets = DE
 						className: "flex min-w-0 items-baseline gap-2",
 						children: [
 							/* @__PURE__ */ import_jsx_runtime.jsx("span", {
-								className: "truncate whitespace-nowrap text-[14px] font-semibold text-[#111113] dark:text-[#F4F4F5]",
+								className: "truncate whitespace-nowrap text-[12.5px] font-semibold text-[#111113] dark:text-[#F4F4F5]",
 								children: nextReminder.title
 							}),
 							/* @__PURE__ */ import_jsx_runtime.jsx("span", {
-								className: "shrink-0 whitespace-nowrap font-mono text-[12px] font-medium text-[#059669] tabular-nums dark:text-[#34D399]",
+								className: "shrink-0 whitespace-nowrap font-mono text-[11px] font-medium text-[#059669] tabular-nums dark:text-[#34D399]",
 								children: formatTimeDisplay(nextReminder.time)
 							}),
 							nextReminder.estimatedAmount ? /* @__PURE__ */ import_jsx_runtime.jsxs("span", {
-								className: "hidden shrink-0 whitespace-nowrap font-mono text-[12px] text-[#8E8E96] tabular-nums dark:text-[#71717A] sm:inline",
+								className: "hidden shrink-0 whitespace-nowrap font-mono text-[11px] text-[#8E8E96] tabular-nums dark:text-[#71717A] sm:inline",
 								children: ["· ", formatCurrency(nextReminder.estimatedAmount, currency, true)]
 							}) : null
 						]
 					})]
 				}), /* @__PURE__ */ import_jsx_runtime.jsxs("span", {
-					className: "inline-flex shrink-0 items-center gap-1 whitespace-nowrap text-[12px] font-medium text-[#62626B] dark:text-[#A1A1AA]",
+					className: "inline-flex shrink-0 items-center gap-1 whitespace-nowrap text-[11px] font-medium text-[#62626B] dark:text-[#A1A1AA]",
 					children: [/* @__PURE__ */ import_jsx_runtime.jsx("span", { children: "Rappels" }), /* @__PURE__ */ import_jsx_runtime.jsx(ArrowRight, { className: "h-3.5 w-3.5 shrink-0" })]
 				})]
 			}),
@@ -16354,17 +16378,17 @@ function DashboardView({ expenses, currency, customCategories = [], wallets = DE
 						})
 					}),
 					/* @__PURE__ */ import_jsx_runtime.jsx("h2", {
-						className: "mt-3.5 whitespace-nowrap text-[16px] font-semibold tracking-tight text-[#111113] dark:text-[#F4F4F5]",
+						className: "mt-3.5 whitespace-nowrap text-[14px] font-semibold tracking-tight text-[#111113] dark:text-[#F4F4F5]",
 						children: "Aucune opération sur cette période"
 					}),
 					/* @__PURE__ */ import_jsx_runtime.jsx("p", {
-						className: "mt-1 max-w-sm text-[13px] text-[#6E6E77] dark:text-[#A1A1AA]",
+						className: "mt-1 max-w-sm text-[12px] text-[#6E6E77] dark:text-[#A1A1AA]",
 						children: "Ajoutez une dépense ou un revenu pour alimenter vos courbes et vos portefeuilles."
 					}),
 					/* @__PURE__ */ import_jsx_runtime.jsxs("button", {
 						type: "button",
 						onClick: onAddClick,
-						className: "nb-btn-accent mt-5 inline-flex h-11 items-center gap-2 whitespace-nowrap rounded-md px-5 text-[13px] font-semibold transition-all active:scale-[0.985]",
+						className: "nb-btn-accent mt-5 inline-flex h-11 items-center gap-2 whitespace-nowrap rounded-md px-5 text-[12px] font-semibold transition-all active:scale-[0.985]",
 						children: [/* @__PURE__ */ import_jsx_runtime.jsx(Plus, {
 							className: "h-4 w-4",
 							strokeWidth: 2.2
@@ -16379,7 +16403,7 @@ function DashboardView({ expenses, currency, customCategories = [], wallets = DE
 						children: [/* @__PURE__ */ import_jsx_runtime.jsxs("div", {
 							className: "min-w-0",
 							children: [/* @__PURE__ */ import_jsx_runtime.jsxs("h2", {
-								className: "truncate whitespace-nowrap text-[16px] font-semibold tracking-tight text-[#111113] dark:text-[#F4F4F5]",
+								className: "truncate whitespace-nowrap text-[14px] font-semibold tracking-tight text-[#111113] dark:text-[#F4F4F5]",
 								children: [/* @__PURE__ */ import_jsx_runtime.jsx("span", {
 									className: "sm:hidden",
 									children: "Pics de consommation"
@@ -16388,7 +16412,7 @@ function DashboardView({ expenses, currency, customCategories = [], wallets = DE
 									children: "Évolution quotidienne & pics"
 								})]
 							}), /* @__PURE__ */ import_jsx_runtime.jsxs("p", {
-								className: "mt-0.5 whitespace-nowrap text-[12px] text-[#6E6E77] dark:text-[#A1A1AA]",
+								className: "mt-0.5 whitespace-nowrap text-[11px] text-[#6E6E77] dark:text-[#A1A1AA]",
 								children: [
 									MONTH_NAMES_FR[selectedMonth],
 									" ",
@@ -16396,7 +16420,7 @@ function DashboardView({ expenses, currency, customCategories = [], wallets = DE
 								]
 							})]
 						}), /* @__PURE__ */ import_jsx_runtime.jsx("span", {
-							className: "hidden shrink-0 whitespace-nowrap text-[12px] text-[#8E8E96] dark:text-[#71717A] sm:inline",
+							className: "hidden shrink-0 whitespace-nowrap text-[11px] text-[#8E8E96] dark:text-[#71717A] sm:inline",
 							children: "Survolez ou touchez un jour"
 						})]
 					}), /* @__PURE__ */ import_jsx_runtime.jsx(DailyPeakLineChart, {
@@ -16412,10 +16436,10 @@ function DashboardView({ expenses, currency, customCategories = [], wallets = DE
 						children: [/* @__PURE__ */ import_jsx_runtime.jsxs("div", {
 							className: "mb-4 flex items-center justify-between gap-2 sm:mb-5",
 							children: [/* @__PURE__ */ import_jsx_runtime.jsx("h2", {
-								className: "whitespace-nowrap text-[16px] font-semibold tracking-tight text-[#111113] dark:text-[#F4F4F5]",
+								className: "whitespace-nowrap text-[14px] font-semibold tracking-tight text-[#111113] dark:text-[#F4F4F5]",
 								children: chartTitle
 							}), /* @__PURE__ */ import_jsx_runtime.jsx("span", {
-								className: "hidden whitespace-nowrap text-[12px] text-[#8E8E96] dark:text-[#71717A] sm:inline",
+								className: "hidden whitespace-nowrap text-[11px] text-[#8E8E96] dark:text-[#71717A] sm:inline",
 								children: "Touchez une barre"
 							})]
 						}), /* @__PURE__ */ import_jsx_runtime.jsx(InteractiveBarChart, {
@@ -16429,10 +16453,10 @@ function DashboardView({ expenses, currency, customCategories = [], wallets = DE
 							children: [/* @__PURE__ */ import_jsx_runtime.jsxs("div", {
 								className: "min-w-0",
 								children: [/* @__PURE__ */ import_jsx_runtime.jsx("h2", {
-									className: "truncate whitespace-nowrap text-[16px] font-semibold tracking-tight text-[#111113] dark:text-[#F4F4F5]",
+									className: "truncate whitespace-nowrap text-[14px] font-semibold tracking-tight text-[#111113] dark:text-[#F4F4F5]",
 									children: "Répartition par catégorie"
 								}), /* @__PURE__ */ import_jsx_runtime.jsx("p", {
-									className: "mt-0.5 whitespace-nowrap text-[12px] text-[#6E6E77] dark:text-[#A1A1AA]",
+									className: "mt-0.5 whitespace-nowrap text-[11px] text-[#6E6E77] dark:text-[#A1A1AA]",
 									children: donutSubtitle
 								})]
 							}), period !== DashboardPeriod.Mois ? /* @__PURE__ */ import_jsx_runtime.jsxs("div", {
@@ -16447,7 +16471,7 @@ function DashboardView({ expenses, currency, customCategories = [], wallets = DE
 										setDonutScope("month");
 										setActiveCategoryId(null);
 									},
-									className: `h-7 whitespace-nowrap rounded px-2.5 text-[11px] font-semibold transition-colors ${effectiveDonutScope === "month" ? "bg-white text-[#111113] shadow-sm dark:bg-[#2C2C34] dark:text-[#F4F4F5]" : "text-[#6E6E77] dark:text-[#A1A1AA]"}`,
+									className: `h-7 whitespace-nowrap rounded px-2.5 text-[10.5px] font-semibold transition-colors ${effectiveDonutScope === "month" ? "bg-white text-[#111113] shadow-sm dark:bg-[#2C2C34] dark:text-[#F4F4F5]" : "text-[#6E6E77] dark:text-[#A1A1AA]"}`,
 									children: "Mois"
 								}), /* @__PURE__ */ import_jsx_runtime.jsx("button", {
 									type: "button",
@@ -16457,16 +16481,16 @@ function DashboardView({ expenses, currency, customCategories = [], wallets = DE
 										setDonutScope("period");
 										setActiveCategoryId(null);
 									},
-									className: `h-7 whitespace-nowrap rounded px-2.5 text-[11px] font-semibold transition-colors ${effectiveDonutScope === "period" ? "bg-white text-[#111113] shadow-sm dark:bg-[#2C2C34] dark:text-[#F4F4F5]" : "text-[#6E6E77] dark:text-[#A1A1AA]"}`,
+									className: `h-7 whitespace-nowrap rounded px-2.5 text-[10.5px] font-semibold transition-colors ${effectiveDonutScope === "period" ? "bg-white text-[#111113] shadow-sm dark:bg-[#2C2C34] dark:text-[#F4F4F5]" : "text-[#6E6E77] dark:text-[#A1A1AA]"}`,
 									children: period === DashboardPeriod.Trimestre ? "Trim." : "Année"
 								})]
 							}) : activeCategoryId ? /* @__PURE__ */ import_jsx_runtime.jsx("button", {
 								type: "button",
 								onClick: () => setActiveCategoryId(null),
-								className: "shrink-0 whitespace-nowrap text-[12px] font-medium text-[#059669] hover:underline dark:text-[#34D399]",
+								className: "shrink-0 whitespace-nowrap text-[11px] font-medium text-[#059669] hover:underline dark:text-[#34D399]",
 								children: "Tout voir"
 							}) : /* @__PURE__ */ import_jsx_runtime.jsx("span", {
-								className: "hidden shrink-0 whitespace-nowrap text-[12px] text-[#8E8E96] dark:text-[#71717A] sm:inline",
+								className: "hidden shrink-0 whitespace-nowrap text-[11px] text-[#8E8E96] dark:text-[#71717A] sm:inline",
 								children: "Touchez un segment"
 							})]
 						}), /* @__PURE__ */ import_jsx_runtime.jsxs("div", {
@@ -16484,7 +16508,7 @@ function DashboardView({ expenses, currency, customCategories = [], wallets = DE
 							}), /* @__PURE__ */ import_jsx_runtime.jsx("div", {
 								className: "w-full min-w-0 flex-1 space-y-1",
 								children: donutSegments.length === 0 ? /* @__PURE__ */ import_jsx_runtime.jsx("div", {
-									className: "rounded-md bg-[#F6F6F9] px-4 py-6 text-center text-[13px] text-[#6E6E77] dark:bg-[#1C1C22] dark:text-[#A1A1AA]",
+									className: "rounded-md bg-[#F6F6F9] px-4 py-6 text-center text-[12px] text-[#6E6E77] dark:bg-[#1C1C22] dark:text-[#A1A1AA]",
 									children: "Aucune dépense enregistrée sur ce mois."
 								}) : donutSegments.map((item) => {
 									const isSelected = activeCategoryId === item.id;
@@ -16509,7 +16533,7 @@ function DashboardView({ expenses, currency, customCategories = [], wallets = DE
 														strokeWidth: 2.1
 													})
 												}), /* @__PURE__ */ import_jsx_runtime.jsxs("span", {
-													className: "truncate whitespace-nowrap text-[13px] font-medium text-[#111113] dark:text-[#F4F4F5]",
+													className: "truncate whitespace-nowrap text-[12px] font-medium text-[#111113] dark:text-[#F4F4F5]",
 													children: [/* @__PURE__ */ import_jsx_runtime.jsx("span", {
 														className: "sm:hidden",
 														children: item.label
@@ -16521,10 +16545,10 @@ function DashboardView({ expenses, currency, customCategories = [], wallets = DE
 											}), /* @__PURE__ */ import_jsx_runtime.jsxs("div", {
 												className: "flex shrink-0 items-baseline gap-2",
 												children: [/* @__PURE__ */ import_jsx_runtime.jsx("span", {
-													className: "whitespace-nowrap font-mono text-[13px] font-semibold text-[#111113] tabular-nums dark:text-[#F4F4F5]",
+													className: "whitespace-nowrap font-mono text-[12px] font-semibold text-[#111113] tabular-nums dark:text-[#F4F4F5]",
 													children: formatCurrency(item.value, currency)
 												}), /* @__PURE__ */ import_jsx_runtime.jsxs("span", {
-													className: "w-10 shrink-0 text-right font-mono text-[11px] text-[#8E8E96] tabular-nums dark:text-[#71717A]",
+													className: "w-10 shrink-0 text-right font-mono text-[10.5px] text-[#8E8E96] tabular-nums dark:text-[#71717A]",
 													children: [item.percent.toFixed(0), "%"]
 												})]
 											})]
@@ -16547,7 +16571,7 @@ function DashboardView({ expenses, currency, customCategories = [], wallets = DE
 				period === DashboardPeriod.Annee && currentExpenses.length > 0 && /* @__PURE__ */ import_jsx_runtime.jsxs("section", {
 					className: "rounded-lg bg-white p-5 shadow-[0_2px_14px_-6px_rgba(17,17,19,0.06)] dark:bg-[#16161A] dark:shadow-none sm:p-6",
 					children: [/* @__PURE__ */ import_jsx_runtime.jsxs("h2", {
-						className: "mb-4 whitespace-nowrap text-[16px] font-semibold tracking-tight text-[#111113] dark:text-[#F4F4F5]",
+						className: "mb-4 whitespace-nowrap text-[14px] font-semibold tracking-tight text-[#111113] dark:text-[#F4F4F5]",
 						children: ["Trimestres ", selectedYear]
 					}), /* @__PURE__ */ import_jsx_runtime.jsx("div", {
 						className: "grid grid-cols-2 gap-3 lg:grid-cols-4",
@@ -16562,7 +16586,7 @@ function DashboardView({ expenses, currency, customCategories = [], wallets = DE
 								className: "flex min-w-0 flex-col items-start rounded-md bg-[#F4F4F7] p-4 text-left transition-colors hover:bg-[#ECECF1] dark:bg-[#1E1E24] dark:hover:bg-[#25252D]",
 								children: [
 									/* @__PURE__ */ import_jsx_runtime.jsxs("div", {
-										className: "flex w-full items-center justify-between gap-1 whitespace-nowrap text-[12px] text-[#6E6E77] dark:text-[#A1A1AA]",
+										className: "flex w-full items-center justify-between gap-1 whitespace-nowrap text-[11px] text-[#6E6E77] dark:text-[#A1A1AA]",
 										children: [/* @__PURE__ */ import_jsx_runtime.jsx("span", {
 											className: "font-bold text-[#111113] dark:text-[#F4F4F5]",
 											children: q.label
@@ -16572,7 +16596,7 @@ function DashboardView({ expenses, currency, customCategories = [], wallets = DE
 										})]
 									}),
 									/* @__PURE__ */ import_jsx_runtime.jsx("div", {
-										className: "mt-3 truncate whitespace-nowrap font-mono text-[17px] font-bold tracking-tight text-[#111113] tabular-nums dark:text-[#F4F4F5] sm:text-[19px]",
+										className: "mt-3 truncate whitespace-nowrap font-mono text-[15px] font-bold tracking-tight text-[#111113] tabular-nums dark:text-[#F4F4F5] sm:text-[16px]",
 										children: formatCurrency(q.total, currency)
 									}),
 									/* @__PURE__ */ import_jsx_runtime.jsx("div", {
@@ -16583,7 +16607,7 @@ function DashboardView({ expenses, currency, customCategories = [], wallets = DE
 										})
 									}),
 									/* @__PURE__ */ import_jsx_runtime.jsxs("div", {
-										className: "mt-1.5 whitespace-nowrap text-[11px] font-medium text-[#7A7A84] tabular-nums dark:text-[#8E8E96]",
+										className: "mt-1.5 whitespace-nowrap text-[10.5px] font-medium text-[#7A7A84] tabular-nums dark:text-[#8E8E96]",
 										children: [
 											q.count,
 											" ",
@@ -16605,16 +16629,16 @@ function DashboardView({ expenses, currency, customCategories = [], wallets = DE
 						children: [/* @__PURE__ */ import_jsx_runtime.jsxs("div", {
 							className: "flex min-w-0 items-baseline gap-2",
 							children: [/* @__PURE__ */ import_jsx_runtime.jsx("h2", {
-								className: "truncate whitespace-nowrap text-[16px] font-semibold tracking-tight text-[#111113] dark:text-[#F4F4F5]",
+								className: "truncate whitespace-nowrap text-[14px] font-semibold tracking-tight text-[#111113] dark:text-[#F4F4F5]",
 								children: "Dernières opérations"
 							}), /* @__PURE__ */ import_jsx_runtime.jsx("span", {
-								className: "shrink-0 whitespace-nowrap font-mono text-[12px] text-[#8E8E96] tabular-nums dark:text-[#71717A]",
+								className: "shrink-0 whitespace-nowrap font-mono text-[11px] text-[#8E8E96] tabular-nums dark:text-[#71717A]",
 								children: recentEntries.length
 							})]
 						}), /* @__PURE__ */ import_jsx_runtime.jsxs("button", {
 							type: "button",
 							onClick: onOpenHistory,
-							className: "inline-flex shrink-0 items-center gap-1 whitespace-nowrap rounded bg-[#F2F2F5] px-3 py-1.5 text-[12px] font-medium text-[#3F3F46] transition-colors hover:bg-[#E7E7EC] hover:text-[#111113] dark:bg-[#222228] dark:text-[#D4D4D8] dark:hover:bg-[#2B2B33] dark:hover:text-[#F4F4F5]",
+							className: "inline-flex shrink-0 items-center gap-1 whitespace-nowrap rounded bg-[#F2F2F5] px-3 py-1.5 text-[11px] font-medium text-[#3F3F46] transition-colors hover:bg-[#E7E7EC] hover:text-[#111113] dark:bg-[#222228] dark:text-[#D4D4D8] dark:hover:bg-[#2B2B33] dark:hover:text-[#F4F4F5]",
 							children: [/* @__PURE__ */ import_jsx_runtime.jsx("span", { children: "Tout voir" }), /* @__PURE__ */ import_jsx_runtime.jsx(ArrowRight, { className: "h-3.5 w-3.5 shrink-0" })]
 						})]
 					}), /* @__PURE__ */ import_jsx_runtime.jsx("div", {
@@ -16635,10 +16659,10 @@ function DashboardView({ expenses, currency, customCategories = [], wallets = DE
 				children: [/* @__PURE__ */ import_jsx_runtime.jsxs("div", {
 					className: "min-w-0 flex-1",
 					children: [/* @__PURE__ */ import_jsx_runtime.jsx("h2", {
-						className: "text-[14px] font-semibold text-[#111113] dark:text-[#F4F4F5]",
+						className: "text-[12.5px] font-semibold text-[#111113] dark:text-[#F4F4F5]",
 						children: "Recommander N Budget"
 					}), /* @__PURE__ */ import_jsx_runtime.jsx("p", {
-						className: "mt-0.5 text-[12.5px] text-[#52525B] dark:text-[#A1A1AA]",
+						className: "mt-0.5 text-[11.5px] text-[#52525B] dark:text-[#A1A1AA]",
 						children: "100 % hors-ligne · Gratuit · Sans compte — partagez-le avec vos proches."
 					})]
 				}), /* @__PURE__ */ import_jsx_runtime.jsxs("div", {
@@ -16646,7 +16670,7 @@ function DashboardView({ expenses, currency, customCategories = [], wallets = DE
 					children: [/* @__PURE__ */ import_jsx_runtime.jsxs("button", {
 						type: "button",
 						onClick: onOpenShare,
-						className: "nb-btn-accent inline-flex h-9 shrink-0 items-center gap-1.5 whitespace-nowrap rounded-md px-3.5 text-[12.5px] font-semibold transition-colors",
+						className: "nb-btn-accent inline-flex h-9 shrink-0 items-center gap-1.5 whitespace-nowrap rounded-md px-3.5 text-[11.5px] font-semibold transition-colors",
 						children: [/* @__PURE__ */ import_jsx_runtime.jsx(Share2, {
 							className: "h-3.5 w-3.5 shrink-0",
 							strokeWidth: 2.1
@@ -16684,7 +16708,7 @@ function SelectField({ leadingIcon, compact = false, className = "", children, .
 			}),
 			/* @__PURE__ */ import_jsx_runtime.jsx("select", {
 				...props,
-				className: `w-full min-w-0 cursor-pointer appearance-none truncate rounded-md bg-[#F2F2F5] font-medium text-[#111113] transition-colors focus:bg-[#E9E9EE] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#111113]/20 dark:bg-[#1F1F26] dark:text-[#F4F4F5] dark:focus:bg-[#272730] dark:focus-visible:ring-[#F4F4F5]/20 ${compact ? "h-10 text-[12px] sm:h-11 sm:text-[13px]" : "h-11 text-[14px]"} ${leadingIcon ? "pl-10 pr-10" : "pl-3.5 pr-10"} ${className}`,
+				className: `w-full min-w-0 cursor-pointer appearance-none truncate rounded-md bg-[#F2F2F5] font-medium text-[#111113] transition-colors focus:bg-[#E9E9EE] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#111113]/20 dark:bg-[#1F1F26] dark:text-[#F4F4F5] dark:focus:bg-[#272730] dark:focus-visible:ring-[#F4F4F5]/20 ${compact ? "h-10 text-[11px] sm:h-11 sm:text-[12px]" : "h-11 text-[12.5px]"} ${leadingIcon ? "pl-10 pr-10" : "pl-3.5 pr-10"} ${className}`,
 				children
 			}),
 			/* @__PURE__ */ import_jsx_runtime.jsx(ChevronDown, {
@@ -16836,7 +16860,7 @@ function ExpenseForm({ currency, defaultDate, initialExpense, prefill, customCat
 				children: [/* @__PURE__ */ import_jsx_runtime.jsxs("button", {
 					type: "button",
 					onClick: () => setEntryType("expense"),
-					className: `flex h-9 items-center justify-center gap-1.5 whitespace-nowrap rounded text-[12px] font-semibold transition-all ${!isIncome ? "bg-white text-[#111113] shadow-[0_1px_2px_rgba(0,0,0,0.06)] dark:bg-[#2A2A32] dark:text-[#F4F4F5]" : "text-[#6E6E77] hover:text-[#111113] dark:text-[#A1A1AA] dark:hover:text-[#F4F4F5]"}`,
+					className: `flex h-9 items-center justify-center gap-1.5 whitespace-nowrap rounded text-[11px] font-semibold transition-all ${!isIncome ? "bg-white text-[#111113] shadow-[0_1px_2px_rgba(0,0,0,0.06)] dark:bg-[#2A2A32] dark:text-[#F4F4F5]" : "text-[#6E6E77] hover:text-[#111113] dark:text-[#A1A1AA] dark:hover:text-[#F4F4F5]"}`,
 					children: [/* @__PURE__ */ import_jsx_runtime.jsx(ArrowUpRight, {
 						className: "h-3.5 w-3.5 shrink-0",
 						strokeWidth: 2.2
@@ -16844,7 +16868,7 @@ function ExpenseForm({ currency, defaultDate, initialExpense, prefill, customCat
 				}), /* @__PURE__ */ import_jsx_runtime.jsxs("button", {
 					type: "button",
 					onClick: () => setEntryType("income"),
-					className: `flex h-9 items-center justify-center gap-1.5 whitespace-nowrap rounded text-[12px] font-semibold transition-all ${isIncome ? "bg-[#059669] text-white shadow-[0_1px_2px_rgba(5,150,105,0.28)] dark:bg-[#10B981] dark:text-[#0C0C0E]" : "text-[#6E6E77] hover:text-[#111113] dark:text-[#A1A1AA] dark:hover:text-[#F4F4F5]"}`,
+					className: `flex h-9 items-center justify-center gap-1.5 whitespace-nowrap rounded text-[11px] font-semibold transition-all ${isIncome ? "bg-[#059669] text-white shadow-[0_1px_2px_rgba(5,150,105,0.28)] dark:bg-[#10B981] dark:text-[#0C0C0E]" : "text-[#6E6E77] hover:text-[#111113] dark:text-[#A1A1AA] dark:hover:text-[#F4F4F5]"}`,
 					children: [/* @__PURE__ */ import_jsx_runtime.jsx(ArrowDownLeft, {
 						className: "h-3.5 w-3.5 shrink-0",
 						strokeWidth: 2.2
@@ -16853,7 +16877,7 @@ function ExpenseForm({ currency, defaultDate, initialExpense, prefill, customCat
 			}),
 			/* @__PURE__ */ import_jsx_runtime.jsxs("div", { children: [/* @__PURE__ */ import_jsx_runtime.jsx("label", {
 				htmlFor: "expense-amount",
-				className: "mb-1.5 block text-[12px] font-medium text-[#6E6E77] dark:text-[#A1A1AA]",
+				className: "mb-1.5 block text-[11px] font-medium text-[#6E6E77] dark:text-[#A1A1AA]",
 				children: "Montant"
 			}), /* @__PURE__ */ import_jsx_runtime.jsxs("div", {
 				className: "relative flex items-center",
@@ -16873,7 +16897,7 @@ function ExpenseForm({ currency, defaultDate, initialExpense, prefill, customCat
 			})] }),
 			/* @__PURE__ */ import_jsx_runtime.jsxs("div", { children: [/* @__PURE__ */ import_jsx_runtime.jsx("label", {
 				htmlFor: "expense-label",
-				className: "mb-1.5 block text-[12px] font-medium text-[#6E6E77] dark:text-[#A1A1AA]",
+				className: "mb-1.5 block text-[11px] font-medium text-[#6E6E77] dark:text-[#A1A1AA]",
 				children: "Libellé"
 			}), /* @__PURE__ */ import_jsx_runtime.jsx("input", {
 				id: "expense-label",
@@ -16885,10 +16909,10 @@ function ExpenseForm({ currency, defaultDate, initialExpense, prefill, customCat
 					setLabel(e.target.value);
 					if (error) setError("");
 				},
-				className: "h-11 w-full rounded-md bg-[#F2F2F5] px-4 text-[14px] text-[#111113] placeholder:text-[#8E8E96] transition-colors focus:bg-[#E9E9EE] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#111113]/15 dark:bg-[#1F1F26] dark:text-[#F4F4F5] dark:placeholder:text-[#63636D] dark:focus:bg-[#272730] dark:focus-visible:ring-[#F4F4F5]/15 sm:h-12"
+				className: "h-11 w-full rounded-md bg-[#F2F2F5] px-4 text-[12.5px] text-[#111113] placeholder:text-[#8E8E96] transition-colors focus:bg-[#E9E9EE] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#111113]/15 dark:bg-[#1F1F26] dark:text-[#F4F4F5] dark:placeholder:text-[#63636D] dark:focus:bg-[#272730] dark:focus-visible:ring-[#F4F4F5]/15 sm:h-12"
 			})] }),
 			/* @__PURE__ */ import_jsx_runtime.jsxs("div", { children: [/* @__PURE__ */ import_jsx_runtime.jsx("span", {
-				className: "mb-2 block text-[12px] font-medium text-[#6E6E77] dark:text-[#A1A1AA]",
+				className: "mb-2 block text-[11px] font-medium text-[#6E6E77] dark:text-[#A1A1AA]",
 				children: "Catégorie"
 			}), /* @__PURE__ */ import_jsx_runtime.jsx("div", {
 				className: "grid grid-cols-4 gap-1.5 sm:gap-2",
@@ -16908,7 +16932,7 @@ function ExpenseForm({ currency, defaultDate, initialExpense, prefill, customCat
 								strokeWidth: 2
 							})
 						}), /* @__PURE__ */ import_jsx_runtime.jsx("span", {
-							className: "max-w-full truncate whitespace-nowrap text-[11px] font-medium sm:text-[12px]",
+							className: "max-w-full truncate whitespace-nowrap text-[10.5px] font-medium sm:text-[11px]",
 							children: cat.shortLabel
 						})]
 					}, cat.id);
@@ -16920,12 +16944,12 @@ function ExpenseForm({ currency, defaultDate, initialExpense, prefill, customCat
 					className: "min-w-0",
 					children: [/* @__PURE__ */ import_jsx_runtime.jsxs("label", {
 						htmlFor: "expense-date",
-						className: "mb-1.5 flex items-center justify-between gap-2 text-[12px] font-medium text-[#6E6E77] dark:text-[#A1A1AA]",
+						className: "mb-1.5 flex items-center justify-between gap-2 text-[11px] font-medium text-[#6E6E77] dark:text-[#A1A1AA]",
 						children: [/* @__PURE__ */ import_jsx_runtime.jsxs("span", {
 							className: "inline-flex items-center gap-1.5 whitespace-nowrap",
 							children: [/* @__PURE__ */ import_jsx_runtime.jsx(Calendar, { className: "h-3.5 w-3.5 shrink-0" }), /* @__PURE__ */ import_jsx_runtime.jsx("span", { children: "Date" })]
 						}), /* @__PURE__ */ import_jsx_runtime.jsxs("span", {
-							className: "inline-flex items-center gap-1.5 text-[11px]",
+							className: "inline-flex items-center gap-1.5 text-[10.5px]",
 							children: [
 								/* @__PURE__ */ import_jsx_runtime.jsx("button", {
 									type: "button",
@@ -16951,25 +16975,25 @@ function ExpenseForm({ currency, defaultDate, initialExpense, prefill, customCat
 						type: "date",
 						value: date,
 						onChange: (e) => setDate(e.target.value),
-						className: "h-11 w-full rounded-md bg-[#F2F2F5] px-3.5 text-[13px] font-medium text-[#111113] tabular-nums transition-colors focus:bg-[#E9E9EE] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#111113]/15 dark:bg-[#1F1F26] dark:text-[#F4F4F5] dark:focus:bg-[#272730] dark:focus-visible:ring-[#F4F4F5]/15"
+						className: "h-11 w-full rounded-md bg-[#F2F2F5] px-3.5 text-[12px] font-medium text-[#111113] tabular-nums transition-colors focus:bg-[#E9E9EE] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#111113]/15 dark:bg-[#1F1F26] dark:text-[#F4F4F5] dark:focus:bg-[#272730] dark:focus-visible:ring-[#F4F4F5]/15"
 					})]
 				}), /* @__PURE__ */ import_jsx_runtime.jsxs("div", {
 					className: "min-w-0",
 					children: [/* @__PURE__ */ import_jsx_runtime.jsxs("label", {
 						htmlFor: "expense-time",
-						className: "mb-1.5 flex items-center gap-1.5 whitespace-nowrap text-[12px] font-medium text-[#6E6E77] dark:text-[#A1A1AA]",
+						className: "mb-1.5 flex items-center gap-1.5 whitespace-nowrap text-[11px] font-medium text-[#6E6E77] dark:text-[#A1A1AA]",
 						children: [/* @__PURE__ */ import_jsx_runtime.jsx(Clock, { className: "h-3.5 w-3.5 shrink-0" }), /* @__PURE__ */ import_jsx_runtime.jsx("span", { children: "Heure" })]
 					}), /* @__PURE__ */ import_jsx_runtime.jsx("input", {
 						id: "expense-time",
 						type: "time",
 						value: time,
 						onChange: (e) => setTime(e.target.value),
-						className: "h-11 w-full rounded-md bg-[#F2F2F5] px-3.5 text-[13px] font-medium text-[#111113] tabular-nums transition-colors focus:bg-[#E9E9EE] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#111113]/15 dark:bg-[#1F1F26] dark:text-[#F4F4F5] dark:focus:bg-[#272730] dark:focus-visible:ring-[#F4F4F5]/15"
+						className: "h-11 w-full rounded-md bg-[#F2F2F5] px-3.5 text-[12px] font-medium text-[#111113] tabular-nums transition-colors focus:bg-[#E9E9EE] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#111113]/15 dark:bg-[#1F1F26] dark:text-[#F4F4F5] dark:focus:bg-[#272730] dark:focus-visible:ring-[#F4F4F5]/15"
 					})]
 				})]
 			}),
 			/* @__PURE__ */ import_jsx_runtime.jsxs("div", { children: [/* @__PURE__ */ import_jsx_runtime.jsx("span", {
-				className: "mb-2 block text-[12px] font-medium text-[#6E6E77] dark:text-[#A1A1AA]",
+				className: "mb-2 block text-[11px] font-medium text-[#6E6E77] dark:text-[#A1A1AA]",
 				children: "Paiement"
 			}), /* @__PURE__ */ import_jsx_runtime.jsx("div", {
 				className: "grid grid-cols-4 gap-1 rounded-md bg-[#F2F2F5] p-1 dark:bg-[#1B1B20]",
@@ -16980,7 +17004,7 @@ function ExpenseForm({ currency, defaultDate, initialExpense, prefill, customCat
 						onClick: () => handlePaymentSelect(method.id),
 						className: `flex min-h-[46px] flex-col items-center justify-center gap-1 rounded px-1.5 transition-all duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#111113] dark:focus-visible:ring-[#F4F4F5] sm:min-h-[38px] sm:flex-row sm:gap-1.5 ${isSelected ? "bg-white text-[#111113] shadow-[0_1px_2px_rgba(0,0,0,0.06)] dark:bg-[#2A2A32] dark:text-[#F4F4F5]" : "text-[#6E6E77] hover:text-[#111113] dark:text-[#A1A1AA] dark:hover:text-[#F4F4F5]"}`,
 						children: [/* @__PURE__ */ import_jsx_runtime.jsx(PaymentIcon$1, { method: method.id }), /* @__PURE__ */ import_jsx_runtime.jsx("span", {
-							className: "whitespace-nowrap text-[10px] font-medium sm:text-[11px]",
+							className: "whitespace-nowrap text-[10px] font-medium sm:text-[10.5px]",
 							children: getShortPaymentText$1(method.id)
 						})]
 					}, method.id);
@@ -16988,7 +17012,7 @@ function ExpenseForm({ currency, defaultDate, initialExpense, prefill, customCat
 			})] }),
 			wallets.length > 0 && /* @__PURE__ */ import_jsx_runtime.jsxs("div", { children: [/* @__PURE__ */ import_jsx_runtime.jsx("label", {
 				htmlFor: "expense-wallet",
-				className: "mb-1.5 block text-[12px] font-medium text-[#6E6E77] dark:text-[#A1A1AA]",
+				className: "mb-1.5 block text-[11px] font-medium text-[#6E6E77] dark:text-[#A1A1AA]",
 				children: "Portefeuille"
 			}), /* @__PURE__ */ import_jsx_runtime.jsx(SelectField, {
 				id: "expense-wallet",
@@ -17005,7 +17029,7 @@ function ExpenseForm({ currency, defaultDate, initialExpense, prefill, customCat
 			})] }),
 			!compact && /* @__PURE__ */ import_jsx_runtime.jsxs("div", { children: [/* @__PURE__ */ import_jsx_runtime.jsx("label", {
 				htmlFor: "expense-note",
-				className: "mb-1.5 block text-[12px] font-medium text-[#6E6E77] dark:text-[#A1A1AA]",
+				className: "mb-1.5 block text-[11px] font-medium text-[#6E6E77] dark:text-[#A1A1AA]",
 				children: "Note"
 			}), /* @__PURE__ */ import_jsx_runtime.jsx("textarea", {
 				id: "expense-note",
@@ -17018,14 +17042,14 @@ function ExpenseForm({ currency, defaultDate, initialExpense, prefill, customCat
 			})] }),
 			error && /* @__PURE__ */ import_jsx_runtime.jsx("div", {
 				role: "alert",
-				className: "rounded-md bg-[#FFF1F2] px-3.5 py-2.5 text-[13px] font-medium text-[#BE123C] dark:bg-[#4C0519]/45 dark:text-[#FDA4AF]",
+				className: "rounded-md bg-[#FFF1F2] px-3.5 py-2.5 text-[12px] font-medium text-[#BE123C] dark:bg-[#4C0519]/45 dark:text-[#FDA4AF]",
 				children: error
 			}),
 			/* @__PURE__ */ import_jsx_runtime.jsxs("div", {
 				className: "flex gap-2.5 pt-1",
 				children: [/* @__PURE__ */ import_jsx_runtime.jsxs("button", {
 					type: "submit",
-					className: `flex h-12 flex-1 items-center justify-center gap-2 whitespace-nowrap rounded-md px-5 text-[14px] font-semibold transition-all duration-150 active:scale-[0.985] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 ${isIncome ? "bg-[#059669] text-white hover:bg-[#047857] focus-visible:ring-[#059669] dark:bg-[#10B981] dark:text-[#0C0C0E] dark:hover:bg-[#34D399]" : "nb-btn-accent"}`,
+					className: `flex h-12 flex-1 items-center justify-center gap-2 whitespace-nowrap rounded-md px-5 text-[12.5px] font-semibold transition-all duration-150 active:scale-[0.985] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 ${isIncome ? "bg-[#059669] text-white hover:bg-[#047857] focus-visible:ring-[#059669] dark:bg-[#10B981] dark:text-[#0C0C0E] dark:hover:bg-[#34D399]" : "nb-btn-accent"}`,
 					children: [/* @__PURE__ */ import_jsx_runtime.jsx(Check, {
 						className: "h-4 w-4 shrink-0",
 						strokeWidth: 2.2
@@ -17033,7 +17057,7 @@ function ExpenseForm({ currency, defaultDate, initialExpense, prefill, customCat
 				}), onCancel && /* @__PURE__ */ import_jsx_runtime.jsx("button", {
 					type: "button",
 					onClick: onCancel,
-					className: "flex h-12 shrink-0 items-center justify-center whitespace-nowrap rounded-md bg-[#F2F2F5] px-4 text-[13px] font-medium text-[#3F3F46] transition-colors hover:bg-[#E7E7EC] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#111113] dark:bg-[#22222A] dark:text-[#E4E4E7] dark:hover:bg-[#2B2B34] dark:focus-visible:ring-[#F4F4F5]",
+					className: "flex h-12 shrink-0 items-center justify-center whitespace-nowrap rounded-md bg-[#F2F2F5] px-4 text-[12px] font-medium text-[#3F3F46] transition-colors hover:bg-[#E7E7EC] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#111113] dark:bg-[#22222A] dark:text-[#E4E4E7] dark:hover:bg-[#2B2B34] dark:focus-visible:ring-[#F4F4F5]",
 					children: "Annuler"
 				})]
 			}),
@@ -17042,7 +17066,7 @@ function ExpenseForm({ currency, defaultDate, initialExpense, prefill, customCat
 				children: confirmingDelete ? /* @__PURE__ */ import_jsx_runtime.jsxs("div", {
 					className: "flex items-center justify-between gap-2 rounded-md bg-[#FFF1F2] px-3.5 py-2.5 dark:bg-[#4C0519]/40",
 					children: [/* @__PURE__ */ import_jsx_runtime.jsx("span", {
-						className: "whitespace-nowrap text-[13px] font-medium text-[#BE123C] dark:text-[#FDA4AF]",
+						className: "whitespace-nowrap text-[12px] font-medium text-[#BE123C] dark:text-[#FDA4AF]",
 						children: "Supprimer ?"
 					}), /* @__PURE__ */ import_jsx_runtime.jsxs("div", {
 						className: "flex items-center gap-2",
@@ -17061,7 +17085,7 @@ function ExpenseForm({ currency, defaultDate, initialExpense, prefill, customCat
 				}) : /* @__PURE__ */ import_jsx_runtime.jsxs("button", {
 					type: "button",
 					onClick: () => setConfirmingDelete(true),
-					className: "flex h-10 w-full items-center justify-center gap-2 whitespace-nowrap rounded-md bg-[#FFF1F2]/70 text-[13px] font-medium text-[#E11D48] transition-colors hover:bg-[#FFF1F2] dark:bg-[#4C0519]/25 dark:text-[#FB7185] dark:hover:bg-[#4C0519]/40",
+					className: "flex h-10 w-full items-center justify-center gap-2 whitespace-nowrap rounded-md bg-[#FFF1F2]/70 text-[12px] font-medium text-[#E11D48] transition-colors hover:bg-[#FFF1F2] dark:bg-[#4C0519]/25 dark:text-[#FB7185] dark:hover:bg-[#4C0519]/40",
 					children: [/* @__PURE__ */ import_jsx_runtime.jsx(Trash2, { className: "h-4 w-4 shrink-0" }), /* @__PURE__ */ import_jsx_runtime.jsx("span", { children: "Supprimer" })]
 				})
 			})
@@ -17343,10 +17367,10 @@ function FinancesView({ initialTab = "portefeuilles", currency, expenses, wallet
 					}), /* @__PURE__ */ import_jsx_runtime.jsxs("div", {
 						className: "min-w-0",
 						children: [/* @__PURE__ */ import_jsx_runtime.jsx("h1", {
-							className: "truncate whitespace-nowrap text-[22px] font-bold tracking-[-0.03em] text-[#111113] dark:text-[#F4F4F5] sm:text-[26px]",
+							className: "truncate whitespace-nowrap text-[18px] font-bold tracking-[-0.03em] text-[#111113] dark:text-[#F4F4F5] sm:text-[21px]",
 							children: "Finances"
 						}), /* @__PURE__ */ import_jsx_runtime.jsx("p", {
-							className: "hidden text-[13px] text-[#6E6E77] dark:text-[#A1A1AA] sm:block",
+							className: "hidden text-[12px] text-[#6E6E77] dark:text-[#A1A1AA] sm:block",
 							children: "Portefeuilles, plafonds de budget, récurrences et catégories."
 						})]
 					})]
@@ -17385,7 +17409,7 @@ function FinancesView({ initialTab = "portefeuilles", currency, expenses, wallet
 					return /* @__PURE__ */ import_jsx_runtime.jsxs("button", {
 						type: "button",
 						onClick: () => setTab(item.id),
-						className: `flex h-10 items-center justify-center gap-1.5 whitespace-nowrap rounded px-2 text-[12px] font-semibold transition-all sm:text-[13px] ${active ? "bg-[#111113] text-white dark:bg-[#F4F4F5] dark:text-[#0C0C0E]" : "text-[#6E6E77] hover:text-[#111113] dark:text-[#A1A1AA] dark:hover:text-[#F4F4F5]"}`,
+						className: `flex h-10 items-center justify-center gap-1.5 whitespace-nowrap rounded px-2 text-[11px] font-semibold transition-all sm:text-[12px] ${active ? "bg-[#111113] text-white dark:bg-[#F4F4F5] dark:text-[#0C0C0E]" : "text-[#6E6E77] hover:text-[#111113] dark:text-[#A1A1AA] dark:hover:text-[#F4F4F5]"}`,
 						children: [
 							/* @__PURE__ */ import_jsx_runtime.jsx(Icon, {
 								className: "h-3.5 w-3.5 shrink-0",
@@ -17410,15 +17434,15 @@ function FinancesView({ initialTab = "portefeuilles", currency, expenses, wallet
 						className: "rounded-lg bg-[linear-gradient(145deg,#1C1C21_0%,#101013_100%)] p-5 text-white shadow-[0_14px_32px_-18px_rgba(17,17,19,0.45)] sm:p-6",
 						children: [
 							/* @__PURE__ */ import_jsx_runtime.jsx("div", {
-								className: "text-[12px] font-medium text-white/55",
+								className: "text-[11px] font-medium text-white/55",
 								children: "Solde total cumulé"
 							}),
 							/* @__PURE__ */ import_jsx_runtime.jsx("div", {
-								className: "mt-1.5 font-mono text-[32px] font-bold leading-none tracking-[-0.04em] tabular-nums sm:text-[40px]",
+								className: "mt-1.5 font-mono text-[25px] font-bold leading-none tracking-[-0.04em] tabular-nums sm:text-[32px]",
 								children: formatCurrency(totalNetWorth, currency)
 							}),
 							/* @__PURE__ */ import_jsx_runtime.jsxs("div", {
-								className: "mt-2 text-[12px] text-white/55",
+								className: "mt-2 text-[11px] text-white/55",
 								children: [
 									wallets.length,
 									" ",
@@ -17443,10 +17467,10 @@ function FinancesView({ initialTab = "portefeuilles", currency, expenses, wallet
 								}), /* @__PURE__ */ import_jsx_runtime.jsxs("div", {
 									className: "min-w-0",
 									children: [/* @__PURE__ */ import_jsx_runtime.jsx("h2", {
-										className: "truncate whitespace-nowrap text-[15px] font-semibold tracking-tight text-[#111113] dark:text-[#F4F4F5]",
+										className: "truncate whitespace-nowrap text-[13.5px] font-semibold tracking-tight text-[#111113] dark:text-[#F4F4F5]",
 										children: "Objectif d’épargne mensuel"
 									}), /* @__PURE__ */ import_jsx_runtime.jsxs("p", {
-										className: "truncate text-[12px] text-[#6E6E77] dark:text-[#A1A1AA]",
+										className: "truncate text-[11px] text-[#6E6E77] dark:text-[#A1A1AA]",
 										children: [
 											savingsStats.monthLabel,
 											" ·",
@@ -17458,7 +17482,7 @@ function FinancesView({ initialTab = "portefeuilles", currency, expenses, wallet
 							}), onSaveSavingsGoal && !editingSavingsGoal && /* @__PURE__ */ import_jsx_runtime.jsx("button", {
 								type: "button",
 								onClick: handleOpenSavingsEdit,
-								className: "shrink-0 whitespace-nowrap rounded-md bg-[#F2F2F5] px-3 py-2 text-[12px] font-semibold text-[#111113] transition-colors hover:bg-[#E6E6EC] dark:bg-[#222228] dark:text-[#F4F4F5] dark:hover:bg-[#2C2C34]",
+								className: "shrink-0 whitespace-nowrap rounded-md bg-[#F2F2F5] px-3 py-2 text-[11px] font-semibold text-[#111113] transition-colors hover:bg-[#E6E6EC] dark:bg-[#222228] dark:text-[#F4F4F5] dark:hover:bg-[#2C2C34]",
 								children: savingsStats.target > 0 ? "Modifier" : "Définir"
 							})]
 						}), editingSavingsGoal ? /* @__PURE__ */ import_jsx_runtime.jsxs("form", {
@@ -17469,7 +17493,7 @@ function FinancesView({ initialTab = "portefeuilles", currency, expenses, wallet
 									className: "grid grid-cols-1 gap-3 sm:grid-cols-2",
 									children: [/* @__PURE__ */ import_jsx_runtime.jsxs("div", { children: [/* @__PURE__ */ import_jsx_runtime.jsxs("label", {
 										htmlFor: "savings-goal-amount",
-										className: "mb-1.5 block text-[12px] font-medium text-[#6E6E77] dark:text-[#A1A1AA]",
+										className: "mb-1.5 block text-[11px] font-medium text-[#6E6E77] dark:text-[#A1A1AA]",
 										children: [
 											"Objectif mensuel (",
 											currencyMeta.symbol,
@@ -17485,9 +17509,9 @@ function FinancesView({ initialTab = "portefeuilles", currency, expenses, wallet
 											if (goalError) setGoalError("");
 										},
 										placeholder: "Ex : 50000",
-										className: "h-11 w-full rounded-md bg-white px-3.5 font-mono text-[14px] font-semibold text-[#111113] placeholder:font-sans placeholder:font-normal placeholder:text-[#8E8E96] focus:outline-none dark:bg-[#25252E] dark:text-[#F4F4F5]"
+										className: "h-11 w-full rounded-md bg-white px-3.5 font-mono text-[12.5px] font-semibold text-[#111113] placeholder:font-sans placeholder:font-normal placeholder:text-[#8E8E96] focus:outline-none dark:bg-[#25252E] dark:text-[#F4F4F5]"
 									})] }), /* @__PURE__ */ import_jsx_runtime.jsxs("div", { children: [/* @__PURE__ */ import_jsx_runtime.jsx("label", {
-										className: "mb-1.5 block text-[12px] font-medium text-[#6E6E77] dark:text-[#A1A1AA]",
+										className: "mb-1.5 block text-[11px] font-medium text-[#6E6E77] dark:text-[#A1A1AA]",
 										children: "Périmètre suivi"
 									}), /* @__PURE__ */ import_jsx_runtime.jsxs(SelectField, {
 										value: goalWalletDraft,
@@ -17503,7 +17527,7 @@ function FinancesView({ initialTab = "portefeuilles", currency, expenses, wallet
 									})] })]
 								}),
 								goalError && /* @__PURE__ */ import_jsx_runtime.jsx("div", {
-									className: "rounded bg-[#FFF1F2] px-3 py-2 text-[12px] font-medium text-[#BE123C] dark:bg-[#4C0519]/40 dark:text-[#FDA4AF]",
+									className: "rounded bg-[#FFF1F2] px-3 py-2 text-[11px] font-medium text-[#BE123C] dark:bg-[#4C0519]/40 dark:text-[#FDA4AF]",
 									children: goalError
 								}),
 								/* @__PURE__ */ import_jsx_runtime.jsxs("div", {
@@ -17511,18 +17535,18 @@ function FinancesView({ initialTab = "portefeuilles", currency, expenses, wallet
 									children: [savingsStats.target > 0 ? /* @__PURE__ */ import_jsx_runtime.jsx("button", {
 										type: "button",
 										onClick: handleClearSavingsGoal,
-										className: "text-[12px] font-medium text-[#E11D48] hover:underline dark:text-[#FB7185]",
+										className: "text-[11px] font-medium text-[#E11D48] hover:underline dark:text-[#FB7185]",
 										children: "Retirer l’objectif"
 									}) : /* @__PURE__ */ import_jsx_runtime.jsx("span", {}), /* @__PURE__ */ import_jsx_runtime.jsxs("div", {
 										className: "flex items-center gap-2",
 										children: [/* @__PURE__ */ import_jsx_runtime.jsx("button", {
 											type: "button",
 											onClick: () => setEditingSavingsGoal(false),
-											className: "h-9 rounded-md bg-white px-3.5 text-[12px] font-medium text-[#3F3F46] dark:bg-[#25252E] dark:text-[#E4E4E7]",
+											className: "h-9 rounded-md bg-white px-3.5 text-[11px] font-medium text-[#3F3F46] dark:bg-[#25252E] dark:text-[#E4E4E7]",
 											children: "Annuler"
 										}), /* @__PURE__ */ import_jsx_runtime.jsx("button", {
 											type: "submit",
-											className: "h-9 rounded-md bg-[#111113] px-4 text-[12px] font-semibold text-white dark:bg-[#F4F4F5] dark:text-[#0C0C0E]",
+											className: "h-9 rounded-md bg-[#111113] px-4 text-[11px] font-semibold text-white dark:bg-[#F4F4F5] dark:text-[#0C0C0E]",
 											children: "Enregistrer"
 										})]
 									})]
@@ -17536,14 +17560,14 @@ function FinancesView({ initialTab = "portefeuilles", currency, expenses, wallet
 									children: [/* @__PURE__ */ import_jsx_runtime.jsxs("div", {
 										className: "min-w-0",
 										children: [/* @__PURE__ */ import_jsx_runtime.jsxs("span", {
-											className: `font-mono text-[26px] font-bold tracking-[-0.03em] tabular-nums sm:text-[30px] ${savingsStats.monthSaved < 0 ? "text-[#E11D48] dark:text-[#FB7185]" : savingsStats.ratio >= 1 ? "text-[#059669] dark:text-[#34D399]" : "text-[#111113] dark:text-[#F4F4F5]"}`,
+											className: `font-mono text-[21px] font-bold tracking-[-0.03em] tabular-nums sm:text-[24px] ${savingsStats.monthSaved < 0 ? "text-[#E11D48] dark:text-[#FB7185]" : savingsStats.ratio >= 1 ? "text-[#059669] dark:text-[#34D399]" : "text-[#111113] dark:text-[#F4F4F5]"}`,
 											children: [savingsStats.monthSaved > 0 ? "+" : "", formatCurrency(savingsStats.monthSaved, currency)]
 										}), /* @__PURE__ */ import_jsx_runtime.jsxs("span", {
-											className: "ml-2 whitespace-nowrap font-mono text-[13px] text-[#6E6E77] tabular-nums dark:text-[#A1A1AA]",
+											className: "ml-2 whitespace-nowrap font-mono text-[12px] text-[#6E6E77] tabular-nums dark:text-[#A1A1AA]",
 											children: ["/ ", formatCurrency(savingsStats.target, currency)]
 										})]
 									}), /* @__PURE__ */ import_jsx_runtime.jsx("span", {
-										className: `rounded px-2.5 py-1 font-mono text-[12px] font-bold tabular-nums ${savingsStats.monthSaved < 0 ? "bg-[#FFF1F2] text-[#BE123C] dark:bg-[#4C0519]/50 dark:text-[#FDA4AF]" : savingsStats.ratio >= 1 ? "bg-[#E7F4ED] text-[#047857] dark:bg-[#13221C] dark:text-[#6EE7B7]" : "bg-[#EAF1FA] text-[#1D4ED8] dark:bg-[#151D2B] dark:text-[#93C5FD]"}`,
+										className: `rounded px-2.5 py-1 font-mono text-[11px] font-bold tabular-nums ${savingsStats.monthSaved < 0 ? "bg-[#FFF1F2] text-[#BE123C] dark:bg-[#4C0519]/50 dark:text-[#FDA4AF]" : savingsStats.ratio >= 1 ? "bg-[#E7F4ED] text-[#047857] dark:bg-[#13221C] dark:text-[#6EE7B7]" : "bg-[#EAF1FA] text-[#1D4ED8] dark:bg-[#151D2B] dark:text-[#93C5FD]"}`,
 										children: savingsStats.monthSaved < 0 ? "Déficit" : `${Math.min(savingsStats.percent, 999)}%`
 									})]
 								}),
@@ -17560,30 +17584,30 @@ function FinancesView({ initialTab = "portefeuilles", currency, expenses, wallet
 										/* @__PURE__ */ import_jsx_runtime.jsxs("div", {
 											className: "rounded-md bg-[#F6F6F9] px-3 py-2.5 dark:bg-[#1C1C22]",
 											children: [/* @__PURE__ */ import_jsx_runtime.jsx("div", {
-												className: "text-[11px] font-medium text-[#6E6E77] dark:text-[#A1A1AA]",
+												className: "text-[10.5px] font-medium text-[#6E6E77] dark:text-[#A1A1AA]",
 												children: savingsStats.remainingToSave > 0 ? "Reste à épargner" : "Statut"
 											}), /* @__PURE__ */ import_jsx_runtime.jsx("div", {
-												className: "mt-0.5 truncate font-mono text-[13px] font-bold text-[#111113] tabular-nums dark:text-[#F4F4F5]",
+												className: "mt-0.5 truncate font-mono text-[12px] font-bold text-[#111113] tabular-nums dark:text-[#F4F4F5]",
 												children: savingsStats.remainingToSave > 0 ? formatCurrency(savingsStats.remainingToSave, currency) : "Objectif atteint"
 											})]
 										}),
 										/* @__PURE__ */ import_jsx_runtime.jsxs("div", {
 											className: "rounded-md bg-[#F6F6F9] px-3 py-2.5 dark:bg-[#1C1C22]",
 											children: [/* @__PURE__ */ import_jsx_runtime.jsx("div", {
-												className: "text-[11px] font-medium text-[#6E6E77] dark:text-[#A1A1AA]",
+												className: "text-[10.5px] font-medium text-[#6E6E77] dark:text-[#A1A1AA]",
 												children: "Épargne / jour"
 											}), /* @__PURE__ */ import_jsx_runtime.jsx("div", {
-												className: "mt-0.5 truncate font-mono text-[13px] font-bold text-[#111113] tabular-nums dark:text-[#F4F4F5]",
+												className: "mt-0.5 truncate font-mono text-[12px] font-bold text-[#111113] tabular-nums dark:text-[#F4F4F5]",
 												children: savingsStats.remainingToSave > 0 ? `${formatCurrency(savingsStats.dailySuggestion, currency, true)}/j` : "—"
 											})]
 										}),
 										/* @__PURE__ */ import_jsx_runtime.jsxs("div", {
 											className: "col-span-2 rounded-md bg-[#F6F6F9] px-3 py-2.5 dark:bg-[#1C1C22] sm:col-span-1",
 											children: [/* @__PURE__ */ import_jsx_runtime.jsx("div", {
-												className: "text-[11px] font-medium text-[#6E6E77] dark:text-[#A1A1AA]",
+												className: "text-[10.5px] font-medium text-[#6E6E77] dark:text-[#A1A1AA]",
 												children: "Flux du mois"
 											}), /* @__PURE__ */ import_jsx_runtime.jsxs("div", {
-												className: "mt-0.5 truncate font-mono text-[12px] font-semibold tabular-nums",
+												className: "mt-0.5 truncate font-mono text-[11px] font-semibold tabular-nums",
 												children: [
 													/* @__PURE__ */ import_jsx_runtime.jsxs("span", {
 														className: "text-[#059669] dark:text-[#34D399]",
@@ -17604,7 +17628,7 @@ function FinancesView({ initialTab = "portefeuilles", currency, expenses, wallet
 								})
 							]
 						}) : /* @__PURE__ */ import_jsx_runtime.jsxs("div", {
-							className: "mt-3.5 flex flex-wrap items-center justify-between gap-2 rounded-md bg-[#F6F6F9] px-3.5 py-3 text-[13px] text-[#52525B] dark:bg-[#1C1C22] dark:text-[#A1A1AA]",
+							className: "mt-3.5 flex flex-wrap items-center justify-between gap-2 rounded-md bg-[#F6F6F9] px-3.5 py-3 text-[12px] text-[#52525B] dark:bg-[#1C1C22] dark:text-[#A1A1AA]",
 							children: [/* @__PURE__ */ import_jsx_runtime.jsxs("span", { children: [
 								"Épargne nette ce mois :",
 								" ",
@@ -17613,7 +17637,7 @@ function FinancesView({ initialTab = "portefeuilles", currency, expenses, wallet
 									children: [savingsStats.monthSaved > 0 ? "+" : "", formatCurrency(savingsStats.monthSaved, currency)]
 								})
 							] }), /* @__PURE__ */ import_jsx_runtime.jsx("span", {
-								className: "text-[12px] text-[#8E8E96] dark:text-[#71717A]",
+								className: "text-[11px] text-[#8E8E96] dark:text-[#71717A]",
 								children: "Aucun objectif défini"
 							})]
 						})]
@@ -17639,10 +17663,10 @@ function FinancesView({ initialTab = "portefeuilles", currency, expenses, wallet
 											}), /* @__PURE__ */ import_jsx_runtime.jsxs("div", {
 												className: "min-w-0",
 												children: [/* @__PURE__ */ import_jsx_runtime.jsx("div", {
-													className: "truncate text-[14px] font-semibold text-[#111113] dark:text-[#F4F4F5]",
+													className: "truncate text-[12.5px] font-semibold text-[#111113] dark:text-[#F4F4F5]",
 													children: wallet.name
 												}), /* @__PURE__ */ import_jsx_runtime.jsxs("div", {
-													className: "text-[11px] text-[#8E8E96] tabular-nums dark:text-[#71717A]",
+													className: "text-[10.5px] text-[#8E8E96] tabular-nums dark:text-[#71717A]",
 													children: [
 														count,
 														" ",
@@ -17663,11 +17687,11 @@ function FinancesView({ initialTab = "portefeuilles", currency, expenses, wallet
 										})]
 									}),
 									/* @__PURE__ */ import_jsx_runtime.jsx("div", {
-										className: `mt-4 font-mono text-[24px] font-bold tracking-tight tabular-nums ${balance < 0 ? "text-[#E11D48] dark:text-[#FB7185]" : "text-[#111113] dark:text-[#F4F4F5]"}`,
+										className: `mt-4 font-mono text-[19px] font-bold tracking-tight tabular-nums ${balance < 0 ? "text-[#E11D48] dark:text-[#FB7185]" : "text-[#111113] dark:text-[#F4F4F5]"}`,
 										children: formatCurrency(balance, currency)
 									}),
 									/* @__PURE__ */ import_jsx_runtime.jsxs("div", {
-										className: "mt-2.5 flex items-center gap-3 text-[12px] tabular-nums",
+										className: "mt-2.5 flex items-center gap-3 text-[11px] tabular-nums",
 										children: [/* @__PURE__ */ import_jsx_runtime.jsxs("span", {
 											className: "inline-flex items-center gap-1 font-medium text-[#059669] dark:text-[#34D399]",
 											children: [/* @__PURE__ */ import_jsx_runtime.jsx(ArrowDownLeft, { className: "h-3.5 w-3.5" }), formatCurrency(incomes, currency, true)]
@@ -17686,11 +17710,11 @@ function FinancesView({ initialTab = "portefeuilles", currency, expenses, wallet
 											value: walletBalanceDraft,
 											onChange: (e) => setWalletBalanceDraft(e.target.value),
 											placeholder: "Solde initial",
-											className: "h-9 min-w-0 flex-1 rounded bg-[#F2F2F5] px-3 font-mono text-[13px] text-[#111113] focus:outline-none dark:bg-[#1F1F26] dark:text-[#F4F4F5]"
+											className: "h-9 min-w-0 flex-1 rounded bg-[#F2F2F5] px-3 font-mono text-[12px] text-[#111113] focus:outline-none dark:bg-[#1F1F26] dark:text-[#F4F4F5]"
 										}), /* @__PURE__ */ import_jsx_runtime.jsx("button", {
 											type: "button",
 											onClick: () => handleSaveWalletBalance(wallet),
-											className: "flex h-9 shrink-0 items-center justify-center rounded bg-[#111113] px-3 text-[12px] font-semibold text-white dark:bg-[#F4F4F5] dark:text-[#0C0C0E]",
+											className: "flex h-9 shrink-0 items-center justify-center rounded bg-[#111113] px-3 text-[11px] font-semibold text-white dark:bg-[#F4F4F5] dark:text-[#0C0C0E]",
 											children: "OK"
 										})]
 									}) : /* @__PURE__ */ import_jsx_runtime.jsxs("div", {
@@ -17701,12 +17725,12 @@ function FinancesView({ initialTab = "portefeuilles", currency, expenses, wallet
 												setEditingWalletId(wallet.id);
 												setWalletBalanceDraft(wallet.initialBalance !== 0 ? String(wallet.initialBalance) : "");
 											},
-											className: "text-[12px] font-medium text-[#6E6E77] hover:text-[#111113] dark:text-[#A1A1AA] dark:hover:text-[#F4F4F5]",
+											className: "text-[11px] font-medium text-[#6E6E77] hover:text-[#111113] dark:text-[#A1A1AA] dark:hover:text-[#F4F4F5]",
 											children: ["Initial : ", formatCurrency(wallet.initialBalance, currency, true)]
 										}), onQuickAddInWallet && /* @__PURE__ */ import_jsx_runtime.jsxs("button", {
 											type: "button",
 											onClick: () => onQuickAddInWallet(wallet.id),
-											className: "inline-flex h-8 items-center gap-1 rounded bg-[#F2F2F5] px-2.5 text-[11px] font-semibold text-[#111113] transition-colors hover:bg-[#E5E5EB] dark:bg-[#222228] dark:text-[#F4F4F5] dark:hover:bg-[#2B2B33]",
+											className: "inline-flex h-8 items-center gap-1 rounded bg-[#F2F2F5] px-2.5 text-[10.5px] font-semibold text-[#111113] transition-colors hover:bg-[#E5E5EB] dark:bg-[#222228] dark:text-[#F4F4F5] dark:hover:bg-[#2B2B33]",
 											children: [/* @__PURE__ */ import_jsx_runtime.jsx(Plus, { className: "h-3 w-3" }), /* @__PURE__ */ import_jsx_runtime.jsx("span", { children: "Saisir" })]
 										})]
 									})
@@ -17717,14 +17741,14 @@ function FinancesView({ initialTab = "portefeuilles", currency, expenses, wallet
 					!showNewWallet ? /* @__PURE__ */ import_jsx_runtime.jsxs("button", {
 						type: "button",
 						onClick: () => setShowNewWallet(true),
-						className: "flex h-11 w-full items-center justify-center gap-2 rounded-md bg-white text-[13px] font-semibold text-[#111113] shadow-[0_2px_10px_-4px_rgba(17,17,19,0.06)] transition-colors hover:bg-[#FAFAFC] dark:bg-[#16161A] dark:text-[#F4F4F5] dark:shadow-none dark:hover:bg-[#1F1F26]",
+						className: "flex h-11 w-full items-center justify-center gap-2 rounded-md bg-white text-[12px] font-semibold text-[#111113] shadow-[0_2px_10px_-4px_rgba(17,17,19,0.06)] transition-colors hover:bg-[#FAFAFC] dark:bg-[#16161A] dark:text-[#F4F4F5] dark:shadow-none dark:hover:bg-[#1F1F26]",
 						children: [/* @__PURE__ */ import_jsx_runtime.jsx(Plus, { className: "h-4 w-4" }), /* @__PURE__ */ import_jsx_runtime.jsx("span", { children: "Ajouter un portefeuille" })]
 					}) : /* @__PURE__ */ import_jsx_runtime.jsxs("form", {
 						onSubmit: handleAddWallet,
 						className: "space-y-3 rounded-lg bg-white p-4 shadow-[0_2px_14px_-6px_rgba(17,17,19,0.06)] dark:bg-[#16161A] dark:shadow-none sm:p-5",
 						children: [
 							/* @__PURE__ */ import_jsx_runtime.jsx("h2", {
-								className: "text-[14px] font-semibold text-[#111113] dark:text-[#F4F4F5]",
+								className: "text-[12.5px] font-semibold text-[#111113] dark:text-[#F4F4F5]",
 								children: "Nouveau portefeuille"
 							}),
 							/* @__PURE__ */ import_jsx_runtime.jsxs("div", {
@@ -17736,7 +17760,7 @@ function FinancesView({ initialTab = "portefeuilles", currency, expenses, wallet
 										onChange: (e) => setNewWalletName(e.target.value),
 										placeholder: "Ex : Épargne, Wave, Orange...",
 										maxLength: 40,
-										className: "h-11 rounded-md bg-[#F2F2F5] px-3.5 text-[13px] text-[#111113] placeholder:text-[#8E8E96] focus:outline-none dark:bg-[#1F1F26] dark:text-[#F4F4F5]"
+										className: "h-11 rounded-md bg-[#F2F2F5] px-3.5 text-[12px] text-[#111113] placeholder:text-[#8E8E96] focus:outline-none dark:bg-[#1F1F26] dark:text-[#F4F4F5]"
 									}),
 									/* @__PURE__ */ import_jsx_runtime.jsxs(SelectField, {
 										value: newWalletKind,
@@ -17767,7 +17791,7 @@ function FinancesView({ initialTab = "portefeuilles", currency, expenses, wallet
 										value: newWalletBalance,
 										onChange: (e) => setNewWalletBalance(e.target.value),
 										placeholder: `Solde initial (${currencyMeta.symbol})`,
-										className: "h-11 rounded-md bg-[#F2F2F5] px-3.5 font-mono text-[13px] text-[#111113] placeholder:font-sans placeholder:text-[#8E8E96] focus:outline-none dark:bg-[#1F1F26] dark:text-[#F4F4F5]"
+										className: "h-11 rounded-md bg-[#F2F2F5] px-3.5 font-mono text-[12px] text-[#111113] placeholder:font-sans placeholder:text-[#8E8E96] focus:outline-none dark:bg-[#1F1F26] dark:text-[#F4F4F5]"
 									})
 								]
 							}),
@@ -17787,11 +17811,11 @@ function FinancesView({ initialTab = "portefeuilles", currency, expenses, wallet
 									children: [/* @__PURE__ */ import_jsx_runtime.jsx("button", {
 										type: "button",
 										onClick: () => setShowNewWallet(false),
-										className: "h-10 rounded-md bg-[#F2F2F5] px-4 text-[13px] font-medium text-[#3F3F46] dark:bg-[#222228] dark:text-[#E4E4E7]",
+										className: "h-10 rounded-md bg-[#F2F2F5] px-4 text-[12px] font-medium text-[#3F3F46] dark:bg-[#222228] dark:text-[#E4E4E7]",
 										children: "Annuler"
 									}), /* @__PURE__ */ import_jsx_runtime.jsx("button", {
 										type: "submit",
-										className: "h-10 rounded-md bg-[#111113] px-4 text-[13px] font-semibold text-white dark:bg-[#F4F4F5] dark:text-[#0C0C0E]",
+										className: "h-10 rounded-md bg-[#111113] px-4 text-[12px] font-semibold text-white dark:bg-[#F4F4F5] dark:text-[#0C0C0E]",
 										children: "Créer"
 									})]
 								})]
@@ -17805,7 +17829,7 @@ function FinancesView({ initialTab = "portefeuilles", currency, expenses, wallet
 				children: [budgetStatus.alerts.length > 0 && /* @__PURE__ */ import_jsx_runtime.jsxs("div", {
 					className: "space-y-2 rounded-lg bg-[#FFFBEB] p-4 dark:bg-[#2D220D]",
 					children: [/* @__PURE__ */ import_jsx_runtime.jsxs("div", {
-						className: "flex items-center gap-2 text-[13px] font-semibold text-[#92400E] dark:text-[#FCD34D]",
+						className: "flex items-center gap-2 text-[12px] font-semibold text-[#92400E] dark:text-[#FCD34D]",
 						children: [/* @__PURE__ */ import_jsx_runtime.jsx(TriangleAlert, { className: "h-4 w-4 shrink-0" }), /* @__PURE__ */ import_jsx_runtime.jsxs("span", { children: [
 							budgetStatus.alerts.length,
 							" ",
@@ -17814,7 +17838,7 @@ function FinancesView({ initialTab = "portefeuilles", currency, expenses, wallet
 					}), /* @__PURE__ */ import_jsx_runtime.jsx("div", {
 						className: "flex flex-wrap gap-2",
 						children: budgetStatus.alerts.map((a) => /* @__PURE__ */ import_jsx_runtime.jsxs("span", {
-							className: `rounded px-2.5 py-1 text-[12px] font-semibold tabular-nums ${a.status === "exceeded" ? "bg-[#FFE4E6] text-[#BE123C] dark:bg-[#4C0519]/70 dark:text-[#FDA4AF]" : "bg-[#FEF3C7] text-[#92400E] dark:bg-[#451A03]/70 dark:text-[#FCD34D]"}`,
+							className: `rounded px-2.5 py-1 text-[11px] font-semibold tabular-nums ${a.status === "exceeded" ? "bg-[#FFE4E6] text-[#BE123C] dark:bg-[#4C0519]/70 dark:text-[#FDA4AF]" : "bg-[#FEF3C7] text-[#92400E] dark:bg-[#451A03]/70 dark:text-[#FCD34D]"}`,
 							children: [
 								a.shortLabel,
 								" · ",
@@ -17832,7 +17856,7 @@ function FinancesView({ initialTab = "portefeuilles", currency, expenses, wallet
 								className: "flex-1",
 								children: [/* @__PURE__ */ import_jsx_runtime.jsxs("label", {
 									htmlFor: "budget-global",
-									className: "mb-1.5 block text-[12px] font-semibold text-[#6E6E77] dark:text-[#A1A1AA]",
+									className: "mb-1.5 block text-[11px] font-semibold text-[#6E6E77] dark:text-[#A1A1AA]",
 									children: [
 										"Plafond mensuel global (",
 										currencyMeta.symbol,
@@ -17845,19 +17869,19 @@ function FinancesView({ initialTab = "portefeuilles", currency, expenses, wallet
 									value: globalBudgetDraft,
 									onChange: (e) => setGlobalBudgetDraft(e.target.value.replace(/[^0-9.,]/g, "")),
 									placeholder: "Ex : 250000",
-									className: "h-12 w-full rounded-md bg-[#F2F2F5] px-4 font-mono text-[18px] font-bold text-[#111113] placeholder:font-sans placeholder:text-[14px] placeholder:font-normal placeholder:text-[#8E8E96] focus:outline-none dark:bg-[#1F1F26] dark:text-[#F4F4F5]"
+									className: "h-12 w-full rounded-md bg-[#F2F2F5] px-4 font-mono text-[15.5px] font-bold text-[#111113] placeholder:font-sans placeholder:text-[12.5px] placeholder:font-normal placeholder:text-[#8E8E96] focus:outline-none dark:bg-[#1F1F26] dark:text-[#F4F4F5]"
 								})]
 							}), /* @__PURE__ */ import_jsx_runtime.jsxs("button", {
 								type: "button",
 								onClick: handleSaveAllBudgets,
-								className: "inline-flex h-12 shrink-0 items-center justify-center gap-2 rounded-md bg-[#111113] px-5 text-[13px] font-semibold text-white transition-all hover:bg-[#27272A] dark:bg-[#F4F4F5] dark:text-[#0C0C0E] dark:hover:bg-white",
+								className: "inline-flex h-12 shrink-0 items-center justify-center gap-2 rounded-md bg-[#111113] px-5 text-[12px] font-semibold text-white transition-all hover:bg-[#27272A] dark:bg-[#F4F4F5] dark:text-[#0C0C0E] dark:hover:bg-white",
 								children: [/* @__PURE__ */ import_jsx_runtime.jsx(Check, { className: "h-4 w-4" }), /* @__PURE__ */ import_jsx_runtime.jsx("span", { children: budgetSavedFlash ? "Enregistré" : "Enregistrer" })]
 							})]
 						}),
 						budgetStatus.globalLimit !== void 0 && /* @__PURE__ */ import_jsx_runtime.jsxs("div", {
 							className: "rounded-md bg-[#F5F5F8] p-3.5 dark:bg-[#1C1C22]",
 							children: [/* @__PURE__ */ import_jsx_runtime.jsxs("div", {
-								className: "flex items-baseline justify-between gap-2 text-[12px]",
+								className: "flex items-baseline justify-between gap-2 text-[11px]",
 								children: [/* @__PURE__ */ import_jsx_runtime.jsx("span", {
 									className: "font-medium text-[#52525B] dark:text-[#D4D4D8]",
 									children: "Consommé ce mois"
@@ -17881,7 +17905,7 @@ function FinancesView({ initialTab = "portefeuilles", currency, expenses, wallet
 						/* @__PURE__ */ import_jsx_runtime.jsxs("div", {
 							className: "pt-2",
 							children: [/* @__PURE__ */ import_jsx_runtime.jsx("div", {
-								className: "mb-3 text-[12px] font-semibold text-[#6E6E77] dark:text-[#A1A1AA]",
+								className: "mb-3 text-[11px] font-semibold text-[#6E6E77] dark:text-[#A1A1AA]",
 								children: "Plafonds par catégorie (optionnels)"
 							}), /* @__PURE__ */ import_jsx_runtime.jsx("div", {
 								className: "space-y-2.5",
@@ -17908,10 +17932,10 @@ function FinancesView({ initialTab = "portefeuilles", currency, expenses, wallet
 												/* @__PURE__ */ import_jsx_runtime.jsxs("div", {
 													className: "min-w-0 flex-1",
 													children: [/* @__PURE__ */ import_jsx_runtime.jsx("div", {
-														className: "truncate text-[13px] font-semibold text-[#111113] dark:text-[#F4F4F5]",
+														className: "truncate text-[12px] font-semibold text-[#111113] dark:text-[#F4F4F5]",
 														children: cat.label
 													}), /* @__PURE__ */ import_jsx_runtime.jsxs("div", {
-														className: "text-[11px] text-[#6E6E77] tabular-nums dark:text-[#A1A1AA]",
+														className: "text-[10.5px] text-[#6E6E77] tabular-nums dark:text-[#A1A1AA]",
 														children: [
 															"Dépensé ce mois : ",
 															formatCurrency(spent, currency),
@@ -17929,7 +17953,7 @@ function FinancesView({ initialTab = "portefeuilles", currency, expenses, wallet
 													})),
 													placeholder: "Plafond",
 													"aria-label": `Plafond ${cat.label}`,
-													className: "h-9 w-28 shrink-0 rounded bg-white px-3 text-right font-mono text-[13px] text-[#111113] placeholder:font-sans placeholder:text-[#A1A1AA] focus:outline-none dark:bg-[#24242D] dark:text-[#F4F4F5] sm:w-32"
+													className: "h-9 w-28 shrink-0 rounded bg-white px-3 text-right font-mono text-[12px] text-[#111113] placeholder:font-sans placeholder:text-[#A1A1AA] focus:outline-none dark:bg-[#24242D] dark:text-[#F4F4F5] sm:w-32"
 												})
 											]
 										}), savedLimit && savedLimit > 0 && /* @__PURE__ */ import_jsx_runtime.jsx("div", {
@@ -17955,12 +17979,12 @@ function FinancesView({ initialTab = "portefeuilles", currency, expenses, wallet
 						/* @__PURE__ */ import_jsx_runtime.jsxs("div", {
 							className: "flex items-center justify-between gap-2",
 							children: [/* @__PURE__ */ import_jsx_runtime.jsx("h2", {
-								className: "text-[15px] font-semibold text-[#111113] dark:text-[#F4F4F5]",
+								className: "text-[13.5px] font-semibold text-[#111113] dark:text-[#F4F4F5]",
 								children: "Nouvelle règle automatique"
 							}), dueRulesCount > 0 && /* @__PURE__ */ import_jsx_runtime.jsxs("button", {
 								type: "button",
 								onClick: onRunRecurringNow,
-								className: "inline-flex h-8 items-center gap-1 rounded bg-[#E7F4ED] px-2.5 text-[11px] font-semibold text-[#047857] dark:bg-[#13221C] dark:text-[#6EE7B7]",
+								className: "inline-flex h-8 items-center gap-1 rounded bg-[#E7F4ED] px-2.5 text-[10.5px] font-semibold text-[#047857] dark:bg-[#13221C] dark:text-[#6EE7B7]",
 								children: [/* @__PURE__ */ import_jsx_runtime.jsx(Play, { className: "h-3 w-3" }), /* @__PURE__ */ import_jsx_runtime.jsxs("span", { children: [
 									"Générer (",
 									dueRulesCount,
@@ -17973,12 +17997,12 @@ function FinancesView({ initialTab = "portefeuilles", currency, expenses, wallet
 							children: [/* @__PURE__ */ import_jsx_runtime.jsx("button", {
 								type: "button",
 								onClick: () => setRecType("expense"),
-								className: `h-9 rounded text-[12px] font-semibold transition-all ${recType === "expense" ? "bg-white text-[#111113] shadow-[0_1px_2px_rgba(0,0,0,0.06)] dark:bg-[#2A2A32] dark:text-[#F4F4F5]" : "text-[#6E6E77] dark:text-[#A1A1AA]"}`,
+								className: `h-9 rounded text-[11px] font-semibold transition-all ${recType === "expense" ? "bg-white text-[#111113] shadow-[0_1px_2px_rgba(0,0,0,0.06)] dark:bg-[#2A2A32] dark:text-[#F4F4F5]" : "text-[#6E6E77] dark:text-[#A1A1AA]"}`,
 								children: "Dépense"
 							}), /* @__PURE__ */ import_jsx_runtime.jsx("button", {
 								type: "button",
 								onClick: () => setRecType("income"),
-								className: `h-9 rounded text-[12px] font-semibold transition-all ${recType === "income" ? "bg-[#059669] text-white dark:bg-[#10B981] dark:text-[#0C0C0E]" : "text-[#6E6E77] dark:text-[#A1A1AA]"}`,
+								className: `h-9 rounded text-[11px] font-semibold transition-all ${recType === "income" ? "bg-[#059669] text-white dark:bg-[#10B981] dark:text-[#0C0C0E]" : "text-[#6E6E77] dark:text-[#A1A1AA]"}`,
 								children: "Revenu"
 							})]
 						}),
@@ -17992,7 +18016,7 @@ function FinancesView({ initialTab = "portefeuilles", currency, expenses, wallet
 									if (recError) setRecError("");
 								},
 								placeholder: recType === "income" ? "Salaire mensuel..." : "Loyer, Internet, abonnement...",
-								className: "h-11 rounded-md bg-[#F2F2F5] px-3.5 text-[13px] text-[#111113] placeholder:text-[#8E8E96] focus:outline-none dark:bg-[#1F1F26] dark:text-[#F4F4F5]"
+								className: "h-11 rounded-md bg-[#F2F2F5] px-3.5 text-[12px] text-[#111113] placeholder:text-[#8E8E96] focus:outline-none dark:bg-[#1F1F26] dark:text-[#F4F4F5]"
 							}), /* @__PURE__ */ import_jsx_runtime.jsx("input", {
 								type: "text",
 								inputMode: "decimal",
@@ -18002,7 +18026,7 @@ function FinancesView({ initialTab = "portefeuilles", currency, expenses, wallet
 									if (recError) setRecError("");
 								},
 								placeholder: `Montant (${currencyMeta.symbol})`,
-								className: "h-11 rounded-md bg-[#F2F2F5] px-3.5 font-mono text-[13px] text-[#111113] placeholder:font-sans placeholder:text-[#8E8E96] focus:outline-none dark:bg-[#1F1F26] dark:text-[#F4F4F5]"
+								className: "h-11 rounded-md bg-[#F2F2F5] px-3.5 font-mono text-[12px] text-[#111113] placeholder:font-sans placeholder:text-[#8E8E96] focus:outline-none dark:bg-[#1F1F26] dark:text-[#F4F4F5]"
 							})]
 						}),
 						/* @__PURE__ */ import_jsx_runtime.jsxs("div", {
@@ -18040,7 +18064,7 @@ function FinancesView({ initialTab = "portefeuilles", currency, expenses, wallet
 									value: recNextDate,
 									onChange: (e) => setRecNextDate(e.target.value),
 									"aria-label": "Prochaine échéance",
-									className: "h-11 w-full rounded-md bg-[#F2F2F5] px-3.5 text-[13px] font-medium text-[#111113] tabular-nums focus:outline-none dark:bg-[#1F1F26] dark:text-[#F4F4F5]"
+									className: "h-11 w-full rounded-md bg-[#F2F2F5] px-3.5 text-[12px] font-medium text-[#111113] tabular-nums focus:outline-none dark:bg-[#1F1F26] dark:text-[#F4F4F5]"
 								})
 							]
 						}),
@@ -18070,12 +18094,12 @@ function FinancesView({ initialTab = "portefeuilles", currency, expenses, wallet
 								]
 							}), /* @__PURE__ */ import_jsx_runtime.jsxs("button", {
 								type: "submit",
-								className: "inline-flex h-11 items-center justify-center gap-2 rounded-md bg-[#111113] px-5 text-[13px] font-semibold text-white transition-colors hover:bg-[#27272A] dark:bg-[#F4F4F5] dark:text-[#0C0C0E] dark:hover:bg-white",
+								className: "inline-flex h-11 items-center justify-center gap-2 rounded-md bg-[#111113] px-5 text-[12px] font-semibold text-white transition-colors hover:bg-[#27272A] dark:bg-[#F4F4F5] dark:text-[#0C0C0E] dark:hover:bg-white",
 								children: [/* @__PURE__ */ import_jsx_runtime.jsx(Plus, { className: "h-4 w-4" }), /* @__PURE__ */ import_jsx_runtime.jsx("span", { children: "Ajouter la récurrence" })]
 							})]
 						}),
 						recError && /* @__PURE__ */ import_jsx_runtime.jsx("div", {
-							className: "rounded-md bg-[#FFF1F2] px-3 py-2 text-[12px] font-medium text-[#BE123C] dark:bg-[#4C0519]/40 dark:text-[#FDA4AF]",
+							className: "rounded-md bg-[#FFF1F2] px-3 py-2 text-[11px] font-medium text-[#BE123C] dark:bg-[#4C0519]/40 dark:text-[#FDA4AF]",
 							children: recError
 						})
 					]
@@ -18084,7 +18108,7 @@ function FinancesView({ initialTab = "portefeuilles", currency, expenses, wallet
 					children: [/* @__PURE__ */ import_jsx_runtime.jsx("div", {
 						className: "flex items-center justify-between px-4 pb-2 pt-4 sm:px-5",
 						children: /* @__PURE__ */ import_jsx_runtime.jsxs("h2", {
-							className: "text-[15px] font-semibold text-[#111113] dark:text-[#F4F4F5]",
+							className: "text-[13.5px] font-semibold text-[#111113] dark:text-[#F4F4F5]",
 							children: [
 								"Règles actives (",
 								recurringRules.length,
@@ -18092,7 +18116,7 @@ function FinancesView({ initialTab = "portefeuilles", currency, expenses, wallet
 							]
 						})
 					}), recurringRules.length === 0 ? /* @__PURE__ */ import_jsx_runtime.jsx("div", {
-						className: "px-6 py-10 text-center text-[13px] text-[#6E6E77] dark:text-[#A1A1AA]",
+						className: "px-6 py-10 text-center text-[12px] text-[#6E6E77] dark:text-[#A1A1AA]",
 						children: "Aucune opération récurrente configurée."
 					}) : /* @__PURE__ */ import_jsx_runtime.jsx("div", {
 						className: "divide-y divide-[#F2F2F5] dark:divide-[#202028]",
@@ -18114,10 +18138,10 @@ function FinancesView({ initialTab = "portefeuilles", currency, expenses, wallet
 									/* @__PURE__ */ import_jsx_runtime.jsxs("div", {
 										className: "min-w-0 flex-1",
 										children: [/* @__PURE__ */ import_jsx_runtime.jsx("div", {
-											className: "truncate text-[14px] font-semibold text-[#111113] dark:text-[#F4F4F5]",
+											className: "truncate text-[12.5px] font-semibold text-[#111113] dark:text-[#F4F4F5]",
 											children: rule.label
 										}), /* @__PURE__ */ import_jsx_runtime.jsxs("div", {
-											className: "mt-0.5 flex flex-wrap items-center gap-x-1.5 text-[12px] text-[#6E6E77] dark:text-[#A1A1AA]",
+											className: "mt-0.5 flex flex-wrap items-center gap-x-1.5 text-[11px] text-[#6E6E77] dark:text-[#A1A1AA]",
 											children: [
 												/* @__PURE__ */ import_jsx_runtime.jsx("span", { children: RECURRING_FREQUENCY_LABELS[rule.frequency] }),
 												/* @__PURE__ */ import_jsx_runtime.jsx("span", { children: "·" }),
@@ -18136,7 +18160,7 @@ function FinancesView({ initialTab = "portefeuilles", currency, expenses, wallet
 										className: "flex shrink-0 items-center gap-2",
 										children: [
 											/* @__PURE__ */ import_jsx_runtime.jsxs("span", {
-												className: `whitespace-nowrap font-mono text-[13px] font-bold tabular-nums ${isInc ? "text-[#059669] dark:text-[#34D399]" : "text-[#111113] dark:text-[#F4F4F5]"}`,
+												className: `whitespace-nowrap font-mono text-[12px] font-bold tabular-nums ${isInc ? "text-[#059669] dark:text-[#34D399]" : "text-[#111113] dark:text-[#F4F4F5]"}`,
 												children: [isInc ? "+" : "", formatCurrency(rule.amount, currency)]
 											}),
 											/* @__PURE__ */ import_jsx_runtime.jsx("button", {
@@ -18171,7 +18195,7 @@ function FinancesView({ initialTab = "portefeuilles", currency, expenses, wallet
 					className: "space-y-4 rounded-lg bg-white p-4 shadow-[0_2px_14px_-6px_rgba(17,17,19,0.06)] dark:bg-[#16161A] dark:shadow-none sm:p-6",
 					children: [
 						/* @__PURE__ */ import_jsx_runtime.jsx("h2", {
-							className: "text-[15px] font-semibold text-[#111113] dark:text-[#F4F4F5]",
+							className: "text-[13.5px] font-semibold text-[#111113] dark:text-[#F4F4F5]",
 							children: "Créer une catégorie"
 						}),
 						/* @__PURE__ */ import_jsx_runtime.jsxs("div", {
@@ -18189,11 +18213,11 @@ function FinancesView({ initialTab = "portefeuilles", currency, expenses, wallet
 								},
 								maxLength: 36,
 								placeholder: "Ex : Abonnements, Salaire, Enfants...",
-								className: "h-11 min-w-0 flex-1 rounded-md bg-[#F2F2F5] px-4 text-[13px] text-[#111113] placeholder:text-[#8E8E96] focus:outline-none dark:bg-[#1F1F26] dark:text-[#F4F4F5]"
+								className: "h-11 min-w-0 flex-1 rounded-md bg-[#F2F2F5] px-4 text-[12px] text-[#111113] placeholder:text-[#8E8E96] focus:outline-none dark:bg-[#1F1F26] dark:text-[#F4F4F5]"
 							})]
 						}),
 						/* @__PURE__ */ import_jsx_runtime.jsxs("div", { children: [/* @__PURE__ */ import_jsx_runtime.jsx("span", {
-							className: "mb-2 block text-[12px] font-medium text-[#6E6E77] dark:text-[#A1A1AA]",
+							className: "mb-2 block text-[11px] font-medium text-[#6E6E77] dark:text-[#A1A1AA]",
 							children: "Icône"
 						}), /* @__PURE__ */ import_jsx_runtime.jsx("div", {
 							className: "grid grid-cols-6 gap-1.5 sm:grid-cols-8 md:grid-cols-12",
@@ -18210,7 +18234,7 @@ function FinancesView({ initialTab = "portefeuilles", currency, expenses, wallet
 							})
 						})] }),
 						/* @__PURE__ */ import_jsx_runtime.jsxs("div", { children: [/* @__PURE__ */ import_jsx_runtime.jsx("span", {
-							className: "mb-2 block text-[12px] font-medium text-[#6E6E77] dark:text-[#A1A1AA]",
+							className: "mb-2 block text-[11px] font-medium text-[#6E6E77] dark:text-[#A1A1AA]",
 							children: "Couleur"
 						}), /* @__PURE__ */ import_jsx_runtime.jsx("div", {
 							className: "flex flex-wrap gap-2",
@@ -18223,12 +18247,12 @@ function FinancesView({ initialTab = "portefeuilles", currency, expenses, wallet
 							}, color))
 						})] }),
 						catError && /* @__PURE__ */ import_jsx_runtime.jsx("div", {
-							className: "rounded-md bg-[#FFF1F2] px-3 py-2 text-[12px] font-medium text-[#BE123C] dark:bg-[#4C0519]/40 dark:text-[#FDA4AF]",
+							className: "rounded-md bg-[#FFF1F2] px-3 py-2 text-[11px] font-medium text-[#BE123C] dark:bg-[#4C0519]/40 dark:text-[#FDA4AF]",
 							children: catError
 						}),
 						/* @__PURE__ */ import_jsx_runtime.jsxs("button", {
 							type: "submit",
-							className: "inline-flex h-11 w-full items-center justify-center gap-2 rounded-md bg-[#111113] px-5 text-[13px] font-semibold text-white transition-colors hover:bg-[#27272A] dark:bg-[#F4F4F5] dark:text-[#0C0C0E] dark:hover:bg-white sm:w-auto",
+							className: "inline-flex h-11 w-full items-center justify-center gap-2 rounded-md bg-[#111113] px-5 text-[12px] font-semibold text-white transition-colors hover:bg-[#27272A] dark:bg-[#F4F4F5] dark:text-[#0C0C0E] dark:hover:bg-white sm:w-auto",
 							children: [/* @__PURE__ */ import_jsx_runtime.jsx(Plus, { className: "h-4 w-4" }), /* @__PURE__ */ import_jsx_runtime.jsx("span", { children: "Ajouter la catégorie" })]
 						})
 					]
@@ -18236,7 +18260,7 @@ function FinancesView({ initialTab = "portefeuilles", currency, expenses, wallet
 					className: "rounded-lg bg-white p-4 shadow-[0_2px_14px_-6px_rgba(17,17,19,0.06)] dark:bg-[#16161A] dark:shadow-none sm:p-5",
 					children: [
 						/* @__PURE__ */ import_jsx_runtime.jsxs("h2", {
-							className: "mb-3 text-[14px] font-semibold text-[#111113] dark:text-[#F4F4F5]",
+							className: "mb-3 text-[12.5px] font-semibold text-[#111113] dark:text-[#F4F4F5]",
 							children: [
 								"Personnalisées (",
 								customCategories.length,
@@ -18244,7 +18268,7 @@ function FinancesView({ initialTab = "portefeuilles", currency, expenses, wallet
 							]
 						}),
 						customCategories.length === 0 ? /* @__PURE__ */ import_jsx_runtime.jsx("p", {
-							className: "text-[13px] text-[#6E6E77] dark:text-[#A1A1AA]",
+							className: "text-[12px] text-[#6E6E77] dark:text-[#A1A1AA]",
 							children: "Aucune catégorie personnalisée pour le moment."
 						}) : /* @__PURE__ */ import_jsx_runtime.jsx("div", {
 							className: "grid grid-cols-1 gap-2 sm:grid-cols-2 lg:grid-cols-3",
@@ -18257,7 +18281,7 @@ function FinancesView({ initialTab = "portefeuilles", currency, expenses, wallet
 										style: { color: cat.color },
 										children: renderCategoryGlyph(cat.icon, "h-4 w-4", 2)
 									}), /* @__PURE__ */ import_jsx_runtime.jsx("span", {
-										className: "truncate text-[13px] font-semibold text-[#111113] dark:text-[#F4F4F5]",
+										className: "truncate text-[12px] font-semibold text-[#111113] dark:text-[#F4F4F5]",
 										children: cat.label
 									})]
 								}), /* @__PURE__ */ import_jsx_runtime.jsx("button", {
@@ -18270,13 +18294,13 @@ function FinancesView({ initialTab = "portefeuilles", currency, expenses, wallet
 							}, cat.id))
 						}),
 						/* @__PURE__ */ import_jsx_runtime.jsx("h3", {
-							className: "mb-2.5 mt-5 text-[12px] font-semibold text-[#6E6E77] dark:text-[#A1A1AA]",
+							className: "mb-2.5 mt-5 text-[11px] font-semibold text-[#6E6E77] dark:text-[#A1A1AA]",
 							children: "Catégories incluses"
 						}),
 						/* @__PURE__ */ import_jsx_runtime.jsx("div", {
 							className: "flex flex-wrap gap-2",
 							children: CATEGORIES.map((cat) => /* @__PURE__ */ import_jsx_runtime.jsxs("div", {
-								className: "inline-flex items-center gap-1.5 rounded bg-[#F2F2F5] px-2.5 py-1.5 text-[12px] font-medium text-[#3F3F46] dark:bg-[#1F1F26] dark:text-[#D4D4D8]",
+								className: "inline-flex items-center gap-1.5 rounded bg-[#F2F2F5] px-2.5 py-1.5 text-[11px] font-medium text-[#3F3F46] dark:bg-[#1F1F26] dark:text-[#D4D4D8]",
 								children: [/* @__PURE__ */ import_jsx_runtime.jsx("span", {
 									style: { color: cat.color },
 									children: /* @__PURE__ */ import_jsx_runtime.jsx(CategoryIcon, {
@@ -18367,10 +18391,10 @@ function HistoryView({ expenses, currency, customCategories = [], wallets = DEFA
 			/* @__PURE__ */ import_jsx_runtime.jsxs("div", {
 				className: "flex items-center justify-between gap-3 px-0.5",
 				children: [/* @__PURE__ */ import_jsx_runtime.jsxs("div", { children: [/* @__PURE__ */ import_jsx_runtime.jsx("h1", {
-					className: "whitespace-nowrap text-[24px] font-bold tracking-[-0.03em] text-[#111113] dark:text-[#F4F4F5] sm:text-[28px]",
+					className: "whitespace-nowrap text-[19px] font-bold tracking-[-0.03em] text-[#111113] dark:text-[#F4F4F5] sm:text-[22px]",
 					children: "Journal"
 				}), /* @__PURE__ */ import_jsx_runtime.jsx("p", {
-					className: "mt-0.5 hidden text-[13px] text-[#6E6E77] dark:text-[#A1A1AA] sm:block",
+					className: "mt-0.5 hidden text-[12px] text-[#6E6E77] dark:text-[#A1A1AA] sm:block",
 					children: "Recherchez, filtrez ou exportez vos dépenses et revenus locaux."
 				})] }), /* @__PURE__ */ import_jsx_runtime.jsxs("div", {
 					className: "flex shrink-0 items-center gap-2",
@@ -18378,14 +18402,14 @@ function HistoryView({ expenses, currency, customCategories = [], wallets = DEFA
 						type: "button",
 						onClick: onOpenReport,
 						"aria-label": "Ouvrir le rapport annuel",
-						className: "nb-btn-accent inline-flex h-10 shrink-0 items-center justify-center gap-1.5 whitespace-nowrap rounded-md px-3.5 text-[13px] font-semibold transition-colors sm:px-4",
+						className: "nb-btn-accent inline-flex h-10 shrink-0 items-center justify-center gap-1.5 whitespace-nowrap rounded-md px-3.5 text-[12px] font-semibold transition-colors sm:px-4",
 						children: [/* @__PURE__ */ import_jsx_runtime.jsx(FileText, { className: "h-4 w-4 shrink-0" }), /* @__PURE__ */ import_jsx_runtime.jsx("span", { children: "Rapport" })]
 					}), /* @__PURE__ */ import_jsx_runtime.jsxs("button", {
 						type: "button",
 						onClick: () => exportExpensesToCsv(filteredExpenses, currency, customCategories),
 						disabled: filteredExpenses.length === 0,
 						"aria-label": "Exporter CSV",
-						className: "inline-flex h-10 shrink-0 items-center justify-center gap-1.5 whitespace-nowrap rounded-md bg-white px-3.5 text-[13px] font-semibold text-[#111113] shadow-[0_2px_10px_-4px_rgba(17,17,19,0.08)] transition-colors hover:bg-[#FAFAFC] disabled:cursor-not-allowed disabled:opacity-40 dark:bg-[#16161A] dark:text-[#F4F4F5] dark:shadow-none dark:hover:bg-[#1F1F26] sm:px-4",
+						className: "inline-flex h-10 shrink-0 items-center justify-center gap-1.5 whitespace-nowrap rounded-md bg-white px-3.5 text-[12px] font-semibold text-[#111113] shadow-[0_2px_10px_-4px_rgba(17,17,19,0.08)] transition-colors hover:bg-[#FAFAFC] disabled:cursor-not-allowed disabled:opacity-40 dark:bg-[#16161A] dark:text-[#F4F4F5] dark:shadow-none dark:hover:bg-[#1F1F26] sm:px-4",
 						children: [
 							/* @__PURE__ */ import_jsx_runtime.jsx(Download, { className: "h-4 w-4 shrink-0" }),
 							/* @__PURE__ */ import_jsx_runtime.jsx("span", {
@@ -18421,7 +18445,7 @@ function HistoryView({ expenses, currency, customCategories = [], wallets = DEFA
 						].map((t) => /* @__PURE__ */ import_jsx_runtime.jsx("button", {
 							type: "button",
 							onClick: () => setTypeFilter(t.id),
-							className: `h-8 whitespace-nowrap rounded text-[12px] font-semibold transition-all ${typeFilter === t.id ? "bg-white text-[#111113] shadow-[0_1px_2px_rgba(0,0,0,0.06)] dark:bg-[#2A2A32] dark:text-[#F4F4F5]" : "text-[#6E6E77] hover:text-[#111113] dark:text-[#A1A1AA] dark:hover:text-[#F4F4F5]"}`,
+							className: `h-8 whitespace-nowrap rounded text-[11px] font-semibold transition-all ${typeFilter === t.id ? "bg-white text-[#111113] shadow-[0_1px_2px_rgba(0,0,0,0.06)] dark:bg-[#2A2A32] dark:text-[#F4F4F5]" : "text-[#6E6E77] hover:text-[#111113] dark:text-[#A1A1AA] dark:hover:text-[#F4F4F5]"}`,
 							children: t.label
 						}, t.id))
 					}),
@@ -18494,7 +18518,7 @@ function HistoryView({ expenses, currency, customCategories = [], wallets = DEFA
 						]
 					}),
 					/* @__PURE__ */ import_jsx_runtime.jsxs("div", {
-						className: "flex flex-wrap items-center justify-between gap-2 pt-1 text-[12px] text-[#6E6E77] dark:text-[#A1A1AA]",
+						className: "flex flex-wrap items-center justify-between gap-2 pt-1 text-[11px] text-[#6E6E77] dark:text-[#A1A1AA]",
 						children: [/* @__PURE__ */ import_jsx_runtime.jsxs("div", {
 							className: "flex flex-wrap items-center gap-x-2.5 gap-y-1 tabular-nums",
 							children: [
@@ -18555,13 +18579,13 @@ function HistoryView({ expenses, currency, customCategories = [], wallets = DEFA
 						})
 					}),
 					/* @__PURE__ */ import_jsx_runtime.jsx("h2", {
-						className: "mt-3 whitespace-nowrap text-[15px] font-semibold tracking-tight text-[#111113] dark:text-[#F4F4F5]",
+						className: "mt-3 whitespace-nowrap text-[13.5px] font-semibold tracking-tight text-[#111113] dark:text-[#F4F4F5]",
 						children: expenses.length === 0 ? "Journal vide" : "Aucun résultat"
 					}),
 					expenses.length === 0 && /* @__PURE__ */ import_jsx_runtime.jsxs("button", {
 						type: "button",
 						onClick: onAddClick,
-						className: "mt-4 inline-flex h-10 items-center gap-1.5 whitespace-nowrap rounded-md bg-[#111113] px-5 text-[13px] font-semibold text-white transition-all hover:bg-[#27272A] dark:bg-[#F4F4F5] dark:text-[#0C0C0E] dark:hover:bg-white",
+						className: "mt-4 inline-flex h-10 items-center gap-1.5 whitespace-nowrap rounded-md bg-[#111113] px-5 text-[12px] font-semibold text-white transition-all hover:bg-[#27272A] dark:bg-[#F4F4F5] dark:text-[#0C0C0E] dark:hover:bg-white",
 						children: [/* @__PURE__ */ import_jsx_runtime.jsx(Plus, { className: "h-4 w-4" }), /* @__PURE__ */ import_jsx_runtime.jsx("span", { children: "Ajouter" })]
 					})
 				]
@@ -18572,10 +18596,10 @@ function HistoryView({ expenses, currency, customCategories = [], wallets = DEFA
 					children: [/* @__PURE__ */ import_jsx_runtime.jsxs("div", {
 						className: "flex items-center justify-between gap-2 bg-[#F7F7FA] px-4 py-2.5 dark:bg-[#1B1B22] sm:px-5 sm:py-3",
 						children: [/* @__PURE__ */ import_jsx_runtime.jsx("h2", {
-							className: "truncate whitespace-nowrap text-[12px] font-semibold text-[#52525B] dark:text-[#D4D4D8]",
+							className: "truncate whitespace-nowrap text-[11px] font-semibold text-[#52525B] dark:text-[#D4D4D8]",
 							children: formatDateHeading(group.date)
 						}), /* @__PURE__ */ import_jsx_runtime.jsxs("div", {
-							className: "flex shrink-0 items-center gap-2 whitespace-nowrap font-mono text-[12px] font-bold tabular-nums",
+							className: "flex shrink-0 items-center gap-2 whitespace-nowrap font-mono text-[11px] font-bold tabular-nums",
 							children: [group.incomeTotal > 0 && /* @__PURE__ */ import_jsx_runtime.jsxs("span", {
 								className: "text-[#059669] dark:text-[#34D399]",
 								children: ["+", formatCurrency(group.incomeTotal, currency)]
@@ -18670,7 +18694,7 @@ function HomeView({ expenses, currency, customCategories = [], wallets = DEFAULT
 						className: "min-w-0",
 						children: [
 							/* @__PURE__ */ import_jsx_runtime.jsx("div", {
-								className: "truncate text-[13px] font-medium text-[#6E6E77] dark:text-[#A1A1AA]",
+								className: "truncate text-[12px] font-medium text-[#6E6E77] dark:text-[#A1A1AA]",
 								children: formatDateHeading(selectedDate)
 							}),
 							/* @__PURE__ */ import_jsx_runtime.jsx("div", {
@@ -18678,7 +18702,7 @@ function HomeView({ expenses, currency, customCategories = [], wallets = DEFAULT
 								children: formatCurrency(dayTotal, currency)
 							}),
 							/* @__PURE__ */ import_jsx_runtime.jsxs("div", {
-								className: "mt-2 flex items-center gap-2 whitespace-nowrap text-[12px] text-[#8E8E96] tabular-nums dark:text-[#71717A]",
+								className: "mt-2 flex items-center gap-2 whitespace-nowrap text-[11px] text-[#8E8E96] tabular-nums dark:text-[#71717A]",
 								children: [/* @__PURE__ */ import_jsx_runtime.jsxs("span", { children: [
 									dayExpenses.length,
 									" ",
@@ -18692,7 +18716,7 @@ function HomeView({ expenses, currency, customCategories = [], wallets = DEFAULT
 					}), /* @__PURE__ */ import_jsx_runtime.jsxs("button", {
 						type: "button",
 						onClick: onOpenAddTab,
-						className: "nb-btn-accent inline-flex h-11 shrink-0 items-center justify-center gap-1.5 whitespace-nowrap rounded-md px-4 text-[13px] font-semibold transition-all duration-150 active:scale-[0.985] lg:hidden",
+						className: "nb-btn-accent inline-flex h-11 shrink-0 items-center justify-center gap-1.5 whitespace-nowrap rounded-md px-4 text-[12px] font-semibold transition-all duration-150 active:scale-[0.985] lg:hidden",
 						children: [/* @__PURE__ */ import_jsx_runtime.jsx(Plus, {
 							className: "h-4 w-4 shrink-0",
 							strokeWidth: 2.4
@@ -18706,13 +18730,13 @@ function HomeView({ expenses, currency, customCategories = [], wallets = DEFAULT
 							onClick: onOpenDashboard,
 							className: "group min-w-0 rounded-md bg-[#E7F4ED] px-3 py-3 text-left transition-colors hover:bg-[#DAEEE3] dark:bg-[#13221C] dark:hover:bg-[#182B23] sm:px-4 sm:py-3.5",
 							children: [/* @__PURE__ */ import_jsx_runtime.jsxs("div", {
-								className: "flex items-center justify-between gap-1 text-[11px] font-semibold text-[#1E563B] dark:text-[#6EE7B7] sm:text-[12px]",
+								className: "flex items-center justify-between gap-1 text-[10.5px] font-semibold text-[#1E563B] dark:text-[#6EE7B7] sm:text-[11px]",
 								children: [/* @__PURE__ */ import_jsx_runtime.jsxs("span", {
 									className: "inline-flex items-center gap-1 whitespace-nowrap",
 									children: [/* @__PURE__ */ import_jsx_runtime.jsx(Calendar, { className: "h-3.5 w-3.5 shrink-0" }), /* @__PURE__ */ import_jsx_runtime.jsx("span", { children: "Mois" })]
 								}), /* @__PURE__ */ import_jsx_runtime.jsx(ArrowUpRight, { className: "hidden h-3.5 w-3.5 shrink-0 opacity-50 transition-opacity group-hover:opacity-100 sm:block" })]
 							}), /* @__PURE__ */ import_jsx_runtime.jsx("div", {
-								className: "mt-1.5 truncate whitespace-nowrap font-mono text-[13px] font-bold tracking-tight text-[#0D2E1E] tabular-nums dark:text-[#ECFDF5] sm:text-[17px]",
+								className: "mt-1.5 truncate whitespace-nowrap font-mono text-[12px] font-bold tracking-tight text-[#0D2E1E] tabular-nums dark:text-[#ECFDF5] sm:text-[15px]",
 								children: formatCurrency(monthTotal, currency)
 							})]
 						}),
@@ -18721,13 +18745,13 @@ function HomeView({ expenses, currency, customCategories = [], wallets = DEFAULT
 							onClick: onOpenDashboard,
 							className: "group min-w-0 rounded-md bg-[#EAF1FA] px-3 py-3 text-left transition-colors hover:bg-[#DDE7F6] dark:bg-[#151D2B] dark:hover:bg-[#1A2436] sm:px-4 sm:py-3.5",
 							children: [/* @__PURE__ */ import_jsx_runtime.jsxs("div", {
-								className: "flex items-center justify-between gap-1 text-[11px] font-semibold text-[#23457A] dark:text-[#93C5FD] sm:text-[12px]",
+								className: "flex items-center justify-between gap-1 text-[10.5px] font-semibold text-[#23457A] dark:text-[#93C5FD] sm:text-[11px]",
 								children: [/* @__PURE__ */ import_jsx_runtime.jsxs("span", {
 									className: "inline-flex items-center gap-1 whitespace-nowrap",
 									children: [/* @__PURE__ */ import_jsx_runtime.jsx(CalendarRange, { className: "h-3.5 w-3.5 shrink-0" }), /* @__PURE__ */ import_jsx_runtime.jsxs("span", { children: ["T", currentQuarter] })]
 								}), /* @__PURE__ */ import_jsx_runtime.jsx(ArrowUpRight, { className: "hidden h-3.5 w-3.5 shrink-0 opacity-50 transition-opacity group-hover:opacity-100 sm:block" })]
 							}), /* @__PURE__ */ import_jsx_runtime.jsx("div", {
-								className: "mt-1.5 truncate whitespace-nowrap font-mono text-[13px] font-bold tracking-tight text-[#102340] tabular-nums dark:text-[#EFF6FF] sm:text-[17px]",
+								className: "mt-1.5 truncate whitespace-nowrap font-mono text-[12px] font-bold tracking-tight text-[#102340] tabular-nums dark:text-[#EFF6FF] sm:text-[15px]",
 								children: formatCurrency(quarterTotal, currency)
 							})]
 						}),
@@ -18736,13 +18760,13 @@ function HomeView({ expenses, currency, customCategories = [], wallets = DEFAULT
 							onClick: onOpenDashboard,
 							className: "group min-w-0 rounded-md bg-[#F6EFE6] px-3 py-3 text-left transition-colors hover:bg-[#EDE2D4] dark:bg-[#221D17] dark:hover:bg-[#2B241D] sm:px-4 sm:py-3.5",
 							children: [/* @__PURE__ */ import_jsx_runtime.jsxs("div", {
-								className: "flex items-center justify-between gap-1 text-[11px] font-semibold text-[#6E491E] dark:text-[#FCD34D] sm:text-[12px]",
+								className: "flex items-center justify-between gap-1 text-[10.5px] font-semibold text-[#6E491E] dark:text-[#FCD34D] sm:text-[11px]",
 								children: [/* @__PURE__ */ import_jsx_runtime.jsxs("span", {
 									className: "inline-flex items-center gap-1 whitespace-nowrap",
 									children: [/* @__PURE__ */ import_jsx_runtime.jsx(CalendarDays, { className: "h-3.5 w-3.5 shrink-0" }), /* @__PURE__ */ import_jsx_runtime.jsx("span", { children: curYear })]
 								}), /* @__PURE__ */ import_jsx_runtime.jsx(ArrowUpRight, { className: "hidden h-3.5 w-3.5 shrink-0 opacity-50 transition-opacity group-hover:opacity-100 sm:block" })]
 							}), /* @__PURE__ */ import_jsx_runtime.jsx("div", {
-								className: "mt-1.5 truncate whitespace-nowrap font-mono text-[13px] font-bold tracking-tight text-[#2F1E0A] tabular-nums dark:text-[#FFFBEB] sm:text-[17px]",
+								className: "mt-1.5 truncate whitespace-nowrap font-mono text-[12px] font-bold tracking-tight text-[#2F1E0A] tabular-nums dark:text-[#FFFBEB] sm:text-[15px]",
 								children: formatCurrency(yearTotal, currency)
 							})]
 						})
@@ -18765,11 +18789,11 @@ function HomeView({ expenses, currency, customCategories = [], wallets = DEFAULT
 						className: `flex min-w-[46px] flex-1 flex-col items-center justify-center rounded-md px-1.5 py-2.5 transition-all duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#111113] dark:focus-visible:ring-[#F4F4F5] sm:px-2 ${isSelected ? "nb-btn-accent shadow-[0_6px_16px_-10px_rgba(17,17,19,0.4)] dark:shadow-none" : "bg-white text-[#27272A] shadow-[0_1px_6px_-2px_rgba(17,17,19,0.05)] hover:bg-[#FAFAFC] dark:bg-[#16161A] dark:text-[#E4E4E7] dark:shadow-none dark:hover:bg-[#1E1E24]"}`,
 						children: [
 							/* @__PURE__ */ import_jsx_runtime.jsx("span", {
-								className: `whitespace-nowrap text-[10px] font-medium sm:text-[11px] ${isSelected ? "opacity-75" : "text-[#8E8E96] dark:text-[#71717A]"}`,
+								className: `whitespace-nowrap text-[10px] font-medium sm:text-[10.5px] ${isSelected ? "opacity-75" : "text-[#8E8E96] dark:text-[#71717A]"}`,
 								children: DAY_SHORT_FR[d.getDay()]
 							}),
 							/* @__PURE__ */ import_jsx_runtime.jsx("span", {
-								className: "mt-0.5 font-mono text-[14px] font-semibold tabular-nums sm:text-[15px]",
+								className: "mt-0.5 font-mono text-[12.5px] font-semibold tabular-nums sm:text-[13.5px]",
 								children: d.getDate()
 							}),
 							/* @__PURE__ */ import_jsx_runtime.jsx("span", {
@@ -18787,10 +18811,10 @@ function HomeView({ expenses, currency, customCategories = [], wallets = DEFAULT
 					children: [/* @__PURE__ */ import_jsx_runtime.jsxs("div", {
 						className: "flex items-center justify-between gap-2 px-4 pb-2 pt-4 sm:px-5 sm:pt-5",
 						children: [/* @__PURE__ */ import_jsx_runtime.jsxs("h2", {
-							className: "inline-flex items-center gap-2 whitespace-nowrap text-[15px] font-semibold tracking-tight text-[#111113] dark:text-[#F4F4F5]",
+							className: "inline-flex items-center gap-2 whitespace-nowrap text-[13.5px] font-semibold tracking-tight text-[#111113] dark:text-[#F4F4F5]",
 							children: [/* @__PURE__ */ import_jsx_runtime.jsx(ReceiptText, { className: "h-4 w-4 text-[#8E8E96] dark:text-[#71717A]" }), /* @__PURE__ */ import_jsx_runtime.jsx("span", { children: "Opérations" })]
 						}), /* @__PURE__ */ import_jsx_runtime.jsx("span", {
-							className: "whitespace-nowrap font-mono text-[12px] text-[#8E8E96] tabular-nums dark:text-[#71717A]",
+							className: "whitespace-nowrap font-mono text-[11px] text-[#8E8E96] tabular-nums dark:text-[#71717A]",
 							children: dayExpenses.length
 						})]
 					}), dayExpenses.length === 0 ? /* @__PURE__ */ import_jsx_runtime.jsxs("div", {
@@ -18804,17 +18828,17 @@ function HomeView({ expenses, currency, customCategories = [], wallets = DEFAULT
 								})
 							}),
 							/* @__PURE__ */ import_jsx_runtime.jsx("p", {
-								className: "mt-3 whitespace-nowrap text-[14px] font-semibold text-[#111113] dark:text-[#F4F4F5]",
+								className: "mt-3 whitespace-nowrap text-[12.5px] font-semibold text-[#111113] dark:text-[#F4F4F5]",
 								children: "Aucune opération"
 							}),
 							/* @__PURE__ */ import_jsx_runtime.jsx("p", {
-								className: "mt-1 hidden max-w-xs text-[13px] text-[#6E6E77] dark:text-[#A1A1AA] sm:block",
+								className: "mt-1 hidden max-w-xs text-[12px] text-[#6E6E77] dark:text-[#A1A1AA] sm:block",
 								children: "Ajoutez vos achats ou revenus du quotidien pour suivre votre budget."
 							}),
 							/* @__PURE__ */ import_jsx_runtime.jsxs("button", {
 								type: "button",
 								onClick: onOpenAddTab,
-								className: "mt-4 inline-flex h-10 items-center gap-1.5 whitespace-nowrap rounded-md bg-[#F2F2F5] px-4 text-[13px] font-semibold text-[#111113] transition-colors hover:bg-[#E7E7EC] dark:bg-[#222228] dark:text-[#F4F4F5] dark:hover:bg-[#2B2B33] lg:hidden",
+								className: "mt-4 inline-flex h-10 items-center gap-1.5 whitespace-nowrap rounded-md bg-[#F2F2F5] px-4 text-[12px] font-semibold text-[#111113] transition-colors hover:bg-[#E7E7EC] dark:bg-[#222228] dark:text-[#F4F4F5] dark:hover:bg-[#2B2B33] lg:hidden",
 								children: [/* @__PURE__ */ import_jsx_runtime.jsx(Plus, { className: "h-4 w-4" }), /* @__PURE__ */ import_jsx_runtime.jsx("span", { children: "Ajouter" })]
 							})
 						]
@@ -18831,7 +18855,7 @@ function HomeView({ expenses, currency, customCategories = [], wallets = DEFAULT
 				}), /* @__PURE__ */ import_jsx_runtime.jsxs("section", {
 					className: "hidden rounded-lg bg-white p-5 shadow-[0_2px_14px_-6px_rgba(17,17,19,0.06)] dark:bg-[#16161A] dark:shadow-none lg:col-span-5 lg:block",
 					children: [/* @__PURE__ */ import_jsx_runtime.jsx("h2", {
-						className: "mb-4 text-[15px] font-semibold tracking-tight text-[#111113] dark:text-[#F4F4F5]",
+						className: "mb-4 text-[13.5px] font-semibold tracking-tight text-[#111113] dark:text-[#F4F4F5]",
 						children: "Saisie rapide"
 					}), /* @__PURE__ */ import_jsx_runtime.jsx(ExpenseForm, {
 						currency,
@@ -18864,10 +18888,10 @@ function LegalView({ onBack }) {
 				}), /* @__PURE__ */ import_jsx_runtime.jsxs("div", {
 					className: "min-w-0",
 					children: [/* @__PURE__ */ import_jsx_runtime.jsx("h1", {
-						className: "truncate whitespace-nowrap text-[22px] font-bold tracking-[-0.03em] text-[#111113] dark:text-[#F4F4F5] sm:text-[26px]",
+						className: "truncate whitespace-nowrap text-[18px] font-bold tracking-[-0.03em] text-[#111113] dark:text-[#F4F4F5] sm:text-[21px]",
 						children: "Mentions légales"
 					}), /* @__PURE__ */ import_jsx_runtime.jsx("p", {
-						className: "hidden text-[13px] text-[#6E6E77] dark:text-[#A1A1AA] sm:block",
+						className: "hidden text-[12px] text-[#6E6E77] dark:text-[#A1A1AA] sm:block",
 						children: "Informations légales, protection des données locales et conditions d’utilisation."
 					})]
 				})]
@@ -18880,17 +18904,17 @@ function LegalView({ onBack }) {
 						size: 44,
 						className: "bg-white/[0.1]"
 					}), /* @__PURE__ */ import_jsx_runtime.jsxs("div", { children: [/* @__PURE__ */ import_jsx_runtime.jsxs("div", {
-						className: "text-[18px] font-bold tracking-[-0.03em]",
+						className: "text-[15.5px] font-bold tracking-[-0.03em]",
 						children: ["N ", /* @__PURE__ */ import_jsx_runtime.jsx("span", {
 							className: "font-medium text-white/60",
 							children: "Budget"
 						})]
 					}), /* @__PURE__ */ import_jsx_runtime.jsx("div", {
-						className: "text-[12px] text-white/60",
+						className: "text-[11px] text-white/60",
 						children: "Noir Budget · Édition locale hors ligne"
 					})] })]
 				}), /* @__PURE__ */ import_jsx_runtime.jsxs("div", {
-					className: "inline-flex items-center gap-1.5 text-[12px] font-medium text-[#34D399]",
+					className: "inline-flex items-center gap-1.5 text-[11px] font-medium text-[#34D399]",
 					children: [/* @__PURE__ */ import_jsx_runtime.jsx(Lock, { className: "h-3.5 w-3.5 shrink-0" }), /* @__PURE__ */ import_jsx_runtime.jsx("span", { children: "Données stockées sur votre appareil" })]
 				})]
 			}),
@@ -18922,25 +18946,25 @@ function LegalView({ onBack }) {
 						role: "tab",
 						"aria-selected": active,
 						onClick: () => setTab(item.id),
-						className: `flex h-9 items-center justify-center gap-1.5 whitespace-nowrap rounded px-3 text-[12px] font-medium transition-all sm:px-4 sm:text-[13px] ${active ? "bg-[#111113] text-white dark:bg-[#F4F4F5] dark:text-[#0C0C0E]" : "text-[#6E6E77] hover:text-[#111113] dark:text-[#A1A1AA] dark:hover:text-[#F4F4F5]"}`,
+						className: `flex h-9 items-center justify-center gap-1.5 whitespace-nowrap rounded px-3 text-[11px] font-medium transition-all sm:px-4 sm:text-[12px] ${active ? "bg-[#111113] text-white dark:bg-[#F4F4F5] dark:text-[#0C0C0E]" : "text-[#6E6E77] hover:text-[#111113] dark:text-[#A1A1AA] dark:hover:text-[#F4F4F5]"}`,
 						children: [/* @__PURE__ */ import_jsx_runtime.jsx(Icon, { className: "h-3.5 w-3.5 shrink-0" }), /* @__PURE__ */ import_jsx_runtime.jsx("span", { children: item.label })]
 					}, item.id);
 				})
 			}),
 			/* @__PURE__ */ import_jsx_runtime.jsxs("article", {
-				className: "space-y-4 rounded-lg bg-white p-5 text-[14px] leading-relaxed text-[#27272A] shadow-[0_2px_14px_-6px_rgba(17,17,19,0.06)] dark:bg-[#16161A] dark:text-[#D4D4D8] dark:shadow-none sm:p-7",
+				className: "space-y-4 rounded-lg bg-white p-5 text-[12.5px] leading-relaxed text-[#27272A] shadow-[0_2px_14px_-6px_rgba(17,17,19,0.06)] dark:bg-[#16161A] dark:text-[#D4D4D8] dark:shadow-none sm:p-7",
 				children: [
 					tab === "mentions" && /* @__PURE__ */ import_jsx_runtime.jsxs(import_jsx_runtime.Fragment, { children: [
 						/* @__PURE__ */ import_jsx_runtime.jsxs("section", {
 							className: "space-y-1.5",
 							children: [
 								/* @__PURE__ */ import_jsx_runtime.jsx("h2", {
-									className: "text-[15px] font-semibold tracking-tight text-[#111113] dark:text-[#F4F4F5]",
+									className: "text-[13.5px] font-semibold tracking-tight text-[#111113] dark:text-[#F4F4F5]",
 									children: "Éditeur de l’application"
 								}),
 								/* @__PURE__ */ import_jsx_runtime.jsxs("p", { children: [/* @__PURE__ */ import_jsx_runtime.jsx("strong", { children: "N Budget (Noir Budget)" }), " est une application progressive de suivi budgétaire quotidien et de gestion des rappels, conçue pour fonctionner localement et hors ligne sur mobile (Android et iOS) et ordinateur."] }),
 								/* @__PURE__ */ import_jsx_runtime.jsx("p", {
-									className: "text-[13px] text-[#6E6E77] dark:text-[#A1A1AA]",
+									className: "text-[12px] text-[#6E6E77] dark:text-[#A1A1AA]",
 									children: "Contact éditeur : ilionsdigitale@gmail.com"
 								})
 							]
@@ -18948,17 +18972,17 @@ function LegalView({ onBack }) {
 						/* @__PURE__ */ import_jsx_runtime.jsxs("section", {
 							className: "space-y-1.5 rounded-md bg-[#F5F5F8] p-4 dark:bg-[#1E1E24]",
 							children: [/* @__PURE__ */ import_jsx_runtime.jsx("h2", {
-								className: "text-[15px] font-semibold tracking-tight text-[#111113] dark:text-[#F4F4F5]",
+								className: "text-[13.5px] font-semibold tracking-tight text-[#111113] dark:text-[#F4F4F5]",
 								children: "Fonctionnement local sans serveur distant"
 							}), /* @__PURE__ */ import_jsx_runtime.jsx("p", {
-								className: "text-[13px]",
+								className: "text-[12px]",
 								children: "Dans sa version actuelle, N Budget ne requiert aucune création de compte en ligne et n’envoie vos opérations financières vers aucun serveur externe. L’application conserve vos dépenses, rappels et préférences directement dans la mémoire locale de votre navigateur."
 							})]
 						}),
 						/* @__PURE__ */ import_jsx_runtime.jsxs("section", {
 							className: "space-y-1.5",
 							children: [/* @__PURE__ */ import_jsx_runtime.jsx("h2", {
-								className: "text-[15px] font-semibold tracking-tight text-[#111113] dark:text-[#F4F4F5]",
+								className: "text-[13.5px] font-semibold tracking-tight text-[#111113] dark:text-[#F4F4F5]",
 								children: "Propriété intellectuelle"
 							}), /* @__PURE__ */ import_jsx_runtime.jsxs("p", { children: [
 								"Le nom ",
@@ -18969,7 +18993,7 @@ function LegalView({ onBack }) {
 						/* @__PURE__ */ import_jsx_runtime.jsxs("section", {
 							className: "space-y-1.5",
 							children: [/* @__PURE__ */ import_jsx_runtime.jsx("h2", {
-								className: "text-[15px] font-semibold tracking-tight text-[#111113] dark:text-[#F4F4F5]",
+								className: "text-[13.5px] font-semibold tracking-tight text-[#111113] dark:text-[#F4F4F5]",
 								children: "Responsabilité"
 							}), /* @__PURE__ */ import_jsx_runtime.jsx("p", { children: "Les tableaux de bord, totaux, rapports et factures récapitulatives générés par N Budget sont fournis à titre indicatif pour faciliter votre organisation personnelle ou courante. Ils ne constituent pas un conseil fiscal, juridique ou comptable certifié." })]
 						})
@@ -18978,31 +19002,31 @@ function LegalView({ onBack }) {
 						/* @__PURE__ */ import_jsx_runtime.jsxs("section", {
 							className: "space-y-1.5",
 							children: [/* @__PURE__ */ import_jsx_runtime.jsx("h2", {
-								className: "text-[15px] font-semibold tracking-tight text-[#111113] dark:text-[#F4F4F5]",
+								className: "text-[13.5px] font-semibold tracking-tight text-[#111113] dark:text-[#F4F4F5]",
 								children: "Vos données restent chez vous"
 							}), /* @__PURE__ */ import_jsx_runtime.jsx("p", { children: "Toutes les informations saisies (montants, libellés, notes, rappels, devise, coordonnées facultatives de rapport) sont enregistrées uniquement sur votre appareil. Nous ne vendons, ne partageons et n’analysons aucune donnée personnelle." })]
 						}),
 						/* @__PURE__ */ import_jsx_runtime.jsxs("section", {
 							className: "space-y-1.5 rounded-md bg-[#E7F4ED] p-4 text-[#0D2E1E] dark:bg-[#13221C] dark:text-[#ECFDF5]",
 							children: [/* @__PURE__ */ import_jsx_runtime.jsx("h2", {
-								className: "text-[15px] font-semibold tracking-tight",
+								className: "text-[13.5px] font-semibold tracking-tight",
 								children: "Aucun traceur ni publicité"
 							}), /* @__PURE__ */ import_jsx_runtime.jsx("p", {
-								className: "text-[13px] opacity-90",
+								className: "text-[12px] opacity-90",
 								children: "N Budget n’utilise ni cookies publicitaires, ni suivi marketing, ni mesure d’audience tierce. Seules les polices d’écriture peuvent être chargées depuis Google Fonts lors de la première ouverture, puis mises en cache localement."
 							})]
 						}),
 						/* @__PURE__ */ import_jsx_runtime.jsxs("section", {
 							className: "space-y-1.5",
 							children: [/* @__PURE__ */ import_jsx_runtime.jsx("h2", {
-								className: "text-[15px] font-semibold tracking-tight text-[#111113] dark:text-[#F4F4F5]",
+								className: "text-[13.5px] font-semibold tracking-tight text-[#111113] dark:text-[#F4F4F5]",
 								children: "Sécurité par code PIN local"
 							}), /* @__PURE__ */ import_jsx_runtime.jsx("p", { children: "Lorsque vous activez le verrouillage par code PIN dans les Préférences, le code n’est jamais conservé en clair : seule une empreinte chiffrée (SHA-256 salée) est enregistrée sur l’appareil, avec une pause temporaire après 5 essais erronés." })]
 						}),
 						/* @__PURE__ */ import_jsx_runtime.jsxs("section", {
 							className: "space-y-1.5",
 							children: [/* @__PURE__ */ import_jsx_runtime.jsx("h2", {
-								className: "text-[15px] font-semibold tracking-tight text-[#111113] dark:text-[#F4F4F5]",
+								className: "text-[13.5px] font-semibold tracking-tight text-[#111113] dark:text-[#F4F4F5]",
 								children: "Vos droits : export et suppression"
 							}), /* @__PURE__ */ import_jsx_runtime.jsx("p", { children: "Vous pouvez à tout moment exporter vos données (JSON, CSV, HTML ou PDF) ou supprimer définitivement l’ensemble de vos dépenses depuis les Préférences. Pensez à effectuer une sauvegarde régulière avant de réinitialiser votre navigateur ou de changer de téléphone." })]
 						})
@@ -19011,34 +19035,34 @@ function LegalView({ onBack }) {
 						/* @__PURE__ */ import_jsx_runtime.jsxs("section", {
 							className: "space-y-1.5",
 							children: [/* @__PURE__ */ import_jsx_runtime.jsx("h2", {
-								className: "text-[15px] font-semibold tracking-tight text-[#111113] dark:text-[#F4F4F5]",
+								className: "text-[13.5px] font-semibold tracking-tight text-[#111113] dark:text-[#F4F4F5]",
 								children: "Objet du service"
 							}), /* @__PURE__ */ import_jsx_runtime.jsx("p", { children: "N Budget permet d’enregistrer des dépenses quotidiennes, de programmer des rappels locaux et d’éditer des rapports récapitulatifs (mensuels, trimestriels, annuels ou sur période libre) depuis un navigateur compatible." })]
 						}),
 						/* @__PURE__ */ import_jsx_runtime.jsxs("section", {
 							className: "space-y-1.5",
 							children: [/* @__PURE__ */ import_jsx_runtime.jsx("h2", {
-								className: "text-[15px] font-semibold tracking-tight text-[#111113] dark:text-[#F4F4F5]",
+								className: "text-[13.5px] font-semibold tracking-tight text-[#111113] dark:text-[#F4F4F5]",
 								children: "Sauvegardes et intégrité"
 							}), /* @__PURE__ */ import_jsx_runtime.jsx("p", { children: "Les données étant hébergées localement dans votre navigateur (stockage local), l’effacement des données du site ou la désinstallation du navigateur peut entraîner leur perte définitive. L’utilisateur demeure responsable de ses sauvegardes externes." })]
 						}),
 						/* @__PURE__ */ import_jsx_runtime.jsxs("section", {
 							className: "space-y-1.5",
 							children: [/* @__PURE__ */ import_jsx_runtime.jsx("h2", {
-								className: "text-[15px] font-semibold tracking-tight text-[#111113] dark:text-[#F4F4F5]",
+								className: "text-[13.5px] font-semibold tracking-tight text-[#111113] dark:text-[#F4F4F5]",
 								children: "Rappels et notifications locales"
 							}), /* @__PURE__ */ import_jsx_runtime.jsx("p", { children: "Les alarmes et notifications dépendent des autorisations et des règles de mise en veille propres à chaque système (Android, iOS, ordinateur). Elles sont principalement déclenchées lorsque l’application est ouverte ou active en arrière-plan." })]
 						}),
 						/* @__PURE__ */ import_jsx_runtime.jsxs("section", {
 							className: "space-y-1.5",
 							children: [/* @__PURE__ */ import_jsx_runtime.jsx("h2", {
-								className: "text-[15px] font-semibold tracking-tight text-[#111113] dark:text-[#F4F4F5]",
+								className: "text-[13.5px] font-semibold tracking-tight text-[#111113] dark:text-[#F4F4F5]",
 								children: "Évolutions futures"
 							}), /* @__PURE__ */ import_jsx_runtime.jsx("p", { children: "Une synchronisation en ligne optionnelle pourra être proposée dans une version ultérieure. Si vous choisissez de l’activer plus tard, ces conditions et la politique de confidentialité seront mises à jour en conséquence." })]
 						})
 					] }),
 					/* @__PURE__ */ import_jsx_runtime.jsx("div", {
-						className: "pt-3 text-[12px] text-[#8E8E96] dark:text-[#71717A]",
+						className: "pt-3 text-[11px] text-[#8E8E96] dark:text-[#71717A]",
 						children: "Dernière mise à jour : décembre 2026 · N Budget (Noir Budget)"
 					})
 				]
@@ -19395,11 +19419,11 @@ function LockScreen({ config, onUnlock, onResetApp }) {
 				className: "mb-5 shadow-[0_12px_28px_-10px_rgba(17,17,19,0.4)]"
 			}), !showResetFlow ? /* @__PURE__ */ import_jsx_runtime.jsxs(import_jsx_runtime.Fragment, { children: [
 				/* @__PURE__ */ import_jsx_runtime.jsxs("div", {
-					className: "inline-flex items-center gap-1.5 text-[12px] font-medium text-[#6E6E77] dark:text-[#A1A1AA]",
+					className: "inline-flex items-center gap-1.5 text-[11px] font-medium text-[#6E6E77] dark:text-[#A1A1AA]",
 					children: [/* @__PURE__ */ import_jsx_runtime.jsx(Lock, { className: "h-3.5 w-3.5 shrink-0" }), /* @__PURE__ */ import_jsx_runtime.jsx("span", { children: "Accès protégé" })]
 				}),
 				/* @__PURE__ */ import_jsx_runtime.jsx("h1", {
-					className: "mt-1 text-[22px] font-bold tracking-[-0.03em] text-[#111113] dark:text-[#F4F4F5]",
+					className: "mt-1 text-[18px] font-bold tracking-[-0.03em] text-[#111113] dark:text-[#F4F4F5]",
 					children: "Entrez votre code PIN"
 				}),
 				/* @__PURE__ */ import_jsx_runtime.jsx("div", {
@@ -19414,17 +19438,17 @@ function LockScreen({ config, onUnlock, onResetApp }) {
 					className: "mt-4 flex h-5 items-center justify-center",
 					children: error ? /* @__PURE__ */ import_jsx_runtime.jsx("span", {
 						role: "alert",
-						className: "whitespace-nowrap text-[12px] font-medium text-[#E11D48] dark:text-[#FB7185]",
+						className: "whitespace-nowrap text-[11px] font-medium text-[#E11D48] dark:text-[#FB7185]",
 						children: lockoutSeconds > 0 ? `Patientez ${lockoutSeconds} s avant de réessayer` : error
 					}) : lockoutSeconds > 0 ? /* @__PURE__ */ import_jsx_runtime.jsxs("span", {
-						className: "whitespace-nowrap text-[12px] font-medium text-[#E11D48] dark:text-[#FB7185]",
+						className: "whitespace-nowrap text-[11px] font-medium text-[#E11D48] dark:text-[#FB7185]",
 						children: [
 							"Patientez ",
 							lockoutSeconds,
 							" s avant de réessayer"
 						]
 					}) : /* @__PURE__ */ import_jsx_runtime.jsx("span", {
-						className: "text-[12px] text-[#8E8E96] dark:text-[#71717A]",
+						className: "text-[11px] text-[#8E8E96] dark:text-[#71717A]",
 						children: "Données stockées localement sur cet appareil"
 					})
 				}),
@@ -19435,7 +19459,7 @@ function LockScreen({ config, onUnlock, onResetApp }) {
 							type: "button",
 							disabled: checking || lockoutSeconds > 0,
 							onClick: () => handleDigit(num),
-							className: "flex h-14 items-center justify-center rounded-md bg-white font-mono text-[22px] font-semibold text-[#111113] shadow-[0_2px_10px_-6px_rgba(17,17,19,0.1)] transition-all hover:bg-[#FAFAFC] active:scale-[0.96] disabled:opacity-40 dark:bg-[#16161A] dark:text-[#F4F4F5] dark:shadow-none dark:hover:bg-[#1F1F27]",
+							className: "flex h-14 items-center justify-center rounded-md bg-white font-mono text-[18px] font-semibold text-[#111113] shadow-[0_2px_10px_-6px_rgba(17,17,19,0.1)] transition-all hover:bg-[#FAFAFC] active:scale-[0.96] disabled:opacity-40 dark:bg-[#16161A] dark:text-[#F4F4F5] dark:shadow-none dark:hover:bg-[#1F1F27]",
 							children: num
 						}, num)),
 						/* @__PURE__ */ import_jsx_runtime.jsx("div", { "aria-hidden": "true" }),
@@ -19443,7 +19467,7 @@ function LockScreen({ config, onUnlock, onResetApp }) {
 							type: "button",
 							disabled: checking || lockoutSeconds > 0,
 							onClick: () => handleDigit("0"),
-							className: "flex h-14 items-center justify-center rounded-md bg-white font-mono text-[22px] font-semibold text-[#111113] shadow-[0_2px_10px_-6px_rgba(17,17,19,0.1)] transition-all hover:bg-[#FAFAFC] active:scale-[0.96] disabled:opacity-40 dark:bg-[#16161A] dark:text-[#F4F4F5] dark:shadow-none dark:hover:bg-[#1F1F27]",
+							className: "flex h-14 items-center justify-center rounded-md bg-white font-mono text-[18px] font-semibold text-[#111113] shadow-[0_2px_10px_-6px_rgba(17,17,19,0.1)] transition-all hover:bg-[#FAFAFC] active:scale-[0.96] disabled:opacity-40 dark:bg-[#16161A] dark:text-[#F4F4F5] dark:shadow-none dark:hover:bg-[#1F1F27]",
 							children: "0"
 						}),
 						/* @__PURE__ */ import_jsx_runtime.jsx("button", {
@@ -19465,7 +19489,7 @@ function LockScreen({ config, onUnlock, onResetApp }) {
 						setShowResetFlow(true);
 						setConfirmWord("");
 					},
-					className: "mt-6 text-[12px] font-medium text-[#6E6E77] transition-colors hover:text-[#E11D48] dark:text-[#8E8E96] dark:hover:text-[#FB7185]",
+					className: "mt-6 text-[11px] font-medium text-[#6E6E77] transition-colors hover:text-[#E11D48] dark:text-[#8E8E96] dark:hover:text-[#FB7185]",
 					children: "Code PIN oublié ?"
 				})
 			] }) : /* @__PURE__ */ import_jsx_runtime.jsxs("div", {
@@ -19477,16 +19501,16 @@ function LockScreen({ config, onUnlock, onResetApp }) {
 							className: "flex h-9 w-9 shrink-0 items-center justify-center rounded-md bg-[#FFF1F2] text-[#E11D48] dark:bg-[#4C0519]/50 dark:text-[#FB7185]",
 							children: /* @__PURE__ */ import_jsx_runtime.jsx(TriangleAlert, { className: "h-4 w-4" })
 						}), /* @__PURE__ */ import_jsx_runtime.jsxs("div", { children: [/* @__PURE__ */ import_jsx_runtime.jsx("h2", {
-							className: "text-[15px] font-bold text-[#111113] dark:text-[#F4F4F5]",
+							className: "text-[13.5px] font-bold text-[#111113] dark:text-[#F4F4F5]",
 							children: "Réinitialisation sécurisée"
 						}), /* @__PURE__ */ import_jsx_runtime.jsx("p", {
-							className: "mt-1 text-[12px] leading-relaxed text-[#6E6E77] dark:text-[#A1A1AA]",
+							className: "mt-1 text-[11px] leading-relaxed text-[#6E6E77] dark:text-[#A1A1AA]",
 							children: "Sans votre code PIN, vos données locales restent protégées. Réinitialiser supprimera définitivement vos opérations, portefeuilles, budgets, rappels, factures et votre code PIN sur cet appareil."
 						})] })]
 					}),
 					/* @__PURE__ */ import_jsx_runtime.jsxs("div", { children: [/* @__PURE__ */ import_jsx_runtime.jsxs("label", {
 						htmlFor: "pin-reset-confirm",
-						className: "mb-1.5 block text-[12px] font-medium text-[#52525B] dark:text-[#D4D4D8]",
+						className: "mb-1.5 block text-[11px] font-medium text-[#52525B] dark:text-[#D4D4D8]",
 						children: [
 							"Tapez ",
 							/* @__PURE__ */ import_jsx_runtime.jsx("strong", {
@@ -19502,7 +19526,7 @@ function LockScreen({ config, onUnlock, onResetApp }) {
 						onChange: (e) => setConfirmWord(e.target.value),
 						placeholder: "EFFACER",
 						autoComplete: "off",
-						className: "h-10 w-full rounded-md bg-[#F2F2F5] px-3.5 font-mono text-[13px] font-semibold uppercase text-[#111113] focus:outline-none dark:bg-[#1F1F26] dark:text-[#F4F4F5]"
+						className: "h-10 w-full rounded-md bg-[#F2F2F5] px-3.5 font-mono text-[12px] font-semibold uppercase text-[#111113] focus:outline-none dark:bg-[#1F1F26] dark:text-[#F4F4F5]"
 					})] }),
 					/* @__PURE__ */ import_jsx_runtime.jsxs("div", {
 						className: "flex gap-2",
@@ -19512,13 +19536,13 @@ function LockScreen({ config, onUnlock, onResetApp }) {
 								setShowResetFlow(false);
 								setConfirmWord("");
 							},
-							className: "h-10 flex-1 rounded-md bg-[#F2F2F5] text-[13px] font-medium text-[#3F3F46] dark:bg-[#222228] dark:text-[#E4E4E7]",
+							className: "h-10 flex-1 rounded-md bg-[#F2F2F5] text-[12px] font-medium text-[#3F3F46] dark:bg-[#222228] dark:text-[#E4E4E7]",
 							children: "Annuler"
 						}), /* @__PURE__ */ import_jsx_runtime.jsx("button", {
 							type: "button",
 							disabled: resetting || confirmWord.trim().toUpperCase() !== "EFFACER",
 							onClick: () => void handleConfirmReset(),
-							className: "h-10 flex-1 rounded-md bg-[#E11D48] text-[13px] font-semibold text-white transition-opacity disabled:cursor-not-allowed disabled:opacity-40",
+							className: "h-10 flex-1 rounded-md bg-[#E11D48] text-[12px] font-semibold text-white transition-opacity disabled:cursor-not-allowed disabled:opacity-40",
 							children: resetting ? "Effacement..." : "Réinitialiser"
 						})]
 					})
@@ -19737,14 +19761,14 @@ function OnboardingStage({ onComplete, expenses = [], wallets = DEFAULT_WALLETS,
 								className: "cb-anim-mark rounded-lg shadow-[0_24px_48px_-16px_rgba(17,17,19,0.42)] dark:shadow-[0_24px_56px_-16px_rgba(0,0,0,0.7)]"
 							}),
 							/* @__PURE__ */ import_jsx_runtime.jsxs("div", {
-								className: "nb-slide-copy-2 mt-5 text-[22px] font-bold tracking-[-0.03em] text-[#111113] dark:text-[#F4F4F5]",
+								className: "nb-slide-copy-2 mt-5 text-[18px] font-bold tracking-[-0.03em] text-[#111113] dark:text-[#F4F4F5]",
 								children: [/* @__PURE__ */ import_jsx_runtime.jsx("span", { children: "N" }), /* @__PURE__ */ import_jsx_runtime.jsx("span", {
 									className: "ml-1.5 font-medium text-[#6E6E77] dark:text-[#A1A1AA]",
 									children: "Budget"
 								})]
 							}),
 							/* @__PURE__ */ import_jsx_runtime.jsx("div", {
-								className: "nb-slide-copy-3 mt-1.5 text-[12px] font-medium text-[#6E6E77] dark:text-[#A1A1AA]",
+								className: "nb-slide-copy-3 mt-1.5 text-[11px] font-medium text-[#6E6E77] dark:text-[#A1A1AA]",
 								children: "Noir Budget · Hors-ligne"
 							})
 						]
@@ -19796,11 +19820,11 @@ function OnboardingStage({ onComplete, expenses = [], wallets = DEFAULT_WALLETS,
 					className: "nb-slide-stage-card rounded-lg bg-[linear-gradient(145deg,#1C1C21_0%,#101013_100%)] p-5 text-white shadow-[0_20px_44px_-18px_rgba(17,17,19,0.48)]",
 					children: [
 						/* @__PURE__ */ import_jsx_runtime.jsxs("div", {
-							className: "flex items-center justify-between text-[11px] font-medium text-white/55",
+							className: "flex items-center justify-between text-[10.5px] font-medium text-white/55",
 							children: [/* @__PURE__ */ import_jsx_runtime.jsx("span", { children: live.remaining !== null ? "Reste à dépenser ce mois" : `Dépenses · ${live.monthLabel}` }), /* @__PURE__ */ import_jsx_runtime.jsx("span", { children: "Mois · Trim. · Année" })]
 						}),
 						/* @__PURE__ */ import_jsx_runtime.jsx("div", {
-							className: "nb-text-accent-bright mt-2 font-mono text-[28px] font-bold tracking-[-0.04em] tabular-nums sm:text-[32px]",
+							className: "nb-text-accent-bright mt-2 font-mono text-[22px] font-bold tracking-[-0.04em] tabular-nums sm:text-[25px]",
 							children: live.remaining !== null ? formatCurrency(live.remaining, currency) : formatCurrency(live.monthExpenses, currency)
 						}),
 						/* @__PURE__ */ import_jsx_runtime.jsx("div", {
@@ -19811,7 +19835,7 @@ function OnboardingStage({ onComplete, expenses = [], wallets = DEFAULT_WALLETS,
 							})
 						}),
 						/* @__PURE__ */ import_jsx_runtime.jsxs("div", {
-							className: "mt-3 flex flex-wrap items-center gap-x-4 gap-y-1 text-[11px] text-white/65 tabular-nums",
+							className: "mt-3 flex flex-wrap items-center gap-x-4 gap-y-1 text-[10.5px] text-white/65 tabular-nums",
 							children: [/* @__PURE__ */ import_jsx_runtime.jsxs("span", {
 								className: "inline-flex items-center gap-1",
 								children: [
@@ -19832,7 +19856,7 @@ function OnboardingStage({ onComplete, expenses = [], wallets = DEFAULT_WALLETS,
 				}), /* @__PURE__ */ import_jsx_runtime.jsxs("div", {
 					className: "nb-slide-row-2 rounded-lg bg-white p-4 shadow-[0_12px_30px_-14px_rgba(17,17,19,0.12)] dark:bg-[#17171C] dark:shadow-none",
 					children: [/* @__PURE__ */ import_jsx_runtime.jsxs("div", {
-						className: "mb-2 flex items-center justify-between text-[11px]",
+						className: "mb-2 flex items-center justify-between text-[10.5px]",
 						children: [/* @__PURE__ */ import_jsx_runtime.jsx("span", {
 							className: "font-semibold text-[#111113] dark:text-[#F4F4F5]",
 							children: "Pics de consommation"
@@ -19909,10 +19933,10 @@ function OnboardingStage({ onComplete, expenses = [], wallets = DEFAULT_WALLETS,
 							}), /* @__PURE__ */ import_jsx_runtime.jsxs("div", {
 								className: "min-w-0",
 								children: [/* @__PURE__ */ import_jsx_runtime.jsx("div", {
-									className: "truncate text-[14px] font-semibold text-[#111113] dark:text-[#F4F4F5]",
+									className: "truncate text-[12.5px] font-semibold text-[#111113] dark:text-[#F4F4F5]",
 									children: entry.label
 								}), /* @__PURE__ */ import_jsx_runtime.jsxs("div", {
-									className: "truncate text-[11px] text-[#6E6E77] dark:text-[#A1A1AA]",
+									className: "truncate text-[10.5px] text-[#6E6E77] dark:text-[#A1A1AA]",
 									children: [
 										meta.shortLabel,
 										" · ",
@@ -19921,7 +19945,7 @@ function OnboardingStage({ onComplete, expenses = [], wallets = DEFAULT_WALLETS,
 								})]
 							})]
 						}), /* @__PURE__ */ import_jsx_runtime.jsxs("span", {
-							className: `shrink-0 font-mono text-[14px] font-bold tabular-nums ${income ? "nb-text-accent" : "text-[#111113] dark:text-[#F4F4F5]"}`,
+							className: `shrink-0 font-mono text-[12.5px] font-bold tabular-nums ${income ? "nb-text-accent" : "text-[#111113] dark:text-[#F4F4F5]"}`,
 							children: [income ? "+" : "−", formatCurrency(entry.amount, currency, true)]
 						})]
 					}, entry.id);
@@ -19931,7 +19955,7 @@ function OnboardingStage({ onComplete, expenses = [], wallets = DEFAULT_WALLETS,
 						className: "text-[13.5px] font-semibold text-[#111113] dark:text-[#F4F4F5]",
 						children: "Prêt pour votre première opération"
 					}), /* @__PURE__ */ import_jsx_runtime.jsx("p", {
-						className: "mt-1 text-[12px] text-[#6E6E77] dark:text-[#A1A1AA]",
+						className: "mt-1 text-[11px] text-[#6E6E77] dark:text-[#A1A1AA]",
 						children: "Dès que vous ajoutez une dépense ou un revenu, il apparaît ici en temps réel."
 					})]
 				}), /* @__PURE__ */ import_jsx_runtime.jsxs("div", {
@@ -19945,10 +19969,10 @@ function OnboardingStage({ onComplete, expenses = [], wallets = DEFAULT_WALLETS,
 								strokeWidth: 2
 							})
 						}), /* @__PURE__ */ import_jsx_runtime.jsxs("div", { children: [/* @__PURE__ */ import_jsx_runtime.jsx("div", {
-							className: "text-[13px] font-semibold",
+							className: "text-[12px] font-semibold",
 							children: "Opérations récurrentes"
 						}), /* @__PURE__ */ import_jsx_runtime.jsx("div", {
-							className: "text-[11px] text-white/60",
+							className: "text-[10.5px] text-white/60",
 							children: "Ajoutées automatiquement à chaque échéance"
 						})] })]
 					}), /* @__PURE__ */ import_jsx_runtime.jsx(Check, {
@@ -19983,11 +20007,11 @@ function OnboardingStage({ onComplete, expenses = [], wallets = DEFAULT_WALLETS,
 									style: { color: wallet.color }
 								}),
 								/* @__PURE__ */ import_jsx_runtime.jsx("div", {
-									className: "mt-2.5 truncate text-[11px] font-medium text-[#6E6E77] dark:text-[#A1A1AA]",
+									className: "mt-2.5 truncate text-[10.5px] font-medium text-[#6E6E77] dark:text-[#A1A1AA]",
 									children: wallet.shortName
 								}),
 								/* @__PURE__ */ import_jsx_runtime.jsx("div", {
-									className: "mt-0.5 truncate font-mono text-[13px] font-bold text-[#111113] tabular-nums dark:text-[#F4F4F5]",
+									className: "mt-0.5 truncate font-mono text-[12px] font-bold text-[#111113] tabular-nums dark:text-[#F4F4F5]",
 									children: formatCurrency(balance, currency, true)
 								})
 							]
@@ -20007,10 +20031,10 @@ function OnboardingStage({ onComplete, expenses = [], wallets = DEFAULT_WALLETS,
 										strokeWidth: 2
 									})
 								}), /* @__PURE__ */ import_jsx_runtime.jsxs("div", { children: [/* @__PURE__ */ import_jsx_runtime.jsx("div", {
-									className: "text-[13px] font-semibold text-[#111113] dark:text-[#F4F4F5]",
+									className: "text-[12px] font-semibold text-[#111113] dark:text-[#F4F4F5]",
 									children: "Objectif d’épargne"
 								}), /* @__PURE__ */ import_jsx_runtime.jsxs("div", {
-									className: "text-[11px] text-[#6E6E77] dark:text-[#A1A1AA]",
+									className: "text-[10.5px] text-[#6E6E77] dark:text-[#A1A1AA]",
 									children: [
 										live.monthLabel,
 										" · ",
@@ -20018,17 +20042,17 @@ function OnboardingStage({ onComplete, expenses = [], wallets = DEFAULT_WALLETS,
 									]
 								})] })]
 							}), /* @__PURE__ */ import_jsx_runtime.jsx("span", {
-								className: "nb-text-accent font-mono text-[13px] font-bold tabular-nums",
+								className: "nb-text-accent font-mono text-[12px] font-bold tabular-nums",
 								children: live.goalTarget > 0 ? `${live.goalPct}%` : "—"
 							})]
 						}),
 						/* @__PURE__ */ import_jsx_runtime.jsxs("div", {
 							className: "mt-4 flex items-baseline gap-2",
 							children: [/* @__PURE__ */ import_jsx_runtime.jsx("span", {
-								className: "font-mono text-[22px] font-bold text-[#111113] tabular-nums dark:text-[#F4F4F5]",
+								className: "font-mono text-[18px] font-bold text-[#111113] tabular-nums dark:text-[#F4F4F5]",
 								children: live.goalTarget > 0 ? `${live.goalNet >= 0 ? "+" : ""}${formatCurrency(live.goalNet, currency, true)}` : formatCurrency(0, currency)
 							}), live.goalTarget > 0 && /* @__PURE__ */ import_jsx_runtime.jsxs("span", {
-								className: "font-mono text-[12px] text-[#8E8E96] tabular-nums",
+								className: "font-mono text-[11px] text-[#8E8E96] tabular-nums",
 								children: ["/ ", formatCurrency(live.goalTarget, currency, true)]
 							})]
 						}),
@@ -20081,10 +20105,10 @@ function OnboardingStage({ onComplete, expenses = [], wallets = DEFAULT_WALLETS,
 						children: [/* @__PURE__ */ import_jsx_runtime.jsxs("div", {
 							className: "flex min-w-0 items-center gap-3",
 							children: [/* @__PURE__ */ import_jsx_runtime.jsx("span", {
-								className: "nb-text-accent shrink-0 font-mono text-[12px] font-bold tabular-nums",
+								className: "nb-text-accent shrink-0 font-mono text-[11px] font-bold tabular-nums",
 								children: formatTimeDisplay(rem.time)
 							}), /* @__PURE__ */ import_jsx_runtime.jsx("span", {
-								className: "truncate text-[13px] font-semibold text-[#111113] dark:text-[#F4F4F5]",
+								className: "truncate text-[12px] font-semibold text-[#111113] dark:text-[#F4F4F5]",
 								children: rem.title
 							})]
 						}), /* @__PURE__ */ import_jsx_runtime.jsx(Check, {
@@ -20094,10 +20118,10 @@ function OnboardingStage({ onComplete, expenses = [], wallets = DEFAULT_WALLETS,
 					}, rem.id)) : /* @__PURE__ */ import_jsx_runtime.jsxs("div", {
 						className: "nb-slide-row-1 rounded-lg bg-white px-4 py-4 text-center shadow-[0_8px_22px_-12px_rgba(17,17,19,0.1)] dark:bg-[#17171C] dark:shadow-none",
 						children: [/* @__PURE__ */ import_jsx_runtime.jsx("div", {
-							className: "text-[13px] font-semibold text-[#111113] dark:text-[#F4F4F5]",
+							className: "text-[12px] font-semibold text-[#111113] dark:text-[#F4F4F5]",
 							children: "Aucun rappel actif"
 						}), /* @__PURE__ */ import_jsx_runtime.jsx("div", {
-							className: "mt-0.5 text-[11.5px] text-[#6E6E77] dark:text-[#A1A1AA]",
+							className: "mt-0.5 text-[10.5px] text-[#6E6E77] dark:text-[#A1A1AA]",
 							children: "Créez une alarme personnalisée depuis l’onglet Rappels."
 						})]
 					})
@@ -20123,10 +20147,10 @@ function OnboardingStage({ onComplete, expenses = [], wallets = DEFAULT_WALLETS,
 						children: [/* @__PURE__ */ import_jsx_runtime.jsxs("div", {
 							className: "flex items-center gap-2.5",
 							children: [/* @__PURE__ */ import_jsx_runtime.jsx(NBudgetLogo, { size: 26 }), /* @__PURE__ */ import_jsx_runtime.jsxs("div", { children: [/* @__PURE__ */ import_jsx_runtime.jsx("div", {
-								className: "text-[12px] font-bold text-[#111113] dark:text-[#F4F4F5]",
+								className: "text-[11px] font-bold text-[#111113] dark:text-[#F4F4F5]",
 								children: live.latestInvoice ? "Dernière archive" : `Bilan ${live.year}`
 							}), /* @__PURE__ */ import_jsx_runtime.jsx("div", {
-								className: "font-mono text-[11px] text-[#6E6E77] tabular-nums dark:text-[#A1A1AA]",
+								className: "font-mono text-[10.5px] text-[#6E6E77] tabular-nums dark:text-[#A1A1AA]",
 								children: live.latestInvoice ? live.latestInvoice.ref : "Numérotation auto"
 							})] })]
 						}), /* @__PURE__ */ import_jsx_runtime.jsx(History, { className: "h-4 w-4 text-[#8E8E96]" })]
@@ -20135,7 +20159,7 @@ function OnboardingStage({ onComplete, expenses = [], wallets = DEFAULT_WALLETS,
 						children: [live.topCategories.length > 0 ? live.topCategories.map((cat, idx) => /* @__PURE__ */ import_jsx_runtime.jsxs("div", {
 							className: idx === 0 ? "nb-slide-row-1" : "nb-slide-row-2",
 							children: [/* @__PURE__ */ import_jsx_runtime.jsxs("div", {
-								className: "flex items-center justify-between text-[12px]",
+								className: "flex items-center justify-between text-[11px]",
 								children: [/* @__PURE__ */ import_jsx_runtime.jsx("span", {
 									className: "truncate text-[#6E6E77] dark:text-[#A1A1AA]",
 									children: cat.label
@@ -20151,15 +20175,15 @@ function OnboardingStage({ onComplete, expenses = [], wallets = DEFAULT_WALLETS,
 								})
 							})]
 						}, cat.id)) : /* @__PURE__ */ import_jsx_runtime.jsx("p", {
-							className: "text-[12px] text-[#6E6E77] dark:text-[#A1A1AA]",
+							className: "text-[11px] text-[#6E6E77] dark:text-[#A1A1AA]",
 							children: "Vos principaux postes de dépenses s’afficheront ici automatiquement."
 						}), /* @__PURE__ */ import_jsx_runtime.jsxs("div", {
 							className: "nb-slide-row-3 mt-3 flex items-center justify-between rounded-md bg-[#F4F4F7] px-3 py-2.5 dark:bg-[#202028]",
 							children: [/* @__PURE__ */ import_jsx_runtime.jsx("span", {
-								className: "text-[11px] font-semibold text-[#52525B] dark:text-[#A1A1AA]",
+								className: "text-[10.5px] font-semibold text-[#52525B] dark:text-[#A1A1AA]",
 								children: live.latestInvoice ? "Total archivé" : `Total ${live.monthLabel}`
 							}), /* @__PURE__ */ import_jsx_runtime.jsx("span", {
-								className: "font-mono text-[14px] font-bold text-[#111113] tabular-nums dark:text-[#F4F4F5]",
+								className: "font-mono text-[12.5px] font-bold text-[#111113] tabular-nums dark:text-[#F4F4F5]",
 								children: formatCurrency(live.latestInvoice ? live.latestInvoice.totalAmount : live.monthExpenses, currency, true)
 							})]
 						})]
@@ -20206,7 +20230,7 @@ function OnboardingStage({ onComplete, expenses = [], wallets = DEFAULT_WALLETS,
 						}, dot))
 					}),
 					/* @__PURE__ */ import_jsx_runtime.jsxs("div", {
-						className: "nb-slide-row-2 flex items-center gap-2 text-[12px] font-medium text-[#6E6E77] dark:text-[#A1A1AA]",
+						className: "nb-slide-row-2 flex items-center gap-2 text-[11px] font-medium text-[#6E6E77] dark:text-[#A1A1AA]",
 						children: [/* @__PURE__ */ import_jsx_runtime.jsx(Lock, { className: "nb-text-accent h-3.5 w-3.5" }), /* @__PURE__ */ import_jsx_runtime.jsx("span", { children: "Empreinte SHA-256 locale · Aucun serveur externe" })]
 					})
 				]
@@ -20242,7 +20266,7 @@ function OnboardingStage({ onComplete, expenses = [], wallets = DEFAULT_WALLETS,
 					children: [/* @__PURE__ */ import_jsx_runtime.jsxs("div", {
 						className: "flex items-center gap-2.5",
 						children: [/* @__PURE__ */ import_jsx_runtime.jsx(NBudgetLogo, { size: 28 }), /* @__PURE__ */ import_jsx_runtime.jsxs("span", {
-							className: "whitespace-nowrap text-[15px] font-bold tracking-[-0.03em]",
+							className: "whitespace-nowrap text-[13.5px] font-bold tracking-[-0.03em]",
 							children: [/* @__PURE__ */ import_jsx_runtime.jsx("span", { children: "N" }), /* @__PURE__ */ import_jsx_runtime.jsx("span", {
 								className: "ml-1 font-medium text-[#6E6E77] dark:text-[#A1A1AA]",
 								children: "Budget"
@@ -20251,7 +20275,7 @@ function OnboardingStage({ onComplete, expenses = [], wallets = DEFAULT_WALLETS,
 					}), /* @__PURE__ */ import_jsx_runtime.jsx("button", {
 						type: "button",
 						onClick: finishStage,
-						className: "inline-flex h-10 items-center whitespace-nowrap rounded-md px-3 text-[13px] font-medium text-[#6E6E77] transition-colors hover:bg-black/[0.05] hover:text-[#111113] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#111113] dark:text-[#A1A1AA] dark:hover:bg-white/[0.08] dark:hover:text-[#F4F4F5] dark:focus-visible:ring-[#F4F4F5]",
+						className: "inline-flex h-10 items-center whitespace-nowrap rounded-md px-3 text-[12px] font-medium text-[#6E6E77] transition-colors hover:bg-black/[0.05] hover:text-[#111113] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#111113] dark:text-[#A1A1AA] dark:hover:bg-white/[0.08] dark:hover:text-[#F4F4F5] dark:focus-visible:ring-[#F4F4F5]",
 						children: isLast ? "Fermer" : "Passer"
 					})]
 				})
@@ -20280,19 +20304,19 @@ function OnboardingStage({ onComplete, expenses = [], wallets = DEFAULT_WALLETS,
 									className: "mx-auto flex max-w-lg flex-col items-center text-center lg:order-1 lg:col-span-6 lg:mx-0 lg:items-start lg:text-left",
 									children: isActive && /* @__PURE__ */ import_jsx_runtime.jsxs(import_jsx_runtime.Fragment, { children: [
 										/* @__PURE__ */ import_jsx_runtime.jsx("div", {
-											className: "nb-text-accent nb-slide-copy-1 text-[12px] font-semibold tracking-[0.01em]",
+											className: "nb-text-accent nb-slide-copy-1 text-[11px] font-semibold tracking-[0.01em]",
 											children: slide.kicker
 										}, `kicker-${slide.id}-${visitTick}`),
 										/* @__PURE__ */ import_jsx_runtime.jsx("h1", {
-											className: "nb-slide-copy-2 mt-2.5 text-balance text-[28px] font-bold leading-[1.12] tracking-[-0.035em] text-[#111113] dark:text-[#F4F4F5] sm:text-[36px] lg:text-[42px]",
+											className: "nb-slide-copy-2 mt-2.5 text-balance text-[22px] font-bold leading-[1.12] tracking-[-0.035em] text-[#111113] dark:text-[#F4F4F5] sm:text-[28px] lg:text-[34px]",
 											children: slide.title
 										}, `title-${slide.id}-${visitTick}`),
 										/* @__PURE__ */ import_jsx_runtime.jsx("p", {
-											className: "nb-slide-copy-3 mt-4 text-[14px] leading-relaxed text-[#52525B] dark:text-[#A1A1AA] sm:text-[15.5px]",
+											className: "nb-slide-copy-3 mt-4 text-[12.5px] leading-relaxed text-[#52525B] dark:text-[#A1A1AA] sm:text-[15.5px]",
 											children: slide.description
 										}, `desc-${slide.id}-${visitTick}`),
 										/* @__PURE__ */ import_jsx_runtime.jsx("div", {
-											className: "nb-slide-copy-3 mt-5 flex flex-wrap items-center justify-center gap-x-2.5 gap-y-1 text-[12px] font-medium text-[#6E6E77] dark:text-[#8E8E96] lg:justify-start",
+											className: "nb-slide-copy-3 mt-5 flex flex-wrap items-center justify-center gap-x-2.5 gap-y-1 text-[11px] font-medium text-[#6E6E77] dark:text-[#8E8E96] lg:justify-start",
 											children: slide.highlights.map((label, idx) => /* @__PURE__ */ import_jsx_runtime.jsxs("span", {
 												className: "inline-flex items-center gap-2.5 whitespace-nowrap",
 												children: [idx > 0 && /* @__PURE__ */ import_jsx_runtime.jsx("span", {
@@ -20328,7 +20352,7 @@ function OnboardingStage({ onComplete, expenses = [], wallets = DEFAULT_WALLETS,
 								children: /* @__PURE__ */ import_jsx_runtime.jsx("span", { className: `block h-1.5 rounded-full transition-all duration-300 ${active ? "nb-fill-accent w-7" : "w-2 bg-[#111113]/20 hover:bg-[#111113]/40 dark:bg-white/20 dark:hover:bg-white/40"}` })
 							}, s.id);
 						}), /* @__PURE__ */ import_jsx_runtime.jsxs("span", {
-							className: "ml-2 hidden font-mono text-[11px] font-medium text-[#6E6E77] tabular-nums dark:text-[#8E8E96] sm:inline",
+							className: "ml-2 hidden font-mono text-[10.5px] font-medium text-[#6E6E77] tabular-nums dark:text-[#8E8E96] sm:inline",
 							children: [
 								String(activeIndex + 1).padStart(2, "0"),
 								" / ",
@@ -20346,7 +20370,7 @@ function OnboardingStage({ onComplete, expenses = [], wallets = DEFAULT_WALLETS,
 						}), /* @__PURE__ */ import_jsx_runtime.jsxs("button", {
 							type: "button",
 							onClick: handleNext,
-							className: "nb-btn-accent inline-flex h-11 items-center gap-2 whitespace-nowrap rounded-md px-5 text-[13px] font-semibold shadow-[0_10px_24px_-10px_rgba(17,17,19,0.35)] transition-all active:scale-[0.98]",
+							className: "nb-btn-accent inline-flex h-11 items-center gap-2 whitespace-nowrap rounded-md px-5 text-[12px] font-semibold shadow-[0_10px_24px_-10px_rgba(17,17,19,0.35)] transition-all active:scale-[0.98]",
 							children: [/* @__PURE__ */ import_jsx_runtime.jsx("span", { children: isLast ? "Commencer" : currentSlide.id === "welcome" ? "Découvrir" : "Suivant" }), /* @__PURE__ */ import_jsx_runtime.jsx(ArrowRight, { className: "h-4 w-4 shrink-0" })]
 						})]
 					})]
@@ -20425,10 +20449,10 @@ function PWAInstallButton({ variant = "icon", className = "" }) {
 			}), /* @__PURE__ */ import_jsx_runtime.jsxs("div", {
 				className: "min-w-0 flex-1",
 				children: [/* @__PURE__ */ import_jsx_runtime.jsx("div", {
-					className: "truncate whitespace-nowrap text-[13px] font-semibold text-[#111113] dark:text-[#F4F4F5]",
+					className: "truncate whitespace-nowrap text-[12px] font-semibold text-[#111113] dark:text-[#F4F4F5]",
 					children: "Application installée"
 				}), /* @__PURE__ */ import_jsx_runtime.jsx("div", {
-					className: "truncate whitespace-nowrap text-[12px] text-[#6E6E77] dark:text-[#A1A1AA]",
+					className: "truncate whitespace-nowrap text-[11px] text-[#6E6E77] dark:text-[#A1A1AA]",
 					children: "Accessible depuis votre écran d’accueil"
 				})]
 			})]
@@ -20449,7 +20473,7 @@ function PWAInstallButton({ variant = "icon", className = "" }) {
 		variant === "sidebar" && /* @__PURE__ */ import_jsx_runtime.jsx("button", {
 			type: "button",
 			onClick: () => void handleAction(),
-			className: `flex h-10 w-full items-center justify-between rounded-md bg-[#F2F2F5] px-3.5 text-[13px] font-medium text-[#111113] transition-colors hover:bg-[#E7E7EC] dark:bg-[#1E1E24] dark:text-[#F4F4F5] dark:hover:bg-[#272730] ${className}`,
+			className: `flex h-10 w-full items-center justify-between rounded-md bg-[#F2F2F5] px-3.5 text-[12px] font-medium text-[#111113] transition-colors hover:bg-[#E7E7EC] dark:bg-[#1E1E24] dark:text-[#F4F4F5] dark:hover:bg-[#272730] ${className}`,
 			children: /* @__PURE__ */ import_jsx_runtime.jsxs("span", {
 				className: "inline-flex items-center gap-3 whitespace-nowrap",
 				children: [/* @__PURE__ */ import_jsx_runtime.jsx(Download, {
@@ -20471,17 +20495,17 @@ function PWAInstallButton({ variant = "icon", className = "" }) {
 				/* @__PURE__ */ import_jsx_runtime.jsxs("div", {
 					className: "min-w-0 flex-1",
 					children: [/* @__PURE__ */ import_jsx_runtime.jsx("div", {
-						className: "truncate whitespace-nowrap text-[13px] font-semibold text-[#111113] dark:text-[#F4F4F5]",
+						className: "truncate whitespace-nowrap text-[12px] font-semibold text-[#111113] dark:text-[#F4F4F5]",
 						children: "Installer N Budget"
 					}), /* @__PURE__ */ import_jsx_runtime.jsx("div", {
-						className: "truncate whitespace-nowrap text-[12px] text-[#6E6E77] dark:text-[#A1A1AA]",
+						className: "truncate whitespace-nowrap text-[11px] text-[#6E6E77] dark:text-[#A1A1AA]",
 						children: isIOS ? "iPhone / iPad · Safari" : "Android & ordinateur"
 					})]
 				}),
 				/* @__PURE__ */ import_jsx_runtime.jsxs("button", {
 					type: "button",
 					onClick: () => void handleAction(),
-					className: "inline-flex h-9 shrink-0 items-center gap-1.5 whitespace-nowrap rounded-md bg-[#111113] px-3 text-[12px] font-semibold text-white transition-colors hover:bg-[#27272A] dark:bg-[#F4F4F5] dark:text-[#0C0C0E] dark:hover:bg-white",
+					className: "inline-flex h-9 shrink-0 items-center gap-1.5 whitespace-nowrap rounded-md bg-[#111113] px-3 text-[11px] font-semibold text-white transition-colors hover:bg-[#27272A] dark:bg-[#F4F4F5] dark:text-[#0C0C0E] dark:hover:bg-white",
 					children: [/* @__PURE__ */ import_jsx_runtime.jsx(Download, { className: "h-3.5 w-3.5 shrink-0" }), /* @__PURE__ */ import_jsx_runtime.jsx("span", { children: canPromptInstall ? "Installer" : "Guide" })]
 				})
 			]
@@ -20498,10 +20522,10 @@ function PWAInstallButton({ variant = "icon", className = "" }) {
 						children: [/* @__PURE__ */ import_jsx_runtime.jsx(NBudgetLogo, { size: 40 }), /* @__PURE__ */ import_jsx_runtime.jsxs("div", {
 							className: "min-w-0 flex-1",
 							children: [/* @__PURE__ */ import_jsx_runtime.jsx("div", {
-								className: "text-[14px] font-semibold text-[#111113] dark:text-[#F4F4F5]",
+								className: "text-[12.5px] font-semibold text-[#111113] dark:text-[#F4F4F5]",
 								children: "N Budget hors ligne"
 							}), /* @__PURE__ */ import_jsx_runtime.jsx("div", {
-								className: "mt-0.5 text-[12px] text-[#6E6E77] dark:text-[#A1A1AA]",
+								className: "mt-0.5 text-[11px] text-[#6E6E77] dark:text-[#A1A1AA]",
 								children: "Accès rapide depuis l’écran d’accueil, même sans réseau."
 							})]
 						})]
@@ -20514,7 +20538,7 @@ function PWAInstallButton({ variant = "icon", className = "" }) {
 								className: "flex h-7 w-7 shrink-0 items-center justify-center rounded bg-white text-[#111113] dark:bg-[#2A2A32] dark:text-[#F4F4F5]",
 								children: /* @__PURE__ */ import_jsx_runtime.jsx(Share, { className: "h-3.5 w-3.5" })
 							}), /* @__PURE__ */ import_jsx_runtime.jsxs("div", {
-								className: "text-[13px] leading-snug text-[#27272A] dark:text-[#E4E4E7]",
+								className: "text-[12px] leading-snug text-[#27272A] dark:text-[#E4E4E7]",
 								children: [
 									/* @__PURE__ */ import_jsx_runtime.jsx("strong", {
 										className: "font-semibold",
@@ -20535,7 +20559,7 @@ function PWAInstallButton({ variant = "icon", className = "" }) {
 								className: "flex h-7 w-7 shrink-0 items-center justify-center rounded bg-white text-[#111113] dark:bg-[#2A2A32] dark:text-[#F4F4F5]",
 								children: /* @__PURE__ */ import_jsx_runtime.jsx(SquarePlus, { className: "h-3.5 w-3.5" })
 							}), /* @__PURE__ */ import_jsx_runtime.jsxs("div", {
-								className: "text-[13px] leading-snug text-[#27272A] dark:text-[#E4E4E7]",
+								className: "text-[12px] leading-snug text-[#27272A] dark:text-[#E4E4E7]",
 								children: [
 									/* @__PURE__ */ import_jsx_runtime.jsx("strong", {
 										className: "font-semibold",
@@ -20565,7 +20589,7 @@ function PWAInstallButton({ variant = "icon", className = "" }) {
 								className: "flex h-7 w-7 shrink-0 items-center justify-center rounded bg-white text-[#111113] dark:bg-[#2A2A32] dark:text-[#F4F4F5]",
 								children: /* @__PURE__ */ import_jsx_runtime.jsx(EllipsisVertical, { className: "h-3.5 w-3.5" })
 							}), /* @__PURE__ */ import_jsx_runtime.jsxs("div", {
-								className: "text-[13px] leading-snug text-[#27272A] dark:text-[#E4E4E7]",
+								className: "text-[12px] leading-snug text-[#27272A] dark:text-[#E4E4E7]",
 								children: [
 									/* @__PURE__ */ import_jsx_runtime.jsx("strong", {
 										className: "font-semibold",
@@ -20592,7 +20616,7 @@ function PWAInstallButton({ variant = "icon", className = "" }) {
 								className: "flex h-7 w-7 shrink-0 items-center justify-center rounded bg-white text-[#111113] dark:bg-[#2A2A32] dark:text-[#F4F4F5]",
 								children: /* @__PURE__ */ import_jsx_runtime.jsx(Share, { className: "h-3.5 w-3.5" })
 							}), /* @__PURE__ */ import_jsx_runtime.jsxs("div", {
-								className: "text-[13px] leading-snug text-[#27272A] dark:text-[#E4E4E7]",
+								className: "text-[12px] leading-snug text-[#27272A] dark:text-[#E4E4E7]",
 								children: [
 									/* @__PURE__ */ import_jsx_runtime.jsx("strong", {
 										className: "font-semibold",
@@ -20618,7 +20642,7 @@ function PWAInstallButton({ variant = "icon", className = "" }) {
 					/* @__PURE__ */ import_jsx_runtime.jsx("button", {
 						type: "button",
 						onClick: () => setGuideOpen(false),
-						className: "flex h-10 w-full items-center justify-center rounded-md bg-[#111113] text-[13px] font-semibold text-white transition-colors hover:bg-[#27272A] dark:bg-[#F4F4F5] dark:text-[#0C0C0E] dark:hover:bg-white",
+						className: "flex h-10 w-full items-center justify-center rounded-md bg-[#111113] text-[12px] font-semibold text-white transition-colors hover:bg-[#27272A] dark:bg-[#F4F4F5] dark:text-[#0C0C0E] dark:hover:bg-white",
 						children: "Compris"
 					})
 				]
@@ -21257,9 +21281,9 @@ var __vitePreload = function preload(baseModule, deps, importerUrl) {
 	});
 };
 // node_modules/@capacitor/local-notifications/dist/esm/index.js
-var LocalNotifications = registerPlugin("LocalNotifications", { web: () => __vitePreload(() => import("./web-B5pgF3aH.js").then((m) => new m.LocalNotificationsWeb()), []) });
+var LocalNotifications = registerPlugin("LocalNotifications", { web: () => __vitePreload(() => import("./web-nLPdvPkx.js").then((m) => new m.LocalNotificationsWeb()), []) });
 // node_modules/@capacitor/splash-screen/dist/esm/index.js
-var SplashScreen$1 = registerPlugin("SplashScreen", { web: () => __vitePreload(() => import("./web-BfgfL8L_.js").then((m) => new m.SplashScreenWeb()), []) });
+var SplashScreen$1 = registerPlugin("SplashScreen", { web: () => __vitePreload(() => import("./web-CMsdpaH6.js").then((m) => new m.SplashScreenWeb()), []) });
 // node_modules/@capacitor/status-bar/dist/esm/definitions.js
 var Style;
 (function(Style) {
@@ -21691,7 +21715,7 @@ function ReminderForm({ currency, initialReminder, onSubmit, onCancel, onDelete 
 		children: [
 			/* @__PURE__ */ import_jsx_runtime.jsxs("div", { children: [/* @__PURE__ */ import_jsx_runtime.jsx("label", {
 				htmlFor: "reminder-title",
-				className: "mb-1.5 block text-[12px] font-medium text-[#6E6E77] dark:text-[#A1A1AA]",
+				className: "mb-1.5 block text-[11px] font-medium text-[#6E6E77] dark:text-[#A1A1AA]",
 				children: "Tâche ou habitude"
 			}), /* @__PURE__ */ import_jsx_runtime.jsx("input", {
 				id: "reminder-title",
@@ -21703,7 +21727,7 @@ function ReminderForm({ currency, initialReminder, onSubmit, onCancel, onDelete 
 					setTitle(e.target.value);
 					if (error) setError("");
 				},
-				className: "h-11 w-full rounded-md bg-[#F2F2F5] px-4 text-[14px] text-[#111113] placeholder:text-[#8E8E96] transition-colors focus:bg-[#E9E9EE] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#111113]/15 dark:bg-[#1F1F26] dark:text-[#F4F4F5] dark:placeholder:text-[#63636D] dark:focus:bg-[#272730] dark:focus-visible:ring-[#F4F4F5]/15"
+				className: "h-11 w-full rounded-md bg-[#F2F2F5] px-4 text-[12.5px] text-[#111113] placeholder:text-[#8E8E96] transition-colors focus:bg-[#E9E9EE] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#111113]/15 dark:bg-[#1F1F26] dark:text-[#F4F4F5] dark:placeholder:text-[#63636D] dark:focus:bg-[#272730] dark:focus-visible:ring-[#F4F4F5]/15"
 			})] }),
 			/* @__PURE__ */ import_jsx_runtime.jsxs("div", {
 				className: "grid grid-cols-2 gap-3",
@@ -21713,14 +21737,14 @@ function ReminderForm({ currency, initialReminder, onSubmit, onCancel, onDelete 
 						className: "mb-1.5 flex items-center justify-between gap-2",
 						children: [/* @__PURE__ */ import_jsx_runtime.jsxs("label", {
 							htmlFor: "reminder-time",
-							className: "inline-flex items-center gap-1.5 whitespace-nowrap text-[12px] font-medium text-[#6E6E77] dark:text-[#A1A1AA]",
+							className: "inline-flex items-center gap-1.5 whitespace-nowrap text-[11px] font-medium text-[#6E6E77] dark:text-[#A1A1AA]",
 							children: [/* @__PURE__ */ import_jsx_runtime.jsx(Clock, { className: "h-3.5 w-3.5 shrink-0" }), /* @__PURE__ */ import_jsx_runtime.jsx("span", { children: "Heure" })]
 						}), /* @__PURE__ */ import_jsx_runtime.jsxs("button", {
 							type: "button",
 							onClick: playAlarmChime,
 							"aria-label": "Tester la sonnerie",
 							title: "Tester la sonnerie",
-							className: "inline-flex items-center gap-1 whitespace-nowrap text-[11px] font-medium text-[#059669] hover:underline dark:text-[#34D399]",
+							className: "inline-flex items-center gap-1 whitespace-nowrap text-[10.5px] font-medium text-[#059669] hover:underline dark:text-[#34D399]",
 							children: [/* @__PURE__ */ import_jsx_runtime.jsx(Volume2, { className: "h-3 w-3 shrink-0" }), /* @__PURE__ */ import_jsx_runtime.jsx("span", { children: "Son" })]
 						})]
 					}), /* @__PURE__ */ import_jsx_runtime.jsx("input", {
@@ -21728,13 +21752,13 @@ function ReminderForm({ currency, initialReminder, onSubmit, onCancel, onDelete 
 						type: "time",
 						value: time,
 						onChange: (e) => setTime(e.target.value),
-						className: "h-11 w-full rounded-md bg-[#F2F2F5] px-3.5 font-mono text-[14px] font-semibold text-[#111113] tabular-nums transition-colors focus:bg-[#E9E9EE] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#111113]/15 dark:bg-[#1F1F26] dark:text-[#F4F4F5] dark:focus:bg-[#272730] dark:focus-visible:ring-[#F4F4F5]/15"
+						className: "h-11 w-full rounded-md bg-[#F2F2F5] px-3.5 font-mono text-[12.5px] font-semibold text-[#111113] tabular-nums transition-colors focus:bg-[#E9E9EE] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#111113]/15 dark:bg-[#1F1F26] dark:text-[#F4F4F5] dark:focus:bg-[#272730] dark:focus-visible:ring-[#F4F4F5]/15"
 					})]
 				}), /* @__PURE__ */ import_jsx_runtime.jsxs("div", {
 					className: "min-w-0",
 					children: [/* @__PURE__ */ import_jsx_runtime.jsx("label", {
 						htmlFor: "reminder-amount",
-						className: "mb-1.5 block whitespace-nowrap text-[12px] font-medium text-[#6E6E77] dark:text-[#A1A1AA]",
+						className: "mb-1.5 block whitespace-nowrap text-[11px] font-medium text-[#6E6E77] dark:text-[#A1A1AA]",
 						children: "Budget prévu"
 					}), /* @__PURE__ */ import_jsx_runtime.jsxs("div", {
 						className: "relative flex items-center",
@@ -21748,17 +21772,17 @@ function ReminderForm({ currency, initialReminder, onSubmit, onCancel, onDelete 
 								setAmountRaw(e.target.value.replace(/[^0-9.,]/g, ""));
 								if (error) setError("");
 							},
-							className: "h-11 w-full rounded-md bg-[#F2F2F5] pl-3.5 pr-14 font-mono text-[14px] text-[#111113] tabular-nums placeholder:font-sans placeholder:text-[#8E8E96] transition-colors focus:bg-[#E9E9EE] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#111113]/15 dark:bg-[#1F1F26] dark:text-[#F4F4F5] dark:placeholder:text-[#63636D] dark:focus:bg-[#272730] dark:focus-visible:ring-[#F4F4F5]/15",
+							className: "h-11 w-full rounded-md bg-[#F2F2F5] pl-3.5 pr-14 font-mono text-[12.5px] text-[#111113] tabular-nums placeholder:font-sans placeholder:text-[#8E8E96] transition-colors focus:bg-[#E9E9EE] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#111113]/15 dark:bg-[#1F1F26] dark:text-[#F4F4F5] dark:placeholder:text-[#63636D] dark:focus:bg-[#272730] dark:focus-visible:ring-[#F4F4F5]/15",
 							autoComplete: "off"
 						}), /* @__PURE__ */ import_jsx_runtime.jsx("span", {
-							className: "pointer-events-none absolute right-3.5 whitespace-nowrap text-[11px] font-semibold text-[#6E6E77] dark:text-[#A1A1AA]",
+							className: "pointer-events-none absolute right-3.5 whitespace-nowrap text-[10.5px] font-semibold text-[#6E6E77] dark:text-[#A1A1AA]",
 							children: currencyMeta.symbol
 						})]
 					})]
 				})]
 			}),
 			/* @__PURE__ */ import_jsx_runtime.jsxs("div", { children: [/* @__PURE__ */ import_jsx_runtime.jsx("span", {
-				className: "mb-1.5 block text-[12px] font-medium text-[#6E6E77] dark:text-[#A1A1AA]",
+				className: "mb-1.5 block text-[11px] font-medium text-[#6E6E77] dark:text-[#A1A1AA]",
 				children: "Répétition"
 			}), /* @__PURE__ */ import_jsx_runtime.jsx("div", {
 				className: "grid grid-cols-4 gap-1 rounded-md bg-[#F2F2F5] p-1 dark:bg-[#1B1B20]",
@@ -21766,24 +21790,24 @@ function ReminderForm({ currency, initialReminder, onSubmit, onCancel, onDelete 
 					return /* @__PURE__ */ import_jsx_runtime.jsx("button", {
 						type: "button",
 						onClick: () => setFrequency(freq),
-						className: `flex h-9 items-center justify-center whitespace-nowrap rounded px-1.5 text-[12px] font-medium transition-all ${frequency === freq ? "bg-white text-[#111113] shadow-[0_1px_2px_rgba(0,0,0,0.06)] dark:bg-[#2A2A32] dark:text-[#F4F4F5]" : "text-[#6E6E77] hover:text-[#111113] dark:text-[#A1A1AA] dark:hover:text-[#F4F4F5]"}`,
+						className: `flex h-9 items-center justify-center whitespace-nowrap rounded px-1.5 text-[11px] font-medium transition-all ${frequency === freq ? "bg-white text-[#111113] shadow-[0_1px_2px_rgba(0,0,0,0.06)] dark:bg-[#2A2A32] dark:text-[#F4F4F5]" : "text-[#6E6E77] hover:text-[#111113] dark:text-[#A1A1AA] dark:hover:text-[#F4F4F5]"}`,
 						children: getFrequencyLabel(freq, true)
 					}, freq);
 				})
 			})] }),
 			(frequency === ReminderFrequency.Unique || frequency === ReminderFrequency.Mensuel) && /* @__PURE__ */ import_jsx_runtime.jsxs("div", { children: [/* @__PURE__ */ import_jsx_runtime.jsxs("label", {
 				htmlFor: "reminder-date",
-				className: "mb-1.5 flex items-center gap-1 whitespace-nowrap text-[12px] font-medium text-[#6E6E77] dark:text-[#A1A1AA]",
+				className: "mb-1.5 flex items-center gap-1 whitespace-nowrap text-[11px] font-medium text-[#6E6E77] dark:text-[#A1A1AA]",
 				children: [/* @__PURE__ */ import_jsx_runtime.jsx(Calendar, { className: "h-3.5 w-3.5 shrink-0" }), /* @__PURE__ */ import_jsx_runtime.jsx("span", { children: frequency === ReminderFrequency.Unique ? "Date prévue" : "Date de référence mensuelle" })]
 			}), /* @__PURE__ */ import_jsx_runtime.jsx("input", {
 				id: "reminder-date",
 				type: "date",
 				value: date,
 				onChange: (e) => setDate(e.target.value),
-				className: "h-11 w-full rounded-md bg-[#F2F2F5] px-3.5 text-[13px] font-medium text-[#111113] tabular-nums transition-colors focus:bg-[#E9E9EE] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#111113]/15 dark:bg-[#1F1F26] dark:text-[#F4F4F5] dark:focus:bg-[#272730] dark:focus-visible:ring-[#F4F4F5]/15"
+				className: "h-11 w-full rounded-md bg-[#F2F2F5] px-3.5 text-[12px] font-medium text-[#111113] tabular-nums transition-colors focus:bg-[#E9E9EE] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#111113]/15 dark:bg-[#1F1F26] dark:text-[#F4F4F5] dark:focus:bg-[#272730] dark:focus-visible:ring-[#F4F4F5]/15"
 			})] }),
 			/* @__PURE__ */ import_jsx_runtime.jsxs("div", { children: [/* @__PURE__ */ import_jsx_runtime.jsx("span", {
-				className: "mb-1.5 block text-[12px] font-medium text-[#6E6E77] dark:text-[#A1A1AA]",
+				className: "mb-1.5 block text-[11px] font-medium text-[#6E6E77] dark:text-[#A1A1AA]",
 				children: "Catégorie"
 			}), /* @__PURE__ */ import_jsx_runtime.jsx("div", {
 				className: "grid grid-cols-4 gap-1.5 sm:gap-2",
@@ -21802,14 +21826,14 @@ function ReminderForm({ currency, initialReminder, onSubmit, onCancel, onDelete 
 								strokeWidth: 2
 							})
 						}), /* @__PURE__ */ import_jsx_runtime.jsx("span", {
-							className: "max-w-full truncate whitespace-nowrap text-[11px] font-medium sm:text-[12px]",
+							className: "max-w-full truncate whitespace-nowrap text-[10.5px] font-medium sm:text-[11px]",
 							children: cat.shortLabel
 						})]
 					}, cat.id);
 				})
 			})] }),
 			/* @__PURE__ */ import_jsx_runtime.jsxs("div", { children: [/* @__PURE__ */ import_jsx_runtime.jsx("span", {
-				className: "mb-1.5 block text-[12px] font-medium text-[#6E6E77] dark:text-[#A1A1AA]",
+				className: "mb-1.5 block text-[11px] font-medium text-[#6E6E77] dark:text-[#A1A1AA]",
 				children: "Paiement par défaut"
 			}), /* @__PURE__ */ import_jsx_runtime.jsx("div", {
 				className: "grid grid-cols-4 gap-1 rounded-md bg-[#F2F2F5] p-1 dark:bg-[#1B1B20]",
@@ -21820,7 +21844,7 @@ function ReminderForm({ currency, initialReminder, onSubmit, onCancel, onDelete 
 						onClick: () => setPaymentMethod(method.id),
 						className: `flex min-h-[44px] flex-col items-center justify-center gap-1 rounded px-1.5 transition-all duration-150 sm:min-h-[38px] sm:flex-row sm:gap-1.5 ${isSelected ? "bg-white text-[#111113] shadow-[0_1px_2px_rgba(0,0,0,0.06)] dark:bg-[#2A2A32] dark:text-[#F4F4F5]" : "text-[#6E6E77] hover:text-[#111113] dark:text-[#A1A1AA] dark:hover:text-[#F4F4F5]"}`,
 						children: [/* @__PURE__ */ import_jsx_runtime.jsx(PaymentIcon, { method: method.id }), /* @__PURE__ */ import_jsx_runtime.jsx("span", {
-							className: "whitespace-nowrap text-[10px] font-medium sm:text-[11px]",
+							className: "whitespace-nowrap text-[10px] font-medium sm:text-[10.5px]",
 							children: getShortPaymentText(method.id)
 						})]
 					}, method.id);
@@ -21828,7 +21852,7 @@ function ReminderForm({ currency, initialReminder, onSubmit, onCancel, onDelete 
 			})] }),
 			/* @__PURE__ */ import_jsx_runtime.jsxs("div", { children: [/* @__PURE__ */ import_jsx_runtime.jsx("label", {
 				htmlFor: "reminder-note",
-				className: "mb-1.5 block text-[12px] font-medium text-[#6E6E77] dark:text-[#A1A1AA]",
+				className: "mb-1.5 block text-[11px] font-medium text-[#6E6E77] dark:text-[#A1A1AA]",
 				children: "Note"
 			}), /* @__PURE__ */ import_jsx_runtime.jsx("input", {
 				id: "reminder-note",
@@ -21837,18 +21861,18 @@ function ReminderForm({ currency, initialReminder, onSubmit, onCancel, onDelete 
 				placeholder: "Message affiché lors du rappel...",
 				value: note,
 				onChange: (e) => setNote(e.target.value),
-				className: "h-11 w-full rounded-md bg-[#F2F2F5] px-4 text-[13px] text-[#111113] placeholder:text-[#8E8E96] transition-colors focus:bg-[#E9E9EE] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#111113]/15 dark:bg-[#1F1F26] dark:text-[#F4F4F5] dark:placeholder:text-[#63636D] dark:focus:bg-[#272730] dark:focus-visible:ring-[#F4F4F5]/15"
+				className: "h-11 w-full rounded-md bg-[#F2F2F5] px-4 text-[12px] text-[#111113] placeholder:text-[#8E8E96] transition-colors focus:bg-[#E9E9EE] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#111113]/15 dark:bg-[#1F1F26] dark:text-[#F4F4F5] dark:placeholder:text-[#63636D] dark:focus:bg-[#272730] dark:focus-visible:ring-[#F4F4F5]/15"
 			})] }),
 			error && /* @__PURE__ */ import_jsx_runtime.jsx("div", {
 				role: "alert",
-				className: "rounded-md bg-[#FFF1F2] px-3.5 py-2.5 text-[13px] font-medium text-[#BE123C] dark:bg-[#4C0519]/45 dark:text-[#FDA4AF]",
+				className: "rounded-md bg-[#FFF1F2] px-3.5 py-2.5 text-[12px] font-medium text-[#BE123C] dark:bg-[#4C0519]/45 dark:text-[#FDA4AF]",
 				children: error
 			}),
 			/* @__PURE__ */ import_jsx_runtime.jsxs("div", {
 				className: "flex gap-2.5 pt-1",
 				children: [/* @__PURE__ */ import_jsx_runtime.jsxs("button", {
 					type: "submit",
-					className: "nb-btn-accent flex h-12 flex-1 items-center justify-center gap-2 whitespace-nowrap rounded-md px-5 text-[14px] font-semibold transition-all active:scale-[0.985]",
+					className: "nb-btn-accent flex h-12 flex-1 items-center justify-center gap-2 whitespace-nowrap rounded-md px-5 text-[12.5px] font-semibold transition-all active:scale-[0.985]",
 					children: [/* @__PURE__ */ import_jsx_runtime.jsx(Check, {
 						className: "h-4 w-4 shrink-0",
 						strokeWidth: 2.2
@@ -21856,7 +21880,7 @@ function ReminderForm({ currency, initialReminder, onSubmit, onCancel, onDelete 
 				}), onCancel && /* @__PURE__ */ import_jsx_runtime.jsx("button", {
 					type: "button",
 					onClick: onCancel,
-					className: "flex h-12 shrink-0 items-center justify-center whitespace-nowrap rounded-md bg-[#F2F2F5] px-4 text-[13px] font-medium text-[#3F3F46] hover:bg-[#E7E7EC] dark:bg-[#22222A] dark:text-[#E4E4E7] dark:hover:bg-[#2B2B34]",
+					className: "flex h-12 shrink-0 items-center justify-center whitespace-nowrap rounded-md bg-[#F2F2F5] px-4 text-[12px] font-medium text-[#3F3F46] hover:bg-[#E7E7EC] dark:bg-[#22222A] dark:text-[#E4E4E7] dark:hover:bg-[#2B2B34]",
 					children: "Annuler"
 				})]
 			}),
@@ -21865,7 +21889,7 @@ function ReminderForm({ currency, initialReminder, onSubmit, onCancel, onDelete 
 				children: confirmingDelete ? /* @__PURE__ */ import_jsx_runtime.jsxs("div", {
 					className: "flex items-center justify-between gap-2 rounded-md bg-[#FFF1F2] px-3.5 py-2.5 dark:bg-[#4C0519]/40",
 					children: [/* @__PURE__ */ import_jsx_runtime.jsx("span", {
-						className: "whitespace-nowrap text-[13px] font-medium text-[#BE123C] dark:text-[#FDA4AF]",
+						className: "whitespace-nowrap text-[12px] font-medium text-[#BE123C] dark:text-[#FDA4AF]",
 						children: "Supprimer ce rappel ?"
 					}), /* @__PURE__ */ import_jsx_runtime.jsxs("div", {
 						className: "flex items-center gap-2",
@@ -21884,7 +21908,7 @@ function ReminderForm({ currency, initialReminder, onSubmit, onCancel, onDelete 
 				}) : /* @__PURE__ */ import_jsx_runtime.jsxs("button", {
 					type: "button",
 					onClick: () => setConfirmingDelete(true),
-					className: "flex h-10 w-full items-center justify-center gap-2 whitespace-nowrap rounded-md bg-[#FFF1F2]/70 text-[13px] font-medium text-[#E11D48] transition-colors hover:bg-[#FFF1F2] dark:bg-[#4C0519]/25 dark:text-[#FB7185] dark:hover:bg-[#4C0519]/40",
+					className: "flex h-10 w-full items-center justify-center gap-2 whitespace-nowrap rounded-md bg-[#FFF1F2]/70 text-[12px] font-medium text-[#E11D48] transition-colors hover:bg-[#FFF1F2] dark:bg-[#4C0519]/25 dark:text-[#FB7185] dark:hover:bg-[#4C0519]/40",
 					children: [/* @__PURE__ */ import_jsx_runtime.jsx(Trash2, { className: "h-4 w-4 shrink-0" }), /* @__PURE__ */ import_jsx_runtime.jsx("span", { children: "Supprimer" })]
 				})
 			})
@@ -21951,10 +21975,10 @@ function RemindersView({ reminders, currency, customCategories = [], notificatio
 				children: [/* @__PURE__ */ import_jsx_runtime.jsxs("div", {
 					className: "min-w-0",
 					children: [/* @__PURE__ */ import_jsx_runtime.jsx("h1", {
-						className: "truncate whitespace-nowrap text-[24px] font-bold tracking-[-0.03em] text-[#111113] dark:text-[#F4F4F5] sm:text-[28px]",
+						className: "truncate whitespace-nowrap text-[19px] font-bold tracking-[-0.03em] text-[#111113] dark:text-[#F4F4F5] sm:text-[22px]",
 						children: "Rappels"
 					}), /* @__PURE__ */ import_jsx_runtime.jsx("p", {
-						className: "mt-0.5 hidden whitespace-nowrap text-[13px] text-[#6E6E77] dark:text-[#A1A1AA] sm:block",
+						className: "mt-0.5 hidden whitespace-nowrap text-[12px] text-[#6E6E77] dark:text-[#A1A1AA] sm:block",
 						children: "Alarmes locales pour vos repas, transports et factures."
 					})]
 				}), /* @__PURE__ */ import_jsx_runtime.jsxs("div", {
@@ -21972,7 +21996,7 @@ function RemindersView({ reminders, currency, customCategories = [], notificatio
 					}), /* @__PURE__ */ import_jsx_runtime.jsxs("button", {
 						type: "button",
 						onClick: onNewReminder,
-						className: "nb-btn-accent inline-flex h-10 items-center gap-1.5 whitespace-nowrap rounded-md px-4 text-[13px] font-semibold transition-all active:scale-[0.985]",
+						className: "nb-btn-accent inline-flex h-10 items-center gap-1.5 whitespace-nowrap rounded-md px-4 text-[12px] font-semibold transition-all active:scale-[0.985]",
 						children: [/* @__PURE__ */ import_jsx_runtime.jsx(Plus, {
 							className: "h-4 w-4 shrink-0",
 							strokeWidth: 2.2
@@ -21988,18 +22012,18 @@ function RemindersView({ reminders, currency, customCategories = [], notificatio
 						className: "min-w-0",
 						children: [
 							/* @__PURE__ */ import_jsx_runtime.jsxs("div", {
-								className: "flex items-center gap-2 text-[12px] font-medium text-white/55",
+								className: "flex items-center gap-2 text-[11px] font-medium text-white/55",
 								children: [/* @__PURE__ */ import_jsx_runtime.jsx(BellRing, { className: "h-3.5 w-3.5 shrink-0 text-[#34D399]" }), /* @__PURE__ */ import_jsx_runtime.jsx("span", {
 									className: "truncate whitespace-nowrap",
 									children: stats.nextReminder ? `Prochaine · ${formatTimeDisplay(stats.nextReminder.time)}` : stats.activeCount > 0 ? "Toutes les alarmes du jour sont passées" : "Aucune alarme active"
 								})]
 							}),
 							/* @__PURE__ */ import_jsx_runtime.jsx("div", {
-								className: "mt-1.5 truncate text-[22px] font-bold leading-tight tracking-[-0.03em] text-white sm:text-[26px]",
+								className: "mt-1.5 truncate text-[18px] font-bold leading-tight tracking-[-0.03em] text-white sm:text-[21px]",
 								children: stats.nextReminder ? stats.nextReminder.title : stats.dueTodayCount > 0 ? `${stats.doneTodayCount} / ${stats.dueTodayCount} faites aujourd'hui` : "Programmez vos habitudes"
 							}),
 							/* @__PURE__ */ import_jsx_runtime.jsxs("div", {
-								className: "mt-1 flex items-center gap-2 whitespace-nowrap text-[12px] text-white/55 tabular-nums",
+								className: "mt-1 flex items-center gap-2 whitespace-nowrap text-[11px] text-white/55 tabular-nums",
 								children: [
 									/* @__PURE__ */ import_jsx_runtime.jsxs("span", { children: [
 										stats.activeCount,
@@ -22023,7 +22047,7 @@ function RemindersView({ reminders, currency, customCategories = [], notificatio
 						type: "button",
 						onClick: onRequestNotification,
 						disabled: notificationPermission === "granted",
-						className: `inline-flex h-10 shrink-0 items-center justify-center gap-2 whitespace-nowrap rounded-md px-4 text-[12px] font-semibold transition-colors ${notificationPermission === "granted" ? "bg-[#34D399]/15 text-[#34D399]" : notificationPermission === "denied" ? "bg-[#FB7185]/15 text-[#FDA4AF]" : "bg-white text-[#111113] hover:bg-[#F4F4F5]"}`,
+						className: `inline-flex h-10 shrink-0 items-center justify-center gap-2 whitespace-nowrap rounded-md px-4 text-[11px] font-semibold transition-colors ${notificationPermission === "granted" ? "bg-[#34D399]/15 text-[#34D399]" : notificationPermission === "denied" ? "bg-[#FB7185]/15 text-[#FDA4AF]" : "bg-white text-[#111113] hover:bg-[#F4F4F5]"}`,
 						children: [notificationPermission === "granted" ? /* @__PURE__ */ import_jsx_runtime.jsx(Bell, { className: "h-3.5 w-3.5 shrink-0" }) : notificationPermission === "denied" ? /* @__PURE__ */ import_jsx_runtime.jsx(BellOff, { className: "h-3.5 w-3.5 shrink-0" }) : /* @__PURE__ */ import_jsx_runtime.jsx(Bell, { className: "h-3.5 w-3.5 shrink-0" }), /* @__PURE__ */ import_jsx_runtime.jsx("span", { children: notifLabel })]
 					})]
 				}), /* @__PURE__ */ import_jsx_runtime.jsx("div", {
@@ -22045,7 +22069,7 @@ function RemindersView({ reminders, currency, customCategories = [], notificatio
 						role: "tab",
 						"aria-selected": active,
 						onClick: () => setFilter(tab.id),
-						className: `flex h-9 items-center justify-center whitespace-nowrap rounded px-3 text-[12px] font-medium transition-all sm:px-4 sm:text-[13px] ${active ? "bg-[#111113] text-white dark:bg-[#F4F4F5] dark:text-[#0C0C0E]" : "text-[#6E6E77] hover:text-[#111113] dark:text-[#A1A1AA] dark:hover:text-[#F4F4F5]"}`,
+						className: `flex h-9 items-center justify-center whitespace-nowrap rounded px-3 text-[11px] font-medium transition-all sm:px-4 sm:text-[12px] ${active ? "bg-[#111113] text-white dark:bg-[#F4F4F5] dark:text-[#0C0C0E]" : "text-[#6E6E77] hover:text-[#111113] dark:text-[#A1A1AA] dark:hover:text-[#F4F4F5]"}`,
 						children: tab.label
 					}, tab.id);
 				})
@@ -22061,17 +22085,17 @@ function RemindersView({ reminders, currency, customCategories = [], notificatio
 						})
 					}),
 					/* @__PURE__ */ import_jsx_runtime.jsx("h2", {
-						className: "mt-3.5 whitespace-nowrap text-[16px] font-semibold text-[#111113] dark:text-[#F4F4F5]",
+						className: "mt-3.5 whitespace-nowrap text-[14px] font-semibold text-[#111113] dark:text-[#F4F4F5]",
 						children: reminders.length === 0 ? "Aucun rappel programmé" : "Rien dans ce filtre"
 					}),
 					/* @__PURE__ */ import_jsx_runtime.jsx("p", {
-						className: "mt-1 max-w-sm text-[13px] text-[#6E6E77] dark:text-[#A1A1AA]",
+						className: "mt-1 max-w-sm text-[12px] text-[#6E6E77] dark:text-[#A1A1AA]",
 						children: reminders.length === 0 ? "Programmez une alarme pour vos repas, trajets ou factures récurrentes." : "Changez de filtre ou ajoutez un nouveau rappel."
 					}),
 					/* @__PURE__ */ import_jsx_runtime.jsxs("button", {
 						type: "button",
 						onClick: onNewReminder,
-						className: "mt-5 inline-flex h-10 items-center gap-1.5 whitespace-nowrap rounded-md bg-[#111113] px-5 text-[13px] font-semibold text-white transition-all hover:bg-[#27272A] dark:bg-[#F4F4F5] dark:text-[#0C0C0E] dark:hover:bg-white",
+						className: "mt-5 inline-flex h-10 items-center gap-1.5 whitespace-nowrap rounded-md bg-[#111113] px-5 text-[12px] font-semibold text-white transition-all hover:bg-[#27272A] dark:bg-[#F4F4F5] dark:text-[#0C0C0E] dark:hover:bg-white",
 						children: [/* @__PURE__ */ import_jsx_runtime.jsx(Plus, {
 							className: "h-4 w-4",
 							strokeWidth: 2.2
@@ -22116,10 +22140,10 @@ function RemindersView({ reminders, currency, customCategories = [], notificatio
 								}), /* @__PURE__ */ import_jsx_runtime.jsxs("div", {
 									className: "min-w-0 flex-1",
 									children: [/* @__PURE__ */ import_jsx_runtime.jsx("div", {
-										className: `truncate text-[14px] font-semibold tracking-tight ${done ? "text-[#A1A1AA] line-through dark:text-[#71717A]" : "text-[#111113] dark:text-[#F4F4F5]"}`,
+										className: `truncate text-[12.5px] font-semibold tracking-tight ${done ? "text-[#A1A1AA] line-through dark:text-[#71717A]" : "text-[#111113] dark:text-[#F4F4F5]"}`,
 										children: reminder.title
 									}), /* @__PURE__ */ import_jsx_runtime.jsxs("div", {
-										className: "mt-0.5 flex items-center gap-1.5 overflow-hidden whitespace-nowrap text-[12px] text-[#6E6E77] dark:text-[#A1A1AA]",
+										className: "mt-0.5 flex items-center gap-1.5 overflow-hidden whitespace-nowrap text-[11px] text-[#6E6E77] dark:text-[#A1A1AA]",
 										children: [
 											/* @__PURE__ */ import_jsx_runtime.jsxs("span", {
 												className: "inline-flex shrink-0 items-center gap-1 font-mono font-medium text-[#111113] tabular-nums dark:text-[#E4E4E7]",
@@ -22245,7 +22269,8 @@ function downloadReportHtml(payload) {
     body {
       margin: 0;
       padding: 28px 18px;
-      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      font-family: "DM Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      font-size: 13px;
       color: #111113;
       background: #F2F2F5;
       line-height: 1.45;
@@ -22321,7 +22346,7 @@ function downloadReportHtml(payload) {
       border-bottom: none;
     }
     .num { text-align: right; }
-    .mono { font-family: ui-monospace, Menlo, monospace; font-variant-numeric: tabular-nums; }
+    .mono { font-family: "IBM Plex Mono", ui-monospace, Menlo, monospace; font-variant-numeric: tabular-nums; }
     .strong { font-weight: 600; }
     .muted { color: #6E6E77; }
     .nowrap { white-space: nowrap; }
@@ -22767,10 +22792,10 @@ function ReportView({ expenses, currency, customCategories = [], invoices = [], 
 					}), /* @__PURE__ */ import_jsx_runtime.jsxs("div", {
 						className: "min-w-0",
 						children: [/* @__PURE__ */ import_jsx_runtime.jsx("h1", {
-							className: "truncate whitespace-nowrap text-[22px] font-bold tracking-[-0.03em] text-[#111113] dark:text-[#F4F4F5] sm:text-[26px]",
+							className: "truncate whitespace-nowrap text-[18px] font-bold tracking-[-0.03em] text-[#111113] dark:text-[#F4F4F5] sm:text-[21px]",
 							children: "Facturation & rapports"
 						}), /* @__PURE__ */ import_jsx_runtime.jsx("p", {
-							className: "hidden text-[13px] text-[#6E6E77] dark:text-[#A1A1AA] sm:block",
+							className: "hidden text-[12px] text-[#6E6E77] dark:text-[#A1A1AA] sm:block",
 							children: "Numérotation auto, historique local, PDF imprimable, HTML et CSV."
 						})]
 					})]
@@ -22779,7 +22804,7 @@ function ReportView({ expenses, currency, customCategories = [], invoices = [], 
 					children: [/* @__PURE__ */ import_jsx_runtime.jsxs("button", {
 						type: "button",
 						onClick: () => setViewMode((v) => v === "editor" ? "history" : "editor"),
-						className: `inline-flex h-10 items-center gap-1.5 whitespace-nowrap rounded-md px-3.5 text-[13px] font-semibold transition-colors ${viewMode === "history" ? "bg-[#111113] text-white dark:bg-[#F4F4F5] dark:text-[#0C0C0E]" : "bg-white text-[#111113] shadow-[0_2px_10px_-4px_rgba(17,17,19,0.08)] hover:bg-[#FAFAFC] dark:bg-[#16161A] dark:text-[#F4F4F5] dark:shadow-none dark:hover:bg-[#1F1F26]"}`,
+						className: `inline-flex h-10 items-center gap-1.5 whitespace-nowrap rounded-md px-3.5 text-[12px] font-semibold transition-colors ${viewMode === "history" ? "bg-[#111113] text-white dark:bg-[#F4F4F5] dark:text-[#0C0C0E]" : "bg-white text-[#111113] shadow-[0_2px_10px_-4px_rgba(17,17,19,0.08)] hover:bg-[#FAFAFC] dark:bg-[#16161A] dark:text-[#F4F4F5] dark:shadow-none dark:hover:bg-[#1F1F26]"}`,
 						children: [/* @__PURE__ */ import_jsx_runtime.jsx(History, { className: "h-4 w-4 shrink-0" }), /* @__PURE__ */ import_jsx_runtime.jsxs("span", { children: [
 							"Historique (",
 							invoices.length,
@@ -22789,26 +22814,26 @@ function ReportView({ expenses, currency, customCategories = [], invoices = [], 
 						onSaveInvoice && /* @__PURE__ */ import_jsx_runtime.jsxs("button", {
 							type: "button",
 							onClick: handleSaveRecord,
-							className: "inline-flex h-10 items-center gap-1.5 whitespace-nowrap rounded-md bg-[#E7F4ED] px-3.5 text-[13px] font-semibold text-[#047857] transition-colors hover:bg-[#D1EAD9] dark:bg-[#13221C] dark:text-[#6EE7B7] dark:hover:bg-[#192E26]",
+							className: "inline-flex h-10 items-center gap-1.5 whitespace-nowrap rounded-md bg-[#E7F4ED] px-3.5 text-[12px] font-semibold text-[#047857] transition-colors hover:bg-[#D1EAD9] dark:bg-[#13221C] dark:text-[#6EE7B7] dark:hover:bg-[#192E26]",
 							children: [/* @__PURE__ */ import_jsx_runtime.jsx(BookmarkCheck, { className: "h-4 w-4 shrink-0" }), /* @__PURE__ */ import_jsx_runtime.jsx("span", { children: savedFlash ? "Archivé" : "Archiver" })]
 						}),
 						/* @__PURE__ */ import_jsx_runtime.jsxs("button", {
 							type: "button",
 							onClick: () => exportExpensesToCsv(report.expenses, currency, customCategories),
 							disabled: report.expenses.length === 0,
-							className: "inline-flex h-10 items-center gap-1.5 whitespace-nowrap rounded-md bg-white px-3 text-[13px] font-semibold text-[#111113] shadow-[0_2px_10px_-4px_rgba(17,17,19,0.08)] transition-colors hover:bg-[#FAFAFC] disabled:cursor-not-allowed disabled:opacity-40 dark:bg-[#16161A] dark:text-[#F4F4F5] dark:shadow-none dark:hover:bg-[#1F1F26]",
+							className: "inline-flex h-10 items-center gap-1.5 whitespace-nowrap rounded-md bg-white px-3 text-[12px] font-semibold text-[#111113] shadow-[0_2px_10px_-4px_rgba(17,17,19,0.08)] transition-colors hover:bg-[#FAFAFC] disabled:cursor-not-allowed disabled:opacity-40 dark:bg-[#16161A] dark:text-[#F4F4F5] dark:shadow-none dark:hover:bg-[#1F1F26]",
 							children: [/* @__PURE__ */ import_jsx_runtime.jsx(Download, { className: "h-4 w-4 shrink-0" }), /* @__PURE__ */ import_jsx_runtime.jsx("span", { children: "CSV" })]
 						}),
 						/* @__PURE__ */ import_jsx_runtime.jsxs("button", {
 							type: "button",
 							onClick: handleDownloadHtml,
-							className: "inline-flex h-10 items-center gap-1.5 whitespace-nowrap rounded-md bg-white px-3 text-[13px] font-semibold text-[#111113] shadow-[0_2px_10px_-4px_rgba(17,17,19,0.08)] transition-colors hover:bg-[#FAFAFC] dark:bg-[#16161A] dark:text-[#F4F4F5] dark:shadow-none dark:hover:bg-[#1F1F26]",
+							className: "inline-flex h-10 items-center gap-1.5 whitespace-nowrap rounded-md bg-white px-3 text-[12px] font-semibold text-[#111113] shadow-[0_2px_10px_-4px_rgba(17,17,19,0.08)] transition-colors hover:bg-[#FAFAFC] dark:bg-[#16161A] dark:text-[#F4F4F5] dark:shadow-none dark:hover:bg-[#1F1F26]",
 							children: [/* @__PURE__ */ import_jsx_runtime.jsx(FileCode2, { className: "h-4 w-4 shrink-0" }), /* @__PURE__ */ import_jsx_runtime.jsx("span", { children: "HTML" })]
 						}),
 						/* @__PURE__ */ import_jsx_runtime.jsxs("button", {
 							type: "button",
 							onClick: handlePrint,
-							className: "inline-flex h-10 items-center gap-1.5 whitespace-nowrap rounded-md bg-[#111113] px-4 text-[13px] font-semibold text-white transition-colors hover:bg-[#27272A] dark:bg-[#F4F4F5] dark:text-[#0C0C0E] dark:hover:bg-white",
+							className: "inline-flex h-10 items-center gap-1.5 whitespace-nowrap rounded-md bg-[#111113] px-4 text-[12px] font-semibold text-white transition-colors hover:bg-[#27272A] dark:bg-[#F4F4F5] dark:text-[#0C0C0E] dark:hover:bg-white",
 							children: [/* @__PURE__ */ import_jsx_runtime.jsx(Printer, { className: "h-4 w-4 shrink-0" }), /* @__PURE__ */ import_jsx_runtime.jsx("span", { children: "PDF" })]
 						})
 					] })]
@@ -22819,7 +22844,7 @@ function ReportView({ expenses, currency, customCategories = [], invoices = [], 
 				children: [/* @__PURE__ */ import_jsx_runtime.jsx("div", {
 					className: "flex items-center justify-between px-5 pb-3 pt-5",
 					children: /* @__PURE__ */ import_jsx_runtime.jsxs("h2", {
-						className: "text-[15px] font-semibold text-[#111113] dark:text-[#F4F4F5]",
+						className: "text-[13.5px] font-semibold text-[#111113] dark:text-[#F4F4F5]",
 						children: [
 							"Factures & rapports archivés (",
 							invoices.length,
@@ -22829,10 +22854,10 @@ function ReportView({ expenses, currency, customCategories = [], invoices = [], 
 				}), invoices.length === 0 ? /* @__PURE__ */ import_jsx_runtime.jsxs("div", {
 					className: "px-6 py-14 text-center",
 					children: [/* @__PURE__ */ import_jsx_runtime.jsx("p", {
-						className: "text-[14px] font-semibold text-[#111113] dark:text-[#F4F4F5]",
+						className: "text-[12.5px] font-semibold text-[#111113] dark:text-[#F4F4F5]",
 						children: "Aucune archive pour le moment"
 					}), /* @__PURE__ */ import_jsx_runtime.jsx("p", {
-						className: "mt-1 text-[13px] text-[#6E6E77] dark:text-[#A1A1AA]",
+						className: "mt-1 text-[12px] text-[#6E6E77] dark:text-[#A1A1AA]",
 						children: "Cliquez sur « Archiver » pour enregistrer une facture numérotée."
 					})]
 				}) : /* @__PURE__ */ import_jsx_runtime.jsx("div", {
@@ -22844,14 +22869,14 @@ function ReportView({ expenses, currency, customCategories = [], invoices = [], 
 							children: [/* @__PURE__ */ import_jsx_runtime.jsxs("div", {
 								className: "flex flex-wrap items-center gap-2",
 								children: [/* @__PURE__ */ import_jsx_runtime.jsx("span", {
-									className: "font-mono text-[13px] font-bold text-[#111113] dark:text-[#F4F4F5]",
+									className: "font-mono text-[12px] font-bold text-[#111113] dark:text-[#F4F4F5]",
 									children: inv.ref
 								}), /* @__PURE__ */ import_jsx_runtime.jsx("span", {
-									className: "rounded bg-[#F2F2F5] px-2 py-0.5 text-[11px] font-medium text-[#52525B] dark:bg-[#22222B] dark:text-[#D4D4D8]",
+									className: "rounded bg-[#F2F2F5] px-2 py-0.5 text-[10.5px] font-medium text-[#52525B] dark:bg-[#22222B] dark:text-[#D4D4D8]",
 									children: inv.docType === "facture" ? "Facture" : "Rapport"
 								})]
 							}), /* @__PURE__ */ import_jsx_runtime.jsxs("div", {
-								className: "mt-1 text-[12px] text-[#6E6E77] tabular-nums dark:text-[#A1A1AA]",
+								className: "mt-1 text-[11px] text-[#6E6E77] tabular-nums dark:text-[#A1A1AA]",
 								children: [
 									inv.periodLabel,
 									" · Émis le ",
@@ -22865,13 +22890,13 @@ function ReportView({ expenses, currency, customCategories = [], invoices = [], 
 							className: "flex shrink-0 items-center gap-2",
 							children: [
 								/* @__PURE__ */ import_jsx_runtime.jsx("span", {
-									className: "whitespace-nowrap font-mono text-[14px] font-bold text-[#111113] tabular-nums dark:text-[#F4F4F5]",
+									className: "whitespace-nowrap font-mono text-[12.5px] font-bold text-[#111113] tabular-nums dark:text-[#F4F4F5]",
 									children: formatCurrency(inv.totalAmount, currency)
 								}),
 								/* @__PURE__ */ import_jsx_runtime.jsx("button", {
 									type: "button",
 									onClick: () => handleLoadSaved(inv),
-									className: "h-9 rounded-md bg-[#F2F2F5] px-3 text-[12px] font-semibold text-[#111113] hover:bg-[#E5E5EB] dark:bg-[#22222B] dark:text-[#F4F4F5] dark:hover:bg-[#2C2C36]",
+									className: "h-9 rounded-md bg-[#F2F2F5] px-3 text-[11px] font-semibold text-[#111113] hover:bg-[#E5E5EB] dark:bg-[#22222B] dark:text-[#F4F4F5] dark:hover:bg-[#2C2C36]",
 									children: "Ouvrir"
 								}),
 								onDeleteInvoice && /* @__PURE__ */ import_jsx_runtime.jsx("button", {
@@ -22894,26 +22919,26 @@ function ReportView({ expenses, currency, customCategories = [], invoices = [], 
 						children: [/* @__PURE__ */ import_jsx_runtime.jsxs("div", {
 							className: "lg:col-span-4",
 							children: [/* @__PURE__ */ import_jsx_runtime.jsx("span", {
-								className: "mb-1.5 block text-[12px] font-medium text-[#6E6E77] dark:text-[#A1A1AA]",
+								className: "mb-1.5 block text-[11px] font-medium text-[#6E6E77] dark:text-[#A1A1AA]",
 								children: "Type de document"
 							}), /* @__PURE__ */ import_jsx_runtime.jsxs("div", {
 								className: "grid grid-cols-2 gap-1 rounded-md bg-[#F2F2F5] p-1 dark:bg-[#1B1B20]",
 								children: [/* @__PURE__ */ import_jsx_runtime.jsx("button", {
 									type: "button",
 									onClick: () => setDocType("facture"),
-									className: `h-9 rounded text-[13px] font-medium transition-all ${docType === "facture" ? "bg-white text-[#111113] shadow-[0_1px_2px_rgba(0,0,0,0.06)] dark:bg-[#2A2A32] dark:text-[#F4F4F5]" : "text-[#6E6E77] hover:text-[#111113] dark:text-[#A1A1AA] dark:hover:text-[#F4F4F5]"}`,
+									className: `h-9 rounded text-[12px] font-medium transition-all ${docType === "facture" ? "bg-white text-[#111113] shadow-[0_1px_2px_rgba(0,0,0,0.06)] dark:bg-[#2A2A32] dark:text-[#F4F4F5]" : "text-[#6E6E77] hover:text-[#111113] dark:text-[#A1A1AA] dark:hover:text-[#F4F4F5]"}`,
 									children: "Facture"
 								}), /* @__PURE__ */ import_jsx_runtime.jsx("button", {
 									type: "button",
 									onClick: () => setDocType("rapport"),
-									className: `h-9 rounded text-[13px] font-medium transition-all ${docType === "rapport" ? "bg-white text-[#111113] shadow-[0_1px_2px_rgba(0,0,0,0.06)] dark:bg-[#2A2A32] dark:text-[#F4F4F5]" : "text-[#6E6E77] hover:text-[#111113] dark:text-[#A1A1AA] dark:hover:text-[#F4F4F5]"}`,
+									className: `h-9 rounded text-[12px] font-medium transition-all ${docType === "rapport" ? "bg-white text-[#111113] shadow-[0_1px_2px_rgba(0,0,0,0.06)] dark:bg-[#2A2A32] dark:text-[#F4F4F5]" : "text-[#6E6E77] hover:text-[#111113] dark:text-[#A1A1AA] dark:hover:text-[#F4F4F5]"}`,
 									children: "Rapport"
 								})]
 							})]
 						}), /* @__PURE__ */ import_jsx_runtime.jsxs("div", {
 							className: "lg:col-span-8",
 							children: [/* @__PURE__ */ import_jsx_runtime.jsx("span", {
-								className: "mb-1.5 block text-[12px] font-medium text-[#6E6E77] dark:text-[#A1A1AA]",
+								className: "mb-1.5 block text-[11px] font-medium text-[#6E6E77] dark:text-[#A1A1AA]",
 								children: "Période couverte"
 							}), /* @__PURE__ */ import_jsx_runtime.jsx("div", {
 								className: "grid grid-cols-4 gap-1 rounded-md bg-[#F2F2F5] p-1 dark:bg-[#1B1B20]",
@@ -22937,7 +22962,7 @@ function ReportView({ expenses, currency, customCategories = [], invoices = [], 
 								].map((item) => /* @__PURE__ */ import_jsx_runtime.jsx("button", {
 									type: "button",
 									onClick: () => setMode(item.id),
-									className: `h-9 whitespace-nowrap rounded px-1.5 text-[12px] font-medium transition-all sm:text-[13px] ${mode === item.id ? "bg-white text-[#111113] shadow-[0_1px_2px_rgba(0,0,0,0.06)] dark:bg-[#2A2A32] dark:text-[#F4F4F5]" : "text-[#6E6E77] hover:text-[#111113] dark:text-[#A1A1AA] dark:hover:text-[#F4F4F5]"}`,
+									className: `h-9 whitespace-nowrap rounded px-1.5 text-[11px] font-medium transition-all sm:text-[12px] ${mode === item.id ? "bg-white text-[#111113] shadow-[0_1px_2px_rgba(0,0,0,0.06)] dark:bg-[#2A2A32] dark:text-[#F4F4F5]" : "text-[#6E6E77] hover:text-[#111113] dark:text-[#A1A1AA] dark:hover:text-[#F4F4F5]"}`,
 									children: item.label
 								}, item.id))
 							})]
@@ -22948,7 +22973,7 @@ function ReportView({ expenses, currency, customCategories = [], invoices = [], 
 						children: [
 							mode !== "libre" ? /* @__PURE__ */ import_jsx_runtime.jsxs("div", { children: [/* @__PURE__ */ import_jsx_runtime.jsx("label", {
 								htmlFor: "report-year",
-								className: "mb-1.5 block text-[12px] font-medium text-[#6E6E77] dark:text-[#A1A1AA]",
+								className: "mb-1.5 block text-[11px] font-medium text-[#6E6E77] dark:text-[#A1A1AA]",
 								children: "Année"
 							}), /* @__PURE__ */ import_jsx_runtime.jsx(SelectField, {
 								id: "report-year",
@@ -22961,28 +22986,28 @@ function ReportView({ expenses, currency, customCategories = [], invoices = [], 
 								}, y))
 							})] }) : /* @__PURE__ */ import_jsx_runtime.jsxs(import_jsx_runtime.Fragment, { children: [/* @__PURE__ */ import_jsx_runtime.jsxs("div", { children: [/* @__PURE__ */ import_jsx_runtime.jsx("label", {
 								htmlFor: "report-start",
-								className: "mb-1.5 block text-[12px] font-medium text-[#6E6E77] dark:text-[#A1A1AA]",
+								className: "mb-1.5 block text-[11px] font-medium text-[#6E6E77] dark:text-[#A1A1AA]",
 								children: "Du"
 							}), /* @__PURE__ */ import_jsx_runtime.jsx("input", {
 								id: "report-start",
 								type: "date",
 								value: startDate,
 								onChange: (e) => setStartDate(e.target.value),
-								className: "h-11 w-full rounded-md bg-[#F2F2F5] px-3.5 text-[13px] font-medium text-[#111113] tabular-nums focus:bg-[#E9E9EE] focus:outline-none dark:bg-[#1F1F26] dark:text-[#F4F4F5] dark:focus:bg-[#272730]"
+								className: "h-11 w-full rounded-md bg-[#F2F2F5] px-3.5 text-[12px] font-medium text-[#111113] tabular-nums focus:bg-[#E9E9EE] focus:outline-none dark:bg-[#1F1F26] dark:text-[#F4F4F5] dark:focus:bg-[#272730]"
 							})] }), /* @__PURE__ */ import_jsx_runtime.jsxs("div", { children: [/* @__PURE__ */ import_jsx_runtime.jsx("label", {
 								htmlFor: "report-end",
-								className: "mb-1.5 block text-[12px] font-medium text-[#6E6E77] dark:text-[#A1A1AA]",
+								className: "mb-1.5 block text-[11px] font-medium text-[#6E6E77] dark:text-[#A1A1AA]",
 								children: "Au"
 							}), /* @__PURE__ */ import_jsx_runtime.jsx("input", {
 								id: "report-end",
 								type: "date",
 								value: endDate,
 								onChange: (e) => setEndDate(e.target.value),
-								className: "h-11 w-full rounded-md bg-[#F2F2F5] px-3.5 text-[13px] font-medium text-[#111113] tabular-nums focus:bg-[#E9E9EE] focus:outline-none dark:bg-[#1F1F26] dark:text-[#F4F4F5] dark:focus:bg-[#272730]"
+								className: "h-11 w-full rounded-md bg-[#F2F2F5] px-3.5 text-[12px] font-medium text-[#111113] tabular-nums focus:bg-[#E9E9EE] focus:outline-none dark:bg-[#1F1F26] dark:text-[#F4F4F5] dark:focus:bg-[#272730]"
 							})] })] }),
 							mode === "trimestriel" && /* @__PURE__ */ import_jsx_runtime.jsxs("div", { children: [/* @__PURE__ */ import_jsx_runtime.jsx("label", {
 								htmlFor: "report-quarter",
-								className: "mb-1.5 block text-[12px] font-medium text-[#6E6E77] dark:text-[#A1A1AA]",
+								className: "mb-1.5 block text-[11px] font-medium text-[#6E6E77] dark:text-[#A1A1AA]",
 								children: "Trimestre"
 							}), /* @__PURE__ */ import_jsx_runtime.jsx(SelectField, {
 								id: "report-quarter",
@@ -23006,7 +23031,7 @@ function ReportView({ expenses, currency, customCategories = [], invoices = [], 
 							})] }),
 							mode === "mensuel" && /* @__PURE__ */ import_jsx_runtime.jsxs("div", { children: [/* @__PURE__ */ import_jsx_runtime.jsx("label", {
 								htmlFor: "report-month",
-								className: "mb-1.5 block text-[12px] font-medium text-[#6E6E77] dark:text-[#A1A1AA]",
+								className: "mb-1.5 block text-[11px] font-medium text-[#6E6E77] dark:text-[#A1A1AA]",
 								children: "Mois"
 							}), /* @__PURE__ */ import_jsx_runtime.jsx(SelectField, {
 								id: "report-month",
@@ -23019,11 +23044,11 @@ function ReportView({ expenses, currency, customCategories = [], invoices = [], 
 							})] }),
 							/* @__PURE__ */ import_jsx_runtime.jsxs("div", { children: [/* @__PURE__ */ import_jsx_runtime.jsxs("label", {
 								htmlFor: "report-ref",
-								className: "mb-1.5 flex items-center justify-between gap-2 text-[12px] font-medium text-[#6E6E77] dark:text-[#A1A1AA]",
+								className: "mb-1.5 flex items-center justify-between gap-2 text-[11px] font-medium text-[#6E6E77] dark:text-[#A1A1AA]",
 								children: [/* @__PURE__ */ import_jsx_runtime.jsx("span", { children: "N° auto" }), /* @__PURE__ */ import_jsx_runtime.jsx("button", {
 									type: "button",
 									onClick: () => setInvoiceRef(getNextInvoiceRef(invoices, selectedYear)),
-									className: "text-[11px] font-semibold text-[#059669] hover:underline dark:text-[#34D399]",
+									className: "text-[10.5px] font-semibold text-[#059669] hover:underline dark:text-[#34D399]",
 									children: "Suivant"
 								})]
 							}), /* @__PURE__ */ import_jsx_runtime.jsx("input", {
@@ -23032,13 +23057,13 @@ function ReportView({ expenses, currency, customCategories = [], invoices = [], 
 								value: invoiceRef,
 								onChange: (e) => setInvoiceRef(e.target.value),
 								placeholder: "NB-2026-001",
-								className: "h-11 w-full rounded-md bg-[#F2F2F5] px-4 font-mono text-[13px] font-medium text-[#111113] placeholder:text-[#8E8E96] focus:bg-[#E9E9EE] focus:outline-none dark:bg-[#1F1F26] dark:text-[#F4F4F5] dark:placeholder:text-[#63636D] dark:focus:bg-[#272730]"
+								className: "h-11 w-full rounded-md bg-[#F2F2F5] px-4 font-mono text-[12px] font-medium text-[#111113] placeholder:text-[#8E8E96] focus:bg-[#E9E9EE] focus:outline-none dark:bg-[#1F1F26] dark:text-[#F4F4F5] dark:placeholder:text-[#63636D] dark:focus:bg-[#272730]"
 							})] }),
 							/* @__PURE__ */ import_jsx_runtime.jsxs("div", {
 								className: mode === "annuel" ? "sm:col-span-2" : "",
 								children: [/* @__PURE__ */ import_jsx_runtime.jsxs("label", {
 									htmlFor: "report-owner",
-									className: "mb-1.5 flex items-center gap-1.5 text-[12px] font-medium text-[#6E6E77] dark:text-[#A1A1AA]",
+									className: "mb-1.5 flex items-center gap-1.5 text-[11px] font-medium text-[#6E6E77] dark:text-[#A1A1AA]",
 									children: [/* @__PURE__ */ import_jsx_runtime.jsx(User, { className: "h-3.5 w-3.5 shrink-0" }), /* @__PURE__ */ import_jsx_runtime.jsx("span", { children: "Titulaire / Entreprise (optionnel)" })]
 								}), /* @__PURE__ */ import_jsx_runtime.jsx("input", {
 									id: "report-owner",
@@ -23049,7 +23074,7 @@ function ReportView({ expenses, currency, customCategories = [], invoices = [], 
 										ownerName: e.target.value
 									})),
 									placeholder: "Nom complet ou société",
-									className: "h-11 w-full rounded-md bg-[#F2F2F5] px-4 text-[13px] text-[#111113] placeholder:text-[#8E8E96] focus:bg-[#E9E9EE] focus:outline-none dark:bg-[#1F1F26] dark:text-[#F4F4F5] dark:placeholder:text-[#63636D] dark:focus:bg-[#272730]"
+									className: "h-11 w-full rounded-md bg-[#F2F2F5] px-4 text-[12px] text-[#111113] placeholder:text-[#8E8E96] focus:bg-[#E9E9EE] focus:outline-none dark:bg-[#1F1F26] dark:text-[#F4F4F5] dark:placeholder:text-[#63636D] dark:focus:bg-[#272730]"
 								})]
 							})
 						]
@@ -23058,7 +23083,7 @@ function ReportView({ expenses, currency, customCategories = [], invoices = [], 
 						className: "grid grid-cols-1 gap-3 sm:grid-cols-2",
 						children: [/* @__PURE__ */ import_jsx_runtime.jsxs("div", { children: [/* @__PURE__ */ import_jsx_runtime.jsx("label", {
 							htmlFor: "report-contact",
-							className: "mb-1.5 block text-[12px] font-medium text-[#6E6E77] dark:text-[#A1A1AA]",
+							className: "mb-1.5 block text-[11px] font-medium text-[#6E6E77] dark:text-[#A1A1AA]",
 							children: "Contact / Adresse (optionnel)"
 						}), /* @__PURE__ */ import_jsx_runtime.jsx("input", {
 							id: "report-contact",
@@ -23069,10 +23094,10 @@ function ReportView({ expenses, currency, customCategories = [], invoices = [], 
 								ownerContact: e.target.value
 							})),
 							placeholder: "Ville, email ou téléphone",
-							className: "h-11 w-full rounded-md bg-[#F2F2F5] px-4 text-[13px] text-[#111113] placeholder:text-[#8E8E96] focus:bg-[#E9E9EE] focus:outline-none dark:bg-[#1F1F26] dark:text-[#F4F4F5] dark:placeholder:text-[#63636D] dark:focus:bg-[#272730]"
+							className: "h-11 w-full rounded-md bg-[#F2F2F5] px-4 text-[12px] text-[#111113] placeholder:text-[#8E8E96] focus:bg-[#E9E9EE] focus:outline-none dark:bg-[#1F1F26] dark:text-[#F4F4F5] dark:placeholder:text-[#63636D] dark:focus:bg-[#272730]"
 						})] }), /* @__PURE__ */ import_jsx_runtime.jsxs("div", { children: [/* @__PURE__ */ import_jsx_runtime.jsx("label", {
 							htmlFor: "report-footer",
-							className: "mb-1.5 block text-[12px] font-medium text-[#6E6E77] dark:text-[#A1A1AA]",
+							className: "mb-1.5 block text-[11px] font-medium text-[#6E6E77] dark:text-[#A1A1AA]",
 							children: "Note de bas de page (optionnel)"
 						}), /* @__PURE__ */ import_jsx_runtime.jsx("input", {
 							id: "report-footer",
@@ -23083,13 +23108,13 @@ function ReportView({ expenses, currency, customCategories = [], invoices = [], 
 								footerNote: e.target.value
 							})),
 							placeholder: "Ex : Relevé certifié pour suivi personnel",
-							className: "h-11 w-full rounded-md bg-[#F2F2F5] px-4 text-[13px] text-[#111113] placeholder:text-[#8E8E96] focus:bg-[#E9E9EE] focus:outline-none dark:bg-[#1F1F26] dark:text-[#F4F4F5] dark:placeholder:text-[#63636D] dark:focus:bg-[#272730]"
+							className: "h-11 w-full rounded-md bg-[#F2F2F5] px-4 text-[12px] text-[#111113] placeholder:text-[#8E8E96] focus:bg-[#E9E9EE] focus:outline-none dark:bg-[#1F1F26] dark:text-[#F4F4F5] dark:placeholder:text-[#63636D] dark:focus:bg-[#272730]"
 						})] })]
 					}),
 					/* @__PURE__ */ import_jsx_runtime.jsxs("div", {
 						className: "flex items-center justify-between pt-1",
 						children: [/* @__PURE__ */ import_jsx_runtime.jsxs("span", {
-							className: "text-[13px] font-medium text-[#27272A] dark:text-[#E4E4E7]",
+							className: "text-[12px] font-medium text-[#27272A] dark:text-[#E4E4E7]",
 							children: [
 								"Inclure le détail des opérations (",
 								report.expenses.length,
@@ -23113,28 +23138,28 @@ function ReportView({ expenses, currency, customCategories = [], invoices = [], 
 						children: [/* @__PURE__ */ import_jsx_runtime.jsxs("div", {
 							className: "flex items-center gap-3",
 							children: [/* @__PURE__ */ import_jsx_runtime.jsx(NBudgetLogo, { size: 40 }), /* @__PURE__ */ import_jsx_runtime.jsxs("div", { children: [/* @__PURE__ */ import_jsx_runtime.jsxs("div", {
-								className: "text-[20px] font-bold leading-tight tracking-[-0.03em] text-[#111113]",
+								className: "text-[17px] font-bold leading-tight tracking-[-0.03em] text-[#111113]",
 								children: ["N ", /* @__PURE__ */ import_jsx_runtime.jsx("span", {
 									className: "font-medium text-[#6E6E77]",
 									children: "Budget"
 								})]
 							}), /* @__PURE__ */ import_jsx_runtime.jsx("div", {
-								className: "text-[12px] text-[#6E6E77]",
+								className: "text-[11px] text-[#6E6E77]",
 								children: "Noir Budget · Gestion locale hors ligne"
 							})] })]
 						}), /* @__PURE__ */ import_jsx_runtime.jsxs("div", {
 							className: "sm:text-right",
 							children: [
 								/* @__PURE__ */ import_jsx_runtime.jsx("div", {
-									className: "text-[18px] font-bold tracking-[-0.02em] text-[#111113]",
+									className: "text-[15.5px] font-bold tracking-[-0.02em] text-[#111113]",
 									children: docTitle
 								}),
 								/* @__PURE__ */ import_jsx_runtime.jsx("div", {
-									className: "mt-0.5 text-[13px] font-semibold text-[#059669]",
+									className: "mt-0.5 text-[12px] font-semibold text-[#059669]",
 									children: report.periodLabel
 								}),
 								/* @__PURE__ */ import_jsx_runtime.jsxs("div", {
-									className: "mt-1 font-mono text-[12px] text-[#6E6E77] tabular-nums",
+									className: "mt-1 font-mono text-[11px] text-[#6E6E77] tabular-nums",
 									children: [
 										"Réf. ",
 										invoiceRef.trim() || getNextInvoiceRef(invoices, selectedYear),
@@ -23147,9 +23172,9 @@ function ReportView({ expenses, currency, customCategories = [], invoices = [], 
 						})]
 					}),
 					(profile.ownerName.trim() || profile.ownerContact.trim()) && /* @__PURE__ */ import_jsx_runtime.jsxs("div", {
-						className: "mb-6 flex flex-col justify-between gap-3 rounded-md bg-[#F5F5F8] px-4 py-3.5 text-[13px] sm:flex-row sm:items-center",
+						className: "mb-6 flex flex-col justify-between gap-3 rounded-md bg-[#F5F5F8] px-4 py-3.5 text-[12px] sm:flex-row sm:items-center",
 						children: [/* @__PURE__ */ import_jsx_runtime.jsxs("div", { children: [/* @__PURE__ */ import_jsx_runtime.jsx("div", {
-							className: "text-[11px] font-semibold uppercase tracking-[0.04em] text-[#6E6E77]",
+							className: "text-[10.5px] font-semibold uppercase tracking-[0.04em] text-[#6E6E77]",
 							children: "Titulaire"
 						}), /* @__PURE__ */ import_jsx_runtime.jsx("div", {
 							className: "mt-0.5 font-semibold text-[#111113]",
@@ -23157,7 +23182,7 @@ function ReportView({ expenses, currency, customCategories = [], invoices = [], 
 						})] }), profile.ownerContact.trim() && /* @__PURE__ */ import_jsx_runtime.jsxs("div", {
 							className: "sm:text-right",
 							children: [/* @__PURE__ */ import_jsx_runtime.jsx("div", {
-								className: "text-[11px] font-semibold uppercase tracking-[0.04em] text-[#6E6E77]",
+								className: "text-[10.5px] font-semibold uppercase tracking-[0.04em] text-[#6E6E77]",
 								children: "Contact / Adresse"
 							}), /* @__PURE__ */ import_jsx_runtime.jsx("div", {
 								className: "mt-0.5 text-[#27272A]",
@@ -23172,15 +23197,15 @@ function ReportView({ expenses, currency, customCategories = [], invoices = [], 
 								className: "rounded-md bg-[#111113] p-4 text-white",
 								children: [
 									/* @__PURE__ */ import_jsx_runtime.jsx("div", {
-										className: "text-[11px] font-semibold uppercase tracking-[0.04em] text-white/60",
+										className: "text-[10.5px] font-semibold uppercase tracking-[0.04em] text-white/60",
 										children: "Total dépensé"
 									}),
 									/* @__PURE__ */ import_jsx_runtime.jsx("div", {
-										className: "mt-1.5 truncate font-mono text-[18px] font-bold tabular-nums sm:text-[20px]",
+										className: "mt-1.5 truncate font-mono text-[15.5px] font-bold tabular-nums sm:text-[17px]",
 										children: formatCurrency(report.totalAmount, currency)
 									}),
 									/* @__PURE__ */ import_jsx_runtime.jsx("div", {
-										className: "mt-0.5 truncate text-[11px] text-white/55",
+										className: "mt-0.5 truncate text-[10.5px] text-white/55",
 										children: report.periodLabel
 									})
 								]
@@ -23189,15 +23214,15 @@ function ReportView({ expenses, currency, customCategories = [], invoices = [], 
 								className: "rounded-md bg-[#E7F4ED] p-4",
 								children: [
 									/* @__PURE__ */ import_jsx_runtime.jsx("div", {
-										className: "text-[11px] font-semibold uppercase tracking-[0.04em] text-[#1E563B]",
+										className: "text-[10.5px] font-semibold uppercase tracking-[0.04em] text-[#1E563B]",
 										children: report.incomeTotal > 0 ? "Revenus" : "Opérations"
 									}),
 									/* @__PURE__ */ import_jsx_runtime.jsx("div", {
-										className: "mt-1.5 truncate font-mono text-[18px] font-bold text-[#0D2E1E] tabular-nums sm:text-[20px]",
+										className: "mt-1.5 truncate font-mono text-[15.5px] font-bold text-[#0D2E1E] tabular-nums sm:text-[17px]",
 										children: report.incomeTotal > 0 ? `+${formatCurrency(report.incomeTotal, currency)}` : report.expenses.length
 									}),
 									/* @__PURE__ */ import_jsx_runtime.jsx("div", {
-										className: "mt-0.5 text-[11px] text-[#1E563B]/75",
+										className: "mt-0.5 text-[10.5px] text-[#1E563B]/75",
 										children: report.incomeTotal > 0 ? `Solde net : ${formatCurrency(report.incomeTotal - report.totalAmount, currency, true)}` : "enregistrées"
 									})
 								]
@@ -23206,15 +23231,15 @@ function ReportView({ expenses, currency, customCategories = [], invoices = [], 
 								className: "rounded-md bg-[#F5F5F8] p-4",
 								children: [
 									/* @__PURE__ */ import_jsx_runtime.jsx("div", {
-										className: "text-[11px] font-semibold uppercase tracking-[0.04em] text-[#6E6E77]",
+										className: "text-[10.5px] font-semibold uppercase tracking-[0.04em] text-[#6E6E77]",
 										children: report.averageLabel
 									}),
 									/* @__PURE__ */ import_jsx_runtime.jsx("div", {
-										className: "mt-1.5 truncate font-mono text-[18px] font-bold text-[#111113] tabular-nums sm:text-[20px]",
+										className: "mt-1.5 truncate font-mono text-[15.5px] font-bold text-[#111113] tabular-nums sm:text-[17px]",
 										children: formatCurrency(report.averageAmount, currency)
 									}),
 									/* @__PURE__ */ import_jsx_runtime.jsx("div", {
-										className: "mt-0.5 text-[11px] text-[#6E6E77]",
+										className: "mt-0.5 text-[10.5px] text-[#6E6E77]",
 										children: "moyenne période"
 									})
 								]
@@ -23223,15 +23248,15 @@ function ReportView({ expenses, currency, customCategories = [], invoices = [], 
 								className: "rounded-md bg-[#F6EFE6] p-4",
 								children: [
 									/* @__PURE__ */ import_jsx_runtime.jsx("div", {
-										className: "text-[11px] font-semibold uppercase tracking-[0.04em] text-[#6E491E]",
+										className: "text-[10.5px] font-semibold uppercase tracking-[0.04em] text-[#6E491E]",
 										children: "Poste principal"
 									}),
 									/* @__PURE__ */ import_jsx_runtime.jsx("div", {
-										className: "mt-1.5 truncate text-[15px] font-bold text-[#2F1E0A] sm:text-[16px]",
+										className: "mt-1.5 truncate text-[13.5px] font-bold text-[#2F1E0A] sm:text-[14px]",
 										children: report.topCategoryLabel
 									}),
 									/* @__PURE__ */ import_jsx_runtime.jsx("div", {
-										className: "mt-0.5 truncate font-mono text-[11px] font-semibold text-[#6E491E] tabular-nums",
+										className: "mt-0.5 truncate font-mono text-[10.5px] font-semibold text-[#6E491E] tabular-nums",
 										children: formatCurrency(report.topCategoryAmount, currency)
 									})
 								]
@@ -23239,7 +23264,7 @@ function ReportView({ expenses, currency, customCategories = [], invoices = [], 
 						]
 					}),
 					report.expenses.length === 0 ? /* @__PURE__ */ import_jsx_runtime.jsxs("div", {
-						className: "mt-8 rounded-md bg-[#F5F5F8] px-6 py-12 text-center text-[13px] text-[#6E6E77]",
+						className: "mt-8 rounded-md bg-[#F5F5F8] px-6 py-12 text-center text-[12px] text-[#6E6E77]",
 						children: [
 							"Aucune dépense enregistrée sur la période ",
 							report.periodLabel,
@@ -23249,14 +23274,14 @@ function ReportView({ expenses, currency, customCategories = [], invoices = [], 
 						report.monthlyRows.length > 0 && /* @__PURE__ */ import_jsx_runtime.jsxs("section", {
 							className: "print-break-inside-avoid mt-7",
 							children: [/* @__PURE__ */ import_jsx_runtime.jsx("h2", {
-								className: "mb-2.5 text-[13px] font-bold tracking-tight text-[#111113]",
+								className: "mb-2.5 text-[12px] font-bold tracking-tight text-[#111113]",
 								children: "Ventilation mensuelle"
 							}), /* @__PURE__ */ import_jsx_runtime.jsx("div", {
 								className: "overflow-x-auto rounded-md bg-[#FAFAFC]",
 								children: /* @__PURE__ */ import_jsx_runtime.jsxs("table", {
-									className: "w-full text-left text-[12.5px]",
+									className: "w-full text-left text-[11.5px]",
 									children: [/* @__PURE__ */ import_jsx_runtime.jsx("thead", { children: /* @__PURE__ */ import_jsx_runtime.jsxs("tr", {
-										className: "bg-[#F2F2F5] text-[11px] font-semibold text-[#6E6E77]",
+										className: "bg-[#F2F2F5] text-[10.5px] font-semibold text-[#6E6E77]",
 										children: [
 											/* @__PURE__ */ import_jsx_runtime.jsx("th", {
 												className: "px-3.5 py-2.5",
@@ -23316,14 +23341,14 @@ function ReportView({ expenses, currency, customCategories = [], invoices = [], 
 						/* @__PURE__ */ import_jsx_runtime.jsxs("div", {
 							className: "print-break-inside-avoid mt-7 grid grid-cols-1 gap-5 sm:grid-cols-2",
 							children: [/* @__PURE__ */ import_jsx_runtime.jsxs("section", { children: [/* @__PURE__ */ import_jsx_runtime.jsx("h2", {
-								className: "mb-2.5 text-[13px] font-bold tracking-tight text-[#111113]",
+								className: "mb-2.5 text-[12px] font-bold tracking-tight text-[#111113]",
 								children: "Par catégorie"
 							}), /* @__PURE__ */ import_jsx_runtime.jsx("div", {
 								className: "overflow-hidden rounded-md bg-[#FAFAFC]",
 								children: /* @__PURE__ */ import_jsx_runtime.jsxs("table", {
-									className: "w-full text-left text-[12.5px]",
+									className: "w-full text-left text-[11.5px]",
 									children: [/* @__PURE__ */ import_jsx_runtime.jsx("thead", { children: /* @__PURE__ */ import_jsx_runtime.jsxs("tr", {
-										className: "bg-[#F2F2F5] text-[11px] font-semibold text-[#6E6E77]",
+										className: "bg-[#F2F2F5] text-[10.5px] font-semibold text-[#6E6E77]",
 										children: [
 											/* @__PURE__ */ import_jsx_runtime.jsx("th", {
 												className: "px-3.5 py-2",
@@ -23366,14 +23391,14 @@ function ReportView({ expenses, currency, customCategories = [], invoices = [], 
 									}, row.id)) })]
 								})
 							})] }), /* @__PURE__ */ import_jsx_runtime.jsxs("section", { children: [/* @__PURE__ */ import_jsx_runtime.jsx("h2", {
-								className: "mb-2.5 text-[13px] font-bold tracking-tight text-[#111113]",
+								className: "mb-2.5 text-[12px] font-bold tracking-tight text-[#111113]",
 								children: "Par mode de paiement"
 							}), /* @__PURE__ */ import_jsx_runtime.jsx("div", {
 								className: "overflow-hidden rounded-md bg-[#FAFAFC]",
 								children: /* @__PURE__ */ import_jsx_runtime.jsxs("table", {
-									className: "w-full text-left text-[12.5px]",
+									className: "w-full text-left text-[11.5px]",
 									children: [/* @__PURE__ */ import_jsx_runtime.jsx("thead", { children: /* @__PURE__ */ import_jsx_runtime.jsxs("tr", {
-										className: "bg-[#F2F2F5] text-[11px] font-semibold text-[#6E6E77]",
+										className: "bg-[#F2F2F5] text-[10.5px] font-semibold text-[#6E6E77]",
 										children: [
 											/* @__PURE__ */ import_jsx_runtime.jsx("th", {
 												className: "px-3.5 py-2",
@@ -23411,7 +23436,7 @@ function ReportView({ expenses, currency, customCategories = [], invoices = [], 
 						includeDetails && /* @__PURE__ */ import_jsx_runtime.jsxs("section", {
 							className: "mt-7",
 							children: [/* @__PURE__ */ import_jsx_runtime.jsxs("h2", {
-								className: "mb-2.5 text-[13px] font-bold tracking-tight text-[#111113]",
+								className: "mb-2.5 text-[12px] font-bold tracking-tight text-[#111113]",
 								children: [
 									"Détail des dépenses (",
 									report.expenses.length,
@@ -23420,9 +23445,9 @@ function ReportView({ expenses, currency, customCategories = [], invoices = [], 
 							}), /* @__PURE__ */ import_jsx_runtime.jsx("div", {
 								className: "overflow-x-auto rounded-md bg-[#FAFAFC]",
 								children: /* @__PURE__ */ import_jsx_runtime.jsxs("table", {
-									className: "w-full text-left text-[12px]",
+									className: "w-full text-left text-[11px]",
 									children: [/* @__PURE__ */ import_jsx_runtime.jsx("thead", { children: /* @__PURE__ */ import_jsx_runtime.jsxs("tr", {
-										className: "bg-[#F2F2F5] text-[11px] font-semibold text-[#6E6E77]",
+										className: "bg-[#F2F2F5] text-[10.5px] font-semibold text-[#6E6E77]",
 										children: [
 											/* @__PURE__ */ import_jsx_runtime.jsx("th", {
 												className: "px-3.5 py-2.5",
@@ -23458,7 +23483,7 @@ function ReportView({ expenses, currency, customCategories = [], invoices = [], 
 													className: "font-medium",
 													children: item.label
 												}), item.note && /* @__PURE__ */ import_jsx_runtime.jsx("div", {
-													className: "text-[11px] text-[#6E6E77]",
+													className: "text-[10.5px] text-[#6E6E77]",
 													children: item.note
 												})]
 											}),
@@ -23480,7 +23505,7 @@ function ReportView({ expenses, currency, customCategories = [], invoices = [], 
 										children: [
 											/* @__PURE__ */ import_jsx_runtime.jsxs("td", {
 												colSpan: 4,
-												className: "hidden px-3.5 py-3 text-[12.5px] font-bold sm:table-cell",
+												className: "hidden px-3.5 py-3 text-[11.5px] font-bold sm:table-cell",
 												children: [
 													"Total général (",
 													report.periodLabel,
@@ -23489,7 +23514,7 @@ function ReportView({ expenses, currency, customCategories = [], invoices = [], 
 											}),
 											/* @__PURE__ */ import_jsx_runtime.jsxs("td", {
 												colSpan: 2,
-												className: "px-3.5 py-3 text-[12.5px] font-bold sm:hidden",
+												className: "px-3.5 py-3 text-[11.5px] font-bold sm:hidden",
 												children: [
 													"Total (",
 													report.periodLabel,
@@ -23497,7 +23522,7 @@ function ReportView({ expenses, currency, customCategories = [], invoices = [], 
 												]
 											}),
 											/* @__PURE__ */ import_jsx_runtime.jsx("td", {
-												className: "whitespace-nowrap px-3.5 py-3 text-right font-mono text-[13px] font-bold tabular-nums",
+												className: "whitespace-nowrap px-3.5 py-3 text-right font-mono text-[12px] font-bold tabular-nums",
 												children: formatCurrency(report.totalAmount, currency)
 											})
 										]
@@ -23507,7 +23532,7 @@ function ReportView({ expenses, currency, customCategories = [], invoices = [], 
 						})
 					] }),
 					/* @__PURE__ */ import_jsx_runtime.jsxs("footer", {
-						className: "mt-8 flex flex-col justify-between gap-2 rounded-md bg-[#F5F5F8] px-4 py-3 text-[11.5px] text-[#6E6E77] sm:flex-row sm:items-center",
+						className: "mt-8 flex flex-col justify-between gap-2 rounded-md bg-[#F5F5F8] px-4 py-3 text-[10.5px] text-[#6E6E77] sm:flex-row sm:items-center",
 						children: [/* @__PURE__ */ import_jsx_runtime.jsx("span", { children: profile.footerNote.trim() || "Document généré localement hors ligne par N Budget — Noir Budget." }), /* @__PURE__ */ import_jsx_runtime.jsxs("span", {
 							className: "shrink-0 whitespace-nowrap font-mono tabular-nums",
 							children: [
@@ -23524,8 +23549,11 @@ function ReportView({ expenses, currency, customCategories = [], invoices = [], 
 }
 // src/components/SettingsModal.tsx
 var MAX_IMPORT_FILE_BYTES = 5242880;
-function SettingsModal({ currency, theme, accent = "green", expenseCount, storageEngine, onChangeCurrency, onChangeTheme, onChangeAccent, onExportCsv, onExportJson, onImportJson, onClearAll, onReplaySplash, onOpenOnboarding, onOpenReport, onOpenShare, onOpenLegal, pinConfig, onPinConfigChange, onLockNow, securityPrefs, onChangeSecurityPrefs, lastBackupAt }) {
+function SettingsModal({ currency, theme, accent = "green", expenseCount, storageEngine, onChangeCurrency, onChangeTheme, onChangeAccent, onExportCsv, onExportJson, onImportJson, onClearAll, onReplaySplash, onOpenOnboarding, onOpenReport, onOpenShare, onOpenLegal, pinConfig, onPinConfigChange, onLockNow, securityPrefs, onChangeSecurityPrefs, lastBackupAt, appUpdates }) {
 	const [confirmClear, setConfirmClear] = import_react.useState(false);
+	const [showServerUrlForm, setShowServerUrlForm] = import_react.useState(false);
+	const [serverUrlDraft, setServerUrlDraft] = import_react.useState(appUpdates?.customServerUrl || "");
+	const [serverUrlFeedback, setServerUrlFeedback] = import_react.useState("");
 	const [pinMode, setPinMode] = import_react.useState("idle");
 	const [pinInput, setPinInput] = import_react.useState("");
 	const [pinConfirm, setPinConfirm] = import_react.useState("");
@@ -23618,10 +23646,10 @@ function SettingsModal({ currency, theme, accent = "green", expenseCount, storag
 						}), /* @__PURE__ */ import_jsx_runtime.jsxs("div", {
 							className: "min-w-0 flex-1",
 							children: [/* @__PURE__ */ import_jsx_runtime.jsx("div", {
-								className: "truncate whitespace-nowrap text-[13px] font-semibold text-[#111113] dark:text-[#F4F4F5]",
+								className: "truncate whitespace-nowrap text-[12px] font-semibold text-[#111113] dark:text-[#F4F4F5]",
 								children: "Stockage local sur cet appareil"
 							}), /* @__PURE__ */ import_jsx_runtime.jsxs("div", {
-								className: "mt-0.5 truncate whitespace-nowrap text-[12px] text-[#6E6E77] tabular-nums dark:text-[#A1A1AA]",
+								className: "mt-0.5 truncate whitespace-nowrap text-[11px] text-[#6E6E77] tabular-nums dark:text-[#A1A1AA]",
 								children: [
 									storageEngine === "indexeddb" ? "Base locale" : "Mémoire locale",
 									" · ",
@@ -23643,10 +23671,10 @@ function SettingsModal({ currency, theme, accent = "green", expenseCount, storag
 						}), /* @__PURE__ */ import_jsx_runtime.jsxs("div", {
 							className: "min-w-0 flex-1",
 							children: [/* @__PURE__ */ import_jsx_runtime.jsx("div", {
-								className: "truncate whitespace-nowrap text-[13px] font-semibold text-[#111113] dark:text-[#F4F4F5]",
+								className: "truncate whitespace-nowrap text-[12px] font-semibold text-[#111113] dark:text-[#F4F4F5]",
 								children: "Facture & rapport annuel"
 							}), /* @__PURE__ */ import_jsx_runtime.jsx("div", {
-								className: "truncate whitespace-nowrap text-[12px] text-[#6E6E77] dark:text-[#A1A1AA]",
+								className: "truncate whitespace-nowrap text-[11px] text-[#6E6E77] dark:text-[#A1A1AA]",
 								children: "PDF imprimable, HTML et CSV"
 							})]
 						})]
@@ -23655,7 +23683,7 @@ function SettingsModal({ currency, theme, accent = "green", expenseCount, storag
 			}),
 			/* @__PURE__ */ import_jsx_runtime.jsxs("div", { children: [
 				/* @__PURE__ */ import_jsx_runtime.jsx("span", {
-					className: "mb-1.5 block text-[12px] font-medium text-[#6E6E77] dark:text-[#A1A1AA]",
+					className: "mb-1.5 block text-[11px] font-medium text-[#6E6E77] dark:text-[#A1A1AA]",
 					children: "Apparence"
 				}),
 				/* @__PURE__ */ import_jsx_runtime.jsxs("div", {
@@ -23663,19 +23691,19 @@ function SettingsModal({ currency, theme, accent = "green", expenseCount, storag
 					children: [/* @__PURE__ */ import_jsx_runtime.jsxs("button", {
 						type: "button",
 						onClick: () => onChangeTheme("light"),
-						className: `flex h-10 items-center justify-center gap-2 whitespace-nowrap rounded text-[13px] font-medium transition-all ${theme === "light" ? "bg-white text-[#111113] shadow-[0_1px_2px_rgba(0,0,0,0.06)] dark:bg-[#2A2A32] dark:text-[#F4F4F5]" : "text-[#6E6E77] hover:text-[#111113] dark:text-[#A1A1AA] dark:hover:text-[#F4F4F5]"}`,
+						className: `flex h-10 items-center justify-center gap-2 whitespace-nowrap rounded text-[12px] font-medium transition-all ${theme === "light" ? "bg-white text-[#111113] shadow-[0_1px_2px_rgba(0,0,0,0.06)] dark:bg-[#2A2A32] dark:text-[#F4F4F5]" : "text-[#6E6E77] hover:text-[#111113] dark:text-[#A1A1AA] dark:hover:text-[#F4F4F5]"}`,
 						children: [/* @__PURE__ */ import_jsx_runtime.jsx(Sun, { className: "h-4 w-4 shrink-0" }), /* @__PURE__ */ import_jsx_runtime.jsx("span", { children: "Clair" })]
 					}), /* @__PURE__ */ import_jsx_runtime.jsxs("button", {
 						type: "button",
 						onClick: () => onChangeTheme("dark"),
-						className: `flex h-10 items-center justify-center gap-2 whitespace-nowrap rounded text-[13px] font-medium transition-all ${theme === "dark" ? "bg-white text-[#111113] shadow-[0_1px_2px_rgba(0,0,0,0.06)] dark:bg-[#2A2A32] dark:text-[#F4F4F5]" : "text-[#6E6E77] hover:text-[#111113] dark:text-[#A1A1AA] dark:hover:text-[#F4F4F5]"}`,
+						className: `flex h-10 items-center justify-center gap-2 whitespace-nowrap rounded text-[12px] font-medium transition-all ${theme === "dark" ? "bg-white text-[#111113] shadow-[0_1px_2px_rgba(0,0,0,0.06)] dark:bg-[#2A2A32] dark:text-[#F4F4F5]" : "text-[#6E6E77] hover:text-[#111113] dark:text-[#A1A1AA] dark:hover:text-[#F4F4F5]"}`,
 						children: [/* @__PURE__ */ import_jsx_runtime.jsx(Moon, { className: "h-4 w-4 shrink-0" }), /* @__PURE__ */ import_jsx_runtime.jsx("span", { children: "Sombre" })]
 					})]
 				}),
 				onChangeAccent && /* @__PURE__ */ import_jsx_runtime.jsxs("div", {
 					className: "mt-3.5",
 					children: [/* @__PURE__ */ import_jsx_runtime.jsx("span", {
-						className: "mb-1.5 block text-[12px] font-medium text-[#6E6E77] dark:text-[#A1A1AA]",
+						className: "mb-1.5 block text-[11px] font-medium text-[#6E6E77] dark:text-[#A1A1AA]",
 						children: "Couleur du thème"
 					}), /* @__PURE__ */ import_jsx_runtime.jsx("div", {
 						className: "grid grid-cols-5 gap-1.5",
@@ -23700,7 +23728,7 @@ function SettingsModal({ currency, theme, accent = "green", expenseCount, storag
 										style: { color: theme === "dark" && item.id === "mono" ? "#0C0C0E" : "#FFFFFF" }
 									})
 								}), /* @__PURE__ */ import_jsx_runtime.jsx("span", {
-									className: `whitespace-nowrap text-[11px] font-medium ${selected ? "text-[#111113] dark:text-[#F4F4F5]" : "text-[#6E6E77] dark:text-[#A1A1AA]"}`,
+									className: `whitespace-nowrap text-[10.5px] font-medium ${selected ? "text-[#111113] dark:text-[#F4F4F5]" : "text-[#6E6E77] dark:text-[#A1A1AA]"}`,
 									children: item.label
 								})]
 							}, item.id);
@@ -23710,7 +23738,7 @@ function SettingsModal({ currency, theme, accent = "green", expenseCount, storag
 			] }),
 			/* @__PURE__ */ import_jsx_runtime.jsxs("div", { children: [/* @__PURE__ */ import_jsx_runtime.jsx("label", {
 				htmlFor: "settings-currency",
-				className: "mb-1.5 block text-[12px] font-medium text-[#6E6E77] dark:text-[#A1A1AA]",
+				className: "mb-1.5 block text-[11px] font-medium text-[#6E6E77] dark:text-[#A1A1AA]",
 				children: "Devise"
 			}), /* @__PURE__ */ import_jsx_runtime.jsx(SelectField, {
 				id: "settings-currency",
@@ -23728,16 +23756,16 @@ function SettingsModal({ currency, theme, accent = "green", expenseCount, storag
 					/* @__PURE__ */ import_jsx_runtime.jsxs("div", {
 						className: "flex items-baseline justify-between gap-2",
 						children: [/* @__PURE__ */ import_jsx_runtime.jsx("span", {
-							className: "text-[12px] font-medium text-[#6E6E77] dark:text-[#A1A1AA]",
+							className: "text-[11px] font-medium text-[#6E6E77] dark:text-[#A1A1AA]",
 							children: "Données"
 						}), (() => {
 							const ts = lastBackupAt !== void 0 ? lastBackupAt : getLastBackupAt();
 							if (!ts) return /* @__PURE__ */ import_jsx_runtime.jsx("span", {
-								className: "text-[11px] text-[#8E8E96] dark:text-[#71717A]",
+								className: "text-[10.5px] text-[#8E8E96] dark:text-[#71717A]",
 								children: "Aucune sauvegarde"
 							});
 							return /* @__PURE__ */ import_jsx_runtime.jsxs("span", {
-								className: "text-[11px] text-[#8E8E96] tabular-nums dark:text-[#71717A]",
+								className: "text-[10.5px] text-[#8E8E96] tabular-nums dark:text-[#71717A]",
 								children: ["Sauv. le ", new Date(ts).toLocaleDateString("fr-FR")]
 							});
 						})()]
@@ -23751,7 +23779,7 @@ function SettingsModal({ currency, theme, accent = "green", expenseCount, storag
 								disabled: expenseCount === 0,
 								className: "flex min-h-[60px] flex-col items-center justify-center gap-1 rounded-md bg-[#F2F2F5] px-2 text-[#111113] transition-colors hover:bg-[#E7E7EC] disabled:cursor-not-allowed disabled:opacity-40 dark:bg-[#1F1F26] dark:text-[#F4F4F5] dark:hover:bg-[#272730]",
 								children: [/* @__PURE__ */ import_jsx_runtime.jsx(FileJson, { className: "h-4 w-4 shrink-0" }), /* @__PURE__ */ import_jsx_runtime.jsx("span", {
-									className: "whitespace-nowrap text-[11px] font-medium",
+									className: "whitespace-nowrap text-[10.5px] font-medium",
 									children: "Sauv. JSON"
 								})]
 							}),
@@ -23760,7 +23788,7 @@ function SettingsModal({ currency, theme, accent = "green", expenseCount, storag
 								onClick: () => fileInputRef.current?.click(),
 								className: "flex min-h-[60px] flex-col items-center justify-center gap-1 rounded-md bg-[#F2F2F5] px-2 text-[#111113] transition-colors hover:bg-[#E7E7EC] dark:bg-[#1F1F26] dark:text-[#F4F4F5] dark:hover:bg-[#272730]",
 								children: [/* @__PURE__ */ import_jsx_runtime.jsx(Upload, { className: "h-4 w-4 shrink-0" }), /* @__PURE__ */ import_jsx_runtime.jsx("span", {
-									className: "whitespace-nowrap text-[11px] font-medium",
+									className: "whitespace-nowrap text-[10.5px] font-medium",
 									children: "Importer"
 								})]
 							}),
@@ -23770,7 +23798,7 @@ function SettingsModal({ currency, theme, accent = "green", expenseCount, storag
 								disabled: expenseCount === 0,
 								className: "flex min-h-[60px] flex-col items-center justify-center gap-1 rounded-md bg-[#F2F2F5] px-2 text-[#111113] transition-colors hover:bg-[#E7E7EC] disabled:cursor-not-allowed disabled:opacity-40 dark:bg-[#1F1F26] dark:text-[#F4F4F5] dark:hover:bg-[#272730]",
 								children: [/* @__PURE__ */ import_jsx_runtime.jsx(Download, { className: "h-4 w-4 shrink-0" }), /* @__PURE__ */ import_jsx_runtime.jsx("span", {
-									className: "whitespace-nowrap text-[11px] font-medium",
+									className: "whitespace-nowrap text-[10.5px] font-medium",
 									children: "CSV"
 								})]
 							}),
@@ -23785,7 +23813,7 @@ function SettingsModal({ currency, theme, accent = "green", expenseCount, storag
 					}),
 					importFeedback && /* @__PURE__ */ import_jsx_runtime.jsx("div", {
 						role: "status",
-						className: `rounded-md px-3.5 py-2 text-[12px] font-medium ${importFeedback.type === "success" ? "bg-[#E7F4ED] text-[#047857] dark:bg-[#13221C] dark:text-[#6EE7B7]" : "bg-[#FFF1F2] text-[#BE123C] dark:bg-[#4C0519]/40 dark:text-[#FDA4AF]"}`,
+						className: `rounded-md px-3.5 py-2 text-[11px] font-medium ${importFeedback.type === "success" ? "bg-[#E7F4ED] text-[#047857] dark:bg-[#13221C] dark:text-[#6EE7B7]" : "bg-[#FFF1F2] text-[#BE123C] dark:bg-[#4C0519]/40 dark:text-[#FDA4AF]"}`,
 						children: importFeedback.message
 					})
 				]
@@ -23794,7 +23822,7 @@ function SettingsModal({ currency, theme, accent = "green", expenseCount, storag
 				className: "space-y-2 pt-2",
 				children: [
 					/* @__PURE__ */ import_jsx_runtime.jsx("div", {
-						className: "text-[12px] font-medium text-[#6E6E77] dark:text-[#A1A1AA]",
+						className: "text-[11px] font-medium text-[#6E6E77] dark:text-[#A1A1AA]",
 						children: "Sécurité"
 					}),
 					pinMode === "idle" && /* @__PURE__ */ import_jsx_runtime.jsxs("div", {
@@ -23807,10 +23835,10 @@ function SettingsModal({ currency, theme, accent = "green", expenseCount, storag
 							/* @__PURE__ */ import_jsx_runtime.jsxs("div", {
 								className: "min-w-0 flex-1",
 								children: [/* @__PURE__ */ import_jsx_runtime.jsx("div", {
-									className: "truncate whitespace-nowrap text-[13px] font-semibold text-[#111113] dark:text-[#F4F4F5]",
+									className: "truncate whitespace-nowrap text-[12px] font-semibold text-[#111113] dark:text-[#F4F4F5]",
 									children: pinConfig ? "Verrouillage PIN actif" : "Code PIN local"
 								}), /* @__PURE__ */ import_jsx_runtime.jsx("div", {
-									className: "truncate whitespace-nowrap text-[12px] text-[#6E6E77] dark:text-[#A1A1AA]",
+									className: "truncate whitespace-nowrap text-[11px] text-[#6E6E77] dark:text-[#A1A1AA]",
 									children: pinConfig ? "Protège l’ouverture de l’app" : "Protégez vos dépenses (4–6 chiffres)"
 								})]
 							}),
@@ -23819,7 +23847,7 @@ function SettingsModal({ currency, theme, accent = "green", expenseCount, storag
 								children: [onLockNow && /* @__PURE__ */ import_jsx_runtime.jsx("button", {
 									type: "button",
 									onClick: onLockNow,
-									className: "h-8 rounded bg-white px-2.5 text-[11px] font-semibold text-[#111113] transition-colors hover:bg-[#E7E7EC] dark:bg-[#2A2A33] dark:text-[#F4F4F5]",
+									className: "h-8 rounded bg-white px-2.5 text-[10.5px] font-semibold text-[#111113] transition-colors hover:bg-[#E7E7EC] dark:bg-[#2A2A33] dark:text-[#F4F4F5]",
 									children: "Verrou."
 								}), /* @__PURE__ */ import_jsx_runtime.jsx("button", {
 									type: "button",
@@ -23828,7 +23856,7 @@ function SettingsModal({ currency, theme, accent = "green", expenseCount, storag
 										setPinInput("");
 										setPinError("");
 									},
-									className: "h-8 rounded bg-[#FFF1F2] px-2.5 text-[11px] font-semibold text-[#E11D48] dark:bg-[#4C0519]/40 dark:text-[#FB7185]",
+									className: "h-8 rounded bg-[#FFF1F2] px-2.5 text-[10.5px] font-semibold text-[#E11D48] dark:bg-[#4C0519]/40 dark:text-[#FB7185]",
 									children: "Retirer"
 								})]
 							}) : /* @__PURE__ */ import_jsx_runtime.jsx("button", {
@@ -23839,7 +23867,7 @@ function SettingsModal({ currency, theme, accent = "green", expenseCount, storag
 									setPinConfirm("");
 									setPinError("");
 								},
-								className: "nb-btn-accent h-8 shrink-0 rounded px-3 text-[12px] font-semibold transition-colors",
+								className: "nb-btn-accent h-8 shrink-0 rounded px-3 text-[11px] font-semibold transition-colors",
 								children: "Activer"
 							})
 						]
@@ -23848,7 +23876,7 @@ function SettingsModal({ currency, theme, accent = "green", expenseCount, storag
 						className: "space-y-2.5 rounded-md bg-[#F2F2F5] p-3.5 dark:bg-[#1F1F26]",
 						children: [
 							/* @__PURE__ */ import_jsx_runtime.jsx("div", {
-								className: "text-[12px] font-semibold text-[#111113] dark:text-[#F4F4F5]",
+								className: "text-[11px] font-semibold text-[#111113] dark:text-[#F4F4F5]",
 								children: "Créer un code PIN (4 à 6 chiffres)"
 							}),
 							/* @__PURE__ */ import_jsx_runtime.jsxs("div", {
@@ -23864,7 +23892,7 @@ function SettingsModal({ currency, theme, accent = "green", expenseCount, storag
 										setPinInput(e.target.value.replace(/\D/g, ""));
 										setPinError("");
 									},
-									className: "h-10 w-full rounded bg-white px-3 font-mono text-[14px] text-[#111113] placeholder:font-sans placeholder:text-[#8E8E96] focus:outline-none dark:bg-[#2A2A33] dark:text-[#F4F4F5]",
+									className: "h-10 w-full rounded bg-white px-3 font-mono text-[12.5px] text-[#111113] placeholder:font-sans placeholder:text-[#8E8E96] focus:outline-none dark:bg-[#2A2A33] dark:text-[#F4F4F5]",
 									autoComplete: "new-password"
 								}), /* @__PURE__ */ import_jsx_runtime.jsx("input", {
 									type: "password",
@@ -23877,12 +23905,12 @@ function SettingsModal({ currency, theme, accent = "green", expenseCount, storag
 										setPinConfirm(e.target.value.replace(/\D/g, ""));
 										setPinError("");
 									},
-									className: "h-10 w-full rounded bg-white px-3 font-mono text-[14px] text-[#111113] placeholder:font-sans placeholder:text-[#8E8E96] focus:outline-none dark:bg-[#2A2A33] dark:text-[#F4F4F5]",
+									className: "h-10 w-full rounded bg-white px-3 font-mono text-[12.5px] text-[#111113] placeholder:font-sans placeholder:text-[#8E8E96] focus:outline-none dark:bg-[#2A2A33] dark:text-[#F4F4F5]",
 									autoComplete: "new-password"
 								})]
 							}),
 							pinError && /* @__PURE__ */ import_jsx_runtime.jsx("div", {
-								className: "text-[12px] font-medium text-[#E11D48] dark:text-[#FB7185]",
+								className: "text-[11px] font-medium text-[#E11D48] dark:text-[#FB7185]",
 								children: pinError
 							}),
 							/* @__PURE__ */ import_jsx_runtime.jsxs("div", {
@@ -23890,13 +23918,13 @@ function SettingsModal({ currency, theme, accent = "green", expenseCount, storag
 								children: [/* @__PURE__ */ import_jsx_runtime.jsx("button", {
 									type: "button",
 									onClick: resetPinForm,
-									className: "h-9 rounded bg-white px-3 text-[12px] font-medium text-[#3F3F46] dark:bg-[#2A2A33] dark:text-[#E4E4E7]",
+									className: "h-9 rounded bg-white px-3 text-[11px] font-medium text-[#3F3F46] dark:bg-[#2A2A33] dark:text-[#E4E4E7]",
 									children: "Annuler"
 								}), /* @__PURE__ */ import_jsx_runtime.jsx("button", {
 									type: "button",
 									disabled: pinBusy,
 									onClick: () => void handleSavePin(),
-									className: "nb-btn-accent h-9 rounded px-3.5 text-[12px] font-semibold disabled:opacity-50",
+									className: "nb-btn-accent h-9 rounded px-3.5 text-[11px] font-semibold disabled:opacity-50",
 									children: "Enregistrer"
 								})]
 							})
@@ -23906,7 +23934,7 @@ function SettingsModal({ currency, theme, accent = "green", expenseCount, storag
 						className: "space-y-2.5 rounded-md bg-[#F2F2F5] p-3.5 dark:bg-[#1F1F26]",
 						children: [
 							/* @__PURE__ */ import_jsx_runtime.jsx("div", {
-								className: "text-[12px] font-semibold text-[#111113] dark:text-[#F4F4F5]",
+								className: "text-[11px] font-semibold text-[#111113] dark:text-[#F4F4F5]",
 								children: "Confirmez le code actuel pour désactiver"
 							}),
 							/* @__PURE__ */ import_jsx_runtime.jsx("input", {
@@ -23920,11 +23948,11 @@ function SettingsModal({ currency, theme, accent = "green", expenseCount, storag
 									setPinInput(e.target.value.replace(/\D/g, ""));
 									setPinError("");
 								},
-								className: "h-10 w-full rounded bg-white px-3 font-mono text-[14px] text-[#111113] placeholder:font-sans placeholder:text-[#8E8E96] focus:outline-none dark:bg-[#2A2A33] dark:text-[#F4F4F5]",
+								className: "h-10 w-full rounded bg-white px-3 font-mono text-[12.5px] text-[#111113] placeholder:font-sans placeholder:text-[#8E8E96] focus:outline-none dark:bg-[#2A2A33] dark:text-[#F4F4F5]",
 								autoComplete: "current-password"
 							}),
 							pinError && /* @__PURE__ */ import_jsx_runtime.jsx("div", {
-								className: "text-[12px] font-medium text-[#E11D48] dark:text-[#FB7185]",
+								className: "text-[11px] font-medium text-[#E11D48] dark:text-[#FB7185]",
 								children: pinError
 							}),
 							/* @__PURE__ */ import_jsx_runtime.jsxs("div", {
@@ -23932,13 +23960,13 @@ function SettingsModal({ currency, theme, accent = "green", expenseCount, storag
 								children: [/* @__PURE__ */ import_jsx_runtime.jsx("button", {
 									type: "button",
 									onClick: resetPinForm,
-									className: "h-9 rounded bg-white px-3 text-[12px] font-medium text-[#3F3F46] dark:bg-[#2A2A33] dark:text-[#E4E4E7]",
+									className: "h-9 rounded bg-white px-3 text-[11px] font-medium text-[#3F3F46] dark:bg-[#2A2A33] dark:text-[#E4E4E7]",
 									children: "Annuler"
 								}), /* @__PURE__ */ import_jsx_runtime.jsx("button", {
 									type: "button",
 									disabled: pinBusy,
 									onClick: () => void handleDisablePin(),
-									className: "h-9 rounded bg-[#E11D48] px-3.5 text-[12px] font-semibold text-white disabled:opacity-50",
+									className: "h-9 rounded bg-[#E11D48] px-3.5 text-[11px] font-semibold text-white disabled:opacity-50",
 									children: "Désactiver"
 								})]
 							})
@@ -23948,7 +23976,7 @@ function SettingsModal({ currency, theme, accent = "green", expenseCount, storag
 						className: "space-y-2.5 rounded-md bg-[#F2F2F5] p-3 dark:bg-[#1F1F26]",
 						children: [/* @__PURE__ */ import_jsx_runtime.jsxs("div", { children: [/* @__PURE__ */ import_jsx_runtime.jsx("label", {
 							htmlFor: "settings-autolock",
-							className: "mb-1.5 block text-[12px] font-medium text-[#6E6E77] dark:text-[#A1A1AA]",
+							className: "mb-1.5 block text-[11px] font-medium text-[#6E6E77] dark:text-[#A1A1AA]",
 							children: "Verrouillage automatique"
 						}), /* @__PURE__ */ import_jsx_runtime.jsxs(SelectField, {
 							id: "settings-autolock",
@@ -23980,7 +24008,7 @@ function SettingsModal({ currency, theme, accent = "green", expenseCount, storag
 						})] }), /* @__PURE__ */ import_jsx_runtime.jsxs("div", {
 							className: "flex items-center justify-between gap-3 pt-0.5",
 							children: [/* @__PURE__ */ import_jsx_runtime.jsx("span", {
-								className: "text-[12px] font-medium text-[#27272A] dark:text-[#E4E4E7]",
+								className: "text-[11px] font-medium text-[#27272A] dark:text-[#E4E4E7]",
 								children: "Verrouiller en quittant l’onglet"
 							}), /* @__PURE__ */ import_jsx_runtime.jsx("button", {
 								type: "button",
@@ -23997,6 +24025,125 @@ function SettingsModal({ currency, theme, accent = "green", expenseCount, storag
 					})
 				]
 			}),
+			appUpdates && /* @__PURE__ */ import_jsx_runtime.jsxs("div", {
+				className: "space-y-2.5 pt-2",
+				children: [/* @__PURE__ */ import_jsx_runtime.jsxs("div", {
+					className: "flex items-baseline justify-between gap-2",
+					children: [/* @__PURE__ */ import_jsx_runtime.jsx("span", {
+						className: "text-[11px] font-medium text-[#6E6E77] dark:text-[#A1A1AA]",
+						children: "Mises à jour (Vercel)"
+					}), /* @__PURE__ */ import_jsx_runtime.jsxs("span", {
+						className: "font-mono text-[10.5px] text-[#8E8E96] tabular-nums dark:text-[#71717A]",
+						children: [
+							"v",
+							appUpdates.localInfo.version,
+							" · ",
+							appUpdates.localInfo.buildId
+						]
+					})]
+				}), /* @__PURE__ */ import_jsx_runtime.jsxs("div", {
+					className: "space-y-2.5 rounded-md bg-[#F2F2F5] p-3 dark:bg-[#1F1F26]",
+					children: [
+						/* @__PURE__ */ import_jsx_runtime.jsxs("div", {
+							className: "flex items-center justify-between gap-3",
+							children: [/* @__PURE__ */ import_jsx_runtime.jsxs("div", {
+								className: "min-w-0 flex-1",
+								children: [/* @__PURE__ */ import_jsx_runtime.jsx("div", {
+									className: "truncate whitespace-nowrap text-[12px] font-semibold text-[#111113] dark:text-[#F4F4F5]",
+									children: appUpdates.status === "checking" ? "Vérification sur Vercel…" : appUpdates.updateAvailable ? `Nouvelle version (${appUpdates.remoteInfo ? `v${appUpdates.remoteInfo.version} · ${appUpdates.remoteInfo.buildId}` : "prête"})` : appUpdates.status === "up_to_date" ? "Application à jour" : appUpdates.status === "offline" ? "Hors-ligne · Vérification en pause" : appUpdates.status === "unconfigured" ? "Serveur Vercel non configuré" : "Synchronisation locale active"
+								}), /* @__PURE__ */ import_jsx_runtime.jsx("div", {
+									className: "mt-0.5 truncate whitespace-nowrap text-[10.5px] text-[#6E6E77] tabular-nums dark:text-[#A1A1AA]",
+									children: appUpdates.lastCheckedAt ? `Dernier contrôle : ${new Date(appUpdates.lastCheckedAt).toLocaleTimeString("fr-FR", {
+										hour: "2-digit",
+										minute: "2-digit"
+									})}` : appUpdates.effectiveServerOrigin ? appUpdates.effectiveServerOrigin.replace(/^https?:\/\//, "") : "Contrôle automatique toutes les 30 min"
+								})]
+							}), appUpdates.updateAvailable && !appUpdates.isNative ? /* @__PURE__ */ import_jsx_runtime.jsxs("button", {
+								type: "button",
+								disabled: appUpdates.isApplying,
+								onClick: () => void appUpdates.applyUpdate(),
+								className: "nb-btn-accent inline-flex h-8 shrink-0 items-center gap-1.5 whitespace-nowrap rounded px-3 text-[11px] font-semibold transition-colors disabled:opacity-50",
+								children: [/* @__PURE__ */ import_jsx_runtime.jsx(RefreshCw, { className: `h-3.5 w-3.5 shrink-0 ${appUpdates.isApplying ? "animate-spin" : ""}` }), /* @__PURE__ */ import_jsx_runtime.jsx("span", { children: appUpdates.isApplying ? "Mise à jour…" : "Installer" })]
+							}) : /* @__PURE__ */ import_jsx_runtime.jsxs("button", {
+								type: "button",
+								disabled: appUpdates.status === "checking",
+								onClick: () => void appUpdates.checkForUpdates(true),
+								className: "inline-flex h-8 shrink-0 items-center gap-1.5 whitespace-nowrap rounded bg-white px-2.5 text-[11px] font-semibold text-[#111113] transition-colors hover:bg-[#E7E7EC] disabled:opacity-50 dark:bg-[#2A2A33] dark:text-[#F4F4F5] dark:hover:bg-[#34343F]",
+								children: [/* @__PURE__ */ import_jsx_runtime.jsx(RefreshCw, { className: `h-3.5 w-3.5 shrink-0 ${appUpdates.status === "checking" ? "animate-spin" : ""}` }), /* @__PURE__ */ import_jsx_runtime.jsx("span", { children: "Vérifier" })]
+							})]
+						}),
+						!appUpdates.isNative && /* @__PURE__ */ import_jsx_runtime.jsxs("div", {
+							className: "flex items-center justify-between gap-3 pt-0.5",
+							children: [/* @__PURE__ */ import_jsx_runtime.jsxs("div", {
+								className: "min-w-0",
+								children: [/* @__PURE__ */ import_jsx_runtime.jsx("span", {
+									className: "block text-[11px] font-medium text-[#27272A] dark:text-[#E4E4E7]",
+									children: "Mise à jour instantanée"
+								}), /* @__PURE__ */ import_jsx_runtime.jsx("span", {
+									className: "block text-[10px] text-[#6E6E77] dark:text-[#A1A1AA]",
+									children: "Appliquer automatiquement dès publication sur Vercel"
+								})]
+							}), /* @__PURE__ */ import_jsx_runtime.jsx("button", {
+								type: "button",
+								role: "switch",
+								"aria-checked": appUpdates.autoUpdate,
+								onClick: () => appUpdates.setAutoUpdate(!appUpdates.autoUpdate),
+								className: `relative flex h-6 w-11 shrink-0 items-center rounded-full p-0.5 transition-colors ${appUpdates.autoUpdate ? "nb-fill-accent" : "bg-[#D4D4D8] dark:bg-[#2E2E38]"}`,
+								children: /* @__PURE__ */ import_jsx_runtime.jsx("span", { className: `h-5 w-5 rounded-full bg-white shadow-sm transition-transform duration-150 ${appUpdates.autoUpdate ? "translate-x-5" : "translate-x-0"}` })
+							})]
+						}),
+						appUpdates.isNative || !appUpdates.effectiveServerOrigin || showServerUrlForm ? /* @__PURE__ */ import_jsx_runtime.jsxs("div", {
+							className: "space-y-1.5 pt-1",
+							children: [
+								/* @__PURE__ */ import_jsx_runtime.jsx("label", {
+									htmlFor: "settings-vercel-url",
+									className: "block text-[10.5px] font-medium text-[#6E6E77] dark:text-[#A1A1AA]",
+									children: "URL du serveur Vercel"
+								}),
+								/* @__PURE__ */ import_jsx_runtime.jsxs("div", {
+									className: "flex gap-1.5",
+									children: [/* @__PURE__ */ import_jsx_runtime.jsx("input", {
+										id: "settings-vercel-url",
+										type: "url",
+										inputMode: "url",
+										placeholder: "https://nbudgets.vercel.app",
+										value: serverUrlDraft,
+										onChange: (e) => {
+											setServerUrlDraft(e.target.value);
+											setServerUrlFeedback("");
+										},
+										className: "h-9 min-w-0 flex-1 rounded bg-white px-2.5 text-[11.5px] text-[#111113] placeholder:text-[#8E8E96] focus:outline-none dark:bg-[#2A2A33] dark:text-[#F4F4F5]"
+									}), /* @__PURE__ */ import_jsx_runtime.jsx("button", {
+										type: "button",
+										onClick: () => {
+											if (!appUpdates.saveServerUrl(serverUrlDraft)) {
+												setServerUrlFeedback("Entrez une adresse HTTPS valide.");
+												return;
+											}
+											setServerUrlFeedback("Enregistré.");
+											appUpdates.checkForUpdates(true);
+										},
+										className: "nb-btn-accent h-9 shrink-0 rounded px-3 text-[11px] font-semibold",
+										children: "Relier"
+									})]
+								}),
+								serverUrlFeedback && /* @__PURE__ */ import_jsx_runtime.jsx("div", {
+									className: "text-[10.5px] font-medium text-[#6E6E77] dark:text-[#A1A1AA]",
+									children: serverUrlFeedback
+								})
+							]
+						}) : /* @__PURE__ */ import_jsx_runtime.jsx("button", {
+							type: "button",
+							onClick: () => {
+								setServerUrlDraft(appUpdates.customServerUrl || appUpdates.effectiveServerOrigin || "");
+								setShowServerUrlForm(true);
+							},
+							className: "text-[10.5px] font-medium text-[#6E6E77] underline-offset-2 hover:underline dark:text-[#A1A1AA]",
+							children: "Configurer une autre URL Vercel"
+						})
+					]
+				})]
+			}),
 			onOpenShare && /* @__PURE__ */ import_jsx_runtime.jsxs("button", {
 				type: "button",
 				onClick: onOpenShare,
@@ -24007,10 +24154,10 @@ function SettingsModal({ currency, theme, accent = "green", expenseCount, storag
 				}), /* @__PURE__ */ import_jsx_runtime.jsxs("div", {
 					className: "min-w-0 flex-1",
 					children: [/* @__PURE__ */ import_jsx_runtime.jsx("div", {
-						className: "truncate whitespace-nowrap text-[13px] font-semibold text-[#111113] dark:text-[#F4F4F5]",
+						className: "truncate whitespace-nowrap text-[12px] font-semibold text-[#111113] dark:text-[#F4F4F5]",
 						children: "Partager N Budget"
 					}), /* @__PURE__ */ import_jsx_runtime.jsx("div", {
-						className: "truncate whitespace-nowrap text-[11.5px] text-[#6E6E77] dark:text-[#A1A1AA]",
+						className: "truncate whitespace-nowrap text-[10.5px] text-[#6E6E77] dark:text-[#A1A1AA]",
 						children: "Inviter un proche à découvrir l’application"
 					})]
 				})]
@@ -24025,7 +24172,7 @@ function SettingsModal({ currency, theme, accent = "green", expenseCount, storag
 				}), /* @__PURE__ */ import_jsx_runtime.jsx("div", {
 					className: "min-w-0 flex-1",
 					children: /* @__PURE__ */ import_jsx_runtime.jsx("div", {
-						className: "truncate whitespace-nowrap text-[13px] font-semibold text-[#111113] dark:text-[#F4F4F5]",
+						className: "truncate whitespace-nowrap text-[12px] font-semibold text-[#111113] dark:text-[#F4F4F5]",
 						children: "Mentions légales & confidentialité"
 					})
 				})]
@@ -24035,7 +24182,7 @@ function SettingsModal({ currency, theme, accent = "green", expenseCount, storag
 				children: confirmClear ? /* @__PURE__ */ import_jsx_runtime.jsxs("div", {
 					className: "flex items-center justify-between gap-2 rounded-md bg-[#FFF1F2] px-3.5 py-2.5 dark:bg-[#4C0519]/40",
 					children: [/* @__PURE__ */ import_jsx_runtime.jsxs("span", {
-						className: "whitespace-nowrap text-[12px] font-medium text-[#BE123C] dark:text-[#FDA4AF]",
+						className: "whitespace-nowrap text-[11px] font-medium text-[#BE123C] dark:text-[#FDA4AF]",
 						children: [
 							"Tout effacer (",
 							expenseCount,
@@ -24064,20 +24211,20 @@ function SettingsModal({ currency, theme, accent = "green", expenseCount, storag
 						onOpenOnboarding && /* @__PURE__ */ import_jsx_runtime.jsxs("button", {
 							type: "button",
 							onClick: onOpenOnboarding,
-							className: "flex h-10 items-center justify-center gap-1.5 whitespace-nowrap rounded-md bg-[#E7F4ED] px-2.5 text-[12px] font-medium text-[#047857] transition-colors hover:bg-[#D5ECDF] dark:bg-[#13221C] dark:text-[#6EE7B7] dark:hover:bg-[#1B3027]",
+							className: "flex h-10 items-center justify-center gap-1.5 whitespace-nowrap rounded-md bg-[#E7F4ED] px-2.5 text-[11px] font-medium text-[#047857] transition-colors hover:bg-[#D5ECDF] dark:bg-[#13221C] dark:text-[#6EE7B7] dark:hover:bg-[#1B3027]",
 							children: [/* @__PURE__ */ import_jsx_runtime.jsx(Compass, { className: "h-3.5 w-3.5 shrink-0" }), /* @__PURE__ */ import_jsx_runtime.jsx("span", { children: "Guide" })]
 						}),
 						onReplaySplash && /* @__PURE__ */ import_jsx_runtime.jsxs("button", {
 							type: "button",
 							onClick: onReplaySplash,
-							className: "flex h-10 items-center justify-center gap-1.5 whitespace-nowrap rounded-md bg-[#F2F2F5] px-2.5 text-[12px] font-medium text-[#3F3F46] transition-colors hover:bg-[#E7E7EC] dark:bg-[#1F1F26] dark:text-[#E4E4E7] dark:hover:bg-[#272730]",
+							className: "flex h-10 items-center justify-center gap-1.5 whitespace-nowrap rounded-md bg-[#F2F2F5] px-2.5 text-[11px] font-medium text-[#3F3F46] transition-colors hover:bg-[#E7E7EC] dark:bg-[#1F1F26] dark:text-[#E4E4E7] dark:hover:bg-[#272730]",
 							children: [/* @__PURE__ */ import_jsx_runtime.jsx(Play, { className: "h-3.5 w-3.5 shrink-0" }), /* @__PURE__ */ import_jsx_runtime.jsx("span", { children: "Intro" })]
 						}),
 						/* @__PURE__ */ import_jsx_runtime.jsxs("button", {
 							type: "button",
 							disabled: expenseCount === 0,
 							onClick: () => setConfirmClear(true),
-							className: `flex h-10 items-center justify-center gap-1.5 whitespace-nowrap rounded-md bg-[#FFF1F2] px-2.5 text-[12px] font-medium text-[#E11D48] transition-colors hover:bg-[#FFE4E6] disabled:cursor-not-allowed disabled:opacity-40 dark:bg-[#4C0519]/30 dark:text-[#FB7185] dark:hover:bg-[#4C0519]/45 ${onReplaySplash && onOpenOnboarding ? "" : onReplaySplash || onOpenOnboarding ? "col-span-2" : "col-span-3"}`,
+							className: `flex h-10 items-center justify-center gap-1.5 whitespace-nowrap rounded-md bg-[#FFF1F2] px-2.5 text-[11px] font-medium text-[#E11D48] transition-colors hover:bg-[#FFE4E6] disabled:cursor-not-allowed disabled:opacity-40 dark:bg-[#4C0519]/30 dark:text-[#FB7185] dark:hover:bg-[#4C0519]/45 ${onReplaySplash && onOpenOnboarding ? "" : onReplaySplash || onOpenOnboarding ? "col-span-2" : "col-span-3"}`,
 							children: [/* @__PURE__ */ import_jsx_runtime.jsx(Trash2, { className: "h-3.5 w-3.5 shrink-0" }), /* @__PURE__ */ import_jsx_runtime.jsx("span", { children: "Vider" })]
 						})
 					]
@@ -24177,13 +24324,13 @@ function ShareAppModal({ onClose }) {
 						}), /* @__PURE__ */ import_jsx_runtime.jsxs("div", {
 							className: "min-w-0",
 							children: [/* @__PURE__ */ import_jsx_runtime.jsxs("div", {
-								className: "text-[18px] font-bold tracking-[-0.03em]",
+								className: "text-[15.5px] font-bold tracking-[-0.03em]",
 								children: ["N ", /* @__PURE__ */ import_jsx_runtime.jsx("span", {
 									className: "font-medium text-white/60",
 									children: "Budget"
 								})]
 							}), /* @__PURE__ */ import_jsx_runtime.jsx("div", {
-								className: "text-[12px] text-white/60",
+								className: "text-[11px] text-white/60",
 								children: "Recommandez l’application autour de vous"
 							})]
 						})]
@@ -24201,10 +24348,10 @@ function ShareAppModal({ onClose }) {
 								children: [/* @__PURE__ */ import_jsx_runtime.jsx(Icon, { className: "nb-text-accent-bright mt-0.5 h-3.5 w-3.5 shrink-0" }), /* @__PURE__ */ import_jsx_runtime.jsxs("div", {
 									className: "min-w-0",
 									children: [/* @__PURE__ */ import_jsx_runtime.jsx("div", {
-										className: "truncate text-[11.5px] font-semibold text-white",
+										className: "truncate text-[10.5px] font-semibold text-white",
 										children: item.label
 									}), /* @__PURE__ */ import_jsx_runtime.jsx("div", {
-										className: "truncate text-[10.5px] text-white/55",
+										className: "truncate text-[10px] text-white/55",
 										children: item.sub
 									})]
 								})]
@@ -24214,10 +24361,10 @@ function ShareAppModal({ onClose }) {
 				]
 			}),
 			/* @__PURE__ */ import_jsx_runtime.jsxs("div", { children: [/* @__PURE__ */ import_jsx_runtime.jsx("span", {
-				className: "mb-1.5 block text-[12px] font-medium text-[#6E6E77] dark:text-[#A1A1AA]",
+				className: "mb-1.5 block text-[11px] font-medium text-[#6E6E77] dark:text-[#A1A1AA]",
 				children: "Message prêt à envoyer (WhatsApp, SMS, réseaux)"
 			}), /* @__PURE__ */ import_jsx_runtime.jsx("div", {
-				className: "rounded-md bg-[#F4F4F7] p-3.5 text-[12px] leading-relaxed text-[#27272A] whitespace-pre-line dark:bg-[#1E1E24] dark:text-[#D4D4D8]",
+				className: "rounded-md bg-[#F4F4F7] p-3.5 text-[11px] leading-relaxed text-[#27272A] whitespace-pre-line dark:bg-[#1E1E24] dark:text-[#D4D4D8]",
 				children: shareMessage
 			})] }),
 			/* @__PURE__ */ import_jsx_runtime.jsxs("div", {
@@ -24232,12 +24379,12 @@ function ShareAppModal({ onClose }) {
 					children: [/* @__PURE__ */ import_jsx_runtime.jsx("button", {
 						type: "button",
 						onClick: () => void copyText(shareMessage, "message"),
-						className: "flex h-10 items-center justify-center gap-1.5 whitespace-nowrap rounded-md bg-[#F2F2F5] px-3 text-[12.5px] font-semibold text-[#111113] transition-colors hover:bg-[#E7E7EC] dark:bg-[#222228] dark:text-[#F4F4F5] dark:hover:bg-[#2C2C34]",
+						className: "flex h-10 items-center justify-center gap-1.5 whitespace-nowrap rounded-md bg-[#F2F2F5] px-3 text-[11.5px] font-semibold text-[#111113] transition-colors hover:bg-[#E7E7EC] dark:bg-[#222228] dark:text-[#F4F4F5] dark:hover:bg-[#2C2C34]",
 						children: copiedMode === "message" ? /* @__PURE__ */ import_jsx_runtime.jsxs(import_jsx_runtime.Fragment, { children: [/* @__PURE__ */ import_jsx_runtime.jsx(Check, { className: "nb-text-accent h-3.5 w-3.5 shrink-0" }), /* @__PURE__ */ import_jsx_runtime.jsx("span", { children: "Message copié" })] }) : /* @__PURE__ */ import_jsx_runtime.jsxs(import_jsx_runtime.Fragment, { children: [/* @__PURE__ */ import_jsx_runtime.jsx(Copy, { className: "h-3.5 w-3.5 shrink-0" }), /* @__PURE__ */ import_jsx_runtime.jsx("span", { children: "Copier le texte" })] })
 					}), /* @__PURE__ */ import_jsx_runtime.jsx("button", {
 						type: "button",
 						onClick: () => void copyText(shareUrl, "link"),
-						className: "flex h-10 items-center justify-center gap-1.5 whitespace-nowrap rounded-md bg-[#F2F2F5] px-3 text-[12.5px] font-semibold text-[#111113] transition-colors hover:bg-[#E7E7EC] dark:bg-[#222228] dark:text-[#F4F4F5] dark:hover:bg-[#2C2C34]",
+						className: "flex h-10 items-center justify-center gap-1.5 whitespace-nowrap rounded-md bg-[#F2F2F5] px-3 text-[11.5px] font-semibold text-[#111113] transition-colors hover:bg-[#E7E7EC] dark:bg-[#222228] dark:text-[#F4F4F5] dark:hover:bg-[#2C2C34]",
 						children: copiedMode === "link" ? /* @__PURE__ */ import_jsx_runtime.jsxs(import_jsx_runtime.Fragment, { children: [/* @__PURE__ */ import_jsx_runtime.jsx(Check, { className: "nb-text-accent h-3.5 w-3.5 shrink-0" }), /* @__PURE__ */ import_jsx_runtime.jsx("span", { children: "Lien copié" })] }) : /* @__PURE__ */ import_jsx_runtime.jsxs(import_jsx_runtime.Fragment, { children: [/* @__PURE__ */ import_jsx_runtime.jsx(Smartphone, { className: "h-3.5 w-3.5 shrink-0" }), /* @__PURE__ */ import_jsx_runtime.jsx("span", { children: "Copier le lien" })] })
 					})]
 				})]
@@ -24245,7 +24392,7 @@ function ShareAppModal({ onClose }) {
 			onClose && /* @__PURE__ */ import_jsx_runtime.jsx("button", {
 				type: "button",
 				onClick: onClose,
-				className: "h-9 w-full rounded-md text-[12.5px] font-medium text-[#6E6E77] transition-colors hover:text-[#111113] dark:text-[#A1A1AA] dark:hover:text-[#F4F4F5]",
+				className: "h-9 w-full rounded-md text-[11.5px] font-medium text-[#6E6E77] transition-colors hover:text-[#111113] dark:text-[#A1A1AA] dark:hover:text-[#F4F4F5]",
 				children: "Fermer"
 			})
 		]
@@ -24289,7 +24436,7 @@ function SplashScreen({ onFinish }) {
 						e.stopPropagation();
 						handleSkip();
 					},
-					className: "rounded-md px-2.5 py-1 text-[12px] font-medium text-[#A1A1AA] transition-colors hover:text-[#111113] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#111113] dark:text-[#71717A] dark:hover:text-[#F4F4F5] dark:focus-visible:ring-[#F4F4F5]",
+					className: "rounded-md px-2.5 py-1 text-[11px] font-medium text-[#A1A1AA] transition-colors hover:text-[#111113] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#111113] dark:text-[#71717A] dark:hover:text-[#F4F4F5] dark:focus-visible:ring-[#F4F4F5]",
 					children: "Passer"
 				})
 			}),
@@ -24308,18 +24455,18 @@ function SplashScreen({ onFinish }) {
 						})]
 					}),
 					/* @__PURE__ */ import_jsx_runtime.jsxs("h1", {
-						className: "cb-anim-title whitespace-nowrap text-[32px] font-bold leading-none tracking-[-0.04em] text-[#111113] dark:text-[#F4F4F5] sm:text-[38px]",
+						className: "cb-anim-title whitespace-nowrap text-[25px] font-bold leading-none tracking-[-0.04em] text-[#111113] dark:text-[#F4F4F5] sm:text-[30px]",
 						children: [/* @__PURE__ */ import_jsx_runtime.jsx("span", { children: "N" }), /* @__PURE__ */ import_jsx_runtime.jsx("span", {
 							className: "ml-2 font-medium text-[#6E6E77] dark:text-[#A1A1AA]",
 							children: "Budget"
 						})]
 					}),
 					/* @__PURE__ */ import_jsx_runtime.jsx("p", {
-						className: "cb-anim-subtitle mt-3 whitespace-nowrap text-[13px] text-[#6E6E77] dark:text-[#A1A1AA] sm:text-[15px]",
+						className: "cb-anim-subtitle mt-3 whitespace-nowrap text-[12px] text-[#6E6E77] dark:text-[#A1A1AA] sm:text-[13.5px]",
 						children: "Noir Budget · Votre budget, en toute simplicité"
 					}),
 					/* @__PURE__ */ import_jsx_runtime.jsxs("div", {
-						className: "cb-anim-pillars mt-4 flex items-center gap-2 whitespace-nowrap text-[11px] font-medium text-[#A1A1AA] dark:text-[#71717A] sm:gap-2.5 sm:text-[12px]",
+						className: "cb-anim-pillars mt-4 flex items-center gap-2 whitespace-nowrap text-[10.5px] font-medium text-[#A1A1AA] dark:text-[#71717A] sm:gap-2.5 sm:text-[11px]",
 						children: [
 							/* @__PURE__ */ import_jsx_runtime.jsx("span", { children: "Jour" }),
 							/* @__PURE__ */ import_jsx_runtime.jsx("span", {
@@ -24991,6 +25138,350 @@ function parseBackupJson(rawText) {
 		currency: typeof record.currency === "string" && record.currency in CURRENCY_MAP ? record.currency : void 0
 	};
 }
+// ../../@vite-plugin-pwa/virtual:pwa-register
+var auto = false;
+var autoDestroy = false;
+function registerSW(options = {}) {
+	const { immediate = false, onNeedReload, onNeedRefresh, onOfflineReady, onRegistered, onRegisteredSW, onRegisterError } = options;
+	let wb;
+	let registerPromise;
+	let sendSkipWaitingMessage;
+	const updateServiceWorker = async (_reloadPage = true) => {
+		await registerPromise;
+		if (!auto) sendSkipWaitingMessage?.();
+	};
+	async function register() {
+		if ("serviceWorker" in navigator) {
+			wb = await __vitePreload(async () => {
+				const { Workbox } = await import("./workbox-window.prod.es5-CzJxx9q2.js");
+				return { Workbox };
+			}, []).then(({ Workbox }) => {
+				return new Workbox("/sw.js", {
+					scope: "/",
+					type: "classic"
+				});
+			}).catch((e) => {
+				onRegisterError?.(e);
+			});
+			if (!wb) return;
+			sendSkipWaitingMessage = () => {
+				wb?.messageSkipWaiting();
+			};
+			if (!autoDestroy) {
+				if (auto) {
+					wb.addEventListener("activated", (event) => {
+						if (event.isUpdate || event.isExternal) {
+							if (onNeedReload) onNeedReload();
+							else window.location.reload();
+						}
+					});
+					wb.addEventListener("installed", (event) => {
+						if (!event.isUpdate) onOfflineReady?.();
+					});
+				} else {
+					let onNeedRefreshCalled = false;
+					const showSkipWaitingPrompt = () => {
+						onNeedRefreshCalled = true;
+						wb?.addEventListener("controlling", (event) => {
+							if (event.isUpdate) {
+								if (onNeedReload) onNeedReload();
+								else window.location.reload();
+							}
+						});
+						onNeedRefresh?.();
+					};
+					wb.addEventListener("installed", (event) => {
+						if (typeof event.isUpdate === "undefined") {
+							if (typeof event.isExternal !== "undefined") {
+								if (event.isExternal) showSkipWaitingPrompt();
+								else !onNeedRefreshCalled && onOfflineReady?.();
+							} else !onNeedRefreshCalled && onOfflineReady?.();
+						} else if (!event.isUpdate) onOfflineReady?.();
+					});
+					wb.addEventListener("waiting", showSkipWaitingPrompt);
+				}
+			}
+			wb.register({ immediate }).then((r) => {
+				if (onRegisteredSW) onRegisteredSW("/sw.js", r);
+				else onRegistered?.(r);
+			}).catch((e) => {
+				onRegisterError?.(e);
+			});
+		}
+	}
+	registerPromise = register();
+	return updateServiceWorker;
+}
+// src/hooks/useAppUpdates.ts
+var AUTO_UPDATE_KEY = "nbudget_update_auto_v1";
+var VERCEL_URL_KEY = "nbudget_vercel_url_v1";
+var LAST_CHECK_KEY = "nbudget_last_update_check_v1";
+var RELOAD_GUARD_KEY = "nbudget_update_reloaded_v1";
+var PERIODIC_CHECK_MS = 18e5;
+var RESUME_COOLDOWN_MS = 6e5;
+var REQUEST_TIMEOUT_MS = 8e3;
+var LOCAL_BUILD_INFO = {
+	"name": "N Budget",
+	"version": "1.0.0",
+	"buildId": "202612221004",
+	"builtAt": "2026-12-22T10:04:38.701Z",
+	"channel": "local"
+};
+function normalizeServerOrigin(raw) {
+	const trimmed = raw.trim();
+	if (!trimmed) return null;
+	const withScheme = /^https?:\/\//i.test(trimmed) ? trimmed : `https://${trimmed}`;
+	try {
+		const parsed = new URL(withScheme);
+		const isLocalHost = parsed.hostname === "localhost" || parsed.hostname === "127.0.0.1";
+		if (parsed.protocol !== "https:" && !(parsed.protocol === "http:" && isLocalHost)) return null;
+		return parsed.origin;
+	} catch {
+		return null;
+	}
+}
+function readAutoUpdatePref() {
+	try {
+		return window.localStorage.getItem(AUTO_UPDATE_KEY) === "1";
+	} catch {
+		return false;
+	}
+}
+function readSavedServerUrl() {
+	try {
+		return window.localStorage.getItem(VERCEL_URL_KEY) || "";
+	} catch {
+		return "";
+	}
+}
+function readLastCheckAt() {
+	try {
+		const raw = window.localStorage.getItem(LAST_CHECK_KEY);
+		if (!raw) return null;
+		const n = Number(raw);
+		return Number.isFinite(n) && n > 0 ? n : null;
+	} catch {
+		return null;
+	}
+}
+function getDefaultVercelEnvUrl() {
+	return null;
+}
+function useAppUpdates() {
+	const native = import_react.useMemo(() => isNativeApp(), []);
+	const [autoUpdate, setAutoUpdateState] = import_react.useState(() => readAutoUpdatePref());
+	const [customServerUrl, setCustomServerUrlState] = import_react.useState(() => readSavedServerUrl());
+	const [status, setStatus] = import_react.useState("idle");
+	const [updateAvailable, setUpdateAvailable] = import_react.useState(false);
+	const [bannerDismissed, setBannerDismissed] = import_react.useState(false);
+	const [remoteInfo, setRemoteInfo] = import_react.useState(null);
+	const [lastCheckedAt, setLastCheckedAt] = import_react.useState(() => readLastCheckAt());
+	const [isApplying, setIsApplying] = import_react.useState(false);
+	const autoUpdateRef = import_react.useRef(autoUpdate);
+	autoUpdateRef.current = autoUpdate;
+	const statusRef = import_react.useRef(status);
+	statusRef.current = status;
+	const updateSWRef = import_react.useRef(null);
+	const swRegRef = import_react.useRef(null);
+	const swWaitingRef = import_react.useRef(false);
+	const checkInFlightRef = import_react.useRef(false);
+	const effectiveServerOrigin = import_react.useMemo(() => {
+		const saved = normalizeServerOrigin(customServerUrl);
+		if (saved) return saved;
+		const envOrigin = getDefaultVercelEnvUrl();
+		if (envOrigin) return envOrigin;
+		if (!native && typeof window !== "undefined" && window.location.protocol === "https:") return window.location.origin;
+		if (!native && typeof window !== "undefined" && window.location.hostname === "localhost") return window.location.origin;
+		return null;
+	}, [customServerUrl, native]);
+	const isSameOriginServer = typeof window !== "undefined" && effectiveServerOrigin !== null && effectiveServerOrigin === window.location.origin && !native;
+	const setAutoUpdate = import_react.useCallback((enabled) => {
+		setAutoUpdateState(enabled);
+		try {
+			window.localStorage.setItem(AUTO_UPDATE_KEY, enabled ? "1" : "0");
+		} catch {}
+	}, []);
+	const saveServerUrl = import_react.useCallback((raw) => {
+		const trimmed = raw.trim();
+		if (!trimmed) {
+			setCustomServerUrlState("");
+			try {
+				window.localStorage.removeItem(VERCEL_URL_KEY);
+			} catch {}
+			return true;
+		}
+		const normalized = normalizeServerOrigin(trimmed);
+		if (!normalized) return false;
+		setCustomServerUrlState(normalized);
+		try {
+			window.localStorage.setItem(VERCEL_URL_KEY, normalized);
+		} catch {}
+		return true;
+	}, []);
+	const applyUpdate = import_react.useCallback(async () => {
+		if (native) return;
+		setIsApplying(true);
+		const guardTarget = remoteInfo?.buildId || `sw-${LOCAL_BUILD_INFO.buildId}`;
+		try {
+			window.sessionStorage.setItem(RELOAD_GUARD_KEY, guardTarget);
+		} catch {}
+		if (swWaitingRef.current && updateSWRef.current) try {
+			await updateSWRef.current(true);
+			window.setTimeout(() => {
+				window.location.reload();
+			}, 1200);
+			return;
+		} catch {
+			window.location.reload();
+			return;
+		}
+		window.location.reload();
+	}, [native, remoteInfo]);
+	const tryAutoApplyIfEnabled = import_react.useCallback((targetBuildId) => {
+		if (!autoUpdateRef.current || native) return;
+		try {
+			if (window.sessionStorage.getItem(RELOAD_GUARD_KEY) === targetBuildId) return;
+		} catch {}
+		applyUpdate();
+	}, [applyUpdate, native]);
+	import_react.useEffect(() => {
+		if (native || typeof navigator === "undefined" || !("serviceWorker" in navigator)) return;
+		const updateSW = registerSW({
+			immediate: true,
+			onNeedRefresh() {
+				swWaitingRef.current = true;
+				setUpdateAvailable(true);
+				setBannerDismissed(false);
+				setStatus("available");
+				tryAutoApplyIfEnabled(`sw-${LOCAL_BUILD_INFO.buildId}`);
+			},
+			onRegisteredSW(_swUrl, registration) {
+				if (registration) swRegRef.current = registration;
+			},
+			onRegisterError() {}
+		});
+		updateSWRef.current = updateSW;
+	}, [native, tryAutoApplyIfEnabled]);
+	const checkForUpdates = import_react.useCallback(async (manual = false) => {
+		if (checkInFlightRef.current) return statusRef.current;
+		if (typeof navigator !== "undefined" && !navigator.onLine) {
+			setStatus("offline");
+			return "offline";
+		}
+		if (!effectiveServerOrigin) {
+			setStatus("unconfigured");
+			return "unconfigured";
+		}
+		checkInFlightRef.current = true;
+		setStatus("checking");
+		try {
+			if (swRegRef.current && isSameOriginServer) try {
+				await swRegRef.current.update();
+			} catch {}
+			const controller = new AbortController();
+			const timeoutId = window.setTimeout(() => controller.abort(), REQUEST_TIMEOUT_MS);
+			try {
+				const response = await fetch(`${effectiveServerOrigin}/version.json?t=${Date.now()}`, {
+					method: "GET",
+					cache: "no-store",
+					credentials: "omit",
+					signal: controller.signal
+				});
+				if (!response.ok) {
+					setStatus(swWaitingRef.current ? "available" : "error");
+					return swWaitingRef.current ? "available" : "error";
+				}
+				const data = await response.json();
+				if (!data || typeof data.buildId !== "string" || typeof data.version !== "string") {
+					setStatus(swWaitingRef.current ? "available" : "error");
+					return swWaitingRef.current ? "available" : "error";
+				}
+				const parsedRemote = {
+					name: typeof data.name === "string" ? data.name : "N Budget",
+					version: data.version,
+					buildId: data.buildId,
+					builtAt: typeof data.builtAt === "string" ? data.builtAt : "",
+					channel: data.channel === "vercel" ? "vercel" : "local"
+				};
+				const checkedAt = Date.now();
+				setLastCheckedAt(checkedAt);
+				try {
+					window.localStorage.setItem(LAST_CHECK_KEY, String(checkedAt));
+				} catch {}
+				setRemoteInfo(parsedRemote);
+				const hasRemoteDiff = parsedRemote.buildId !== LOCAL_BUILD_INFO.buildId && parsedRemote.buildId !== "dev" && LOCAL_BUILD_INFO.buildId !== "dev";
+				if (hasRemoteDiff || swWaitingRef.current) {
+					setUpdateAvailable(true);
+					if (manual) setBannerDismissed(false);
+					setStatus("available");
+					if (hasRemoteDiff && isSameOriginServer) tryAutoApplyIfEnabled(parsedRemote.buildId);
+					return "available";
+				}
+				setUpdateAvailable(false);
+				setStatus("up_to_date");
+				return "up_to_date";
+			} finally {
+				window.clearTimeout(timeoutId);
+			}
+		} catch {
+			const nextStatus = typeof navigator !== "undefined" && !navigator.onLine ? "offline" : "error";
+			setStatus(swWaitingRef.current ? "available" : nextStatus);
+			return swWaitingRef.current ? "available" : nextStatus;
+		} finally {
+			checkInFlightRef.current = false;
+		}
+	}, [
+		effectiveServerOrigin,
+		isSameOriginServer,
+		tryAutoApplyIfEnabled
+	]);
+	import_react.useEffect(() => {
+		const bootTimer = window.setTimeout(() => {
+			checkForUpdates(false);
+		}, 3500);
+		const intervalId = window.setInterval(() => {
+			checkForUpdates(false);
+		}, PERIODIC_CHECK_MS);
+		const onVisibilityChange = () => {
+			if (document.visibilityState !== "visible") return;
+			const last = readLastCheckAt();
+			if (!last || Date.now() - last >= RESUME_COOLDOWN_MS) checkForUpdates(false);
+		};
+		const onOnline = () => {
+			checkForUpdates(false);
+		};
+		document.addEventListener("visibilitychange", onVisibilityChange);
+		window.addEventListener("online", onOnline);
+		return () => {
+			window.clearTimeout(bootTimer);
+			window.clearInterval(intervalId);
+			document.removeEventListener("visibilitychange", onVisibilityChange);
+			window.removeEventListener("online", onOnline);
+		};
+	}, [checkForUpdates]);
+	const dismissBanner = import_react.useCallback(() => {
+		setBannerDismissed(true);
+	}, []);
+	return {
+		localInfo: LOCAL_BUILD_INFO,
+		remoteInfo,
+		effectiveServerOrigin,
+		customServerUrl,
+		isNative: native,
+		isSameOriginServer,
+		status,
+		updateAvailable,
+		showBanner: updateAvailable && !bannerDismissed,
+		autoUpdate,
+		lastCheckedAt,
+		isApplying,
+		setAutoUpdate,
+		saveServerUrl,
+		checkForUpdates,
+		applyUpdate,
+		dismissBanner
+	};
+}
 // src/App.tsx
 /**
 * @license
@@ -25056,6 +25547,7 @@ function App() {
 	const [securityPrefs, setSecurityPrefs] = import_react.useState(() => loadSecurityPrefs());
 	const [lastBackupAt, setLastBackupAt] = import_react.useState(() => getLastBackupAt());
 	const [backupBannerDismissed, setBackupBannerDismissed] = import_react.useState(false);
+	const appUpdates = useAppUpdates();
 	const lastActivityRef = import_react.useRef(Date.now());
 	const recurringBootRanRef = import_react.useRef(false);
 	const showToast = import_react.useCallback((message) => {
@@ -25665,7 +26157,7 @@ function App() {
 					/* @__PURE__ */ import_jsx_runtime.jsxs("div", {
 						className: "flex h-16 items-center gap-2.5 px-5",
 						children: [/* @__PURE__ */ import_jsx_runtime.jsx(NBudgetLogo, { size: 28 }), /* @__PURE__ */ import_jsx_runtime.jsxs("span", {
-							className: "whitespace-nowrap text-[16px] font-bold tracking-[-0.03em] text-[#111113] dark:text-[#F4F4F5]",
+							className: "whitespace-nowrap text-[14px] font-bold tracking-[-0.03em] text-[#111113] dark:text-[#F4F4F5]",
 							children: [/* @__PURE__ */ import_jsx_runtime.jsx("span", { children: "N" }), /* @__PURE__ */ import_jsx_runtime.jsx("span", {
 								className: "ml-1 font-medium text-[#6E6E77] dark:text-[#A1A1AA]",
 								children: "Budget"
@@ -25681,7 +26173,7 @@ function App() {
 							return /* @__PURE__ */ import_jsx_runtime.jsxs("button", {
 								type: "button",
 								onClick: () => setActiveTab(item.id),
-								className: `flex h-11 w-full items-center justify-between whitespace-nowrap rounded-md px-3.5 text-[14px] font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#111113] dark:focus-visible:ring-[#F4F4F5] ${active ? "nb-btn-accent" : "text-[#62626B] hover:bg-[#F2F2F5] hover:text-[#111113] dark:text-[#A1A1AA] dark:hover:bg-[#1E1E24] dark:hover:text-[#F4F4F5]"}`,
+								className: `flex h-11 w-full items-center justify-between whitespace-nowrap rounded-md px-3.5 text-[12.5px] font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#111113] dark:focus-visible:ring-[#F4F4F5] ${active ? "nb-btn-accent" : "text-[#62626B] hover:bg-[#F2F2F5] hover:text-[#111113] dark:text-[#A1A1AA] dark:hover:bg-[#1E1E24] dark:hover:text-[#F4F4F5]"}`,
 								children: [/* @__PURE__ */ import_jsx_runtime.jsxs("span", {
 									className: "inline-flex items-center gap-3",
 									children: [/* @__PURE__ */ import_jsx_runtime.jsx(Icon, {
@@ -25689,14 +26181,14 @@ function App() {
 										strokeWidth: active ? 2.2 : 1.9
 									}), /* @__PURE__ */ import_jsx_runtime.jsx("span", { children: item.label })]
 								}), item.id === "rappels" && pendingTodayCount > 0 && /* @__PURE__ */ import_jsx_runtime.jsx("span", {
-									className: `font-mono text-[11px] tabular-nums ${active ? "opacity-80" : "text-[#8E8E96] dark:text-[#71717A]"}`,
+									className: `font-mono text-[10.5px] tabular-nums ${active ? "opacity-80" : "text-[#8E8E96] dark:text-[#71717A]"}`,
 									children: pendingTodayCount
 								})]
 							}, item.id);
 						}), /* @__PURE__ */ import_jsx_runtime.jsx("button", {
 							type: "button",
 							onClick: () => openFinances("portefeuilles"),
-							className: `flex h-11 w-full items-center justify-between whitespace-nowrap rounded-md px-3.5 text-[14px] font-medium transition-colors ${activeTab === "finances" ? "nb-btn-accent" : "text-[#62626B] hover:bg-[#F2F2F5] hover:text-[#111113] dark:text-[#A1A1AA] dark:hover:bg-[#1E1E24] dark:hover:text-[#F4F4F5]"}`,
+							className: `flex h-11 w-full items-center justify-between whitespace-nowrap rounded-md px-3.5 text-[12.5px] font-medium transition-colors ${activeTab === "finances" ? "nb-btn-accent" : "text-[#62626B] hover:bg-[#F2F2F5] hover:text-[#111113] dark:text-[#A1A1AA] dark:hover:bg-[#1E1E24] dark:hover:text-[#F4F4F5]"}`,
 							children: /* @__PURE__ */ import_jsx_runtime.jsxs("span", {
 								className: "inline-flex items-center gap-3",
 								children: [/* @__PURE__ */ import_jsx_runtime.jsx(Wallet, {
@@ -25712,7 +26204,7 @@ function App() {
 							/* @__PURE__ */ import_jsx_runtime.jsx("button", {
 								type: "button",
 								onClick: () => setActiveTab("rapports"),
-								className: `flex h-10 w-full items-center justify-between rounded-md px-3.5 text-[13px] font-medium transition-colors ${activeTab === "rapports" ? "nb-btn-accent" : "text-[#62626B] hover:bg-[#F2F2F5] hover:text-[#111113] dark:text-[#A1A1AA] dark:hover:bg-[#1E1E24] dark:hover:text-[#F4F4F5]"}`,
+								className: `flex h-10 w-full items-center justify-between rounded-md px-3.5 text-[12px] font-medium transition-colors ${activeTab === "rapports" ? "nb-btn-accent" : "text-[#62626B] hover:bg-[#F2F2F5] hover:text-[#111113] dark:text-[#A1A1AA] dark:hover:bg-[#1E1E24] dark:hover:text-[#F4F4F5]"}`,
 								children: /* @__PURE__ */ import_jsx_runtime.jsxs("span", {
 									className: "inline-flex items-center gap-3 whitespace-nowrap",
 									children: [/* @__PURE__ */ import_jsx_runtime.jsx(FileText, {
@@ -25725,7 +26217,7 @@ function App() {
 							/* @__PURE__ */ import_jsx_runtime.jsx("button", {
 								type: "button",
 								onClick: handleToggleTheme,
-								className: "flex h-10 w-full items-center justify-between rounded-md px-3.5 text-[13px] font-medium text-[#62626B] transition-colors hover:bg-[#F2F2F5] hover:text-[#111113] dark:text-[#A1A1AA] dark:hover:bg-[#1E1E24] dark:hover:text-[#F4F4F5]",
+								className: "flex h-10 w-full items-center justify-between rounded-md px-3.5 text-[12px] font-medium text-[#62626B] transition-colors hover:bg-[#F2F2F5] hover:text-[#111113] dark:text-[#A1A1AA] dark:hover:bg-[#1E1E24] dark:hover:text-[#F4F4F5]",
 								children: /* @__PURE__ */ import_jsx_runtime.jsxs("span", {
 									className: "inline-flex items-center gap-3 whitespace-nowrap",
 									children: [theme === "dark" ? /* @__PURE__ */ import_jsx_runtime.jsx(Sun, {
@@ -25740,7 +26232,7 @@ function App() {
 							/* @__PURE__ */ import_jsx_runtime.jsxs("button", {
 								type: "button",
 								onClick: () => setSettingsOpen(true),
-								className: "flex h-10 w-full items-center justify-between rounded-md px-3.5 text-[13px] font-medium text-[#62626B] transition-colors hover:bg-[#F2F2F5] hover:text-[#111113] dark:text-[#A1A1AA] dark:hover:bg-[#1E1E24] dark:hover:text-[#F4F4F5]",
+								className: "flex h-10 w-full items-center justify-between rounded-md px-3.5 text-[12px] font-medium text-[#62626B] transition-colors hover:bg-[#F2F2F5] hover:text-[#111113] dark:text-[#A1A1AA] dark:hover:bg-[#1E1E24] dark:hover:text-[#F4F4F5]",
 								children: [/* @__PURE__ */ import_jsx_runtime.jsxs("span", {
 									className: "inline-flex items-center gap-3 whitespace-nowrap",
 									children: [/* @__PURE__ */ import_jsx_runtime.jsx(Settings, {
@@ -25748,14 +26240,14 @@ function App() {
 										strokeWidth: 1.9
 									}), /* @__PURE__ */ import_jsx_runtime.jsx("span", { children: "Préférences" })]
 								}), /* @__PURE__ */ import_jsx_runtime.jsx("span", {
-									className: "font-mono text-[11px] text-[#8E8E96] dark:text-[#71717A]",
-									children: currency
+									className: `font-mono text-[10.5px] ${appUpdates.updateAvailable ? "nb-text-accent font-semibold" : "text-[#8E8E96] dark:text-[#71717A]"}`,
+									children: appUpdates.updateAvailable ? "MAJ" : currency
 								})]
 							}),
 							pinConfig && /* @__PURE__ */ import_jsx_runtime.jsxs("button", {
 								type: "button",
 								onClick: () => setIsLocked(true),
-								className: "flex h-9 w-full items-center gap-3 rounded-md px-3.5 text-[12px] font-medium text-[#62626B] transition-colors hover:bg-[#F2F2F5] hover:text-[#111113] dark:text-[#A1A1AA] dark:hover:bg-[#1E1E24] dark:hover:text-[#F4F4F5]",
+								className: "flex h-9 w-full items-center gap-3 rounded-md px-3.5 text-[11px] font-medium text-[#62626B] transition-colors hover:bg-[#F2F2F5] hover:text-[#111113] dark:text-[#A1A1AA] dark:hover:bg-[#1E1E24] dark:hover:text-[#F4F4F5]",
 								children: [/* @__PURE__ */ import_jsx_runtime.jsx(Lock, {
 									className: "h-3.5 w-3.5",
 									strokeWidth: 1.9
@@ -25764,7 +26256,7 @@ function App() {
 							/* @__PURE__ */ import_jsx_runtime.jsxs("button", {
 								type: "button",
 								onClick: () => setShareOpen(true),
-								className: "flex h-9 w-full items-center gap-3 rounded-md px-3.5 text-[12px] font-medium text-[#62626B] transition-colors hover:bg-[#F2F2F5] hover:text-[#111113] dark:text-[#A1A1AA] dark:hover:bg-[#1E1E24] dark:hover:text-[#F4F4F5]",
+								className: "flex h-9 w-full items-center gap-3 rounded-md px-3.5 text-[11px] font-medium text-[#62626B] transition-colors hover:bg-[#F2F2F5] hover:text-[#111113] dark:text-[#A1A1AA] dark:hover:bg-[#1E1E24] dark:hover:text-[#F4F4F5]",
 								children: [/* @__PURE__ */ import_jsx_runtime.jsx(Share2, {
 									className: "h-3.5 w-3.5",
 									strokeWidth: 1.9
@@ -25773,7 +26265,7 @@ function App() {
 							/* @__PURE__ */ import_jsx_runtime.jsxs("button", {
 								type: "button",
 								onClick: handleOpenOnboarding,
-								className: "flex h-9 w-full items-center gap-3 rounded-md px-3.5 text-[12px] font-medium text-[#62626B] transition-colors hover:bg-[#F2F2F5] hover:text-[#111113] dark:text-[#A1A1AA] dark:hover:bg-[#1E1E24] dark:hover:text-[#F4F4F5]",
+								className: "flex h-9 w-full items-center gap-3 rounded-md px-3.5 text-[11px] font-medium text-[#62626B] transition-colors hover:bg-[#F2F2F5] hover:text-[#111113] dark:text-[#A1A1AA] dark:hover:bg-[#1E1E24] dark:hover:text-[#F4F4F5]",
 								children: [/* @__PURE__ */ import_jsx_runtime.jsx(Compass, {
 									className: "h-3.5 w-3.5",
 									strokeWidth: 1.9
@@ -25782,7 +26274,7 @@ function App() {
 							/* @__PURE__ */ import_jsx_runtime.jsxs("button", {
 								type: "button",
 								onClick: () => setActiveTab("legal"),
-								className: `flex h-9 w-full items-center gap-3 rounded-md px-3.5 text-[12px] font-medium transition-colors ${activeTab === "legal" ? "nb-btn-accent" : "text-[#8E8E96] hover:bg-[#F2F2F5] hover:text-[#111113] dark:text-[#71717A] dark:hover:bg-[#1E1E24] dark:hover:text-[#F4F4F5]"}`,
+								className: `flex h-9 w-full items-center gap-3 rounded-md px-3.5 text-[11px] font-medium transition-colors ${activeTab === "legal" ? "nb-btn-accent" : "text-[#8E8E96] hover:bg-[#F2F2F5] hover:text-[#111113] dark:text-[#71717A] dark:hover:bg-[#1E1E24] dark:hover:text-[#F4F4F5]"}`,
 								children: [/* @__PURE__ */ import_jsx_runtime.jsx(Scale, {
 									className: "h-3.5 w-3.5",
 									strokeWidth: 1.9
@@ -25801,7 +26293,7 @@ function App() {
 						children: [/* @__PURE__ */ import_jsx_runtime.jsxs("div", {
 							className: "flex items-center gap-2",
 							children: [/* @__PURE__ */ import_jsx_runtime.jsx(NBudgetLogo, { size: 26 }), /* @__PURE__ */ import_jsx_runtime.jsxs("span", {
-								className: "whitespace-nowrap text-[15px] font-bold tracking-[-0.03em] text-[#111113] dark:text-[#F4F4F5]",
+								className: "whitespace-nowrap text-[13.5px] font-bold tracking-[-0.03em] text-[#111113] dark:text-[#F4F4F5]",
 								children: [/* @__PURE__ */ import_jsx_runtime.jsx("span", { children: "N" }), /* @__PURE__ */ import_jsx_runtime.jsx("span", {
 									className: "ml-1 font-medium text-[#6E6E77] dark:text-[#A1A1AA]",
 									children: "Budget"
@@ -25849,163 +26341,201 @@ function App() {
 					})
 				}), /* @__PURE__ */ import_jsx_runtime.jsxs("main", {
 					className: "mx-auto w-full max-w-[1440px] flex-1 py-4 pb-[calc(5.5rem+env(safe-area-inset-bottom))] pl-[calc(1rem+env(safe-area-inset-left))] pr-[calc(1rem+env(safe-area-inset-right))] sm:py-5 sm:pl-[calc(1.5rem+env(safe-area-inset-left))] sm:pr-[calc(1.5rem+env(safe-area-inset-right))] lg:px-8 lg:py-6 lg:pb-10",
-					children: [showBackupBanner && activeTab !== "rapports" && /* @__PURE__ */ import_jsx_runtime.jsxs("div", {
-						className: "no-print mb-3.5 flex items-center justify-between gap-3 rounded-lg bg-[#EAF1FA] px-4 py-2.5 text-[12.5px] text-[#1E3A5F] dark:bg-[#151D2B] dark:text-[#BFDBFE]",
-						children: [/* @__PURE__ */ import_jsx_runtime.jsxs("div", {
-							className: "flex min-w-0 items-center gap-2.5",
-							children: [/* @__PURE__ */ import_jsx_runtime.jsx(FileJson, { className: "h-4 w-4 shrink-0 text-[#2563EB] dark:text-[#60A5FA]" }), /* @__PURE__ */ import_jsx_runtime.jsx("span", {
-								className: "truncate",
-								children: lastBackupAt ? "Sauvegarde locale recommandée (plus de 30 jours)." : "Pensez à sauvegarder vos données localement (JSON)."
-							})]
-						}), /* @__PURE__ */ import_jsx_runtime.jsxs("div", {
-							className: "flex shrink-0 items-center gap-2",
-							children: [/* @__PURE__ */ import_jsx_runtime.jsx("button", {
-								type: "button",
-								onClick: handleExportJsonBackup,
-								className: "whitespace-nowrap rounded bg-[#111113] px-3 py-1.5 text-[11.5px] font-semibold text-white dark:bg-[#F4F4F5] dark:text-[#0C0C0E]",
-								children: "Sauvegarder"
-							}), /* @__PURE__ */ import_jsx_runtime.jsx("button", {
-								type: "button",
-								onClick: () => {
-									dismissBackupReminderForMonth();
-									setBackupBannerDismissed(true);
-								},
-								"aria-label": "Masquer ce rappel pour le mois",
-								className: "flex h-7 w-7 items-center justify-center rounded text-[#4B6B94] hover:bg-white/60 dark:text-[#93C5FD] dark:hover:bg-white/10",
-								children: /* @__PURE__ */ import_jsx_runtime.jsx(X, { className: "h-3.5 w-3.5" })
-							})]
-						})]
-					}), !dbReady ? /* @__PURE__ */ import_jsx_runtime.jsxs("div", {
-						className: "space-y-4",
-						children: [
-							/* @__PURE__ */ import_jsx_runtime.jsx("div", { className: "h-44 animate-pulse rounded-lg bg-white/70 dark:bg-[#16161A]" }),
-							/* @__PURE__ */ import_jsx_runtime.jsxs("div", {
-								className: "grid grid-cols-2 gap-3 lg:grid-cols-3",
-								children: [
-									/* @__PURE__ */ import_jsx_runtime.jsx("div", { className: "h-28 animate-pulse rounded-lg bg-white/70 dark:bg-[#16161A]" }),
-									/* @__PURE__ */ import_jsx_runtime.jsx("div", { className: "h-28 animate-pulse rounded-lg bg-white/70 dark:bg-[#16161A]" }),
-									/* @__PURE__ */ import_jsx_runtime.jsx("div", { className: "col-span-2 h-28 animate-pulse rounded-lg bg-white/70 dark:bg-[#16161A] lg:col-span-1" })
-								]
-							}),
-							/* @__PURE__ */ import_jsx_runtime.jsx("div", { className: "h-64 animate-pulse rounded-lg bg-white/70 dark:bg-[#16161A]" })
-						]
-					}) : /* @__PURE__ */ import_jsx_runtime.jsxs(import_jsx_runtime.Fragment, { children: [
-						activeTab === "tableau" && /* @__PURE__ */ import_jsx_runtime.jsx(DashboardView, {
-							expenses,
-							currency,
-							customCategories,
-							wallets,
-							budgets,
-							savingsGoal,
-							nextReminder: nextUpcomingReminder,
-							onAddClick: () => setActiveTab("ajouter"),
-							onEditExpense: setEditingExpense,
-							onOpenHistory: () => setActiveTab("historique"),
-							onOpenReminders: () => setActiveTab("rappels"),
-							onOpenReport: () => setActiveTab("rapports"),
-							onOpenFinances: openFinances,
-							onOpenShare: () => setShareOpen(true)
-						}),
-						activeTab === "finances" && /* @__PURE__ */ import_jsx_runtime.jsx(FinancesView, {
-							initialTab: financesInitialTab,
-							currency,
-							expenses,
-							wallets,
-							budgets,
-							savingsGoal,
-							recurringRules,
-							customCategories,
-							onBack: () => setActiveTab("tableau"),
-							onSaveWallet: handleSaveWallet,
-							onDeleteWallet: handleDeleteWallet,
-							onSaveBudgets: handleSaveBudgets,
-							onSaveSavingsGoal: handleSaveSavingsGoal,
-							onSaveRecurring: handleSaveRecurring,
-							onDeleteRecurring: handleDeleteRecurring,
-							onRunRecurringNow: handleRunRecurringNow,
-							onSaveCustomCategory: handleSaveCustomCategory,
-							onDeleteCustomCategory: handleDeleteCustomCategory,
-							onQuickAddInWallet: (wid) => {
-								setAddPrefillWalletId(wid);
-								setActiveTab("ajouter");
-							}
-						}, financesInitialTab),
-						activeTab === "accueil" && /* @__PURE__ */ import_jsx_runtime.jsx(HomeView, {
-							expenses,
-							currency,
-							customCategories,
-							wallets,
-							budgets,
-							savingsGoal,
-							selectedDate,
-							onSelectDate: setSelectedDate,
-							onAddExpense: handleAddExpense,
-							onEditExpense: setEditingExpense,
-							onOpenDashboard: () => setActiveTab("tableau"),
-							onOpenAddTab: () => setActiveTab("ajouter"),
-							onOpenWallets: () => openFinances("portefeuilles")
-						}),
-						activeTab === "ajouter" && /* @__PURE__ */ import_jsx_runtime.jsxs("div", {
-							className: "mx-auto max-w-xl space-y-4 sm:space-y-5",
+					children: [
+						appUpdates.showBanner && /* @__PURE__ */ import_jsx_runtime.jsxs("div", {
+							className: "no-print nb-bg-accent-soft mb-3.5 flex items-center justify-between gap-3 rounded-lg px-4 py-2.5 text-[11.5px] text-[#111113] dark:text-[#F4F4F5]",
 							children: [/* @__PURE__ */ import_jsx_runtime.jsxs("div", {
-								className: "px-0.5",
-								children: [/* @__PURE__ */ import_jsx_runtime.jsx("h1", {
-									className: "whitespace-nowrap text-[24px] font-bold tracking-[-0.03em] text-[#111113] dark:text-[#F4F4F5] sm:text-[28px]",
-									children: "Ajouter"
-								}), /* @__PURE__ */ import_jsx_runtime.jsx("p", {
-									className: "mt-0.5 hidden text-sm text-[#6E6E77] dark:text-[#A1A1AA] sm:block",
-									children: "Dépense ou revenu enregistré localement sur votre appareil."
+								className: "flex min-w-0 items-center gap-2.5",
+								children: [/* @__PURE__ */ import_jsx_runtime.jsx(RefreshCw, { className: `nb-text-accent h-4 w-4 shrink-0 ${appUpdates.isApplying ? "animate-spin" : ""}` }), /* @__PURE__ */ import_jsx_runtime.jsxs("span", {
+									className: "truncate font-medium",
+									children: [
+										"Nouvelle version disponible sur Vercel",
+										appUpdates.remoteInfo ? ` (v${appUpdates.remoteInfo.version} · ${appUpdates.remoteInfo.buildId})` : "",
+										"."
+									]
 								})]
-							}), /* @__PURE__ */ import_jsx_runtime.jsx("div", {
-								className: "rounded-lg bg-white p-4 shadow-[0_2px_14px_-6px_rgba(17,17,19,0.06)] dark:bg-[#16161A] sm:p-6",
-								children: /* @__PURE__ */ import_jsx_runtime.jsx(ExpenseForm, {
-									currency,
-									defaultDate: selectedDate,
-									prefill: addTabPrefill,
-									customCategories,
-									wallets,
-									onSubmit: handleAddFromTab
-								})
+							}), /* @__PURE__ */ import_jsx_runtime.jsxs("div", {
+								className: "flex shrink-0 items-center gap-2",
+								children: [!appUpdates.isNative ? /* @__PURE__ */ import_jsx_runtime.jsx("button", {
+									type: "button",
+									disabled: appUpdates.isApplying,
+									onClick: () => void appUpdates.applyUpdate(),
+									className: "nb-btn-accent whitespace-nowrap rounded px-3 py-1.5 text-[10.5px] font-semibold disabled:opacity-50",
+									children: appUpdates.isApplying ? "Mise à jour…" : "Mettre à jour"
+								}) : appUpdates.effectiveServerOrigin && /* @__PURE__ */ import_jsx_runtime.jsx("a", {
+									href: appUpdates.effectiveServerOrigin,
+									target: "_blank",
+									rel: "noopener noreferrer",
+									className: "nb-btn-accent whitespace-nowrap rounded px-3 py-1.5 text-[10.5px] font-semibold",
+									children: "Ouvrir"
+								}), /* @__PURE__ */ import_jsx_runtime.jsx("button", {
+									type: "button",
+									onClick: appUpdates.dismissBanner,
+									"aria-label": "Fermer la notification de mise à jour",
+									className: "flex h-7 w-7 items-center justify-center rounded text-[#6E6E77] hover:bg-black/5 dark:text-[#A1A1AA] dark:hover:bg-white/10",
+									children: /* @__PURE__ */ import_jsx_runtime.jsx(X, { className: "h-3.5 w-3.5" })
+								})]
 							})]
 						}),
-						activeTab === "rappels" && /* @__PURE__ */ import_jsx_runtime.jsx(RemindersView, {
-							reminders,
-							currency,
-							customCategories,
-							notificationPermission,
-							onRequestNotification: () => void handleRequestNotifications(),
-							onNewReminder: () => {
-								setEditingReminder(null);
-								setReminderSheetOpen(true);
-							},
-							onEditReminder: (r) => {
-								setEditingReminder(r);
-								setReminderSheetOpen(true);
-							},
-							onToggleEnabled: handleToggleReminderEnabled,
-							onToggleDoneToday: handleToggleReminderDoneToday,
-							onLogFromReminder: handleLogFromReminder
+						showBackupBanner && activeTab !== "rapports" && /* @__PURE__ */ import_jsx_runtime.jsxs("div", {
+							className: "no-print mb-3.5 flex items-center justify-between gap-3 rounded-lg bg-[#EAF1FA] px-4 py-2.5 text-[11.5px] text-[#1E3A5F] dark:bg-[#151D2B] dark:text-[#BFDBFE]",
+							children: [/* @__PURE__ */ import_jsx_runtime.jsxs("div", {
+								className: "flex min-w-0 items-center gap-2.5",
+								children: [/* @__PURE__ */ import_jsx_runtime.jsx(FileJson, { className: "h-4 w-4 shrink-0 text-[#2563EB] dark:text-[#60A5FA]" }), /* @__PURE__ */ import_jsx_runtime.jsx("span", {
+									className: "truncate",
+									children: lastBackupAt ? "Sauvegarde locale recommandée (plus de 30 jours)." : "Pensez à sauvegarder vos données localement (JSON)."
+								})]
+							}), /* @__PURE__ */ import_jsx_runtime.jsxs("div", {
+								className: "flex shrink-0 items-center gap-2",
+								children: [/* @__PURE__ */ import_jsx_runtime.jsx("button", {
+									type: "button",
+									onClick: handleExportJsonBackup,
+									className: "whitespace-nowrap rounded bg-[#111113] px-3 py-1.5 text-[10.5px] font-semibold text-white dark:bg-[#F4F4F5] dark:text-[#0C0C0E]",
+									children: "Sauvegarder"
+								}), /* @__PURE__ */ import_jsx_runtime.jsx("button", {
+									type: "button",
+									onClick: () => {
+										dismissBackupReminderForMonth();
+										setBackupBannerDismissed(true);
+									},
+									"aria-label": "Masquer ce rappel pour le mois",
+									className: "flex h-7 w-7 items-center justify-center rounded text-[#4B6B94] hover:bg-white/60 dark:text-[#93C5FD] dark:hover:bg-white/10",
+									children: /* @__PURE__ */ import_jsx_runtime.jsx(X, { className: "h-3.5 w-3.5" })
+								})]
+							})]
 						}),
-						activeTab === "historique" && /* @__PURE__ */ import_jsx_runtime.jsx(HistoryView, {
-							expenses,
-							currency,
-							customCategories,
-							wallets,
-							onEditExpense: setEditingExpense,
-							onAddClick: () => setActiveTab("ajouter"),
-							onOpenReport: () => setActiveTab("rapports")
-						}),
-						activeTab === "rapports" && /* @__PURE__ */ import_jsx_runtime.jsx(ReportView, {
-							expenses,
-							currency,
-							customCategories,
-							invoices,
-							onSaveInvoice: handleSaveInvoice,
-							onDeleteInvoice: handleDeleteInvoice,
-							onBack: () => setActiveTab("tableau")
-						}),
-						activeTab === "legal" && /* @__PURE__ */ import_jsx_runtime.jsx(LegalView, { onBack: () => setActiveTab("tableau") })
-					] })]
+						!dbReady ? /* @__PURE__ */ import_jsx_runtime.jsxs("div", {
+							className: "space-y-4",
+							children: [
+								/* @__PURE__ */ import_jsx_runtime.jsx("div", { className: "h-44 animate-pulse rounded-lg bg-white/70 dark:bg-[#16161A]" }),
+								/* @__PURE__ */ import_jsx_runtime.jsxs("div", {
+									className: "grid grid-cols-2 gap-3 lg:grid-cols-3",
+									children: [
+										/* @__PURE__ */ import_jsx_runtime.jsx("div", { className: "h-28 animate-pulse rounded-lg bg-white/70 dark:bg-[#16161A]" }),
+										/* @__PURE__ */ import_jsx_runtime.jsx("div", { className: "h-28 animate-pulse rounded-lg bg-white/70 dark:bg-[#16161A]" }),
+										/* @__PURE__ */ import_jsx_runtime.jsx("div", { className: "col-span-2 h-28 animate-pulse rounded-lg bg-white/70 dark:bg-[#16161A] lg:col-span-1" })
+									]
+								}),
+								/* @__PURE__ */ import_jsx_runtime.jsx("div", { className: "h-64 animate-pulse rounded-lg bg-white/70 dark:bg-[#16161A]" })
+							]
+						}) : /* @__PURE__ */ import_jsx_runtime.jsxs(import_jsx_runtime.Fragment, { children: [
+							activeTab === "tableau" && /* @__PURE__ */ import_jsx_runtime.jsx(DashboardView, {
+								expenses,
+								currency,
+								customCategories,
+								wallets,
+								budgets,
+								savingsGoal,
+								nextReminder: nextUpcomingReminder,
+								onAddClick: () => setActiveTab("ajouter"),
+								onEditExpense: setEditingExpense,
+								onOpenHistory: () => setActiveTab("historique"),
+								onOpenReminders: () => setActiveTab("rappels"),
+								onOpenReport: () => setActiveTab("rapports"),
+								onOpenFinances: openFinances,
+								onOpenShare: () => setShareOpen(true)
+							}),
+							activeTab === "finances" && /* @__PURE__ */ import_jsx_runtime.jsx(FinancesView, {
+								initialTab: financesInitialTab,
+								currency,
+								expenses,
+								wallets,
+								budgets,
+								savingsGoal,
+								recurringRules,
+								customCategories,
+								onBack: () => setActiveTab("tableau"),
+								onSaveWallet: handleSaveWallet,
+								onDeleteWallet: handleDeleteWallet,
+								onSaveBudgets: handleSaveBudgets,
+								onSaveSavingsGoal: handleSaveSavingsGoal,
+								onSaveRecurring: handleSaveRecurring,
+								onDeleteRecurring: handleDeleteRecurring,
+								onRunRecurringNow: handleRunRecurringNow,
+								onSaveCustomCategory: handleSaveCustomCategory,
+								onDeleteCustomCategory: handleDeleteCustomCategory,
+								onQuickAddInWallet: (wid) => {
+									setAddPrefillWalletId(wid);
+									setActiveTab("ajouter");
+								}
+							}, financesInitialTab),
+							activeTab === "accueil" && /* @__PURE__ */ import_jsx_runtime.jsx(HomeView, {
+								expenses,
+								currency,
+								customCategories,
+								wallets,
+								budgets,
+								savingsGoal,
+								selectedDate,
+								onSelectDate: setSelectedDate,
+								onAddExpense: handleAddExpense,
+								onEditExpense: setEditingExpense,
+								onOpenDashboard: () => setActiveTab("tableau"),
+								onOpenAddTab: () => setActiveTab("ajouter"),
+								onOpenWallets: () => openFinances("portefeuilles")
+							}),
+							activeTab === "ajouter" && /* @__PURE__ */ import_jsx_runtime.jsxs("div", {
+								className: "mx-auto max-w-xl space-y-4 sm:space-y-5",
+								children: [/* @__PURE__ */ import_jsx_runtime.jsxs("div", {
+									className: "px-0.5",
+									children: [/* @__PURE__ */ import_jsx_runtime.jsx("h1", {
+										className: "whitespace-nowrap text-[19px] font-bold tracking-[-0.03em] text-[#111113] dark:text-[#F4F4F5] sm:text-[22px]",
+										children: "Ajouter"
+									}), /* @__PURE__ */ import_jsx_runtime.jsx("p", {
+										className: "mt-0.5 hidden text-sm text-[#6E6E77] dark:text-[#A1A1AA] sm:block",
+										children: "Dépense ou revenu enregistré localement sur votre appareil."
+									})]
+								}), /* @__PURE__ */ import_jsx_runtime.jsx("div", {
+									className: "rounded-lg bg-white p-4 shadow-[0_2px_14px_-6px_rgba(17,17,19,0.06)] dark:bg-[#16161A] sm:p-6",
+									children: /* @__PURE__ */ import_jsx_runtime.jsx(ExpenseForm, {
+										currency,
+										defaultDate: selectedDate,
+										prefill: addTabPrefill,
+										customCategories,
+										wallets,
+										onSubmit: handleAddFromTab
+									})
+								})]
+							}),
+							activeTab === "rappels" && /* @__PURE__ */ import_jsx_runtime.jsx(RemindersView, {
+								reminders,
+								currency,
+								customCategories,
+								notificationPermission,
+								onRequestNotification: () => void handleRequestNotifications(),
+								onNewReminder: () => {
+									setEditingReminder(null);
+									setReminderSheetOpen(true);
+								},
+								onEditReminder: (r) => {
+									setEditingReminder(r);
+									setReminderSheetOpen(true);
+								},
+								onToggleEnabled: handleToggleReminderEnabled,
+								onToggleDoneToday: handleToggleReminderDoneToday,
+								onLogFromReminder: handleLogFromReminder
+							}),
+							activeTab === "historique" && /* @__PURE__ */ import_jsx_runtime.jsx(HistoryView, {
+								expenses,
+								currency,
+								customCategories,
+								wallets,
+								onEditExpense: setEditingExpense,
+								onAddClick: () => setActiveTab("ajouter"),
+								onOpenReport: () => setActiveTab("rapports")
+							}),
+							activeTab === "rapports" && /* @__PURE__ */ import_jsx_runtime.jsx(ReportView, {
+								expenses,
+								currency,
+								customCategories,
+								invoices,
+								onSaveInvoice: handleSaveInvoice,
+								onDeleteInvoice: handleDeleteInvoice,
+								onBack: () => setActiveTab("tableau")
+							}),
+							activeTab === "legal" && /* @__PURE__ */ import_jsx_runtime.jsx(LegalView, { onBack: () => setActiveTab("tableau") })
+						] })
+					]
 				})]
 			}),
 			/* @__PURE__ */ import_jsx_runtime.jsx("nav", {
@@ -26124,7 +26654,8 @@ function App() {
 					},
 					securityPrefs,
 					onChangeSecurityPrefs: handleChangeSecurityPrefs,
-					lastBackupAt
+					lastBackupAt,
+					appUpdates
 				})
 			}),
 			/* @__PURE__ */ import_jsx_runtime.jsx(BottomSheetModal, {
@@ -26148,7 +26679,7 @@ function App() {
 			toast && /* @__PURE__ */ import_jsx_runtime.jsxs("div", {
 				role: "status",
 				"aria-live": "polite",
-				className: "no-print fixed bottom-[calc(4.75rem+env(safe-area-inset-bottom))] left-1/2 z-50 flex max-w-[calc(100vw-2rem)] -translate-x-1/2 items-center gap-2 rounded-md bg-[#111113] px-4 py-2.5 text-[13px] font-medium text-white shadow-[0_14px_32px_-8px_rgba(0,0,0,0.45)] dark:bg-[#22222A] dark:text-[#F4F4F5] lg:bottom-6",
+				className: "no-print fixed bottom-[calc(4.75rem+env(safe-area-inset-bottom))] left-1/2 z-50 flex max-w-[calc(100vw-2rem)] -translate-x-1/2 items-center gap-2 rounded-md bg-[#111113] px-4 py-2.5 text-[12px] font-medium text-white shadow-[0_14px_32px_-8px_rgba(0,0,0,0.45)] dark:bg-[#22222A] dark:text-[#F4F4F5] lg:bottom-6",
 				children: [/* @__PURE__ */ import_jsx_runtime.jsx(CircleCheck, { className: "h-4 w-4 shrink-0 text-[#34D399]" }), /* @__PURE__ */ import_jsx_runtime.jsx("span", {
 					className: "truncate whitespace-nowrap",
 					children: toast

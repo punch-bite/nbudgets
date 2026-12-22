@@ -16,6 +16,7 @@ import {
   Lock,
   Moon,
   Plus,
+  RefreshCw,
   Scale,
   Settings,
   Share2,
@@ -38,7 +39,7 @@ import { PWAInstallButton } from './components/PWAInstallButton';
 import { ReminderForm, ReminderFormValues } from './components/ReminderForm';
 import { RemindersView } from './components/RemindersView';
 import { ReportView } from './components/ReportView';
-import { SettingsModal } from './components/SettingsModal';
+import { SettingsView } from './components/SettingsView';
 import { ShareAppModal } from './components/ShareAppModal';
 import { SplashScreen } from './components/SplashScreen';
 import {
@@ -124,6 +125,7 @@ import {
   loadSecurityPrefs,
   saveSecurityPrefs,
 } from './utils/security';
+import { useAppUpdates } from './hooks/useAppUpdates';
 
 const ONBOARDING_SEEN_KEY = 'nbudget_onboarding_seen_v1';
 
@@ -184,7 +186,6 @@ export default function App() {
   const [reminderSheetOpen, setReminderSheetOpen] = useState(false);
   const [editingReminder, setEditingReminder] = useState<ReminderTask | null>(null);
   const [ringingReminder, setRingingReminder] = useState<ReminderTask | null>(null);
-  const [settingsOpen, setSettingsOpen] = useState(false);
   const [shareOpen, setShareOpen] = useState(false);
   const [toast, setToast] = useState<string | null>(null);
   const [notificationPermission, setNotificationPermission] =
@@ -195,6 +196,7 @@ export default function App() {
   const [securityPrefs, setSecurityPrefs] = useState<SecurityPrefs>(() => loadSecurityPrefs());
   const [lastBackupAt, setLastBackupAt] = useState<number | null>(() => getLastBackupAt());
   const [backupBannerDismissed, setBackupBannerDismissed] = useState(false);
+  const appUpdates = useAppUpdates();
 
   const lastActivityRef = useRef<number>(Date.now());
   const recurringBootRanRef = useRef(false);
@@ -325,6 +327,10 @@ export default function App() {
     const timer = window.setTimeout(() => setToast(null), 2800);
     return () => window.clearTimeout(timer);
   }, [toast]);
+
+  useEffect(() => {
+    window.scrollTo({ top: 0, behavior: 'auto' });
+  }, [activeTab]);
 
   // Keep native OS scheduled notifications synced on Android/iOS Capacitor builds
   useEffect(() => {
@@ -750,7 +756,6 @@ export default function App() {
 
   const handleClearAll = useCallback(() => {
     setExpenses([]);
-    setSettingsOpen(false);
     void clearExpensesLocal();
     showToast('Opérations locales vidées');
   }, [showToast]);
@@ -898,7 +903,6 @@ export default function App() {
   }, []);
 
   const handleOpenOnboarding = useCallback(() => {
-    setSettingsOpen(false);
     setOnboardingKey((k) => k + 1);
     setShowOnboarding(true);
   }, []);
@@ -908,7 +912,6 @@ export default function App() {
   }, []);
 
   const handleReplaySplash = useCallback(() => {
-    setSettingsOpen(false);
     setSplashKey((k) => k + 1);
     setShowSplash(true);
   }, []);
@@ -1055,15 +1058,27 @@ export default function App() {
 
           <button
             type="button"
-            onClick={() => setSettingsOpen(true)}
-            className="flex h-10 w-full items-center justify-between rounded-md px-3.5 text-[12px] font-medium text-[#62626B] transition-colors hover:bg-[#F2F2F5] hover:text-[#111113] dark:text-[#A1A1AA] dark:hover:bg-[#1E1E24] dark:hover:text-[#F4F4F5]"
+            onClick={() => setActiveTab('parametres')}
+            className={`flex h-10 w-full items-center justify-between rounded-md px-3.5 text-[12px] font-medium transition-colors ${
+              activeTab === 'parametres'
+                ? 'nb-btn-accent'
+                : 'text-[#62626B] hover:bg-[#F2F2F5] hover:text-[#111113] dark:text-[#A1A1AA] dark:hover:bg-[#1E1E24] dark:hover:text-[#F4F4F5]'
+            }`}
           >
             <span className="inline-flex items-center gap-3 whitespace-nowrap">
-              <Settings className="h-4 w-4" strokeWidth={1.9} />
-              <span>Préférences</span>
+              <Settings className="h-4 w-4" strokeWidth={activeTab === 'parametres' ? 2.2 : 1.9} />
+              <span>Paramètres</span>
             </span>
-            <span className="font-mono text-[10.5px] text-[#8E8E96] dark:text-[#71717A]">
-              {currency}
+            <span
+              className={`font-mono text-[10.5px] ${
+                activeTab === 'parametres'
+                  ? 'opacity-80'
+                  : appUpdates.updateAvailable
+                    ? 'nb-text-accent font-semibold'
+                    : 'text-[#8E8E96] dark:text-[#71717A]'
+              }`}
+            >
+              {appUpdates.updateAvailable ? 'MAJ' : currency}
             </span>
           </button>
 
@@ -1155,9 +1170,13 @@ export default function App() {
 
             <button
               type="button"
-              onClick={() => setSettingsOpen(true)}
-              aria-label="Préférences"
-              className="flex h-9 w-9 items-center justify-center rounded-md bg-white/80 text-[#3F3F46] transition-colors hover:bg-white dark:bg-[#16161A] dark:text-[#E4E4E7] dark:hover:bg-[#222228]"
+              onClick={() => setActiveTab('parametres')}
+              aria-label="Paramètres"
+              className={`flex h-9 w-9 items-center justify-center rounded-md transition-colors ${
+                activeTab === 'parametres'
+                  ? 'nb-btn-accent'
+                  : 'bg-white/80 text-[#3F3F46] hover:bg-white dark:bg-[#16161A] dark:text-[#E4E4E7] dark:hover:bg-[#222228]'
+              }`}
             >
               <Settings className="h-[17px] w-[17px]" strokeWidth={1.9} />
             </button>
@@ -1167,6 +1186,57 @@ export default function App() {
 
         {/* Scrollable Wide Content */}
         <main className="mx-auto w-full max-w-[1440px] flex-1 py-4 pb-[calc(5.5rem+env(safe-area-inset-bottom))] pl-[calc(1rem+env(safe-area-inset-left))] pr-[calc(1rem+env(safe-area-inset-right))] sm:py-5 sm:pl-[calc(1.5rem+env(safe-area-inset-left))] sm:pr-[calc(1.5rem+env(safe-area-inset-right))] lg:px-8 lg:py-6 lg:pb-10">
+          {/* Vercel Live Update Prompt Banner */}
+          {appUpdates.showBanner && (
+            <div className="no-print nb-bg-accent-soft mb-3.5 flex items-center justify-between gap-3 rounded-lg px-4 py-2.5 text-[11.5px] text-[#111113] dark:text-[#F4F4F5]">
+              <div className="flex min-w-0 items-center gap-2.5">
+                <RefreshCw
+                  className={`nb-text-accent h-4 w-4 shrink-0 ${
+                    appUpdates.isApplying ? 'animate-spin' : ''
+                  }`}
+                />
+                <span className="truncate font-medium">
+                  Nouvelle version disponible sur Vercel
+                  {appUpdates.remoteInfo
+                    ? ` (v${appUpdates.remoteInfo.version} · ${appUpdates.remoteInfo.buildId})`
+                    : ''}
+                  .
+                </span>
+              </div>
+              <div className="flex shrink-0 items-center gap-2">
+                {!appUpdates.isNative ? (
+                  <button
+                    type="button"
+                    disabled={appUpdates.isApplying}
+                    onClick={() => void appUpdates.applyUpdate()}
+                    className="nb-btn-accent whitespace-nowrap rounded px-3 py-1.5 text-[10.5px] font-semibold disabled:opacity-50"
+                  >
+                    {appUpdates.isApplying ? 'Mise à jour…' : 'Mettre à jour'}
+                  </button>
+                ) : (
+                  appUpdates.effectiveServerOrigin && (
+                    <a
+                      href={appUpdates.effectiveServerOrigin}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="nb-btn-accent whitespace-nowrap rounded px-3 py-1.5 text-[10.5px] font-semibold"
+                    >
+                      Ouvrir
+                    </a>
+                  )
+                )}
+                <button
+                  type="button"
+                  onClick={appUpdates.dismissBanner}
+                  aria-label="Fermer la notification de mise à jour"
+                  className="flex h-7 w-7 items-center justify-center rounded text-[#6E6E77] hover:bg-black/5 dark:text-[#A1A1AA] dark:hover:bg-white/10"
+                >
+                  <X className="h-3.5 w-3.5" />
+                </button>
+              </div>
+            </div>
+          )}
+
           {/* Discreet Monthly Local Backup Reminder */}
           {showBackupBanner && activeTab !== 'rapports' && (
             <div className="no-print mb-3.5 flex items-center justify-between gap-3 rounded-lg bg-[#EAF1FA] px-4 py-2.5 text-[11.5px] text-[#1E3A5F] dark:bg-[#151D2B] dark:text-[#BFDBFE]">
@@ -1346,6 +1416,39 @@ export default function App() {
                 />
               )}
 
+              {activeTab === 'parametres' && (
+                <SettingsView
+                  onBack={() => setActiveTab('tableau')}
+                  currency={currency}
+                  theme={theme}
+                  accent={accent}
+                  expenseCount={expenses.length}
+                  storageEngine={storageEngine}
+                  onChangeCurrency={handleChangeCurrency}
+                  onChangeTheme={handleChangeTheme}
+                  onChangeAccent={handleChangeAccent}
+                  onExportCsv={() => exportExpensesToCsv(expenses, currency, customCategories)}
+                  onExportJson={handleExportJsonBackup}
+                  onImportJson={handleImportJson}
+                  onClearAll={handleClearAll}
+                  onReplaySplash={handleReplaySplash}
+                  onOpenOnboarding={handleOpenOnboarding}
+                  onOpenReport={() => setActiveTab('rapports')}
+                  onOpenShare={() => setShareOpen(true)}
+                  onOpenLegal={() => setActiveTab('legal')}
+                  pinConfig={pinConfig}
+                  onPinConfigChange={(next) => {
+                    setPinConfig(next);
+                    showToast(next ? 'Code PIN activé' : 'Code PIN retiré');
+                  }}
+                  onLockNow={() => setIsLocked(true)}
+                  securityPrefs={securityPrefs}
+                  onChangeSecurityPrefs={handleChangeSecurityPrefs}
+                  lastBackupAt={lastBackupAt}
+                  appUpdates={appUpdates}
+                />
+              )}
+
               {activeTab === 'legal' && <LegalView onBack={() => setActiveTab('tableau')} />}
             </>
           )}
@@ -1451,54 +1554,6 @@ export default function App() {
             setEditingReminder(null);
           }}
           onDelete={handleDeleteReminder}
-        />
-      </BottomSheetModal>
-
-      {/* Settings Sheet */}
-      <BottomSheetModal
-        open={settingsOpen}
-        onClose={() => setSettingsOpen(false)}
-        title="Préférences"
-      >
-        <SettingsModal
-          currency={currency}
-          theme={theme}
-          accent={accent}
-          expenseCount={expenses.length}
-          storageEngine={storageEngine}
-          onChangeCurrency={handleChangeCurrency}
-          onChangeTheme={handleChangeTheme}
-          onChangeAccent={handleChangeAccent}
-          onExportCsv={() => exportExpensesToCsv(expenses, currency, customCategories)}
-          onExportJson={handleExportJsonBackup}
-          onImportJson={handleImportJson}
-          onClearAll={handleClearAll}
-          onReplaySplash={handleReplaySplash}
-          onOpenOnboarding={handleOpenOnboarding}
-          onOpenReport={() => {
-            setSettingsOpen(false);
-            setActiveTab('rapports');
-          }}
-          onOpenShare={() => {
-            setSettingsOpen(false);
-            setShareOpen(true);
-          }}
-          onOpenLegal={() => {
-            setSettingsOpen(false);
-            setActiveTab('legal');
-          }}
-          pinConfig={pinConfig}
-          onPinConfigChange={(next) => {
-            setPinConfig(next);
-            showToast(next ? 'Code PIN activé' : 'Code PIN retiré');
-          }}
-          onLockNow={() => {
-            setSettingsOpen(false);
-            setIsLocked(true);
-          }}
-          securityPrefs={securityPrefs}
-          onChangeSecurityPrefs={handleChangeSecurityPrefs}
-          lastBackupAt={lastBackupAt}
         />
       </BottomSheetModal>
 
