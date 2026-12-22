@@ -213,6 +213,7 @@ export function clearAllLocalSecurityKeys(): void {
   try {
     window.localStorage.removeItem(PIN_CONFIG_KEY);
     window.localStorage.removeItem(PIN_ATTEMPTS_KEY);
+    window.localStorage.removeItem('nbudget_biometric_lock_v1');
     window.localStorage.removeItem(SECURITY_PREFS_KEY);
     window.localStorage.removeItem(LAST_BACKUP_KEY);
     window.localStorage.removeItem(BACKUP_DISMISSED_MONTH_KEY);

@@ -39,6 +39,7 @@ import { PWAInstallButton } from './components/PWAInstallButton';
 import { ReminderForm, ReminderFormValues } from './components/ReminderForm';
 import { RemindersView } from './components/RemindersView';
 import { ReportView } from './components/ReportView';
+import { SecuritySetupScreen } from './components/SecuritySetupScreen';
 import { SettingsView } from './components/SettingsView';
 import { ShareAppModal } from './components/ShareAppModal';
 import { SplashScreen } from './components/SplashScreen';
@@ -116,6 +117,10 @@ import {
   syncNativeStatusBar,
 } from './utils/native';
 import {
+  BiometricLockConfig,
+  loadBiometricLockConfig,
+} from './utils/biometric';
+import {
   PinLockConfig,
   SecurityPrefs,
   dismissBackupReminderForMonth,
@@ -166,14 +171,19 @@ export default function App() {
   const [accent, setAccent] = useState<AccentColor>(() => loadCachedAccent());
   const [storageEngine, setStorageEngine] = useState<LocalStorageEngine>('indexeddb');
   const [dbReady, setDbReady] = useState(false);
+  const [pinConfig, setPinConfig] = useState<PinLockConfig | null>(() => loadPinLockConfig());
+  const [biometricConfig, setBiometricConfig] = useState<BiometricLockConfig | null>(() =>
+    loadBiometricLockConfig()
+  );
+  const hasSecurity = Boolean(pinConfig || biometricConfig);
   const [showOnboarding, setShowOnboarding] = useState<boolean>(() => {
-    const hasPin = Boolean(loadPinLockConfig());
-    return !hasPin && !readOnboardingSeen();
+    const configured = Boolean(loadPinLockConfig() || loadBiometricLockConfig());
+    return !configured && !readOnboardingSeen();
   });
   const [onboardingKey, setOnboardingKey] = useState(0);
   const [showSplash, setShowSplash] = useState<boolean>(() => {
-    const hasPin = Boolean(loadPinLockConfig());
-    return hasPin || readOnboardingSeen();
+    const configured = Boolean(loadPinLockConfig() || loadBiometricLockConfig());
+    return configured || readOnboardingSeen();
   });
   const [splashKey, setSplashKey] = useState(0);
 
@@ -191,8 +201,10 @@ export default function App() {
   const [notificationPermission, setNotificationPermission] =
     useState<NotificationPermissionState>(() => getNotificationPermission());
 
-  const [pinConfig, setPinConfig] = useState<PinLockConfig | null>(() => loadPinLockConfig());
-  const [isLocked, setIsLocked] = useState<boolean>(() => Boolean(loadPinLockConfig()));
+  const [isLocked, setIsLocked] = useState<boolean>(() =>
+    Boolean(loadPinLockConfig() || loadBiometricLockConfig())
+  );
+  const appUnlocked = hasSecurity && !isLocked;
   const [securityPrefs, setSecurityPrefs] = useState<SecurityPrefs>(() => loadSecurityPrefs());
   const [lastBackupAt, setLastBackupAt] = useState<number | null>(() => getLastBackupAt());
   const [backupBannerDismissed, setBackupBannerDismissed] = useState(false);
@@ -285,7 +297,7 @@ export default function App() {
 
   // Auto-lock on inactivity + optional lock on tab hidden
   useEffect(() => {
-    if (!pinConfig || isLocked) return;
+    if (!hasSecurity || isLocked) return;
 
     lastActivityRef.current = Date.now();
     const markActivity = () => {
@@ -320,7 +332,7 @@ export default function App() {
       document.removeEventListener('visibilitychange', onVisibility);
       if (intervalId !== undefined) window.clearInterval(intervalId);
     };
-  }, [pinConfig, isLocked, securityPrefs]);
+  }, [hasSecurity, isLocked, securityPrefs]);
 
   useEffect(() => {
     if (!toast) return;
@@ -771,6 +783,7 @@ export default function App() {
     setInvoices([]);
     setCustomCategories([]);
     setPinConfig(null);
+    setBiometricConfig(null);
     setIsLocked(false);
     setSecurityPrefs({ autoLockMinutes: 5, lockOnHide: false });
     setLastBackupAt(null);
@@ -954,9 +967,26 @@ export default function App() {
       {!showOnboarding && showSplash && (
         <SplashScreen key={splashKey} onFinish={handleFinishSplash} />
       )}
-      {!showOnboarding && !showSplash && isLocked && pinConfig && (
+      {!showOnboarding && !showSplash && !hasSecurity && (
+        <SecuritySetupScreen
+          onPinConfigured={(next) => {
+            lastActivityRef.current = Date.now();
+            setPinConfig(next);
+            setIsLocked(false);
+            showToast('Code PIN activé');
+          }}
+          onBiometricConfigured={(next) => {
+            lastActivityRef.current = Date.now();
+            setBiometricConfig(next);
+            setIsLocked(false);
+            showToast('Biométrie activée');
+          }}
+        />
+      )}
+      {!showOnboarding && !showSplash && hasSecurity && isLocked && (
         <LockScreen
           config={pinConfig}
+          biometricConfig={biometricConfig}
           onUnlock={() => {
             lastActivityRef.current = Date.now();
             setIsLocked(false);
@@ -965,6 +995,8 @@ export default function App() {
         />
       )}
 
+      {appUnlocked && (
+        <>
       {/* Desktop Minimalist Sidebar */}
       <aside className="no-print hidden lg:sticky lg:top-0 lg:flex lg:h-dvh lg:w-60 lg:shrink-0 lg:flex-col lg:bg-white/90 lg:backdrop-blur-md dark:lg:bg-[#141418]">
         <div className="flex h-16 items-center gap-2.5 px-5">
@@ -1082,7 +1114,7 @@ export default function App() {
             </span>
           </button>
 
-          {pinConfig && (
+          {hasSecurity && (
             <button
               type="button"
               onClick={() => setIsLocked(true)}
@@ -1441,6 +1473,11 @@ export default function App() {
                     setPinConfig(next);
                     showToast(next ? 'Code PIN activé' : 'Code PIN retiré');
                   }}
+                  biometricConfig={biometricConfig}
+                  onBiometricConfigChange={(next) => {
+                    setBiometricConfig(next);
+                    showToast(next ? 'Biométrie activée' : 'Biométrie retirée');
+                  }}
                   onLockNow={() => setIsLocked(true)}
                   securityPrefs={securityPrefs}
                   onChangeSecurityPrefs={handleChangeSecurityPrefs}
@@ -1580,6 +1617,8 @@ export default function App() {
           }}
           onDismiss={() => setRingingReminder(null)}
         />
+      )}
+        </>
       )}
 
       {/* Non-blocking Confirmation Toast */}

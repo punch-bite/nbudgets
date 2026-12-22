@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useState } from 'react';
-import { AlertTriangle, Delete, Lock } from 'lucide-react';
+import { AlertTriangle, Delete, Fingerprint, Lock } from 'lucide-react';
+import { BiometricLockConfig, verifyBiometric } from '../utils/biometric';
 import {
   PinLockConfig,
   getRemainingLockoutSeconds,
@@ -8,7 +9,8 @@ import {
 import { NBudgetLogo } from './NBudgetLogo';
 
 interface LockScreenProps {
-  config: PinLockConfig;
+  config?: PinLockConfig | null;
+  biometricConfig?: BiometricLockConfig | null;
   onUnlock: () => void;
   onResetApp?: () => Promise<void> | void;
 }
@@ -19,10 +21,11 @@ const KEYPAD_ROWS = [
   ['7', '8', '9'],
 ];
 
-export function LockScreen({ config, onUnlock, onResetApp }: LockScreenProps) {
+export function LockScreen({ config, biometricConfig, onUnlock, onResetApp }: LockScreenProps) {
   const [digits, setDigits] = useState('');
   const [error, setError] = useState('');
   const [checking, setChecking] = useState(false);
+  const [biometricBusy, setBiometricBusy] = useState(false);
   const [showResetFlow, setShowResetFlow] = useState(false);
   const [confirmWord, setConfirmWord] = useState('');
   const [resetting, setResetting] = useState(false);
@@ -44,6 +47,7 @@ export function LockScreen({ config, onUnlock, onResetApp }: LockScreenProps) {
 
   const submitPin = useCallback(
     async (value: string) => {
+      if (!config) return;
       setChecking(true);
       try {
         const res = await verifyPin(value, config);
@@ -67,9 +71,29 @@ export function LockScreen({ config, onUnlock, onResetApp }: LockScreenProps) {
     [config, onUnlock]
   );
 
+  const handleBiometricUnlock = useCallback(async () => {
+    if (!biometricConfig || biometricBusy || checking || lockoutSeconds > 0 || showResetFlow) {
+      return;
+    }
+    setBiometricBusy(true);
+    setError('');
+    try {
+      const res = await verifyBiometric(biometricConfig);
+      if (res.ok) {
+        onUnlock();
+        return;
+      }
+      if (res.message) {
+        setError(res.message);
+      }
+    } finally {
+      setBiometricBusy(false);
+    }
+  }, [biometricBusy, biometricConfig, checking, lockoutSeconds, onUnlock, showResetFlow]);
+
   const handleDigit = useCallback(
     (d: string) => {
-      if (checking || lockoutSeconds > 0 || showResetFlow) return;
+      if (!config || checking || biometricBusy || lockoutSeconds > 0 || showResetFlow) return;
       if (digits.length >= config.length) return;
       const next = digits + d;
       setDigits(next);
@@ -78,16 +102,17 @@ export function LockScreen({ config, onUnlock, onResetApp }: LockScreenProps) {
         void submitPin(next);
       }
     },
-    [checking, config.length, digits, lockoutSeconds, showResetFlow, submitPin]
+    [biometricBusy, checking, config, digits, lockoutSeconds, showResetFlow, submitPin]
   );
 
   const handleBackspace = useCallback(() => {
-    if (checking || lockoutSeconds > 0 || showResetFlow) return;
+    if (!config || checking || biometricBusy || lockoutSeconds > 0 || showResetFlow) return;
     setDigits((prev) => prev.slice(0, -1));
     setError('');
-  }, [checking, lockoutSeconds, showResetFlow]);
+  }, [biometricBusy, checking, config, lockoutSeconds, showResetFlow]);
 
   useEffect(() => {
+    if (!config) return;
     const onKeyDown = (event: KeyboardEvent) => {
       if (showResetFlow) return;
       if (/^\d$/.test(event.key)) {
@@ -100,7 +125,7 @@ export function LockScreen({ config, onUnlock, onResetApp }: LockScreenProps) {
     };
     window.addEventListener('keydown', onKeyDown);
     return () => window.removeEventListener('keydown', onKeyDown);
-  }, [handleBackspace, handleDigit, showResetFlow]);
+  }, [config, handleBackspace, handleDigit, showResetFlow]);
 
   const handleConfirmReset = async () => {
     if (!onResetApp || confirmWord.trim().toUpperCase() !== 'EFFACER') return;
@@ -129,33 +154,35 @@ export function LockScreen({ config, onUnlock, onResetApp }: LockScreenProps) {
               <span>Accès protégé</span>
             </div>
             <h1 className="mt-1 text-[18px] font-bold tracking-[-0.03em] text-[#111113] dark:text-[#F4F4F5]">
-              Entrez votre code PIN
+              {config ? 'Entrez votre code PIN' : 'Vérification biométrique'}
             </h1>
 
-            <div
-              className="mt-6 flex items-center justify-center gap-3"
-              aria-label={`${digits.length} sur ${config.length} chiffres saisis`}
-            >
-              {Array.from({ length: config.length }).map((_, index) => {
-                const filled = index < digits.length;
-                return (
-                  <span
-                    key={index}
-                    className={`h-3.5 w-3.5 rounded-full transition-all duration-150 ${
-                      filled
-                        ? 'nb-fill-accent scale-110'
-                        : 'bg-[#D4D4DC] dark:bg-[#2A2A34]'
-                    }`}
-                  />
-                );
-              })}
-            </div>
+            {config && (
+              <div
+                className="mt-6 flex items-center justify-center gap-3"
+                aria-label={`${digits.length} sur ${config.length} chiffres saisis`}
+              >
+                {Array.from({ length: config.length }).map((_, index) => {
+                  const filled = index < digits.length;
+                  return (
+                    <span
+                      key={index}
+                      className={`h-3.5 w-3.5 rounded-full transition-all duration-150 ${
+                        filled
+                          ? 'nb-fill-accent scale-110'
+                          : 'bg-[#D4D4DC] dark:bg-[#2A2A34]'
+                      }`}
+                    />
+                  );
+                })}
+              </div>
+            )}
 
-            <div className="mt-4 flex h-5 items-center justify-center">
+            <div className="mt-4 flex min-h-5 items-center justify-center px-1">
               {error ? (
                 <span
                   role="alert"
-                  className="whitespace-nowrap text-[11px] font-medium text-[#E11D48] dark:text-[#FB7185]"
+                  className="text-[11px] font-medium leading-snug text-[#E11D48] dark:text-[#FB7185]"
                 >
                   {lockoutSeconds > 0
                     ? `Patientez ${lockoutSeconds} s avant de réessayer`
@@ -167,45 +194,69 @@ export function LockScreen({ config, onUnlock, onResetApp }: LockScreenProps) {
                 </span>
               ) : (
                 <span className="text-[11px] text-[#8E8E96] dark:text-[#71717A]">
-                  Données stockées localement sur cet appareil
+                  {config && biometricConfig
+                    ? 'Saisissez votre code PIN ou utilisez la biométrie'
+                    : biometricConfig
+                      ? 'Touchez le capteur biométrique pour ouvrir N Budget'
+                      : 'Données stockées localement sur cet appareil'}
                 </span>
               )}
             </div>
 
-            <div className="mt-6 grid w-full grid-cols-3 gap-2.5">
-              {KEYPAD_ROWS.flat().map((num) => (
+            {biometricConfig && (
+              <button
+                type="button"
+                disabled={checking || biometricBusy || lockoutSeconds > 0}
+                onClick={() => void handleBiometricUnlock()}
+                className={`${
+                  config
+                    ? 'nb-bg-accent-soft nb-text-accent mt-4 h-11'
+                    : 'nb-btn-accent mt-6 h-12 shadow-[0_10px_24px_-10px_rgba(17,17,19,0.28)]'
+                } flex w-full items-center justify-center gap-2 rounded-md px-4 text-[12.5px] font-semibold transition-opacity hover:opacity-90 active:scale-[0.98] disabled:opacity-45`}
+              >
+                <Fingerprint className="h-4 w-4 shrink-0" strokeWidth={2} />
+                <span className="whitespace-nowrap">
+                  {biometricBusy ? 'Vérification biométrique…' : 'Déverrouiller par biométrie'}
+                </span>
+              </button>
+            )}
+
+            {config && (
+              <div className={`${biometricConfig ? 'mt-4' : 'mt-6'} grid w-full grid-cols-3 gap-2.5`}>
+                {KEYPAD_ROWS.flat().map((num) => (
+                  <button
+                    key={num}
+                    type="button"
+                    disabled={checking || biometricBusy || lockoutSeconds > 0}
+                    onClick={() => handleDigit(num)}
+                    className="flex h-14 items-center justify-center rounded-md bg-white font-mono text-[18px] font-semibold text-[#111113] shadow-[0_2px_10px_-6px_rgba(17,17,19,0.1)] transition-all hover:bg-[#FAFAFC] active:scale-[0.96] disabled:opacity-40 dark:bg-[#16161A] dark:text-[#F4F4F5] dark:shadow-none dark:hover:bg-[#1F1F27]"
+                  >
+                    {num}
+                  </button>
+                ))}
+
+                <div aria-hidden="true" />
+
                 <button
-                  key={num}
                   type="button"
-                  disabled={checking || lockoutSeconds > 0}
-                  onClick={() => handleDigit(num)}
+                  disabled={checking || biometricBusy || lockoutSeconds > 0}
+                  onClick={() => handleDigit('0')}
                   className="flex h-14 items-center justify-center rounded-md bg-white font-mono text-[18px] font-semibold text-[#111113] shadow-[0_2px_10px_-6px_rgba(17,17,19,0.1)] transition-all hover:bg-[#FAFAFC] active:scale-[0.96] disabled:opacity-40 dark:bg-[#16161A] dark:text-[#F4F4F5] dark:shadow-none dark:hover:bg-[#1F1F27]"
                 >
-                  {num}
+                  0
                 </button>
-              ))}
 
-              <div aria-hidden="true" />
-
-              <button
-                type="button"
-                disabled={checking || lockoutSeconds > 0}
-                onClick={() => handleDigit('0')}
-                className="flex h-14 items-center justify-center rounded-md bg-white font-mono text-[18px] font-semibold text-[#111113] shadow-[0_2px_10px_-6px_rgba(17,17,19,0.1)] transition-all hover:bg-[#FAFAFC] active:scale-[0.96] disabled:opacity-40 dark:bg-[#16161A] dark:text-[#F4F4F5] dark:shadow-none dark:hover:bg-[#1F1F27]"
-              >
-                0
-              </button>
-
-              <button
-                type="button"
-                aria-label="Effacer le dernier chiffre"
-                disabled={checking || lockoutSeconds > 0 || digits.length === 0}
-                onClick={handleBackspace}
-                className="flex h-14 items-center justify-center rounded-md bg-[#E7E7EE] text-[#3F3F46] transition-all hover:bg-[#DCDCE5] active:scale-[0.96] disabled:opacity-35 dark:bg-[#1E1E26] dark:text-[#D4D4D8] dark:hover:bg-[#272732]"
-              >
-                <Delete className="h-5 w-5" strokeWidth={1.9} />
-              </button>
-            </div>
+                <button
+                  type="button"
+                  aria-label="Effacer le dernier chiffre"
+                  disabled={checking || biometricBusy || lockoutSeconds > 0 || digits.length === 0}
+                  onClick={handleBackspace}
+                  className="flex h-14 items-center justify-center rounded-md bg-[#E7E7EE] text-[#3F3F46] transition-all hover:bg-[#DCDCE5] active:scale-[0.96] disabled:opacity-35 dark:bg-[#1E1E26] dark:text-[#D4D4D8] dark:hover:bg-[#272732]"
+                >
+                  <Delete className="h-5 w-5" strokeWidth={1.9} />
+                </button>
+              </div>
+            )}
 
             {onResetApp && (
               <button
@@ -216,7 +267,7 @@ export function LockScreen({ config, onUnlock, onResetApp }: LockScreenProps) {
                 }}
                 className="mt-6 text-[11px] font-medium text-[#6E6E77] transition-colors hover:text-[#E11D48] dark:text-[#8E8E96] dark:hover:text-[#FB7185]"
               >
-                Code PIN oublié ?
+                {config ? 'Code PIN oublié ?' : 'Accès bloqué ? Réinitialiser'}
               </button>
             )}
           </>

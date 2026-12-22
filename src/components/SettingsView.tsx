@@ -1,4 +1,4 @@
-import { ChangeEvent, useRef, useState } from 'react';
+import { ChangeEvent, useEffect, useRef, useState } from 'react';
 import {
   ArrowLeft,
   Check,
@@ -9,6 +9,7 @@ import {
   Download,
   FileJson,
   FileText,
+  Fingerprint,
   Lock,
   Moon,
   Play,
@@ -22,6 +23,13 @@ import {
 } from 'lucide-react';
 import { useAppUpdates } from '../hooks/useAppUpdates';
 import { ACCENT_COLORS, AccentColor, CURRENCIES, CurrencyCode, ThemeMode } from '../types/expense';
+import {
+  BiometricLockConfig,
+  BiometricSupportStatus,
+  checkBiometricSupport,
+  enrollBiometric,
+  removeBiometricLock,
+} from '../utils/biometric';
 import { LocalStorageEngine } from '../utils/hiveDb';
 import {
   AutoLockMinutes,
@@ -59,6 +67,8 @@ interface SettingsViewProps {
   onOpenLegal?: () => void;
   pinConfig?: PinLockConfig | null;
   onPinConfigChange?: (config: PinLockConfig | null) => void;
+  biometricConfig?: BiometricLockConfig | null;
+  onBiometricConfigChange?: (config: BiometricLockConfig | null) => void;
   onLockNow?: () => void;
   securityPrefs?: SecurityPrefs;
   onChangeSecurityPrefs?: (prefs: SecurityPrefs) => void;
@@ -87,6 +97,8 @@ export function SettingsView({
   onOpenLegal,
   pinConfig,
   onPinConfigChange,
+  biometricConfig,
+  onBiometricConfigChange,
   onLockNow,
   securityPrefs,
   onChangeSecurityPrefs,
@@ -97,19 +109,34 @@ export function SettingsView({
   const [showServerUrlForm, setShowServerUrlForm] = useState(false);
   const [serverUrlDraft, setServerUrlDraft] = useState(appUpdates?.customServerUrl || '');
   const [serverUrlFeedback, setServerUrlFeedback] = useState('');
-  const [pinMode, setPinMode] = useState<'idle' | 'setup' | 'disable'>('idle');
+  const [pinMode, setPinMode] = useState<'idle' | 'setup' | 'change' | 'disable'>('idle');
+  const [pinCurrent, setPinCurrent] = useState('');
   const [pinInput, setPinInput] = useState('');
   const [pinConfirm, setPinConfirm] = useState('');
   const [pinError, setPinError] = useState('');
   const [pinBusy, setPinBusy] = useState(false);
+  const [biometricSupport, setBiometricSupport] = useState<BiometricSupportStatus | null>(null);
+  const [biometricBusy, setBiometricBusy] = useState(false);
+  const [biometricError, setBiometricError] = useState('');
   const [importFeedback, setImportFeedback] = useState<{
     type: 'success' | 'error';
     message: string;
   } | null>(null);
   const fileInputRef = useRef<HTMLInputElement | null>(null);
 
+  useEffect(() => {
+    let mounted = true;
+    void checkBiometricSupport().then((status) => {
+      if (mounted) setBiometricSupport(status);
+    });
+    return () => {
+      mounted = false;
+    };
+  }, []);
+
   const resetPinForm = () => {
     setPinMode('idle');
+    setPinCurrent('');
     setPinInput('');
     setPinConfirm('');
     setPinError('');
@@ -127,6 +154,18 @@ export function SettingsView({
     }
     setPinBusy(true);
     try {
+      if (pinMode === 'change') {
+        if (!pinConfig) return;
+        const currentCheck = await verifyPin(pinCurrent, pinConfig);
+        if (!currentCheck.ok) {
+          setPinError(
+            currentCheck.lockoutSeconds > 0
+              ? `Trop d’essais. Patientez ${currentCheck.lockoutSeconds} s.`
+              : 'Code actuel incorrect.'
+          );
+          return;
+        }
+      }
       const next = await savePinLock(pinInput);
       onPinConfigChange?.(next);
       resetPinForm();
@@ -138,7 +177,7 @@ export function SettingsView({
   };
 
   const handleDisablePin = async () => {
-    if (!pinConfig) return;
+    if (!pinConfig || !biometricConfig) return;
     setPinError('');
     setPinBusy(true);
     try {
@@ -157,6 +196,37 @@ export function SettingsView({
     } finally {
       setPinBusy(false);
     }
+  };
+
+  const handleEnableBiometric = async () => {
+    setBiometricError('');
+    if (!biometricSupport?.supported) {
+      setBiometricError(
+        biometricSupport?.reason || 'Biométrie non disponible sur cet appareil.'
+      );
+      return;
+    }
+    setBiometricBusy(true);
+    try {
+      const bio = await enrollBiometric();
+      onBiometricConfigChange?.(bio);
+    } catch (err) {
+      setBiometricError(
+        err instanceof Error ? err.message : 'Impossible d’activer la biométrie.'
+      );
+    } finally {
+      setBiometricBusy(false);
+    }
+  };
+
+  const handleDisableBiometric = () => {
+    if (!pinConfig) {
+      setBiometricError('Ajoutez d’abord un code PIN avant de retirer la biométrie.');
+      return;
+    }
+    removeBiometricLock();
+    onBiometricConfigChange?.(null);
+    setBiometricError('');
   };
 
   const handleFileChange = async (event: ChangeEvent<HTMLInputElement>) => {
@@ -361,7 +431,7 @@ export function SettingsView({
                   <div className="truncate whitespace-nowrap text-[11px] text-[#6E6E77] dark:text-[#A1A1AA]">
                     {pinConfig
                       ? 'Protège l’ouverture de l’application'
-                      : 'Protégez vos dépenses (4–6 chiffres)'}
+                      : 'Ajoutez un code PIN (4–6 chiffres)'}
                   </div>
                 </div>
                 {pinConfig ? (
@@ -378,20 +448,36 @@ export function SettingsView({
                     <button
                       type="button"
                       onClick={() => {
-                        setPinMode('disable');
+                        setPinMode('change');
+                        setPinCurrent('');
                         setPinInput('');
+                        setPinConfirm('');
                         setPinError('');
                       }}
-                      className="h-9 whitespace-nowrap rounded bg-[#FFF1F2] px-2.5 text-[11px] font-semibold text-[#E11D48] dark:bg-[#4C0519]/40 dark:text-[#FB7185]"
+                      className="h-9 whitespace-nowrap rounded bg-white px-2.5 text-[11px] font-semibold text-[#111113] transition-colors hover:bg-[#E7E7EC] dark:bg-[#2A2A33] dark:text-[#F4F4F5]"
                     >
-                      Retirer
+                      Modifier
                     </button>
+                    {biometricConfig && (
+                      <button
+                        type="button"
+                        onClick={() => {
+                          setPinMode('disable');
+                          setPinInput('');
+                          setPinError('');
+                        }}
+                        className="h-9 whitespace-nowrap rounded bg-[#FFF1F2] px-2.5 text-[11px] font-semibold text-[#E11D48] dark:bg-[#4C0519]/40 dark:text-[#FB7185]"
+                      >
+                        Retirer
+                      </button>
+                    )}
                   </div>
                 ) : (
                   <button
                     type="button"
                     onClick={() => {
                       setPinMode('setup');
+                      setPinCurrent('');
                       setPinInput('');
                       setPinConfirm('');
                       setPinError('');
@@ -404,18 +490,36 @@ export function SettingsView({
               </div>
             )}
 
-            {pinMode === 'setup' && (
+            {(pinMode === 'setup' || pinMode === 'change') && (
               <div className="space-y-2.5 rounded-md bg-[#F2F2F5] p-3.5 dark:bg-[#1F1F26]">
                 <div className="text-[11px] font-semibold text-[#111113] dark:text-[#F4F4F5]">
-                  Créer un code PIN (4 à 6 chiffres)
+                  {pinMode === 'change'
+                    ? 'Modifier votre code PIN (4 à 6 chiffres)'
+                    : 'Créer un code PIN (4 à 6 chiffres)'}
                 </div>
+                {pinMode === 'change' && (
+                  <input
+                    type="password"
+                    inputMode="numeric"
+                    pattern="[0-9]*"
+                    maxLength={6}
+                    placeholder="Code PIN actuel"
+                    value={pinCurrent}
+                    onChange={(e) => {
+                      setPinCurrent(e.target.value.replace(/\D/g, ''));
+                      setPinError('');
+                    }}
+                    className="h-11 w-full rounded bg-white px-3 font-mono text-[12.5px] text-[#111113] placeholder:font-sans placeholder:text-[#8E8E96] focus:outline-none dark:bg-[#2A2A33] dark:text-[#F4F4F5]"
+                    autoComplete="current-password"
+                  />
+                )}
                 <div className="grid grid-cols-2 gap-2">
                   <input
                     type="password"
                     inputMode="numeric"
                     pattern="[0-9]*"
                     maxLength={6}
-                    placeholder="Code PIN"
+                    placeholder={pinMode === 'change' ? 'Nouveau PIN' : 'Code PIN'}
                     value={pinInput}
                     onChange={(e) => {
                       setPinInput(e.target.value.replace(/\D/g, ''));
@@ -467,7 +571,7 @@ export function SettingsView({
             {pinMode === 'disable' && (
               <div className="space-y-2.5 rounded-md bg-[#F2F2F5] p-3.5 dark:bg-[#1F1F26]">
                 <div className="text-[11px] font-semibold text-[#111113] dark:text-[#F4F4F5]">
-                  Confirmez le code actuel pour désactiver
+                  Confirmez le code actuel pour retirer le PIN
                 </div>
                 <input
                   type="password"
@@ -502,13 +606,89 @@ export function SettingsView({
                     onClick={() => void handleDisablePin()}
                     className="h-10 whitespace-nowrap rounded bg-[#E11D48] px-4 text-[11px] font-semibold text-white disabled:opacity-50"
                   >
-                    Désactiver
+                    Retirer
                   </button>
                 </div>
               </div>
             )}
 
-            {pinConfig && pinMode === 'idle' && securityPrefs && onChangeSecurityPrefs && (
+            {/* Biometric Unlock Card */}
+            {pinMode === 'idle' && (
+              <div className="space-y-2 rounded-md bg-[#F2F2F5] p-3 dark:bg-[#1F1F26]">
+                <div className="flex items-center gap-3">
+                  <div
+                    className={`flex h-9 w-9 shrink-0 items-center justify-center rounded ${
+                      biometricConfig
+                        ? 'bg-[#E7F4ED] text-[#047857] dark:bg-[#13221C] dark:text-[#34D399]'
+                        : 'bg-white text-[#52525B] dark:bg-[#2A2A33] dark:text-[#A1A1AA]'
+                    }`}
+                  >
+                    <Fingerprint className="h-4 w-4" />
+                  </div>
+                  <div className="min-w-0 flex-1">
+                    <div className="truncate whitespace-nowrap text-[12px] font-semibold text-[#111113] dark:text-[#F4F4F5]">
+                      {biometricConfig ? 'Biométrie active' : 'Déverrouillage biométrique'}
+                    </div>
+                    <div className="truncate text-[11px] text-[#6E6E77] dark:text-[#A1A1AA]">
+                      {biometricConfig
+                        ? 'Face ID, Touch ID ou empreinte digitale'
+                        : biometricSupport === null
+                          ? 'Vérification du capteur…'
+                          : biometricSupport.supported
+                            ? 'Face ID, Touch ID ou empreinte digitale'
+                            : biometricSupport.reason || 'Non disponible sur cet appareil'}
+                    </div>
+                  </div>
+                  {biometricConfig ? (
+                    <div className="flex shrink-0 items-center gap-1.5">
+                      {!pinConfig && onLockNow && (
+                        <button
+                          type="button"
+                          onClick={onLockNow}
+                          className="h-9 whitespace-nowrap rounded bg-white px-2.5 text-[11px] font-semibold text-[#111113] transition-colors hover:bg-[#E7E7EC] dark:bg-[#2A2A33] dark:text-[#F4F4F5]"
+                        >
+                          Verrouiller
+                        </button>
+                      )}
+                      {pinConfig && (
+                        <button
+                          type="button"
+                          onClick={handleDisableBiometric}
+                          className="h-9 shrink-0 whitespace-nowrap rounded bg-[#FFF1F2] px-2.5 text-[11px] font-semibold text-[#E11D48] dark:bg-[#4C0519]/40 dark:text-[#FB7185]"
+                        >
+                          Retirer
+                        </button>
+                      )}
+                    </div>
+                  ) : (
+                    <button
+                      type="button"
+                      disabled={biometricBusy || !biometricSupport?.supported}
+                      onClick={() => void handleEnableBiometric()}
+                      className="nb-btn-accent h-9 shrink-0 whitespace-nowrap rounded px-3.5 text-[11px] font-semibold transition-colors disabled:opacity-40"
+                    >
+                      {biometricBusy ? 'Activation…' : 'Activer'}
+                    </button>
+                  )}
+                </div>
+                {biometricError && (
+                  <div
+                    role="alert"
+                    className="text-[11px] font-medium text-[#E11D48] dark:text-[#FB7185]"
+                  >
+                    {biometricError}
+                  </div>
+                )}
+              </div>
+            )}
+
+            {pinMode === 'idle' && !(pinConfig && biometricConfig) && (
+              <p className="px-0.5 text-[11px] text-[#6E6E77] dark:text-[#A1A1AA]">
+                Protection requise : conservez au moins un code PIN ou la biométrie active pour sécuriser l’accès.
+              </p>
+            )}
+
+            {(pinConfig || biometricConfig) && pinMode === 'idle' && securityPrefs && onChangeSecurityPrefs && (
               <div className="space-y-2.5 rounded-md bg-[#F2F2F5] p-3 dark:bg-[#1F1F26]">
                 <div>
                   <label
