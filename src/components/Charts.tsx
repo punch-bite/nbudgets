@@ -48,21 +48,21 @@ export function InteractiveBarChart({
     <div className="space-y-5">
       <div className="flex items-end justify-between gap-2">
         <div className="min-w-0">
-          <div className="truncate whitespace-nowrap text-[12px] font-medium text-[#6E6E77] dark:text-[#A1A1AA]">
+          <div className="truncate whitespace-nowrap text-[11px] font-medium text-[#6E6E77] dark:text-[#A1A1AA]">
             {activeDatum ? activeDatum.fullLabel : '—'}
           </div>
           <div className="mt-1 flex items-baseline gap-2">
-            <span className="truncate whitespace-nowrap font-mono text-[20px] font-semibold tracking-tight text-[#111113] tabular-nums dark:text-[#F4F4F5] sm:text-2xl">
+            <span className="truncate whitespace-nowrap font-mono text-[17px] font-semibold tracking-tight text-[#111113] tabular-nums dark:text-[#F4F4F5] sm:text-2xl">
               {activeDatum ? formatCurrency(activeDatum.value, currency) : formatCurrency(0, currency)}
             </span>
             {activeDatum && (
-              <span className="shrink-0 whitespace-nowrap text-[12px] text-[#A1A1AA] tabular-nums dark:text-[#71717A]">
+              <span className="shrink-0 whitespace-nowrap text-[11px] text-[#A1A1AA] tabular-nums dark:text-[#71717A]">
                 ({activeDatum.count})
               </span>
             )}
           </div>
         </div>
-        <div className="shrink-0 whitespace-nowrap font-mono text-[11px] text-[#A1A1AA] tabular-nums dark:text-[#71717A] sm:text-[12px]">
+        <div className="shrink-0 whitespace-nowrap font-mono text-[10.5px] text-[#A1A1AA] tabular-nums dark:text-[#71717A] sm:text-[11px]">
           Max {formatCurrency(maxValue, currency)}
         </div>
       </div>
@@ -246,18 +246,18 @@ export function CategoryDonutChart({
 
       <div className="pointer-events-none absolute inset-0 flex flex-col items-center justify-center px-7 text-center">
         {total <= 0 ? (
-          <span className="text-[12px] font-medium text-[#8E8E96] dark:text-[#71717A]">
+          <span className="text-[11px] font-medium text-[#8E8E96] dark:text-[#71717A]">
             {emptyText}
           </span>
         ) : (
           <>
-            <span className="max-w-full truncate text-[11px] font-semibold text-[#6E6E77] dark:text-[#A1A1AA]">
+            <span className="max-w-full truncate text-[10.5px] font-semibold text-[#6E6E77] dark:text-[#A1A1AA]">
               {activeSegment ? activeSegment.label : centerLabel}
             </span>
-            <span className="mt-0.5 max-w-full truncate font-mono text-[16px] font-bold tracking-tight text-[#111113] tabular-nums dark:text-[#F4F4F5]">
+            <span className="mt-0.5 max-w-full truncate font-mono text-[14px] font-bold tracking-tight text-[#111113] tabular-nums dark:text-[#F4F4F5]">
               {formatCurrency(activeSegment ? activeSegment.value : total, currency, true)}
             </span>
-            <span className="mt-0.5 font-mono text-[11px] font-medium text-[#8E8E96] tabular-nums dark:text-[#71717A]">
+            <span className="mt-0.5 font-mono text-[10.5px] font-medium text-[#8E8E96] tabular-nums dark:text-[#71717A]">
               {activeSegment
                 ? `${activeSegment.percent.toFixed(1)}%${activeSegment.count ? ` · ${activeSegment.count}` : ''}`
                 : totalCount > 0
@@ -366,7 +366,7 @@ export function DailyPeakLineChart({
       {/* Compact Selected Day & Peak KPI Row */}
       <div className="flex flex-wrap items-end justify-between gap-3">
         <div className="min-w-0">
-          <div className="flex items-center gap-2 text-[12px] font-medium text-[#6E6E77] dark:text-[#A1A1AA]">
+          <div className="flex items-center gap-2 text-[11px] font-medium text-[#6E6E77] dark:text-[#A1A1AA]">
             <span className="truncate whitespace-nowrap">
               {activeDatum ? activeDatum.fullLabel : '—'}
             </span>
@@ -377,18 +377,18 @@ export function DailyPeakLineChart({
             )}
           </div>
           <div className="mt-1 flex items-baseline gap-2">
-            <span className="font-mono text-[22px] font-bold tracking-tight text-[#111113] tabular-nums dark:text-[#F4F4F5] sm:text-[26px]">
+            <span className="font-mono text-[18px] font-bold tracking-tight text-[#111113] tabular-nums dark:text-[#F4F4F5] sm:text-[21px]">
               {activeDatum ? formatCurrency(activeDatum.value, currency) : formatCurrency(0, currency)}
             </span>
             {activeDatum && (
-              <span className="text-[12px] text-[#8E8E96] tabular-nums dark:text-[#71717A]">
+              <span className="text-[11px] text-[#8E8E96] tabular-nums dark:text-[#71717A]">
                 ({activeDatum.count} {activeDatum.count > 1 ? 'dép.' : 'dép.'})
               </span>
             )}
           </div>
         </div>
 
-        <div className="flex flex-wrap items-center gap-4 text-[12px] tabular-nums">
+        <div className="flex flex-wrap items-center gap-4 text-[11px] tabular-nums">
           <div>
             <div className="text-[10px] font-medium uppercase tracking-[0.04em] text-[#8E8E96] dark:text-[#71717A]">
               Moy. active
@@ -570,7 +570,7 @@ export function DailyPeakLineChart({
       </div>
 
       {/* Subtle Legend */}
-      <div className="flex flex-wrap items-center gap-4 text-[11px] text-[#6E6E77] dark:text-[#A1A1AA]">
+      <div className="flex flex-wrap items-center gap-4 text-[10.5px] text-[#6E6E77] dark:text-[#A1A1AA]">
         <span className="inline-flex items-center gap-1.5">
           <span className="h-2 w-2 rounded-full bg-[#E11D48]" />
           <span>Pic du mois</span>

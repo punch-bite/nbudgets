@@ -180,7 +180,8 @@ export function downloadReportHtml(payload: ReportDataPayload): void {
     body {
       margin: 0;
       padding: 28px 18px;
-      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      font-family: "DM Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      font-size: 13px;
       color: #111113;
       background: #F2F2F5;
       line-height: 1.45;
@@ -256,7 +257,7 @@ export function downloadReportHtml(payload: ReportDataPayload): void {
       border-bottom: none;
     }
     .num { text-align: right; }
-    .mono { font-family: ui-monospace, Menlo, monospace; font-variant-numeric: tabular-nums; }
+    .mono { font-family: "IBM Plex Mono", ui-monospace, Menlo, monospace; font-variant-numeric: tabular-nums; }
     .strong { font-weight: 600; }
     .muted { color: #6E6E77; }
     .nowrap { white-space: nowrap; }

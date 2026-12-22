@@ -55,7 +55,7 @@ export function SplashScreen({ onFinish }: SplashScreenProps) {
             e.stopPropagation();
             handleSkip();
           }}
-          className="rounded-md px-2.5 py-1 text-[12px] font-medium text-[#A1A1AA] transition-colors hover:text-[#111113] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#111113] dark:text-[#71717A] dark:hover:text-[#F4F4F5] dark:focus-visible:ring-[#F4F4F5]"
+          className="rounded-md px-2.5 py-1 text-[11px] font-medium text-[#A1A1AA] transition-colors hover:text-[#111113] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#111113] dark:text-[#71717A] dark:hover:text-[#F4F4F5] dark:focus-visible:ring-[#F4F4F5]"
         >
           Passer
         </button>
@@ -77,16 +77,16 @@ export function SplashScreen({ onFinish }: SplashScreenProps) {
           />
         </div>
 
-        <h1 className="cb-anim-title whitespace-nowrap text-[32px] font-bold leading-none tracking-[-0.04em] text-[#111113] dark:text-[#F4F4F5] sm:text-[38px]">
+        <h1 className="cb-anim-title whitespace-nowrap text-[25px] font-bold leading-none tracking-[-0.04em] text-[#111113] dark:text-[#F4F4F5] sm:text-[30px]">
           <span>N</span>
           <span className="ml-2 font-medium text-[#6E6E77] dark:text-[#A1A1AA]">Budget</span>
         </h1>
 
-        <p className="cb-anim-subtitle mt-3 whitespace-nowrap text-[13px] text-[#6E6E77] dark:text-[#A1A1AA] sm:text-[15px]">
+        <p className="cb-anim-subtitle mt-3 whitespace-nowrap text-[12px] text-[#6E6E77] dark:text-[#A1A1AA] sm:text-[13.5px]">
           Noir Budget · Votre budget, en toute simplicité
         </p>
 
-        <div className="cb-anim-pillars mt-4 flex items-center gap-2 whitespace-nowrap text-[11px] font-medium text-[#A1A1AA] dark:text-[#71717A] sm:gap-2.5 sm:text-[12px]">
+        <div className="cb-anim-pillars mt-4 flex items-center gap-2 whitespace-nowrap text-[10.5px] font-medium text-[#A1A1AA] dark:text-[#71717A] sm:gap-2.5 sm:text-[11px]">
           <span>Jour</span>
           <span aria-hidden="true">·</span>
           <span>Mois</span>

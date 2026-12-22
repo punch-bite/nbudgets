@@ -438,10 +438,10 @@ export function FinancesView({
             <ArrowLeft className="h-4 w-4" />
           </button>
           <div className="min-w-0">
-            <h1 className="truncate whitespace-nowrap text-[22px] font-bold tracking-[-0.03em] text-[#111113] dark:text-[#F4F4F5] sm:text-[26px]">
+            <h1 className="truncate whitespace-nowrap text-[18px] font-bold tracking-[-0.03em] text-[#111113] dark:text-[#F4F4F5] sm:text-[21px]">
               Finances
             </h1>
-            <p className="hidden text-[13px] text-[#6E6E77] dark:text-[#A1A1AA] sm:block">
+            <p className="hidden text-[12px] text-[#6E6E77] dark:text-[#A1A1AA] sm:block">
               Portefeuilles, plafonds de budget, récurrences et catégories.
             </p>
           </div>
@@ -465,7 +465,7 @@ export function FinancesView({
               key={item.id}
               type="button"
               onClick={() => setTab(item.id)}
-              className={`flex h-10 items-center justify-center gap-1.5 whitespace-nowrap rounded px-2 text-[12px] font-semibold transition-all sm:text-[13px] ${
+              className={`flex h-10 items-center justify-center gap-1.5 whitespace-nowrap rounded px-2 text-[11px] font-semibold transition-all sm:text-[12px] ${
                 active
                   ? 'bg-[#111113] text-white dark:bg-[#F4F4F5] dark:text-[#0C0C0E]'
                   : 'text-[#6E6E77] hover:text-[#111113] dark:text-[#A1A1AA] dark:hover:text-[#F4F4F5]'
@@ -483,11 +483,11 @@ export function FinancesView({
       {tab === 'portefeuilles' && (
         <div className="space-y-4">
           <section className="rounded-lg bg-[linear-gradient(145deg,#1C1C21_0%,#101013_100%)] p-5 text-white shadow-[0_14px_32px_-18px_rgba(17,17,19,0.45)] sm:p-6">
-            <div className="text-[12px] font-medium text-white/55">Solde total cumulé</div>
-            <div className="mt-1.5 font-mono text-[32px] font-bold leading-none tracking-[-0.04em] tabular-nums sm:text-[40px]">
+            <div className="text-[11px] font-medium text-white/55">Solde total cumulé</div>
+            <div className="mt-1.5 font-mono text-[25px] font-bold leading-none tracking-[-0.04em] tabular-nums sm:text-[32px]">
               {formatCurrency(totalNetWorth, currency)}
             </div>
-            <div className="mt-2 text-[12px] text-white/55">
+            <div className="mt-2 text-[11px] text-white/55">
               {wallets.length} {wallets.length > 1 ? 'portefeuilles actifs' : 'portefeuille actif'} · Calculé localement
             </div>
           </section>
@@ -500,10 +500,10 @@ export function FinancesView({
                   <PiggyBank className="h-5 w-5" strokeWidth={2} />
                 </span>
                 <div className="min-w-0">
-                  <h2 className="truncate whitespace-nowrap text-[15px] font-semibold tracking-tight text-[#111113] dark:text-[#F4F4F5]">
+                  <h2 className="truncate whitespace-nowrap text-[13.5px] font-semibold tracking-tight text-[#111113] dark:text-[#F4F4F5]">
                     Objectif d’épargne mensuel
                   </h2>
-                  <p className="truncate text-[12px] text-[#6E6E77] dark:text-[#A1A1AA]">
+                  <p className="truncate text-[11px] text-[#6E6E77] dark:text-[#A1A1AA]">
                     {savingsStats.monthLabel} ·{' '}
                     {savingsStats.targetWallet ? savingsStats.targetWallet.name : 'Tous les portefeuilles'}
                   </p>
@@ -514,7 +514,7 @@ export function FinancesView({
                 <button
                   type="button"
                   onClick={handleOpenSavingsEdit}
-                  className="shrink-0 whitespace-nowrap rounded-md bg-[#F2F2F5] px-3 py-2 text-[12px] font-semibold text-[#111113] transition-colors hover:bg-[#E6E6EC] dark:bg-[#222228] dark:text-[#F4F4F5] dark:hover:bg-[#2C2C34]"
+                  className="shrink-0 whitespace-nowrap rounded-md bg-[#F2F2F5] px-3 py-2 text-[11px] font-semibold text-[#111113] transition-colors hover:bg-[#E6E6EC] dark:bg-[#222228] dark:text-[#F4F4F5] dark:hover:bg-[#2C2C34]"
                 >
                   {savingsStats.target > 0 ? 'Modifier' : 'Définir'}
                 </button>
@@ -527,7 +527,7 @@ export function FinancesView({
                   <div>
                     <label
                       htmlFor="savings-goal-amount"
-                      className="mb-1.5 block text-[12px] font-medium text-[#6E6E77] dark:text-[#A1A1AA]"
+                      className="mb-1.5 block text-[11px] font-medium text-[#6E6E77] dark:text-[#A1A1AA]"
                     >
                       Objectif mensuel ({currencyMeta.symbol})
                     </label>
@@ -541,11 +541,11 @@ export function FinancesView({
                         if (goalError) setGoalError('');
                       }}
                       placeholder="Ex : 50000"
-                      className="h-11 w-full rounded-md bg-white px-3.5 font-mono text-[14px] font-semibold text-[#111113] placeholder:font-sans placeholder:font-normal placeholder:text-[#8E8E96] focus:outline-none dark:bg-[#25252E] dark:text-[#F4F4F5]"
+                      className="h-11 w-full rounded-md bg-white px-3.5 font-mono text-[12.5px] font-semibold text-[#111113] placeholder:font-sans placeholder:font-normal placeholder:text-[#8E8E96] focus:outline-none dark:bg-[#25252E] dark:text-[#F4F4F5]"
                     />
                   </div>
                   <div>
-                    <label className="mb-1.5 block text-[12px] font-medium text-[#6E6E77] dark:text-[#A1A1AA]">
+                    <label className="mb-1.5 block text-[11px] font-medium text-[#6E6E77] dark:text-[#A1A1AA]">
                       Périmètre suivi
                     </label>
                     <SelectField
@@ -564,7 +564,7 @@ export function FinancesView({
                 </div>
 
                 {goalError && (
-                  <div className="rounded bg-[#FFF1F2] px-3 py-2 text-[12px] font-medium text-[#BE123C] dark:bg-[#4C0519]/40 dark:text-[#FDA4AF]">
+                  <div className="rounded bg-[#FFF1F2] px-3 py-2 text-[11px] font-medium text-[#BE123C] dark:bg-[#4C0519]/40 dark:text-[#FDA4AF]">
                     {goalError}
                   </div>
                 )}
@@ -574,7 +574,7 @@ export function FinancesView({
                     <button
                       type="button"
                       onClick={handleClearSavingsGoal}
-                      className="text-[12px] font-medium text-[#E11D48] hover:underline dark:text-[#FB7185]"
+                      className="text-[11px] font-medium text-[#E11D48] hover:underline dark:text-[#FB7185]"
                     >
                       Retirer l’objectif
                     </button>
@@ -585,13 +585,13 @@ export function FinancesView({
                     <button
                       type="button"
                       onClick={() => setEditingSavingsGoal(false)}
-                      className="h-9 rounded-md bg-white px-3.5 text-[12px] font-medium text-[#3F3F46] dark:bg-[#25252E] dark:text-[#E4E4E7]"
+                      className="h-9 rounded-md bg-white px-3.5 text-[11px] font-medium text-[#3F3F46] dark:bg-[#25252E] dark:text-[#E4E4E7]"
                     >
                       Annuler
                     </button>
                     <button
                       type="submit"
-                      className="h-9 rounded-md bg-[#111113] px-4 text-[12px] font-semibold text-white dark:bg-[#F4F4F5] dark:text-[#0C0C0E]"
+                      className="h-9 rounded-md bg-[#111113] px-4 text-[11px] font-semibold text-white dark:bg-[#F4F4F5] dark:text-[#0C0C0E]"
                     >
                       Enregistrer
                     </button>
@@ -603,7 +603,7 @@ export function FinancesView({
                 <div className="flex flex-wrap items-baseline justify-between gap-2">
                   <div className="min-w-0">
                     <span
-                      className={`font-mono text-[26px] font-bold tracking-[-0.03em] tabular-nums sm:text-[30px] ${
+                      className={`font-mono text-[21px] font-bold tracking-[-0.03em] tabular-nums sm:text-[24px] ${
                         savingsStats.monthSaved < 0
                           ? 'text-[#E11D48] dark:text-[#FB7185]'
                           : savingsStats.ratio >= 1
@@ -614,12 +614,12 @@ export function FinancesView({
                       {savingsStats.monthSaved > 0 ? '+' : ''}
                       {formatCurrency(savingsStats.monthSaved, currency)}
                     </span>
-                    <span className="ml-2 whitespace-nowrap font-mono text-[13px] text-[#6E6E77] tabular-nums dark:text-[#A1A1AA]">
+                    <span className="ml-2 whitespace-nowrap font-mono text-[12px] text-[#6E6E77] tabular-nums dark:text-[#A1A1AA]">
                       / {formatCurrency(savingsStats.target, currency)}
                     </span>
                   </div>
                   <span
-                    className={`rounded px-2.5 py-1 font-mono text-[12px] font-bold tabular-nums ${
+                    className={`rounded px-2.5 py-1 font-mono text-[11px] font-bold tabular-nums ${
                       savingsStats.monthSaved < 0
                         ? 'bg-[#FFF1F2] text-[#BE123C] dark:bg-[#4C0519]/50 dark:text-[#FDA4AF]'
                         : savingsStats.ratio >= 1
@@ -646,10 +646,10 @@ export function FinancesView({
 
                 <div className="grid grid-cols-2 gap-2.5 pt-0.5 sm:grid-cols-3">
                   <div className="rounded-md bg-[#F6F6F9] px-3 py-2.5 dark:bg-[#1C1C22]">
-                    <div className="text-[11px] font-medium text-[#6E6E77] dark:text-[#A1A1AA]">
+                    <div className="text-[10.5px] font-medium text-[#6E6E77] dark:text-[#A1A1AA]">
                       {savingsStats.remainingToSave > 0 ? 'Reste à épargner' : 'Statut'}
                     </div>
-                    <div className="mt-0.5 truncate font-mono text-[13px] font-bold text-[#111113] tabular-nums dark:text-[#F4F4F5]">
+                    <div className="mt-0.5 truncate font-mono text-[12px] font-bold text-[#111113] tabular-nums dark:text-[#F4F4F5]">
                       {savingsStats.remainingToSave > 0
                         ? formatCurrency(savingsStats.remainingToSave, currency)
                         : 'Objectif atteint'}
@@ -657,10 +657,10 @@ export function FinancesView({
                   </div>
 
                   <div className="rounded-md bg-[#F6F6F9] px-3 py-2.5 dark:bg-[#1C1C22]">
-                    <div className="text-[11px] font-medium text-[#6E6E77] dark:text-[#A1A1AA]">
+                    <div className="text-[10.5px] font-medium text-[#6E6E77] dark:text-[#A1A1AA]">
                       Épargne / jour
                     </div>
-                    <div className="mt-0.5 truncate font-mono text-[13px] font-bold text-[#111113] tabular-nums dark:text-[#F4F4F5]">
+                    <div className="mt-0.5 truncate font-mono text-[12px] font-bold text-[#111113] tabular-nums dark:text-[#F4F4F5]">
                       {savingsStats.remainingToSave > 0
                         ? `${formatCurrency(savingsStats.dailySuggestion, currency, true)}/j`
                         : '—'}
@@ -668,10 +668,10 @@ export function FinancesView({
                   </div>
 
                   <div className="col-span-2 rounded-md bg-[#F6F6F9] px-3 py-2.5 dark:bg-[#1C1C22] sm:col-span-1">
-                    <div className="text-[11px] font-medium text-[#6E6E77] dark:text-[#A1A1AA]">
+                    <div className="text-[10.5px] font-medium text-[#6E6E77] dark:text-[#A1A1AA]">
                       Flux du mois
                     </div>
-                    <div className="mt-0.5 truncate font-mono text-[12px] font-semibold tabular-nums">
+                    <div className="mt-0.5 truncate font-mono text-[11px] font-semibold tabular-nums">
                       <span className="text-[#059669] dark:text-[#34D399]">
                         +{formatCurrency(savingsStats.monthIncomes, currency, true)}
                       </span>
@@ -684,7 +684,7 @@ export function FinancesView({
                 </div>
               </div>
             ) : (
-              <div className="mt-3.5 flex flex-wrap items-center justify-between gap-2 rounded-md bg-[#F6F6F9] px-3.5 py-3 text-[13px] text-[#52525B] dark:bg-[#1C1C22] dark:text-[#A1A1AA]">
+              <div className="mt-3.5 flex flex-wrap items-center justify-between gap-2 rounded-md bg-[#F6F6F9] px-3.5 py-3 text-[12px] text-[#52525B] dark:bg-[#1C1C22] dark:text-[#A1A1AA]">
                 <span>
                   Épargne nette ce mois :{' '}
                   <strong
@@ -698,7 +698,7 @@ export function FinancesView({
                     {formatCurrency(savingsStats.monthSaved, currency)}
                   </strong>
                 </span>
-                <span className="text-[12px] text-[#8E8E96] dark:text-[#71717A]">
+                <span className="text-[11px] text-[#8E8E96] dark:text-[#71717A]">
                   Aucun objectif défini
                 </span>
               </div>
@@ -723,10 +723,10 @@ export function FinancesView({
                           <WalletKindIcon kind={wallet.kind} className="h-4 w-4" />
                         </span>
                         <div className="min-w-0">
-                          <div className="truncate text-[14px] font-semibold text-[#111113] dark:text-[#F4F4F5]">
+                          <div className="truncate text-[12.5px] font-semibold text-[#111113] dark:text-[#F4F4F5]">
                             {wallet.name}
                           </div>
-                          <div className="text-[11px] text-[#8E8E96] tabular-nums dark:text-[#71717A]">
+                          <div className="text-[10.5px] text-[#8E8E96] tabular-nums dark:text-[#71717A]">
                             {count} {count > 1 ? 'opér.' : 'opér.'}
                           </div>
                         </div>
@@ -745,7 +745,7 @@ export function FinancesView({
                     </div>
 
                     <div
-                      className={`mt-4 font-mono text-[24px] font-bold tracking-tight tabular-nums ${
+                      className={`mt-4 font-mono text-[19px] font-bold tracking-tight tabular-nums ${
                         balance < 0
                           ? 'text-[#E11D48] dark:text-[#FB7185]'
                           : 'text-[#111113] dark:text-[#F4F4F5]'
@@ -754,7 +754,7 @@ export function FinancesView({
                       {formatCurrency(balance, currency)}
                     </div>
 
-                    <div className="mt-2.5 flex items-center gap-3 text-[12px] tabular-nums">
+                    <div className="mt-2.5 flex items-center gap-3 text-[11px] tabular-nums">
                       <span className="inline-flex items-center gap-1 font-medium text-[#059669] dark:text-[#34D399]">
                         <ArrowDownLeft className="h-3.5 w-3.5" />
                         {formatCurrency(incomes, currency, true)}
@@ -775,12 +775,12 @@ export function FinancesView({
                           value={walletBalanceDraft}
                           onChange={(e) => setWalletBalanceDraft(e.target.value)}
                           placeholder="Solde initial"
-                          className="h-9 min-w-0 flex-1 rounded bg-[#F2F2F5] px-3 font-mono text-[13px] text-[#111113] focus:outline-none dark:bg-[#1F1F26] dark:text-[#F4F4F5]"
+                          className="h-9 min-w-0 flex-1 rounded bg-[#F2F2F5] px-3 font-mono text-[12px] text-[#111113] focus:outline-none dark:bg-[#1F1F26] dark:text-[#F4F4F5]"
                         />
                         <button
                           type="button"
                           onClick={() => handleSaveWalletBalance(wallet)}
-                          className="flex h-9 shrink-0 items-center justify-center rounded bg-[#111113] px-3 text-[12px] font-semibold text-white dark:bg-[#F4F4F5] dark:text-[#0C0C0E]"
+                          className="flex h-9 shrink-0 items-center justify-center rounded bg-[#111113] px-3 text-[11px] font-semibold text-white dark:bg-[#F4F4F5] dark:text-[#0C0C0E]"
                         >
                           OK
                         </button>
@@ -795,7 +795,7 @@ export function FinancesView({
                               wallet.initialBalance !== 0 ? String(wallet.initialBalance) : ''
                             );
                           }}
-                          className="text-[12px] font-medium text-[#6E6E77] hover:text-[#111113] dark:text-[#A1A1AA] dark:hover:text-[#F4F4F5]"
+                          className="text-[11px] font-medium text-[#6E6E77] hover:text-[#111113] dark:text-[#A1A1AA] dark:hover:text-[#F4F4F5]"
                         >
                           Initial : {formatCurrency(wallet.initialBalance, currency, true)}
                         </button>
@@ -803,7 +803,7 @@ export function FinancesView({
                           <button
                             type="button"
                             onClick={() => onQuickAddInWallet(wallet.id)}
-                            className="inline-flex h-8 items-center gap-1 rounded bg-[#F2F2F5] px-2.5 text-[11px] font-semibold text-[#111113] transition-colors hover:bg-[#E5E5EB] dark:bg-[#222228] dark:text-[#F4F4F5] dark:hover:bg-[#2B2B33]"
+                            className="inline-flex h-8 items-center gap-1 rounded bg-[#F2F2F5] px-2.5 text-[10.5px] font-semibold text-[#111113] transition-colors hover:bg-[#E5E5EB] dark:bg-[#222228] dark:text-[#F4F4F5] dark:hover:bg-[#2B2B33]"
                           >
                             <Plus className="h-3 w-3" />
                             <span>Saisir</span>
@@ -821,7 +821,7 @@ export function FinancesView({
             <button
               type="button"
               onClick={() => setShowNewWallet(true)}
-              className="flex h-11 w-full items-center justify-center gap-2 rounded-md bg-white text-[13px] font-semibold text-[#111113] shadow-[0_2px_10px_-4px_rgba(17,17,19,0.06)] transition-colors hover:bg-[#FAFAFC] dark:bg-[#16161A] dark:text-[#F4F4F5] dark:shadow-none dark:hover:bg-[#1F1F26]"
+              className="flex h-11 w-full items-center justify-center gap-2 rounded-md bg-white text-[12px] font-semibold text-[#111113] shadow-[0_2px_10px_-4px_rgba(17,17,19,0.06)] transition-colors hover:bg-[#FAFAFC] dark:bg-[#16161A] dark:text-[#F4F4F5] dark:shadow-none dark:hover:bg-[#1F1F26]"
             >
               <Plus className="h-4 w-4" />
               <span>Ajouter un portefeuille</span>
@@ -831,7 +831,7 @@ export function FinancesView({
               onSubmit={handleAddWallet}
               className="space-y-3 rounded-lg bg-white p-4 shadow-[0_2px_14px_-6px_rgba(17,17,19,0.06)] dark:bg-[#16161A] dark:shadow-none sm:p-5"
             >
-              <h2 className="text-[14px] font-semibold text-[#111113] dark:text-[#F4F4F5]">
+              <h2 className="text-[12.5px] font-semibold text-[#111113] dark:text-[#F4F4F5]">
                 Nouveau portefeuille
               </h2>
               <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
@@ -841,7 +841,7 @@ export function FinancesView({
                   onChange={(e) => setNewWalletName(e.target.value)}
                   placeholder="Ex : Épargne, Wave, Orange..."
                   maxLength={40}
-                  className="h-11 rounded-md bg-[#F2F2F5] px-3.5 text-[13px] text-[#111113] placeholder:text-[#8E8E96] focus:outline-none dark:bg-[#1F1F26] dark:text-[#F4F4F5]"
+                  className="h-11 rounded-md bg-[#F2F2F5] px-3.5 text-[12px] text-[#111113] placeholder:text-[#8E8E96] focus:outline-none dark:bg-[#1F1F26] dark:text-[#F4F4F5]"
                 />
                 <SelectField
                   value={newWalletKind}
@@ -859,7 +859,7 @@ export function FinancesView({
                   value={newWalletBalance}
                   onChange={(e) => setNewWalletBalance(e.target.value)}
                   placeholder={`Solde initial (${currencyMeta.symbol})`}
-                  className="h-11 rounded-md bg-[#F2F2F5] px-3.5 font-mono text-[13px] text-[#111113] placeholder:font-sans placeholder:text-[#8E8E96] focus:outline-none dark:bg-[#1F1F26] dark:text-[#F4F4F5]"
+                  className="h-11 rounded-md bg-[#F2F2F5] px-3.5 font-mono text-[12px] text-[#111113] placeholder:font-sans placeholder:text-[#8E8E96] focus:outline-none dark:bg-[#1F1F26] dark:text-[#F4F4F5]"
                 />
               </div>
               <div className="flex flex-wrap items-center justify-between gap-3">
@@ -881,13 +881,13 @@ export function FinancesView({
                   <button
                     type="button"
                     onClick={() => setShowNewWallet(false)}
-                    className="h-10 rounded-md bg-[#F2F2F5] px-4 text-[13px] font-medium text-[#3F3F46] dark:bg-[#222228] dark:text-[#E4E4E7]"
+                    className="h-10 rounded-md bg-[#F2F2F5] px-4 text-[12px] font-medium text-[#3F3F46] dark:bg-[#222228] dark:text-[#E4E4E7]"
                   >
                     Annuler
                   </button>
                   <button
                     type="submit"
-                    className="h-10 rounded-md bg-[#111113] px-4 text-[13px] font-semibold text-white dark:bg-[#F4F4F5] dark:text-[#0C0C0E]"
+                    className="h-10 rounded-md bg-[#111113] px-4 text-[12px] font-semibold text-white dark:bg-[#F4F4F5] dark:text-[#0C0C0E]"
                   >
                     Créer
                   </button>
@@ -903,7 +903,7 @@ export function FinancesView({
         <div className="space-y-4">
           {budgetStatus.alerts.length > 0 && (
             <div className="space-y-2 rounded-lg bg-[#FFFBEB] p-4 dark:bg-[#2D220D]">
-              <div className="flex items-center gap-2 text-[13px] font-semibold text-[#92400E] dark:text-[#FCD34D]">
+              <div className="flex items-center gap-2 text-[12px] font-semibold text-[#92400E] dark:text-[#FCD34D]">
                 <AlertTriangle className="h-4 w-4 shrink-0" />
                 <span>
                   {budgetStatus.alerts.length}{' '}
@@ -914,7 +914,7 @@ export function FinancesView({
                 {budgetStatus.alerts.map((a) => (
                   <span
                     key={a.categoryId}
-                    className={`rounded px-2.5 py-1 text-[12px] font-semibold tabular-nums ${
+                    className={`rounded px-2.5 py-1 text-[11px] font-semibold tabular-nums ${
                       a.status === 'exceeded'
                         ? 'bg-[#FFE4E6] text-[#BE123C] dark:bg-[#4C0519]/70 dark:text-[#FDA4AF]'
                         : 'bg-[#FEF3C7] text-[#92400E] dark:bg-[#451A03]/70 dark:text-[#FCD34D]'
@@ -932,7 +932,7 @@ export function FinancesView({
               <div className="flex-1">
                 <label
                   htmlFor="budget-global"
-                  className="mb-1.5 block text-[12px] font-semibold text-[#6E6E77] dark:text-[#A1A1AA]"
+                  className="mb-1.5 block text-[11px] font-semibold text-[#6E6E77] dark:text-[#A1A1AA]"
                 >
                   Plafond mensuel global ({currencyMeta.symbol})
                 </label>
@@ -943,14 +943,14 @@ export function FinancesView({
                   value={globalBudgetDraft}
                   onChange={(e) => setGlobalBudgetDraft(e.target.value.replace(/[^0-9.,]/g, ''))}
                   placeholder="Ex : 250000"
-                  className="h-12 w-full rounded-md bg-[#F2F2F5] px-4 font-mono text-[18px] font-bold text-[#111113] placeholder:font-sans placeholder:text-[14px] placeholder:font-normal placeholder:text-[#8E8E96] focus:outline-none dark:bg-[#1F1F26] dark:text-[#F4F4F5]"
+                  className="h-12 w-full rounded-md bg-[#F2F2F5] px-4 font-mono text-[15.5px] font-bold text-[#111113] placeholder:font-sans placeholder:text-[12.5px] placeholder:font-normal placeholder:text-[#8E8E96] focus:outline-none dark:bg-[#1F1F26] dark:text-[#F4F4F5]"
                 />
               </div>
 
               <button
                 type="button"
                 onClick={handleSaveAllBudgets}
-                className="inline-flex h-12 shrink-0 items-center justify-center gap-2 rounded-md bg-[#111113] px-5 text-[13px] font-semibold text-white transition-all hover:bg-[#27272A] dark:bg-[#F4F4F5] dark:text-[#0C0C0E] dark:hover:bg-white"
+                className="inline-flex h-12 shrink-0 items-center justify-center gap-2 rounded-md bg-[#111113] px-5 text-[12px] font-semibold text-white transition-all hover:bg-[#27272A] dark:bg-[#F4F4F5] dark:text-[#0C0C0E] dark:hover:bg-white"
               >
                 <Check className="h-4 w-4" />
                 <span>{budgetSavedFlash ? 'Enregistré' : 'Enregistrer'}</span>
@@ -959,7 +959,7 @@ export function FinancesView({
 
             {budgetStatus.globalLimit !== undefined && (
               <div className="rounded-md bg-[#F5F5F8] p-3.5 dark:bg-[#1C1C22]">
-                <div className="flex items-baseline justify-between gap-2 text-[12px]">
+                <div className="flex items-baseline justify-between gap-2 text-[11px]">
                   <span className="font-medium text-[#52525B] dark:text-[#D4D4D8]">
                     Consommé ce mois
                   </span>
@@ -984,7 +984,7 @@ export function FinancesView({
             )}
 
             <div className="pt-2">
-              <div className="mb-3 text-[12px] font-semibold text-[#6E6E77] dark:text-[#A1A1AA]">
+              <div className="mb-3 text-[11px] font-semibold text-[#6E6E77] dark:text-[#A1A1AA]">
                 Plafonds par catégorie (optionnels)
               </div>
               <div className="space-y-2.5">
@@ -1012,10 +1012,10 @@ export function FinancesView({
                           />
                         </span>
                         <div className="min-w-0 flex-1">
-                          <div className="truncate text-[13px] font-semibold text-[#111113] dark:text-[#F4F4F5]">
+                          <div className="truncate text-[12px] font-semibold text-[#111113] dark:text-[#F4F4F5]">
                             {cat.label}
                           </div>
-                          <div className="text-[11px] text-[#6E6E77] tabular-nums dark:text-[#A1A1AA]">
+                          <div className="text-[10.5px] text-[#6E6E77] tabular-nums dark:text-[#A1A1AA]">
                             Dépensé ce mois : {formatCurrency(spent, currency)}
                             {savedLimit ? ` · ${Math.round(ratio * 100)}%` : ''}
                           </div>
@@ -1032,7 +1032,7 @@ export function FinancesView({
                           }
                           placeholder="Plafond"
                           aria-label={`Plafond ${cat.label}`}
-                          className="h-9 w-28 shrink-0 rounded bg-white px-3 text-right font-mono text-[13px] text-[#111113] placeholder:font-sans placeholder:text-[#A1A1AA] focus:outline-none dark:bg-[#24242D] dark:text-[#F4F4F5] sm:w-32"
+                          className="h-9 w-28 shrink-0 rounded bg-white px-3 text-right font-mono text-[12px] text-[#111113] placeholder:font-sans placeholder:text-[#A1A1AA] focus:outline-none dark:bg-[#24242D] dark:text-[#F4F4F5] sm:w-32"
                         />
                       </div>
 
@@ -1067,14 +1067,14 @@ export function FinancesView({
             className="space-y-3 rounded-lg bg-white p-4 shadow-[0_2px_14px_-6px_rgba(17,17,19,0.06)] dark:bg-[#16161A] dark:shadow-none sm:p-6"
           >
             <div className="flex items-center justify-between gap-2">
-              <h2 className="text-[15px] font-semibold text-[#111113] dark:text-[#F4F4F5]">
+              <h2 className="text-[13.5px] font-semibold text-[#111113] dark:text-[#F4F4F5]">
                 Nouvelle règle automatique
               </h2>
               {dueRulesCount > 0 && (
                 <button
                   type="button"
                   onClick={onRunRecurringNow}
-                  className="inline-flex h-8 items-center gap-1 rounded bg-[#E7F4ED] px-2.5 text-[11px] font-semibold text-[#047857] dark:bg-[#13221C] dark:text-[#6EE7B7]"
+                  className="inline-flex h-8 items-center gap-1 rounded bg-[#E7F4ED] px-2.5 text-[10.5px] font-semibold text-[#047857] dark:bg-[#13221C] dark:text-[#6EE7B7]"
                 >
                   <Play className="h-3 w-3" />
                   <span>Générer ({dueRulesCount})</span>
@@ -1086,7 +1086,7 @@ export function FinancesView({
               <button
                 type="button"
                 onClick={() => setRecType('expense')}
-                className={`h-9 rounded text-[12px] font-semibold transition-all ${
+                className={`h-9 rounded text-[11px] font-semibold transition-all ${
                   recType === 'expense'
                     ? 'bg-white text-[#111113] shadow-[0_1px_2px_rgba(0,0,0,0.06)] dark:bg-[#2A2A32] dark:text-[#F4F4F5]'
                     : 'text-[#6E6E77] dark:text-[#A1A1AA]'
@@ -1097,7 +1097,7 @@ export function FinancesView({
               <button
                 type="button"
                 onClick={() => setRecType('income')}
-                className={`h-9 rounded text-[12px] font-semibold transition-all ${
+                className={`h-9 rounded text-[11px] font-semibold transition-all ${
                   recType === 'income'
                     ? 'bg-[#059669] text-white dark:bg-[#10B981] dark:text-[#0C0C0E]'
                     : 'text-[#6E6E77] dark:text-[#A1A1AA]'
@@ -1116,7 +1116,7 @@ export function FinancesView({
                   if (recError) setRecError('');
                 }}
                 placeholder={recType === 'income' ? 'Salaire mensuel...' : 'Loyer, Internet, abonnement...'}
-                className="h-11 rounded-md bg-[#F2F2F5] px-3.5 text-[13px] text-[#111113] placeholder:text-[#8E8E96] focus:outline-none dark:bg-[#1F1F26] dark:text-[#F4F4F5]"
+                className="h-11 rounded-md bg-[#F2F2F5] px-3.5 text-[12px] text-[#111113] placeholder:text-[#8E8E96] focus:outline-none dark:bg-[#1F1F26] dark:text-[#F4F4F5]"
               />
               <input
                 type="text"
@@ -1127,7 +1127,7 @@ export function FinancesView({
                   if (recError) setRecError('');
                 }}
                 placeholder={`Montant (${currencyMeta.symbol})`}
-                className="h-11 rounded-md bg-[#F2F2F5] px-3.5 font-mono text-[13px] text-[#111113] placeholder:font-sans placeholder:text-[#8E8E96] focus:outline-none dark:bg-[#1F1F26] dark:text-[#F4F4F5]"
+                className="h-11 rounded-md bg-[#F2F2F5] px-3.5 font-mono text-[12px] text-[#111113] placeholder:font-sans placeholder:text-[#8E8E96] focus:outline-none dark:bg-[#1F1F26] dark:text-[#F4F4F5]"
               />
             </div>
 
@@ -1173,7 +1173,7 @@ export function FinancesView({
                 value={recNextDate}
                 onChange={(e) => setRecNextDate(e.target.value)}
                 aria-label="Prochaine échéance"
-                className="h-11 w-full rounded-md bg-[#F2F2F5] px-3.5 text-[13px] font-medium text-[#111113] tabular-nums focus:outline-none dark:bg-[#1F1F26] dark:text-[#F4F4F5]"
+                className="h-11 w-full rounded-md bg-[#F2F2F5] px-3.5 text-[12px] font-medium text-[#111113] tabular-nums focus:outline-none dark:bg-[#1F1F26] dark:text-[#F4F4F5]"
               />
             </div>
 
@@ -1191,7 +1191,7 @@ export function FinancesView({
 
               <button
                 type="submit"
-                className="inline-flex h-11 items-center justify-center gap-2 rounded-md bg-[#111113] px-5 text-[13px] font-semibold text-white transition-colors hover:bg-[#27272A] dark:bg-[#F4F4F5] dark:text-[#0C0C0E] dark:hover:bg-white"
+                className="inline-flex h-11 items-center justify-center gap-2 rounded-md bg-[#111113] px-5 text-[12px] font-semibold text-white transition-colors hover:bg-[#27272A] dark:bg-[#F4F4F5] dark:text-[#0C0C0E] dark:hover:bg-white"
               >
                 <Plus className="h-4 w-4" />
                 <span>Ajouter la récurrence</span>
@@ -1199,7 +1199,7 @@ export function FinancesView({
             </div>
 
             {recError && (
-              <div className="rounded-md bg-[#FFF1F2] px-3 py-2 text-[12px] font-medium text-[#BE123C] dark:bg-[#4C0519]/40 dark:text-[#FDA4AF]">
+              <div className="rounded-md bg-[#FFF1F2] px-3 py-2 text-[11px] font-medium text-[#BE123C] dark:bg-[#4C0519]/40 dark:text-[#FDA4AF]">
                 {recError}
               </div>
             )}
@@ -1207,13 +1207,13 @@ export function FinancesView({
 
           <section className="overflow-hidden rounded-lg bg-white shadow-[0_2px_14px_-6px_rgba(17,17,19,0.06)] dark:bg-[#16161A] dark:shadow-none">
             <div className="flex items-center justify-between px-4 pb-2 pt-4 sm:px-5">
-              <h2 className="text-[15px] font-semibold text-[#111113] dark:text-[#F4F4F5]">
+              <h2 className="text-[13.5px] font-semibold text-[#111113] dark:text-[#F4F4F5]">
                 Règles actives ({recurringRules.length})
               </h2>
             </div>
 
             {recurringRules.length === 0 ? (
-              <div className="px-6 py-10 text-center text-[13px] text-[#6E6E77] dark:text-[#A1A1AA]">
+              <div className="px-6 py-10 text-center text-[12px] text-[#6E6E77] dark:text-[#A1A1AA]">
                 Aucune opération récurrente configurée.
               </div>
             ) : (
@@ -1240,10 +1240,10 @@ export function FinancesView({
                       </span>
 
                       <div className="min-w-0 flex-1">
-                        <div className="truncate text-[14px] font-semibold text-[#111113] dark:text-[#F4F4F5]">
+                        <div className="truncate text-[12.5px] font-semibold text-[#111113] dark:text-[#F4F4F5]">
                           {rule.label}
                         </div>
-                        <div className="mt-0.5 flex flex-wrap items-center gap-x-1.5 text-[12px] text-[#6E6E77] dark:text-[#A1A1AA]">
+                        <div className="mt-0.5 flex flex-wrap items-center gap-x-1.5 text-[11px] text-[#6E6E77] dark:text-[#A1A1AA]">
                           <span>{RECURRING_FREQUENCY_LABELS[rule.frequency]}</span>
                           <span>·</span>
                           <span className="inline-flex items-center gap-1 tabular-nums">
@@ -1261,7 +1261,7 @@ export function FinancesView({
 
                       <div className="flex shrink-0 items-center gap-2">
                         <span
-                          className={`whitespace-nowrap font-mono text-[13px] font-bold tabular-nums ${
+                          className={`whitespace-nowrap font-mono text-[12px] font-bold tabular-nums ${
                             isInc
                               ? 'text-[#059669] dark:text-[#34D399]'
                               : 'text-[#111113] dark:text-[#F4F4F5]'
@@ -1303,7 +1303,7 @@ export function FinancesView({
             onSubmit={handleAddCategory}
             className="space-y-4 rounded-lg bg-white p-4 shadow-[0_2px_14px_-6px_rgba(17,17,19,0.06)] dark:bg-[#16161A] dark:shadow-none sm:p-6"
           >
-            <h2 className="text-[15px] font-semibold text-[#111113] dark:text-[#F4F4F5]">
+            <h2 className="text-[13.5px] font-semibold text-[#111113] dark:text-[#F4F4F5]">
               Créer une catégorie
             </h2>
 
@@ -1323,12 +1323,12 @@ export function FinancesView({
                 }}
                 maxLength={36}
                 placeholder="Ex : Abonnements, Salaire, Enfants..."
-                className="h-11 min-w-0 flex-1 rounded-md bg-[#F2F2F5] px-4 text-[13px] text-[#111113] placeholder:text-[#8E8E96] focus:outline-none dark:bg-[#1F1F26] dark:text-[#F4F4F5]"
+                className="h-11 min-w-0 flex-1 rounded-md bg-[#F2F2F5] px-4 text-[12px] text-[#111113] placeholder:text-[#8E8E96] focus:outline-none dark:bg-[#1F1F26] dark:text-[#F4F4F5]"
               />
             </div>
 
             <div>
-              <span className="mb-2 block text-[12px] font-medium text-[#6E6E77] dark:text-[#A1A1AA]">
+              <span className="mb-2 block text-[11px] font-medium text-[#6E6E77] dark:text-[#A1A1AA]">
                 Icône
               </span>
               <div className="grid grid-cols-6 gap-1.5 sm:grid-cols-8 md:grid-cols-12">
@@ -1355,7 +1355,7 @@ export function FinancesView({
             </div>
 
             <div>
-              <span className="mb-2 block text-[12px] font-medium text-[#6E6E77] dark:text-[#A1A1AA]">
+              <span className="mb-2 block text-[11px] font-medium text-[#6E6E77] dark:text-[#A1A1AA]">
                 Couleur
               </span>
               <div className="flex flex-wrap gap-2">
@@ -1377,14 +1377,14 @@ export function FinancesView({
             </div>
 
             {catError && (
-              <div className="rounded-md bg-[#FFF1F2] px-3 py-2 text-[12px] font-medium text-[#BE123C] dark:bg-[#4C0519]/40 dark:text-[#FDA4AF]">
+              <div className="rounded-md bg-[#FFF1F2] px-3 py-2 text-[11px] font-medium text-[#BE123C] dark:bg-[#4C0519]/40 dark:text-[#FDA4AF]">
                 {catError}
               </div>
             )}
 
             <button
               type="submit"
-              className="inline-flex h-11 w-full items-center justify-center gap-2 rounded-md bg-[#111113] px-5 text-[13px] font-semibold text-white transition-colors hover:bg-[#27272A] dark:bg-[#F4F4F5] dark:text-[#0C0C0E] dark:hover:bg-white sm:w-auto"
+              className="inline-flex h-11 w-full items-center justify-center gap-2 rounded-md bg-[#111113] px-5 text-[12px] font-semibold text-white transition-colors hover:bg-[#27272A] dark:bg-[#F4F4F5] dark:text-[#0C0C0E] dark:hover:bg-white sm:w-auto"
             >
               <Plus className="h-4 w-4" />
               <span>Ajouter la catégorie</span>
@@ -1392,11 +1392,11 @@ export function FinancesView({
           </form>
 
           <section className="rounded-lg bg-white p-4 shadow-[0_2px_14px_-6px_rgba(17,17,19,0.06)] dark:bg-[#16161A] dark:shadow-none sm:p-5">
-            <h2 className="mb-3 text-[14px] font-semibold text-[#111113] dark:text-[#F4F4F5]">
+            <h2 className="mb-3 text-[12.5px] font-semibold text-[#111113] dark:text-[#F4F4F5]">
               Personnalisées ({customCategories.length})
             </h2>
             {customCategories.length === 0 ? (
-              <p className="text-[13px] text-[#6E6E77] dark:text-[#A1A1AA]">
+              <p className="text-[12px] text-[#6E6E77] dark:text-[#A1A1AA]">
                 Aucune catégorie personnalisée pour le moment.
               </p>
             ) : (
@@ -1413,7 +1413,7 @@ export function FinancesView({
                       >
                         {renderCategoryGlyph(cat.icon, 'h-4 w-4', 2)}
                       </span>
-                      <span className="truncate text-[13px] font-semibold text-[#111113] dark:text-[#F4F4F5]">
+                      <span className="truncate text-[12px] font-semibold text-[#111113] dark:text-[#F4F4F5]">
                         {cat.label}
                       </span>
                     </div>
@@ -1430,14 +1430,14 @@ export function FinancesView({
               </div>
             )}
 
-            <h3 className="mb-2.5 mt-5 text-[12px] font-semibold text-[#6E6E77] dark:text-[#A1A1AA]">
+            <h3 className="mb-2.5 mt-5 text-[11px] font-semibold text-[#6E6E77] dark:text-[#A1A1AA]">
               Catégories incluses
             </h3>
             <div className="flex flex-wrap gap-2">
               {CATEGORIES.map((cat) => (
                 <div
                   key={cat.id}
-                  className="inline-flex items-center gap-1.5 rounded bg-[#F2F2F5] px-2.5 py-1.5 text-[12px] font-medium text-[#3F3F46] dark:bg-[#1F1F26] dark:text-[#D4D4D8]"
+                  className="inline-flex items-center gap-1.5 rounded bg-[#F2F2F5] px-2.5 py-1.5 text-[11px] font-medium text-[#3F3F46] dark:bg-[#1F1F26] dark:text-[#D4D4D8]"
                 >
                   <span style={{ color: cat.color }}>
                     <CategoryIcon category={cat.id} className="h-3.5 w-3.5" />

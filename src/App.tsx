@@ -966,7 +966,7 @@ export default function App() {
       <aside className="no-print hidden lg:sticky lg:top-0 lg:flex lg:h-dvh lg:w-60 lg:shrink-0 lg:flex-col lg:bg-white/90 lg:backdrop-blur-md dark:lg:bg-[#141418]">
         <div className="flex h-16 items-center gap-2.5 px-5">
           <NBudgetLogo size={28} />
-          <span className="whitespace-nowrap text-[16px] font-bold tracking-[-0.03em] text-[#111113] dark:text-[#F4F4F5]">
+          <span className="whitespace-nowrap text-[14px] font-bold tracking-[-0.03em] text-[#111113] dark:text-[#F4F4F5]">
             <span>N</span>
             <span className="ml-1 font-medium text-[#6E6E77] dark:text-[#A1A1AA]">Budget</span>
           </span>
@@ -981,7 +981,7 @@ export default function App() {
                 key={item.id}
                 type="button"
                 onClick={() => setActiveTab(item.id)}
-                className={`flex h-11 w-full items-center justify-between whitespace-nowrap rounded-md px-3.5 text-[14px] font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#111113] dark:focus-visible:ring-[#F4F4F5] ${
+                className={`flex h-11 w-full items-center justify-between whitespace-nowrap rounded-md px-3.5 text-[12.5px] font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#111113] dark:focus-visible:ring-[#F4F4F5] ${
                   active
                     ? 'nb-btn-accent'
                     : 'text-[#62626B] hover:bg-[#F2F2F5] hover:text-[#111113] dark:text-[#A1A1AA] dark:hover:bg-[#1E1E24] dark:hover:text-[#F4F4F5]'
@@ -993,7 +993,7 @@ export default function App() {
                 </span>
                 {item.id === 'rappels' && pendingTodayCount > 0 && (
                   <span
-                    className={`font-mono text-[11px] tabular-nums ${
+                    className={`font-mono text-[10.5px] tabular-nums ${
                       active ? 'opacity-80' : 'text-[#8E8E96] dark:text-[#71717A]'
                     }`}
                   >
@@ -1007,7 +1007,7 @@ export default function App() {
           <button
             type="button"
             onClick={() => openFinances('portefeuilles')}
-            className={`flex h-11 w-full items-center justify-between whitespace-nowrap rounded-md px-3.5 text-[14px] font-medium transition-colors ${
+            className={`flex h-11 w-full items-center justify-between whitespace-nowrap rounded-md px-3.5 text-[12.5px] font-medium transition-colors ${
               activeTab === 'finances'
                 ? 'nb-btn-accent'
                 : 'text-[#62626B] hover:bg-[#F2F2F5] hover:text-[#111113] dark:text-[#A1A1AA] dark:hover:bg-[#1E1E24] dark:hover:text-[#F4F4F5]'
@@ -1024,7 +1024,7 @@ export default function App() {
           <button
             type="button"
             onClick={() => setActiveTab('rapports')}
-            className={`flex h-10 w-full items-center justify-between rounded-md px-3.5 text-[13px] font-medium transition-colors ${
+            className={`flex h-10 w-full items-center justify-between rounded-md px-3.5 text-[12px] font-medium transition-colors ${
               activeTab === 'rapports'
                 ? 'nb-btn-accent'
                 : 'text-[#62626B] hover:bg-[#F2F2F5] hover:text-[#111113] dark:text-[#A1A1AA] dark:hover:bg-[#1E1E24] dark:hover:text-[#F4F4F5]'
@@ -1041,7 +1041,7 @@ export default function App() {
           <button
             type="button"
             onClick={handleToggleTheme}
-            className="flex h-10 w-full items-center justify-between rounded-md px-3.5 text-[13px] font-medium text-[#62626B] transition-colors hover:bg-[#F2F2F5] hover:text-[#111113] dark:text-[#A1A1AA] dark:hover:bg-[#1E1E24] dark:hover:text-[#F4F4F5]"
+            className="flex h-10 w-full items-center justify-between rounded-md px-3.5 text-[12px] font-medium text-[#62626B] transition-colors hover:bg-[#F2F2F5] hover:text-[#111113] dark:text-[#A1A1AA] dark:hover:bg-[#1E1E24] dark:hover:text-[#F4F4F5]"
           >
             <span className="inline-flex items-center gap-3 whitespace-nowrap">
               {theme === 'dark' ? (
@@ -1056,13 +1056,13 @@ export default function App() {
           <button
             type="button"
             onClick={() => setSettingsOpen(true)}
-            className="flex h-10 w-full items-center justify-between rounded-md px-3.5 text-[13px] font-medium text-[#62626B] transition-colors hover:bg-[#F2F2F5] hover:text-[#111113] dark:text-[#A1A1AA] dark:hover:bg-[#1E1E24] dark:hover:text-[#F4F4F5]"
+            className="flex h-10 w-full items-center justify-between rounded-md px-3.5 text-[12px] font-medium text-[#62626B] transition-colors hover:bg-[#F2F2F5] hover:text-[#111113] dark:text-[#A1A1AA] dark:hover:bg-[#1E1E24] dark:hover:text-[#F4F4F5]"
           >
             <span className="inline-flex items-center gap-3 whitespace-nowrap">
               <Settings className="h-4 w-4" strokeWidth={1.9} />
               <span>Préférences</span>
             </span>
-            <span className="font-mono text-[11px] text-[#8E8E96] dark:text-[#71717A]">
+            <span className="font-mono text-[10.5px] text-[#8E8E96] dark:text-[#71717A]">
               {currency}
             </span>
           </button>
@@ -1071,7 +1071,7 @@ export default function App() {
             <button
               type="button"
               onClick={() => setIsLocked(true)}
-              className="flex h-9 w-full items-center gap-3 rounded-md px-3.5 text-[12px] font-medium text-[#62626B] transition-colors hover:bg-[#F2F2F5] hover:text-[#111113] dark:text-[#A1A1AA] dark:hover:bg-[#1E1E24] dark:hover:text-[#F4F4F5]"
+              className="flex h-9 w-full items-center gap-3 rounded-md px-3.5 text-[11px] font-medium text-[#62626B] transition-colors hover:bg-[#F2F2F5] hover:text-[#111113] dark:text-[#A1A1AA] dark:hover:bg-[#1E1E24] dark:hover:text-[#F4F4F5]"
             >
               <Lock className="h-3.5 w-3.5" strokeWidth={1.9} />
               <span>Verrouiller</span>
@@ -1081,7 +1081,7 @@ export default function App() {
           <button
             type="button"
             onClick={() => setShareOpen(true)}
-            className="flex h-9 w-full items-center gap-3 rounded-md px-3.5 text-[12px] font-medium text-[#62626B] transition-colors hover:bg-[#F2F2F5] hover:text-[#111113] dark:text-[#A1A1AA] dark:hover:bg-[#1E1E24] dark:hover:text-[#F4F4F5]"
+            className="flex h-9 w-full items-center gap-3 rounded-md px-3.5 text-[11px] font-medium text-[#62626B] transition-colors hover:bg-[#F2F2F5] hover:text-[#111113] dark:text-[#A1A1AA] dark:hover:bg-[#1E1E24] dark:hover:text-[#F4F4F5]"
           >
             <Share2 className="h-3.5 w-3.5" strokeWidth={1.9} />
             <span>Partager</span>
@@ -1090,7 +1090,7 @@ export default function App() {
           <button
             type="button"
             onClick={handleOpenOnboarding}
-            className="flex h-9 w-full items-center gap-3 rounded-md px-3.5 text-[12px] font-medium text-[#62626B] transition-colors hover:bg-[#F2F2F5] hover:text-[#111113] dark:text-[#A1A1AA] dark:hover:bg-[#1E1E24] dark:hover:text-[#F4F4F5]"
+            className="flex h-9 w-full items-center gap-3 rounded-md px-3.5 text-[11px] font-medium text-[#62626B] transition-colors hover:bg-[#F2F2F5] hover:text-[#111113] dark:text-[#A1A1AA] dark:hover:bg-[#1E1E24] dark:hover:text-[#F4F4F5]"
           >
             <Compass className="h-3.5 w-3.5" strokeWidth={1.9} />
             <span>Présentation</span>
@@ -1099,7 +1099,7 @@ export default function App() {
           <button
             type="button"
             onClick={() => setActiveTab('legal')}
-            className={`flex h-9 w-full items-center gap-3 rounded-md px-3.5 text-[12px] font-medium transition-colors ${
+            className={`flex h-9 w-full items-center gap-3 rounded-md px-3.5 text-[11px] font-medium transition-colors ${
               activeTab === 'legal'
                 ? 'nb-btn-accent'
                 : 'text-[#8E8E96] hover:bg-[#F2F2F5] hover:text-[#111113] dark:text-[#71717A] dark:hover:bg-[#1E1E24] dark:hover:text-[#F4F4F5]'
@@ -1118,7 +1118,7 @@ export default function App() {
           <div className="flex h-[54px] items-center justify-between px-4 sm:px-5">
           <div className="flex items-center gap-2">
             <NBudgetLogo size={26} />
-            <span className="whitespace-nowrap text-[15px] font-bold tracking-[-0.03em] text-[#111113] dark:text-[#F4F4F5]">
+            <span className="whitespace-nowrap text-[13.5px] font-bold tracking-[-0.03em] text-[#111113] dark:text-[#F4F4F5]">
               <span>N</span>
               <span className="ml-1 font-medium text-[#6E6E77] dark:text-[#A1A1AA]">Budget</span>
             </span>
@@ -1169,7 +1169,7 @@ export default function App() {
         <main className="mx-auto w-full max-w-[1440px] flex-1 py-4 pb-[calc(5.5rem+env(safe-area-inset-bottom))] pl-[calc(1rem+env(safe-area-inset-left))] pr-[calc(1rem+env(safe-area-inset-right))] sm:py-5 sm:pl-[calc(1.5rem+env(safe-area-inset-left))] sm:pr-[calc(1.5rem+env(safe-area-inset-right))] lg:px-8 lg:py-6 lg:pb-10">
           {/* Discreet Monthly Local Backup Reminder */}
           {showBackupBanner && activeTab !== 'rapports' && (
-            <div className="no-print mb-3.5 flex items-center justify-between gap-3 rounded-lg bg-[#EAF1FA] px-4 py-2.5 text-[12.5px] text-[#1E3A5F] dark:bg-[#151D2B] dark:text-[#BFDBFE]">
+            <div className="no-print mb-3.5 flex items-center justify-between gap-3 rounded-lg bg-[#EAF1FA] px-4 py-2.5 text-[11.5px] text-[#1E3A5F] dark:bg-[#151D2B] dark:text-[#BFDBFE]">
               <div className="flex min-w-0 items-center gap-2.5">
                 <FileJson className="h-4 w-4 shrink-0 text-[#2563EB] dark:text-[#60A5FA]" />
                 <span className="truncate">
@@ -1182,7 +1182,7 @@ export default function App() {
                 <button
                   type="button"
                   onClick={handleExportJsonBackup}
-                  className="whitespace-nowrap rounded bg-[#111113] px-3 py-1.5 text-[11.5px] font-semibold text-white dark:bg-[#F4F4F5] dark:text-[#0C0C0E]"
+                  className="whitespace-nowrap rounded bg-[#111113] px-3 py-1.5 text-[10.5px] font-semibold text-white dark:bg-[#F4F4F5] dark:text-[#0C0C0E]"
                 >
                   Sauvegarder
                 </button>
@@ -1281,7 +1281,7 @@ export default function App() {
               {activeTab === 'ajouter' && (
                 <div className="mx-auto max-w-xl space-y-4 sm:space-y-5">
                   <div className="px-0.5">
-                    <h1 className="whitespace-nowrap text-[24px] font-bold tracking-[-0.03em] text-[#111113] dark:text-[#F4F4F5] sm:text-[28px]">
+                    <h1 className="whitespace-nowrap text-[19px] font-bold tracking-[-0.03em] text-[#111113] dark:text-[#F4F4F5] sm:text-[22px]">
                       Ajouter
                     </h1>
                     <p className="mt-0.5 hidden text-sm text-[#6E6E77] dark:text-[#A1A1AA] sm:block">
@@ -1532,7 +1532,7 @@ export default function App() {
         <div
           role="status"
           aria-live="polite"
-          className="no-print fixed bottom-[calc(4.75rem+env(safe-area-inset-bottom))] left-1/2 z-50 flex max-w-[calc(100vw-2rem)] -translate-x-1/2 items-center gap-2 rounded-md bg-[#111113] px-4 py-2.5 text-[13px] font-medium text-white shadow-[0_14px_32px_-8px_rgba(0,0,0,0.45)] dark:bg-[#22222A] dark:text-[#F4F4F5] lg:bottom-6"
+          className="no-print fixed bottom-[calc(4.75rem+env(safe-area-inset-bottom))] left-1/2 z-50 flex max-w-[calc(100vw-2rem)] -translate-x-1/2 items-center gap-2 rounded-md bg-[#111113] px-4 py-2.5 text-[12px] font-medium text-white shadow-[0_14px_32px_-8px_rgba(0,0,0,0.45)] dark:bg-[#22222A] dark:text-[#F4F4F5] lg:bottom-6"
         >
           <CheckCircle2 className="h-4 w-4 shrink-0 text-[#34D399]" />
           <span className="truncate whitespace-nowrap">{toast}</span>

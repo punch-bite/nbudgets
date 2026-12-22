@@ -107,10 +107,10 @@ export function RemindersView({
       {/* Header */}
       <div className="flex items-center justify-between gap-3 px-0.5">
         <div className="min-w-0">
-          <h1 className="truncate whitespace-nowrap text-[24px] font-bold tracking-[-0.03em] text-[#111113] dark:text-[#F4F4F5] sm:text-[28px]">
+          <h1 className="truncate whitespace-nowrap text-[19px] font-bold tracking-[-0.03em] text-[#111113] dark:text-[#F4F4F5] sm:text-[22px]">
             Rappels
           </h1>
-          <p className="mt-0.5 hidden whitespace-nowrap text-[13px] text-[#6E6E77] dark:text-[#A1A1AA] sm:block">
+          <p className="mt-0.5 hidden whitespace-nowrap text-[12px] text-[#6E6E77] dark:text-[#A1A1AA] sm:block">
             Alarmes locales pour vos repas, transports et factures.
           </p>
         </div>
@@ -129,7 +129,7 @@ export function RemindersView({
           <button
             type="button"
             onClick={onNewReminder}
-            className="nb-btn-accent inline-flex h-10 items-center gap-1.5 whitespace-nowrap rounded-md px-4 text-[13px] font-semibold transition-all active:scale-[0.985]"
+            className="nb-btn-accent inline-flex h-10 items-center gap-1.5 whitespace-nowrap rounded-md px-4 text-[12px] font-semibold transition-all active:scale-[0.985]"
           >
             <Plus className="h-4 w-4 shrink-0" strokeWidth={2.2} />
             <span>Nouveau</span>
@@ -141,7 +141,7 @@ export function RemindersView({
       <section className="overflow-hidden rounded-lg bg-[linear-gradient(145deg,#1C1C21_0%,#101013_100%)] text-white shadow-[0_18px_40px_-20px_rgba(17,17,19,0.45)] dark:bg-[linear-gradient(145deg,#1F1F27_0%,#15151A_100%)] dark:shadow-none">
         <div className="flex flex-col gap-4 px-5 py-5 sm:flex-row sm:items-center sm:justify-between sm:px-6">
           <div className="min-w-0">
-            <div className="flex items-center gap-2 text-[12px] font-medium text-white/55">
+            <div className="flex items-center gap-2 text-[11px] font-medium text-white/55">
               <BellRing className="h-3.5 w-3.5 shrink-0 text-[#34D399]" />
               <span className="truncate whitespace-nowrap">
                 {stats.nextReminder
@@ -151,14 +151,14 @@ export function RemindersView({
                     : 'Aucune alarme active'}
               </span>
             </div>
-            <div className="mt-1.5 truncate text-[22px] font-bold leading-tight tracking-[-0.03em] text-white sm:text-[26px]">
+            <div className="mt-1.5 truncate text-[18px] font-bold leading-tight tracking-[-0.03em] text-white sm:text-[21px]">
               {stats.nextReminder
                 ? stats.nextReminder.title
                 : stats.dueTodayCount > 0
                   ? `${stats.doneTodayCount} / ${stats.dueTodayCount} faites aujourd'hui`
                   : 'Programmez vos habitudes'}
             </div>
-            <div className="mt-1 flex items-center gap-2 whitespace-nowrap text-[12px] text-white/55 tabular-nums">
+            <div className="mt-1 flex items-center gap-2 whitespace-nowrap text-[11px] text-white/55 tabular-nums">
               <span>
                 {stats.activeCount} {stats.activeCount > 1 ? 'actives' : 'active'}
               </span>
@@ -174,7 +174,7 @@ export function RemindersView({
               type="button"
               onClick={onRequestNotification}
               disabled={notificationPermission === 'granted'}
-              className={`inline-flex h-10 shrink-0 items-center justify-center gap-2 whitespace-nowrap rounded-md px-4 text-[12px] font-semibold transition-colors ${
+              className={`inline-flex h-10 shrink-0 items-center justify-center gap-2 whitespace-nowrap rounded-md px-4 text-[11px] font-semibold transition-colors ${
                 notificationPermission === 'granted'
                   ? 'bg-[#34D399]/15 text-[#34D399]'
                   : notificationPermission === 'denied'
@@ -217,7 +217,7 @@ export function RemindersView({
               role="tab"
               aria-selected={active}
               onClick={() => setFilter(tab.id)}
-              className={`flex h-9 items-center justify-center whitespace-nowrap rounded px-3 text-[12px] font-medium transition-all sm:px-4 sm:text-[13px] ${
+              className={`flex h-9 items-center justify-center whitespace-nowrap rounded px-3 text-[11px] font-medium transition-all sm:px-4 sm:text-[12px] ${
                 active
                   ? 'bg-[#111113] text-white dark:bg-[#F4F4F5] dark:text-[#0C0C0E]'
                   : 'text-[#6E6E77] hover:text-[#111113] dark:text-[#A1A1AA] dark:hover:text-[#F4F4F5]'
@@ -235,10 +235,10 @@ export function RemindersView({
           <div className="flex h-12 w-12 items-center justify-center rounded-md bg-[#F2F2F5] text-[#6E6E77] dark:bg-[#222228] dark:text-[#A1A1AA]">
             <Bell className="h-5 w-5" strokeWidth={1.8} />
           </div>
-          <h2 className="mt-3.5 whitespace-nowrap text-[16px] font-semibold text-[#111113] dark:text-[#F4F4F5]">
+          <h2 className="mt-3.5 whitespace-nowrap text-[14px] font-semibold text-[#111113] dark:text-[#F4F4F5]">
             {reminders.length === 0 ? 'Aucun rappel programmé' : 'Rien dans ce filtre'}
           </h2>
-          <p className="mt-1 max-w-sm text-[13px] text-[#6E6E77] dark:text-[#A1A1AA]">
+          <p className="mt-1 max-w-sm text-[12px] text-[#6E6E77] dark:text-[#A1A1AA]">
             {reminders.length === 0
               ? 'Programmez une alarme pour vos repas, trajets ou factures récurrentes.'
               : 'Changez de filtre ou ajoutez un nouveau rappel.'}
@@ -246,7 +246,7 @@ export function RemindersView({
           <button
             type="button"
             onClick={onNewReminder}
-            className="mt-5 inline-flex h-10 items-center gap-1.5 whitespace-nowrap rounded-md bg-[#111113] px-5 text-[13px] font-semibold text-white transition-all hover:bg-[#27272A] dark:bg-[#F4F4F5] dark:text-[#0C0C0E] dark:hover:bg-white"
+            className="mt-5 inline-flex h-10 items-center gap-1.5 whitespace-nowrap rounded-md bg-[#111113] px-5 text-[12px] font-semibold text-white transition-all hover:bg-[#27272A] dark:bg-[#F4F4F5] dark:text-[#0C0C0E] dark:hover:bg-white"
           >
             <Plus className="h-4 w-4" strokeWidth={2.2} />
             <span>Ajouter un rappel</span>
@@ -302,7 +302,7 @@ export function RemindersView({
 
                   <div className="min-w-0 flex-1">
                     <div
-                      className={`truncate text-[14px] font-semibold tracking-tight ${
+                      className={`truncate text-[12.5px] font-semibold tracking-tight ${
                         done
                           ? 'text-[#A1A1AA] line-through dark:text-[#71717A]'
                           : 'text-[#111113] dark:text-[#F4F4F5]'
@@ -310,7 +310,7 @@ export function RemindersView({
                     >
                       {reminder.title}
                     </div>
-                    <div className="mt-0.5 flex items-center gap-1.5 overflow-hidden whitespace-nowrap text-[12px] text-[#6E6E77] dark:text-[#A1A1AA]">
+                    <div className="mt-0.5 flex items-center gap-1.5 overflow-hidden whitespace-nowrap text-[11px] text-[#6E6E77] dark:text-[#A1A1AA]">
                       <span className="inline-flex shrink-0 items-center gap-1 font-mono font-medium text-[#111113] tabular-nums dark:text-[#E4E4E7]">
                         <Clock className="h-3 w-3 shrink-0 text-[#8E8E96] dark:text-[#71717A]" />
                         {formatTimeDisplay(reminder.time)}

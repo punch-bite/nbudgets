@@ -191,7 +191,7 @@ export function ReminderForm({
       <div>
         <label
           htmlFor="reminder-title"
-          className="mb-1.5 block text-[12px] font-medium text-[#6E6E77] dark:text-[#A1A1AA]"
+          className="mb-1.5 block text-[11px] font-medium text-[#6E6E77] dark:text-[#A1A1AA]"
         >
           Tâche ou habitude
         </label>
@@ -205,7 +205,7 @@ export function ReminderForm({
             setTitle(e.target.value);
             if (error) setError('');
           }}
-          className="h-11 w-full rounded-md bg-[#F2F2F5] px-4 text-[14px] text-[#111113] placeholder:text-[#8E8E96] transition-colors focus:bg-[#E9E9EE] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#111113]/15 dark:bg-[#1F1F26] dark:text-[#F4F4F5] dark:placeholder:text-[#63636D] dark:focus:bg-[#272730] dark:focus-visible:ring-[#F4F4F5]/15"
+          className="h-11 w-full rounded-md bg-[#F2F2F5] px-4 text-[12.5px] text-[#111113] placeholder:text-[#8E8E96] transition-colors focus:bg-[#E9E9EE] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#111113]/15 dark:bg-[#1F1F26] dark:text-[#F4F4F5] dark:placeholder:text-[#63636D] dark:focus:bg-[#272730] dark:focus-visible:ring-[#F4F4F5]/15"
         />
       </div>
 
@@ -215,7 +215,7 @@ export function ReminderForm({
           <div className="mb-1.5 flex items-center justify-between gap-2">
             <label
               htmlFor="reminder-time"
-              className="inline-flex items-center gap-1.5 whitespace-nowrap text-[12px] font-medium text-[#6E6E77] dark:text-[#A1A1AA]"
+              className="inline-flex items-center gap-1.5 whitespace-nowrap text-[11px] font-medium text-[#6E6E77] dark:text-[#A1A1AA]"
             >
               <Clock className="h-3.5 w-3.5 shrink-0" />
               <span>Heure</span>
@@ -225,7 +225,7 @@ export function ReminderForm({
               onClick={playAlarmChime}
               aria-label="Tester la sonnerie"
               title="Tester la sonnerie"
-              className="inline-flex items-center gap-1 whitespace-nowrap text-[11px] font-medium text-[#059669] hover:underline dark:text-[#34D399]"
+              className="inline-flex items-center gap-1 whitespace-nowrap text-[10.5px] font-medium text-[#059669] hover:underline dark:text-[#34D399]"
             >
               <Volume2 className="h-3 w-3 shrink-0" />
               <span>Son</span>
@@ -236,14 +236,14 @@ export function ReminderForm({
             type="time"
             value={time}
             onChange={(e) => setTime(e.target.value)}
-            className="h-11 w-full rounded-md bg-[#F2F2F5] px-3.5 font-mono text-[14px] font-semibold text-[#111113] tabular-nums transition-colors focus:bg-[#E9E9EE] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#111113]/15 dark:bg-[#1F1F26] dark:text-[#F4F4F5] dark:focus:bg-[#272730] dark:focus-visible:ring-[#F4F4F5]/15"
+            className="h-11 w-full rounded-md bg-[#F2F2F5] px-3.5 font-mono text-[12.5px] font-semibold text-[#111113] tabular-nums transition-colors focus:bg-[#E9E9EE] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#111113]/15 dark:bg-[#1F1F26] dark:text-[#F4F4F5] dark:focus:bg-[#272730] dark:focus-visible:ring-[#F4F4F5]/15"
           />
         </div>
 
         <div className="min-w-0">
           <label
             htmlFor="reminder-amount"
-            className="mb-1.5 block whitespace-nowrap text-[12px] font-medium text-[#6E6E77] dark:text-[#A1A1AA]"
+            className="mb-1.5 block whitespace-nowrap text-[11px] font-medium text-[#6E6E77] dark:text-[#A1A1AA]"
           >
             Budget prévu
           </label>
@@ -258,10 +258,10 @@ export function ReminderForm({
                 setAmountRaw(e.target.value.replace(/[^0-9.,]/g, ''));
                 if (error) setError('');
               }}
-              className="h-11 w-full rounded-md bg-[#F2F2F5] pl-3.5 pr-14 font-mono text-[14px] text-[#111113] tabular-nums placeholder:font-sans placeholder:text-[#8E8E96] transition-colors focus:bg-[#E9E9EE] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#111113]/15 dark:bg-[#1F1F26] dark:text-[#F4F4F5] dark:placeholder:text-[#63636D] dark:focus:bg-[#272730] dark:focus-visible:ring-[#F4F4F5]/15"
+              className="h-11 w-full rounded-md bg-[#F2F2F5] pl-3.5 pr-14 font-mono text-[12.5px] text-[#111113] tabular-nums placeholder:font-sans placeholder:text-[#8E8E96] transition-colors focus:bg-[#E9E9EE] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#111113]/15 dark:bg-[#1F1F26] dark:text-[#F4F4F5] dark:placeholder:text-[#63636D] dark:focus:bg-[#272730] dark:focus-visible:ring-[#F4F4F5]/15"
               autoComplete="off"
             />
-            <span className="pointer-events-none absolute right-3.5 whitespace-nowrap text-[11px] font-semibold text-[#6E6E77] dark:text-[#A1A1AA]">
+            <span className="pointer-events-none absolute right-3.5 whitespace-nowrap text-[10.5px] font-semibold text-[#6E6E77] dark:text-[#A1A1AA]">
               {currencyMeta.symbol}
             </span>
           </div>
@@ -270,7 +270,7 @@ export function ReminderForm({
 
       {/* Frequency */}
       <div>
-        <span className="mb-1.5 block text-[12px] font-medium text-[#6E6E77] dark:text-[#A1A1AA]">
+        <span className="mb-1.5 block text-[11px] font-medium text-[#6E6E77] dark:text-[#A1A1AA]">
           Répétition
         </span>
         <div className="grid grid-cols-4 gap-1 rounded-md bg-[#F2F2F5] p-1 dark:bg-[#1B1B20]">
@@ -281,7 +281,7 @@ export function ReminderForm({
                 key={freq}
                 type="button"
                 onClick={() => setFrequency(freq)}
-                className={`flex h-9 items-center justify-center whitespace-nowrap rounded px-1.5 text-[12px] font-medium transition-all ${
+                className={`flex h-9 items-center justify-center whitespace-nowrap rounded px-1.5 text-[11px] font-medium transition-all ${
                   active
                     ? 'bg-white text-[#111113] shadow-[0_1px_2px_rgba(0,0,0,0.06)] dark:bg-[#2A2A32] dark:text-[#F4F4F5]'
                     : 'text-[#6E6E77] hover:text-[#111113] dark:text-[#A1A1AA] dark:hover:text-[#F4F4F5]'
@@ -298,7 +298,7 @@ export function ReminderForm({
         <div>
           <label
             htmlFor="reminder-date"
-            className="mb-1.5 flex items-center gap-1 whitespace-nowrap text-[12px] font-medium text-[#6E6E77] dark:text-[#A1A1AA]"
+            className="mb-1.5 flex items-center gap-1 whitespace-nowrap text-[11px] font-medium text-[#6E6E77] dark:text-[#A1A1AA]"
           >
             <Calendar className="h-3.5 w-3.5 shrink-0" />
             <span>
@@ -310,14 +310,14 @@ export function ReminderForm({
             type="date"
             value={date}
             onChange={(e) => setDate(e.target.value)}
-            className="h-11 w-full rounded-md bg-[#F2F2F5] px-3.5 text-[13px] font-medium text-[#111113] tabular-nums transition-colors focus:bg-[#E9E9EE] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#111113]/15 dark:bg-[#1F1F26] dark:text-[#F4F4F5] dark:focus:bg-[#272730] dark:focus-visible:ring-[#F4F4F5]/15"
+            className="h-11 w-full rounded-md bg-[#F2F2F5] px-3.5 text-[12px] font-medium text-[#111113] tabular-nums transition-colors focus:bg-[#E9E9EE] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#111113]/15 dark:bg-[#1F1F26] dark:text-[#F4F4F5] dark:focus:bg-[#272730] dark:focus-visible:ring-[#F4F4F5]/15"
           />
         </div>
       )}
 
       {/* Category */}
       <div>
-        <span className="mb-1.5 block text-[12px] font-medium text-[#6E6E77] dark:text-[#A1A1AA]">
+        <span className="mb-1.5 block text-[11px] font-medium text-[#6E6E77] dark:text-[#A1A1AA]">
           Catégorie
         </span>
         <div className="grid grid-cols-4 gap-1.5 sm:gap-2">
@@ -340,7 +340,7 @@ export function ReminderForm({
                 >
                   <CategoryIcon category={cat.id} className="h-[17px] w-[17px] sm:h-4 sm:w-4" strokeWidth={2} />
                 </span>
-                <span className="max-w-full truncate whitespace-nowrap text-[11px] font-medium sm:text-[12px]">
+                <span className="max-w-full truncate whitespace-nowrap text-[10.5px] font-medium sm:text-[11px]">
                   {cat.shortLabel}
                 </span>
               </button>
@@ -351,7 +351,7 @@ export function ReminderForm({
 
       {/* Payment Method */}
       <div>
-        <span className="mb-1.5 block text-[12px] font-medium text-[#6E6E77] dark:text-[#A1A1AA]">
+        <span className="mb-1.5 block text-[11px] font-medium text-[#6E6E77] dark:text-[#A1A1AA]">
           Paiement par défaut
         </span>
         <div className="grid grid-cols-4 gap-1 rounded-md bg-[#F2F2F5] p-1 dark:bg-[#1B1B20]">
@@ -369,7 +369,7 @@ export function ReminderForm({
                 }`}
               >
                 <PaymentIcon method={method.id} />
-                <span className="whitespace-nowrap text-[10px] font-medium sm:text-[11px]">
+                <span className="whitespace-nowrap text-[10px] font-medium sm:text-[10.5px]">
                   {getShortPaymentText(method.id)}
                 </span>
               </button>
@@ -382,7 +382,7 @@ export function ReminderForm({
       <div>
         <label
           htmlFor="reminder-note"
-          className="mb-1.5 block text-[12px] font-medium text-[#6E6E77] dark:text-[#A1A1AA]"
+          className="mb-1.5 block text-[11px] font-medium text-[#6E6E77] dark:text-[#A1A1AA]"
         >
           Note
         </label>
@@ -393,14 +393,14 @@ export function ReminderForm({
           placeholder="Message affiché lors du rappel..."
           value={note}
           onChange={(e) => setNote(e.target.value)}
-          className="h-11 w-full rounded-md bg-[#F2F2F5] px-4 text-[13px] text-[#111113] placeholder:text-[#8E8E96] transition-colors focus:bg-[#E9E9EE] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#111113]/15 dark:bg-[#1F1F26] dark:text-[#F4F4F5] dark:placeholder:text-[#63636D] dark:focus:bg-[#272730] dark:focus-visible:ring-[#F4F4F5]/15"
+          className="h-11 w-full rounded-md bg-[#F2F2F5] px-4 text-[12px] text-[#111113] placeholder:text-[#8E8E96] transition-colors focus:bg-[#E9E9EE] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#111113]/15 dark:bg-[#1F1F26] dark:text-[#F4F4F5] dark:placeholder:text-[#63636D] dark:focus:bg-[#272730] dark:focus-visible:ring-[#F4F4F5]/15"
         />
       </div>
 
       {error && (
         <div
           role="alert"
-          className="rounded-md bg-[#FFF1F2] px-3.5 py-2.5 text-[13px] font-medium text-[#BE123C] dark:bg-[#4C0519]/45 dark:text-[#FDA4AF]"
+          className="rounded-md bg-[#FFF1F2] px-3.5 py-2.5 text-[12px] font-medium text-[#BE123C] dark:bg-[#4C0519]/45 dark:text-[#FDA4AF]"
         >
           {error}
         </div>
@@ -409,7 +409,7 @@ export function ReminderForm({
       <div className="flex gap-2.5 pt-1">
         <button
           type="submit"
-          className="nb-btn-accent flex h-12 flex-1 items-center justify-center gap-2 whitespace-nowrap rounded-md px-5 text-[14px] font-semibold transition-all active:scale-[0.985]"
+          className="nb-btn-accent flex h-12 flex-1 items-center justify-center gap-2 whitespace-nowrap rounded-md px-5 text-[12.5px] font-semibold transition-all active:scale-[0.985]"
         >
           <Check className="h-4 w-4 shrink-0" strokeWidth={2.2} />
           <span>{initialReminder ? 'Enregistrer' : 'Programmer'}</span>
@@ -419,7 +419,7 @@ export function ReminderForm({
           <button
             type="button"
             onClick={onCancel}
-            className="flex h-12 shrink-0 items-center justify-center whitespace-nowrap rounded-md bg-[#F2F2F5] px-4 text-[13px] font-medium text-[#3F3F46] hover:bg-[#E7E7EC] dark:bg-[#22222A] dark:text-[#E4E4E7] dark:hover:bg-[#2B2B34]"
+            className="flex h-12 shrink-0 items-center justify-center whitespace-nowrap rounded-md bg-[#F2F2F5] px-4 text-[12px] font-medium text-[#3F3F46] hover:bg-[#E7E7EC] dark:bg-[#22222A] dark:text-[#E4E4E7] dark:hover:bg-[#2B2B34]"
           >
             Annuler
           </button>
@@ -430,7 +430,7 @@ export function ReminderForm({
         <div className="pt-2">
           {confirmingDelete ? (
             <div className="flex items-center justify-between gap-2 rounded-md bg-[#FFF1F2] px-3.5 py-2.5 dark:bg-[#4C0519]/40">
-              <span className="whitespace-nowrap text-[13px] font-medium text-[#BE123C] dark:text-[#FDA4AF]">
+              <span className="whitespace-nowrap text-[12px] font-medium text-[#BE123C] dark:text-[#FDA4AF]">
                 Supprimer ce rappel ?
               </span>
               <div className="flex items-center gap-2">
@@ -454,7 +454,7 @@ export function ReminderForm({
             <button
               type="button"
               onClick={() => setConfirmingDelete(true)}
-              className="flex h-10 w-full items-center justify-center gap-2 whitespace-nowrap rounded-md bg-[#FFF1F2]/70 text-[13px] font-medium text-[#E11D48] transition-colors hover:bg-[#FFF1F2] dark:bg-[#4C0519]/25 dark:text-[#FB7185] dark:hover:bg-[#4C0519]/40"
+              className="flex h-10 w-full items-center justify-center gap-2 whitespace-nowrap rounded-md bg-[#FFF1F2]/70 text-[12px] font-medium text-[#E11D48] transition-colors hover:bg-[#FFF1F2] dark:bg-[#4C0519]/25 dark:text-[#FB7185] dark:hover:bg-[#4C0519]/40"
             >
               <Trash2 className="h-4 w-4 shrink-0" />
               <span>Supprimer</span>

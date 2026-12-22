@@ -575,10 +575,10 @@ export function DashboardView({
       {/* Clean Single-Line Header */}
       <div className="flex items-center justify-between gap-3 px-0.5">
         <div className="min-w-0">
-          <h1 className="truncate whitespace-nowrap text-[24px] font-bold tracking-[-0.03em] text-[#111113] dark:text-[#F4F4F5] sm:text-[28px]">
+          <h1 className="truncate whitespace-nowrap text-[19px] font-bold tracking-[-0.03em] text-[#111113] dark:text-[#F4F4F5] sm:text-[22px]">
             Tableau de bord
           </h1>
-          <p className="mt-0.5 hidden whitespace-nowrap text-[13px] text-[#6E6E77] dark:text-[#A1A1AA] sm:block">
+          <p className="mt-0.5 hidden whitespace-nowrap text-[12px] text-[#6E6E77] dark:text-[#A1A1AA] sm:block">
             Reste à dépenser, soldes et suivi de vos budgets locaux.
           </p>
         </div>
@@ -589,7 +589,7 @@ export function DashboardView({
               type="button"
               onClick={onOpenReport}
               aria-label="Facture et rapport annuel"
-              className="inline-flex h-10 shrink-0 items-center gap-1.5 whitespace-nowrap rounded-md bg-white px-3.5 text-[13px] font-semibold text-[#111113] shadow-[0_2px_10px_-4px_rgba(17,17,19,0.08)] transition-colors hover:bg-[#FAFAFC] dark:bg-[#16161A] dark:text-[#F4F4F5] dark:shadow-none dark:hover:bg-[#1F1F26] sm:px-4"
+              className="inline-flex h-10 shrink-0 items-center gap-1.5 whitespace-nowrap rounded-md bg-white px-3.5 text-[12px] font-semibold text-[#111113] shadow-[0_2px_10px_-4px_rgba(17,17,19,0.08)] transition-colors hover:bg-[#FAFAFC] dark:bg-[#16161A] dark:text-[#F4F4F5] dark:shadow-none dark:hover:bg-[#1F1F26] sm:px-4"
             >
               <FileText className="h-4 w-4 shrink-0" strokeWidth={2} />
               <span className="hidden sm:inline">Rapport</span>
@@ -598,7 +598,7 @@ export function DashboardView({
           <button
             type="button"
             onClick={onAddClick}
-            className="nb-btn-accent inline-flex h-10 shrink-0 items-center gap-1.5 whitespace-nowrap rounded-md px-4 text-[13px] font-semibold shadow-[0_6px_18px_-10px_rgba(17,17,19,0.45)] transition-all active:scale-[0.985] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 dark:shadow-none"
+            className="nb-btn-accent inline-flex h-10 shrink-0 items-center gap-1.5 whitespace-nowrap rounded-md px-4 text-[12px] font-semibold shadow-[0_6px_18px_-10px_rgba(17,17,19,0.45)] transition-all active:scale-[0.985] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 dark:shadow-none"
           >
             <Plus className="h-4 w-4 shrink-0" strokeWidth={2.3} />
             <span>Ajouter</span>
@@ -620,11 +620,11 @@ export function DashboardView({
           </button>
 
           <div className="flex min-w-0 items-center gap-2 text-center">
-            <span className="truncate whitespace-nowrap text-[14px] font-semibold tracking-tight text-white/95">
+            <span className="truncate whitespace-nowrap text-[12.5px] font-semibold tracking-tight text-white/95">
               {periodTitle}
             </span>
             {periodRangeHint && (
-              <span className="hidden whitespace-nowrap text-[12px] text-white/45 sm:inline">
+              <span className="hidden whitespace-nowrap text-[11px] text-white/45 sm:inline">
                 ({periodRangeHint})
               </span>
             )}
@@ -632,7 +632,7 @@ export function DashboardView({
               <button
                 type="button"
                 onClick={handleJumpCurrent}
-                className="shrink-0 whitespace-nowrap text-[12px] font-medium text-[#34D399] hover:underline"
+                className="shrink-0 whitespace-nowrap text-[11px] font-medium text-[#34D399] hover:underline"
               >
                 Actuel
               </button>
@@ -652,26 +652,26 @@ export function DashboardView({
         {/* Center Focal Metric: Reste à dépenser du mois */}
         <div className="flex flex-col gap-5 px-5 py-6 sm:px-7 sm:py-7 lg:flex-row lg:items-end lg:justify-between">
           <div className="min-w-0 flex-1">
-            <div className="flex flex-wrap items-center gap-2 text-[13px] font-medium text-white/60">
+            <div className="flex flex-wrap items-center gap-2 text-[12px] font-medium text-white/60">
               <span className="whitespace-nowrap">
                 {liveMonthStats.basis === 'none'
                   ? 'Dépenses du mois'
                   : 'Reste à dépenser ce mois'}
               </span>
               {liveMonthStats.basis === 'budget' && liveMonthStats.globalLimit && (
-                <span className="whitespace-nowrap text-[12px] text-white/45 tabular-nums">
+                <span className="whitespace-nowrap text-[11px] text-white/45 tabular-nums">
                   sur {formatCurrency(liveMonthStats.globalLimit, currency, true)}
                 </span>
               )}
               {liveMonthStats.basis === 'income' && (
-                <span className="whitespace-nowrap text-[12px] text-white/45">
+                <span className="whitespace-nowrap text-[11px] text-white/45">
                   Revenus − Dépenses
                 </span>
               )}
             </div>
 
             <div
-              className={`mt-2 truncate whitespace-nowrap font-mono text-[36px] font-bold leading-none tracking-[-0.04em] tabular-nums sm:text-[48px] lg:text-[54px] ${heroColorClass}`}
+              className={`mt-2 truncate whitespace-nowrap font-mono text-[28px] font-bold leading-none tracking-[-0.04em] tabular-nums sm:text-[38px] lg:text-[42px] ${heroColorClass}`}
             >
               {liveMonthStats.remaining !== null
                 ? formatCurrency(liveMonthStats.remaining, currency)
@@ -689,7 +689,7 @@ export function DashboardView({
               </div>
             )}
 
-            <div className="mt-3.5 flex flex-wrap items-center gap-x-3 gap-y-1.5 text-[13px]">
+            <div className="mt-3.5 flex flex-wrap items-center gap-x-3 gap-y-1.5 text-[12px]">
               <span className="inline-flex items-center gap-1 whitespace-nowrap text-white/75 tabular-nums">
                 <ArrowUpRight className="h-3.5 w-3.5 text-white/50" />
                 <span>Dép.</span>
@@ -756,7 +756,7 @@ export function DashboardView({
                     setPeriod(item.id);
                     setActiveCategoryId(null);
                   }}
-                  className={`flex h-9 items-center gap-1.5 whitespace-nowrap rounded px-4 text-[13px] font-medium transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white ${
+                  className={`flex h-9 items-center gap-1.5 whitespace-nowrap rounded px-4 text-[12px] font-medium transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white ${
                     active ? 'bg-white text-[#111113]' : 'text-white/65 hover:text-white'
                   }`}
                 >
@@ -795,7 +795,7 @@ export function DashboardView({
                 }`}
               >
                 <span
-                  className={`flex items-center gap-1.5 whitespace-nowrap text-[11px] font-medium sm:text-[12px] ${
+                  className={`flex items-center gap-1.5 whitespace-nowrap text-[10.5px] font-medium sm:text-[11px] ${
                     active ? 'text-[#34D399]' : 'text-white/55'
                   }`}
                 >
@@ -803,7 +803,7 @@ export function DashboardView({
                   <span className="sm:hidden">{item.shortLabel}</span>
                   <span className="hidden sm:inline">{item.label}</span>
                 </span>
-                <span className="mt-1 w-full truncate whitespace-nowrap font-mono text-[14px] font-semibold tracking-tight text-white tabular-nums sm:text-[18px]">
+                <span className="mt-1 w-full truncate whitespace-nowrap font-mono text-[12.5px] font-semibold tracking-tight text-white tabular-nums sm:text-[15.5px]">
                   {formatCurrency(item.value, currency, true)}
                 </span>
               </button>
@@ -826,7 +826,7 @@ export function DashboardView({
               <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded bg-[#FDE68A] text-[#92400E] dark:bg-[#451A03] dark:text-[#FCD34D]">
                 <AlertTriangle className="h-4 w-4" strokeWidth={2.1} />
               </span>
-              <div className="min-w-0 truncate text-[13px] font-semibold text-[#78350F] dark:text-[#FDE68A]">
+              <div className="min-w-0 truncate text-[12px] font-semibold text-[#78350F] dark:text-[#FDE68A]">
                 {liveMonthStats.budgetStatus.globalStatus === 'exceeded'
                   ? 'Plafond mensuel global dépassé'
                   : liveMonthStats.budgetStatus.alerts.length > 0
@@ -837,7 +837,7 @@ export function DashboardView({
                     : 'Vous approchez du plafond mensuel'}
               </div>
             </div>
-            <span className="inline-flex shrink-0 items-center gap-1 whitespace-nowrap text-[12px] font-semibold text-[#92400E] dark:text-[#FCD34D]">
+            <span className="inline-flex shrink-0 items-center gap-1 whitespace-nowrap text-[11px] font-semibold text-[#92400E] dark:text-[#FCD34D]">
               <span>Gérer</span>
               <ArrowRight className="h-3.5 w-3.5" />
             </span>
@@ -862,7 +862,7 @@ export function DashboardView({
         {/* Card 1: Average Spend */}
         <div className="flex min-w-0 flex-col justify-between rounded-lg bg-[#E7F4ED] p-4 dark:bg-[#13221C] sm:p-5">
           <div className="flex items-center justify-between gap-2">
-            <span className="truncate whitespace-nowrap text-[12px] font-semibold text-[#1E563B] dark:text-[#6EE7B7]">
+            <span className="truncate whitespace-nowrap text-[11px] font-semibold text-[#1E563B] dark:text-[#6EE7B7]">
               <span className="sm:hidden">
                 {period === DashboardPeriod.Mois ? 'Moy. / jour' : 'Moy. / mois'}
               </span>
@@ -873,10 +873,10 @@ export function DashboardView({
             </span>
           </div>
           <div className="mt-5">
-            <div className="truncate whitespace-nowrap font-mono text-[20px] font-bold leading-tight tracking-[-0.03em] text-[#0D2E1E] tabular-nums dark:text-[#ECFDF5] sm:text-[28px]">
+            <div className="truncate whitespace-nowrap font-mono text-[17px] font-bold leading-tight tracking-[-0.03em] text-[#0D2E1E] tabular-nums dark:text-[#ECFDF5] sm:text-[22px]">
               {formatCurrency(averageAmount, currency)}
             </div>
-            <div className="mt-1 whitespace-nowrap text-[12px] font-medium text-[#2F6F4F]/80 dark:text-[#6EE7B7]/70">
+            <div className="mt-1 whitespace-nowrap text-[11px] font-medium text-[#2F6F4F]/80 dark:text-[#6EE7B7]/70">
               {averageSubtext}
             </div>
           </div>
@@ -885,7 +885,7 @@ export function DashboardView({
         {/* Card 2: Transaction Count & Net */}
         <div className="flex min-w-0 flex-col justify-between rounded-lg bg-[#EAF1FA] p-4 dark:bg-[#151D2B] sm:p-5">
           <div className="flex items-center justify-between gap-2">
-            <span className="truncate whitespace-nowrap text-[12px] font-semibold text-[#23457A] dark:text-[#93C5FD]">
+            <span className="truncate whitespace-nowrap text-[11px] font-semibold text-[#23457A] dark:text-[#93C5FD]">
               {liveMonthStats.incTotal > 0 ? 'Solde net (mois)' : 'Transactions'}
             </span>
             <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-md bg-[#D6E3F6] text-[#1D4ED8] dark:bg-[#1F2C42] dark:text-[#60A5FA]">
@@ -893,12 +893,12 @@ export function DashboardView({
             </span>
           </div>
           <div className="mt-5">
-            <div className="truncate whitespace-nowrap font-mono text-[20px] font-bold leading-tight tracking-[-0.03em] text-[#102340] tabular-nums dark:text-[#EFF6FF] sm:text-[28px]">
+            <div className="truncate whitespace-nowrap font-mono text-[17px] font-bold leading-tight tracking-[-0.03em] text-[#102340] tabular-nums dark:text-[#EFF6FF] sm:text-[22px]">
               {liveMonthStats.incTotal > 0
                 ? formatCurrency(liveMonthStats.netBalance, currency)
                 : currentExpenses.length}
             </div>
-            <div className="mt-1 truncate whitespace-nowrap text-[12px] font-medium text-[#355A94]/80 tabular-nums dark:text-[#93C5FD]/70">
+            <div className="mt-1 truncate whitespace-nowrap text-[11px] font-medium text-[#355A94]/80 tabular-nums dark:text-[#93C5FD]/70">
               {maxExpense
                 ? `Pic : ${formatCurrency(maxExpense.amount, currency, true)}`
                 : 'Aucune dépense'}
@@ -909,7 +909,7 @@ export function DashboardView({
         {/* Card 3: Top Category */}
         <div className="col-span-2 flex min-w-0 flex-col justify-between rounded-lg bg-[#F6EFE6] p-4 dark:bg-[#221D17] sm:p-5 lg:col-span-1">
           <div className="flex items-center justify-between gap-2">
-            <span className="truncate whitespace-nowrap text-[12px] font-semibold text-[#6E491E] dark:text-[#FCD34D]">
+            <span className="truncate whitespace-nowrap text-[11px] font-semibold text-[#6E491E] dark:text-[#FCD34D]">
               Poste principal
             </span>
             {topCategory ? (
@@ -932,11 +932,11 @@ export function DashboardView({
           </div>
           <div className="mt-5">
             <div className="flex items-baseline justify-between gap-2">
-              <span className="truncate whitespace-nowrap text-[20px] font-bold leading-tight tracking-[-0.03em] text-[#2F1E0A] dark:text-[#FFFBEB] sm:text-[25px]">
+              <span className="truncate whitespace-nowrap text-[17px] font-bold leading-tight tracking-[-0.03em] text-[#2F1E0A] dark:text-[#FFFBEB] sm:text-[20px]">
                 {topCategory ? topCategory.fullLabel : '—'}
               </span>
               {topCategory && (
-                <span className="shrink-0 whitespace-nowrap font-mono text-[13px] font-bold text-[#6E491E] tabular-nums dark:text-[#FCD34D]">
+                <span className="shrink-0 whitespace-nowrap font-mono text-[12px] font-bold text-[#6E491E] tabular-nums dark:text-[#FCD34D]">
                   {topCategory.percent.toFixed(0)}%
                 </span>
               )}
@@ -951,7 +951,7 @@ export function DashboardView({
                   }}
                 />
               </div>
-              <span className="shrink-0 whitespace-nowrap font-mono text-[12px] font-medium text-[#6E491E]/85 tabular-nums dark:text-[#FDE68A]/75">
+              <span className="shrink-0 whitespace-nowrap font-mono text-[11px] font-medium text-[#6E491E]/85 tabular-nums dark:text-[#FDE68A]/75">
                 {topCategory
                   ? formatCurrency(topCategory.value, currency, true)
                   : formatCurrency(0, currency)}
@@ -973,20 +973,20 @@ export function DashboardView({
               <Bell className="h-4 w-4" strokeWidth={2.1} />
             </span>
             <div className="flex min-w-0 items-baseline gap-2">
-              <span className="truncate whitespace-nowrap text-[14px] font-semibold text-[#111113] dark:text-[#F4F4F5]">
+              <span className="truncate whitespace-nowrap text-[12.5px] font-semibold text-[#111113] dark:text-[#F4F4F5]">
                 {nextReminder.title}
               </span>
-              <span className="shrink-0 whitespace-nowrap font-mono text-[12px] font-medium text-[#059669] tabular-nums dark:text-[#34D399]">
+              <span className="shrink-0 whitespace-nowrap font-mono text-[11px] font-medium text-[#059669] tabular-nums dark:text-[#34D399]">
                 {formatTimeDisplay(nextReminder.time)}
               </span>
               {nextReminder.estimatedAmount ? (
-                <span className="hidden shrink-0 whitespace-nowrap font-mono text-[12px] text-[#8E8E96] tabular-nums dark:text-[#71717A] sm:inline">
+                <span className="hidden shrink-0 whitespace-nowrap font-mono text-[11px] text-[#8E8E96] tabular-nums dark:text-[#71717A] sm:inline">
                   · {formatCurrency(nextReminder.estimatedAmount, currency, true)}
                 </span>
               ) : null}
             </div>
           </div>
-          <span className="inline-flex shrink-0 items-center gap-1 whitespace-nowrap text-[12px] font-medium text-[#62626B] dark:text-[#A1A1AA]">
+          <span className="inline-flex shrink-0 items-center gap-1 whitespace-nowrap text-[11px] font-medium text-[#62626B] dark:text-[#A1A1AA]">
             <span>Rappels</span>
             <ArrowRight className="h-3.5 w-3.5 shrink-0" />
           </span>
@@ -998,16 +998,16 @@ export function DashboardView({
           <div className="flex h-12 w-12 items-center justify-center rounded-md bg-[#F2F2F5] text-[#6E6E77] dark:bg-[#222228] dark:text-[#A1A1AA]">
             <BarChart3 className="h-5 w-5" strokeWidth={1.8} />
           </div>
-          <h2 className="mt-3.5 whitespace-nowrap text-[16px] font-semibold tracking-tight text-[#111113] dark:text-[#F4F4F5]">
+          <h2 className="mt-3.5 whitespace-nowrap text-[14px] font-semibold tracking-tight text-[#111113] dark:text-[#F4F4F5]">
             Aucune opération sur cette période
           </h2>
-          <p className="mt-1 max-w-sm text-[13px] text-[#6E6E77] dark:text-[#A1A1AA]">
+          <p className="mt-1 max-w-sm text-[12px] text-[#6E6E77] dark:text-[#A1A1AA]">
             Ajoutez une dépense ou un revenu pour alimenter vos courbes et vos portefeuilles.
           </p>
           <button
             type="button"
             onClick={onAddClick}
-            className="nb-btn-accent mt-5 inline-flex h-11 items-center gap-2 whitespace-nowrap rounded-md px-5 text-[13px] font-semibold transition-all active:scale-[0.985]"
+            className="nb-btn-accent mt-5 inline-flex h-11 items-center gap-2 whitespace-nowrap rounded-md px-5 text-[12px] font-semibold transition-all active:scale-[0.985]"
           >
             <Plus className="h-4 w-4" strokeWidth={2.2} />
             <span>Ajouter</span>
@@ -1019,15 +1019,15 @@ export function DashboardView({
           <section className="rounded-lg bg-white p-5 shadow-[0_2px_14px_-6px_rgba(17,17,19,0.06)] dark:bg-[#16161A] dark:shadow-none sm:p-6">
             <div className="mb-4 flex items-center justify-between gap-2 sm:mb-5">
               <div className="min-w-0">
-                <h2 className="truncate whitespace-nowrap text-[16px] font-semibold tracking-tight text-[#111113] dark:text-[#F4F4F5]">
+                <h2 className="truncate whitespace-nowrap text-[14px] font-semibold tracking-tight text-[#111113] dark:text-[#F4F4F5]">
                   <span className="sm:hidden">Pics de consommation</span>
                   <span className="hidden sm:inline">Évolution quotidienne &amp; pics</span>
                 </h2>
-                <p className="mt-0.5 whitespace-nowrap text-[12px] text-[#6E6E77] dark:text-[#A1A1AA]">
+                <p className="mt-0.5 whitespace-nowrap text-[11px] text-[#6E6E77] dark:text-[#A1A1AA]">
                   {MONTH_NAMES_FR[selectedMonth]} {selectedYear}
                 </p>
               </div>
-              <span className="hidden shrink-0 whitespace-nowrap text-[12px] text-[#8E8E96] dark:text-[#71717A] sm:inline">
+              <span className="hidden shrink-0 whitespace-nowrap text-[11px] text-[#8E8E96] dark:text-[#71717A] sm:inline">
                 Survolez ou touchez un jour
               </span>
             </div>
@@ -1043,10 +1043,10 @@ export function DashboardView({
             <div className="grid grid-cols-1 gap-4 lg:grid-cols-12">
               <section className="rounded-lg bg-white p-5 shadow-[0_2px_14px_-6px_rgba(17,17,19,0.06)] dark:bg-[#16161A] dark:shadow-none sm:p-6 lg:col-span-6">
                 <div className="mb-4 flex items-center justify-between gap-2 sm:mb-5">
-                  <h2 className="whitespace-nowrap text-[16px] font-semibold tracking-tight text-[#111113] dark:text-[#F4F4F5]">
+                  <h2 className="whitespace-nowrap text-[14px] font-semibold tracking-tight text-[#111113] dark:text-[#F4F4F5]">
                     {chartTitle}
                   </h2>
-                  <span className="hidden whitespace-nowrap text-[12px] text-[#8E8E96] dark:text-[#71717A] sm:inline">
+                  <span className="hidden whitespace-nowrap text-[11px] text-[#8E8E96] dark:text-[#71717A] sm:inline">
                     Touchez une barre
                   </span>
                 </div>
@@ -1056,10 +1056,10 @@ export function DashboardView({
               <section className="rounded-lg bg-white p-5 shadow-[0_2px_14px_-6px_rgba(17,17,19,0.06)] dark:bg-[#16161A] dark:shadow-none sm:p-6 lg:col-span-6">
                 <div className="mb-4 flex items-start justify-between gap-2 sm:mb-5">
                   <div className="min-w-0">
-                    <h2 className="truncate whitespace-nowrap text-[16px] font-semibold tracking-tight text-[#111113] dark:text-[#F4F4F5]">
+                    <h2 className="truncate whitespace-nowrap text-[14px] font-semibold tracking-tight text-[#111113] dark:text-[#F4F4F5]">
                       Répartition par catégorie
                     </h2>
-                    <p className="mt-0.5 whitespace-nowrap text-[12px] text-[#6E6E77] dark:text-[#A1A1AA]">
+                    <p className="mt-0.5 whitespace-nowrap text-[11px] text-[#6E6E77] dark:text-[#A1A1AA]">
                       {donutSubtitle}
                     </p>
                   </div>
@@ -1078,7 +1078,7 @@ export function DashboardView({
                           setDonutScope('month');
                           setActiveCategoryId(null);
                         }}
-                        className={`h-7 whitespace-nowrap rounded px-2.5 text-[11px] font-semibold transition-colors ${
+                        className={`h-7 whitespace-nowrap rounded px-2.5 text-[10.5px] font-semibold transition-colors ${
                           effectiveDonutScope === 'month'
                             ? 'bg-white text-[#111113] shadow-sm dark:bg-[#2C2C34] dark:text-[#F4F4F5]'
                             : 'text-[#6E6E77] dark:text-[#A1A1AA]'
@@ -1094,7 +1094,7 @@ export function DashboardView({
                           setDonutScope('period');
                           setActiveCategoryId(null);
                         }}
-                        className={`h-7 whitespace-nowrap rounded px-2.5 text-[11px] font-semibold transition-colors ${
+                        className={`h-7 whitespace-nowrap rounded px-2.5 text-[10.5px] font-semibold transition-colors ${
                           effectiveDonutScope === 'period'
                             ? 'bg-white text-[#111113] shadow-sm dark:bg-[#2C2C34] dark:text-[#F4F4F5]'
                             : 'text-[#6E6E77] dark:text-[#A1A1AA]'
@@ -1107,12 +1107,12 @@ export function DashboardView({
                     <button
                       type="button"
                       onClick={() => setActiveCategoryId(null)}
-                      className="shrink-0 whitespace-nowrap text-[12px] font-medium text-[#059669] hover:underline dark:text-[#34D399]"
+                      className="shrink-0 whitespace-nowrap text-[11px] font-medium text-[#059669] hover:underline dark:text-[#34D399]"
                     >
                       Tout voir
                     </button>
                   ) : (
-                    <span className="hidden shrink-0 whitespace-nowrap text-[12px] text-[#8E8E96] dark:text-[#71717A] sm:inline">
+                    <span className="hidden shrink-0 whitespace-nowrap text-[11px] text-[#8E8E96] dark:text-[#71717A] sm:inline">
                       Touchez un segment
                     </span>
                   )}
@@ -1133,7 +1133,7 @@ export function DashboardView({
 
                   <div className="w-full min-w-0 flex-1 space-y-1">
                     {donutSegments.length === 0 ? (
-                      <div className="rounded-md bg-[#F6F6F9] px-4 py-6 text-center text-[13px] text-[#6E6E77] dark:bg-[#1C1C22] dark:text-[#A1A1AA]">
+                      <div className="rounded-md bg-[#F6F6F9] px-4 py-6 text-center text-[12px] text-[#6E6E77] dark:bg-[#1C1C22] dark:text-[#A1A1AA]">
                         Aucune dépense enregistrée sur ce mois.
                       </div>
                     ) : (
@@ -1166,16 +1166,16 @@ export function DashboardView({
                                     strokeWidth={2.1}
                                   />
                                 </span>
-                                <span className="truncate whitespace-nowrap text-[13px] font-medium text-[#111113] dark:text-[#F4F4F5]">
+                                <span className="truncate whitespace-nowrap text-[12px] font-medium text-[#111113] dark:text-[#F4F4F5]">
                                   <span className="sm:hidden">{item.label}</span>
                                   <span className="hidden sm:inline">{item.fullLabel}</span>
                                 </span>
                               </div>
                               <div className="flex shrink-0 items-baseline gap-2">
-                                <span className="whitespace-nowrap font-mono text-[13px] font-semibold text-[#111113] tabular-nums dark:text-[#F4F4F5]">
+                                <span className="whitespace-nowrap font-mono text-[12px] font-semibold text-[#111113] tabular-nums dark:text-[#F4F4F5]">
                                   {formatCurrency(item.value, currency)}
                                 </span>
-                                <span className="w-10 shrink-0 text-right font-mono text-[11px] text-[#8E8E96] tabular-nums dark:text-[#71717A]">
+                                <span className="w-10 shrink-0 text-right font-mono text-[10.5px] text-[#8E8E96] tabular-nums dark:text-[#71717A]">
                                   {item.percent.toFixed(0)}%
                                 </span>
                               </div>
@@ -1202,7 +1202,7 @@ export function DashboardView({
           {/* Quarterly Breakdown (Annual View) */}
           {period === DashboardPeriod.Annee && currentExpenses.length > 0 && (
             <section className="rounded-lg bg-white p-5 shadow-[0_2px_14px_-6px_rgba(17,17,19,0.06)] dark:bg-[#16161A] dark:shadow-none sm:p-6">
-              <h2 className="mb-4 whitespace-nowrap text-[16px] font-semibold tracking-tight text-[#111113] dark:text-[#F4F4F5]">
+              <h2 className="mb-4 whitespace-nowrap text-[14px] font-semibold tracking-tight text-[#111113] dark:text-[#F4F4F5]">
                 Trimestres {selectedYear}
               </h2>
               <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
@@ -1218,13 +1218,13 @@ export function DashboardView({
                       }}
                       className="flex min-w-0 flex-col items-start rounded-md bg-[#F4F4F7] p-4 text-left transition-colors hover:bg-[#ECECF1] dark:bg-[#1E1E24] dark:hover:bg-[#25252D]"
                     >
-                      <div className="flex w-full items-center justify-between gap-1 whitespace-nowrap text-[12px] text-[#6E6E77] dark:text-[#A1A1AA]">
+                      <div className="flex w-full items-center justify-between gap-1 whitespace-nowrap text-[11px] text-[#6E6E77] dark:text-[#A1A1AA]">
                         <span className="font-bold text-[#111113] dark:text-[#F4F4F5]">
                           {q.label}
                         </span>
                         <span className="truncate">{q.range}</span>
                       </div>
-                      <div className="mt-3 truncate whitespace-nowrap font-mono text-[17px] font-bold tracking-tight text-[#111113] tabular-nums dark:text-[#F4F4F5] sm:text-[19px]">
+                      <div className="mt-3 truncate whitespace-nowrap font-mono text-[15px] font-bold tracking-tight text-[#111113] tabular-nums dark:text-[#F4F4F5] sm:text-[16px]">
                         {formatCurrency(q.total, currency)}
                       </div>
                       <div className="mt-2.5 h-1 w-full overflow-hidden rounded-full bg-[#E1E1E7] dark:bg-[#2D2D36]">
@@ -1233,7 +1233,7 @@ export function DashboardView({
                           style={{ width: `${share > 0 ? Math.max(share, 4) : 0}%` }}
                         />
                       </div>
-                      <div className="mt-1.5 whitespace-nowrap text-[11px] font-medium text-[#7A7A84] tabular-nums dark:text-[#8E8E96]">
+                      <div className="mt-1.5 whitespace-nowrap text-[10.5px] font-medium text-[#7A7A84] tabular-nums dark:text-[#8E8E96]">
                         {q.count} {q.count > 1 ? 'entrées' : 'entrée'} · {share.toFixed(0)}%
                       </div>
                     </button>
@@ -1247,17 +1247,17 @@ export function DashboardView({
           <section className="overflow-hidden rounded-lg bg-white shadow-[0_2px_14px_-6px_rgba(17,17,19,0.06)] dark:bg-[#16161A] dark:shadow-none">
             <div className="flex items-center justify-between gap-2 px-4 pb-2 pt-4 sm:px-5 sm:pt-5">
               <div className="flex min-w-0 items-baseline gap-2">
-                <h2 className="truncate whitespace-nowrap text-[16px] font-semibold tracking-tight text-[#111113] dark:text-[#F4F4F5]">
+                <h2 className="truncate whitespace-nowrap text-[14px] font-semibold tracking-tight text-[#111113] dark:text-[#F4F4F5]">
                   Dernières opérations
                 </h2>
-                <span className="shrink-0 whitespace-nowrap font-mono text-[12px] text-[#8E8E96] tabular-nums dark:text-[#71717A]">
+                <span className="shrink-0 whitespace-nowrap font-mono text-[11px] text-[#8E8E96] tabular-nums dark:text-[#71717A]">
                   {recentEntries.length}
                 </span>
               </div>
               <button
                 type="button"
                 onClick={onOpenHistory}
-                className="inline-flex shrink-0 items-center gap-1 whitespace-nowrap rounded bg-[#F2F2F5] px-3 py-1.5 text-[12px] font-medium text-[#3F3F46] transition-colors hover:bg-[#E7E7EC] hover:text-[#111113] dark:bg-[#222228] dark:text-[#D4D4D8] dark:hover:bg-[#2B2B33] dark:hover:text-[#F4F4F5]"
+                className="inline-flex shrink-0 items-center gap-1 whitespace-nowrap rounded bg-[#F2F2F5] px-3 py-1.5 text-[11px] font-medium text-[#3F3F46] transition-colors hover:bg-[#E7E7EC] hover:text-[#111113] dark:bg-[#222228] dark:text-[#D4D4D8] dark:hover:bg-[#2B2B33] dark:hover:text-[#F4F4F5]"
               >
                 <span>Tout voir</span>
                 <ArrowRight className="h-3.5 w-3.5 shrink-0" />
@@ -1285,10 +1285,10 @@ export function DashboardView({
       {onOpenShare && !shareBannerDismissed && (
         <section className="no-print nb-bg-accent-soft flex flex-col gap-3 rounded-lg p-4 sm:flex-row sm:items-center sm:justify-between sm:p-5">
           <div className="min-w-0 flex-1">
-            <h2 className="text-[14px] font-semibold text-[#111113] dark:text-[#F4F4F5]">
+            <h2 className="text-[12.5px] font-semibold text-[#111113] dark:text-[#F4F4F5]">
               Recommander N Budget
             </h2>
-            <p className="mt-0.5 text-[12.5px] text-[#52525B] dark:text-[#A1A1AA]">
+            <p className="mt-0.5 text-[11.5px] text-[#52525B] dark:text-[#A1A1AA]">
               100 % hors-ligne · Gratuit · Sans compte — partagez-le avec vos proches.
             </p>
           </div>
@@ -1296,7 +1296,7 @@ export function DashboardView({
             <button
               type="button"
               onClick={onOpenShare}
-              className="nb-btn-accent inline-flex h-9 shrink-0 items-center gap-1.5 whitespace-nowrap rounded-md px-3.5 text-[12.5px] font-semibold transition-colors"
+              className="nb-btn-accent inline-flex h-9 shrink-0 items-center gap-1.5 whitespace-nowrap rounded-md px-3.5 text-[11.5px] font-semibold transition-colors"
             >
               <Share2 className="h-3.5 w-3.5 shrink-0" strokeWidth={2.1} />
               <span>Partager</span>

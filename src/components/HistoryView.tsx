@@ -129,10 +129,10 @@ export function HistoryView({
     <div className="space-y-4 sm:space-y-5">
       <div className="flex items-center justify-between gap-3 px-0.5">
         <div>
-          <h1 className="whitespace-nowrap text-[24px] font-bold tracking-[-0.03em] text-[#111113] dark:text-[#F4F4F5] sm:text-[28px]">
+          <h1 className="whitespace-nowrap text-[19px] font-bold tracking-[-0.03em] text-[#111113] dark:text-[#F4F4F5] sm:text-[22px]">
             Journal
           </h1>
-          <p className="mt-0.5 hidden text-[13px] text-[#6E6E77] dark:text-[#A1A1AA] sm:block">
+          <p className="mt-0.5 hidden text-[12px] text-[#6E6E77] dark:text-[#A1A1AA] sm:block">
             Recherchez, filtrez ou exportez vos dépenses et revenus locaux.
           </p>
         </div>
@@ -143,7 +143,7 @@ export function HistoryView({
               type="button"
               onClick={onOpenReport}
               aria-label="Ouvrir le rapport annuel"
-              className="nb-btn-accent inline-flex h-10 shrink-0 items-center justify-center gap-1.5 whitespace-nowrap rounded-md px-3.5 text-[13px] font-semibold transition-colors sm:px-4"
+              className="nb-btn-accent inline-flex h-10 shrink-0 items-center justify-center gap-1.5 whitespace-nowrap rounded-md px-3.5 text-[12px] font-semibold transition-colors sm:px-4"
             >
               <FileText className="h-4 w-4 shrink-0" />
               <span>Rapport</span>
@@ -154,7 +154,7 @@ export function HistoryView({
             onClick={() => exportExpensesToCsv(filteredExpenses, currency, customCategories)}
             disabled={filteredExpenses.length === 0}
             aria-label="Exporter CSV"
-            className="inline-flex h-10 shrink-0 items-center justify-center gap-1.5 whitespace-nowrap rounded-md bg-white px-3.5 text-[13px] font-semibold text-[#111113] shadow-[0_2px_10px_-4px_rgba(17,17,19,0.08)] transition-colors hover:bg-[#FAFAFC] disabled:cursor-not-allowed disabled:opacity-40 dark:bg-[#16161A] dark:text-[#F4F4F5] dark:shadow-none dark:hover:bg-[#1F1F26] sm:px-4"
+            className="inline-flex h-10 shrink-0 items-center justify-center gap-1.5 whitespace-nowrap rounded-md bg-white px-3.5 text-[12px] font-semibold text-[#111113] shadow-[0_2px_10px_-4px_rgba(17,17,19,0.08)] transition-colors hover:bg-[#FAFAFC] disabled:cursor-not-allowed disabled:opacity-40 dark:bg-[#16161A] dark:text-[#F4F4F5] dark:shadow-none dark:hover:bg-[#1F1F26] sm:px-4"
           >
             <Download className="h-4 w-4 shrink-0" />
             <span className="hidden sm:inline">Exporter CSV</span>
@@ -177,7 +177,7 @@ export function HistoryView({
               key={t.id}
               type="button"
               onClick={() => setTypeFilter(t.id)}
-              className={`h-8 whitespace-nowrap rounded text-[12px] font-semibold transition-all ${
+              className={`h-8 whitespace-nowrap rounded text-[11px] font-semibold transition-all ${
                 typeFilter === t.id
                   ? 'bg-white text-[#111113] shadow-[0_1px_2px_rgba(0,0,0,0.06)] dark:bg-[#2A2A32] dark:text-[#F4F4F5]'
                   : 'text-[#6E6E77] hover:text-[#111113] dark:text-[#A1A1AA] dark:hover:text-[#F4F4F5]'
@@ -257,7 +257,7 @@ export function HistoryView({
           </SelectField>
         </div>
 
-        <div className="flex flex-wrap items-center justify-between gap-2 pt-1 text-[12px] text-[#6E6E77] dark:text-[#A1A1AA]">
+        <div className="flex flex-wrap items-center justify-between gap-2 pt-1 text-[11px] text-[#6E6E77] dark:text-[#A1A1AA]">
           <div className="flex flex-wrap items-center gap-x-2.5 gap-y-1 tabular-nums">
             <span className="whitespace-nowrap">
               {filteredExpenses.length} {filteredExpenses.length > 1 ? 'opérations' : 'opération'}
@@ -303,14 +303,14 @@ export function HistoryView({
           <div className="flex h-12 w-12 items-center justify-center rounded-md bg-[#F2F2F5] text-[#8E8E96] dark:bg-[#222228] dark:text-[#71717A]">
             <History className="h-5 w-5" strokeWidth={1.8} />
           </div>
-          <h2 className="mt-3 whitespace-nowrap text-[15px] font-semibold tracking-tight text-[#111113] dark:text-[#F4F4F5]">
+          <h2 className="mt-3 whitespace-nowrap text-[13.5px] font-semibold tracking-tight text-[#111113] dark:text-[#F4F4F5]">
             {expenses.length === 0 ? 'Journal vide' : 'Aucun résultat'}
           </h2>
           {expenses.length === 0 && (
             <button
               type="button"
               onClick={onAddClick}
-              className="mt-4 inline-flex h-10 items-center gap-1.5 whitespace-nowrap rounded-md bg-[#111113] px-5 text-[13px] font-semibold text-white transition-all hover:bg-[#27272A] dark:bg-[#F4F4F5] dark:text-[#0C0C0E] dark:hover:bg-white"
+              className="mt-4 inline-flex h-10 items-center gap-1.5 whitespace-nowrap rounded-md bg-[#111113] px-5 text-[12px] font-semibold text-white transition-all hover:bg-[#27272A] dark:bg-[#F4F4F5] dark:text-[#0C0C0E] dark:hover:bg-white"
             >
               <Plus className="h-4 w-4" />
               <span>Ajouter</span>
@@ -325,10 +325,10 @@ export function HistoryView({
               className="overflow-hidden rounded-lg bg-white shadow-[0_2px_14px_-6px_rgba(17,17,19,0.06)] dark:bg-[#16161A] dark:shadow-none"
             >
               <div className="flex items-center justify-between gap-2 bg-[#F7F7FA] px-4 py-2.5 dark:bg-[#1B1B22] sm:px-5 sm:py-3">
-                <h2 className="truncate whitespace-nowrap text-[12px] font-semibold text-[#52525B] dark:text-[#D4D4D8]">
+                <h2 className="truncate whitespace-nowrap text-[11px] font-semibold text-[#52525B] dark:text-[#D4D4D8]">
                   {formatDateHeading(group.date)}
                 </h2>
-                <div className="flex shrink-0 items-center gap-2 whitespace-nowrap font-mono text-[12px] font-bold tabular-nums">
+                <div className="flex shrink-0 items-center gap-2 whitespace-nowrap font-mono text-[11px] font-bold tabular-nums">
                   {group.incomeTotal > 0 && (
                     <span className="text-[#059669] dark:text-[#34D399]">
                       +{formatCurrency(group.incomeTotal, currency)}

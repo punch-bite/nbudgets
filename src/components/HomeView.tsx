@@ -147,13 +147,13 @@ export function HomeView({
       <section className="overflow-hidden rounded-lg bg-white shadow-[0_2px_14px_-6px_rgba(17,17,19,0.06)] dark:bg-[#16161A] dark:shadow-none">
         <div className="flex items-center justify-between gap-3 p-5 sm:items-end sm:p-6">
           <div className="min-w-0">
-            <div className="truncate text-[13px] font-medium text-[#6E6E77] dark:text-[#A1A1AA]">
+            <div className="truncate text-[12px] font-medium text-[#6E6E77] dark:text-[#A1A1AA]">
               {formatDateHeading(selectedDate)}
             </div>
             <div className="mt-1.5 whitespace-nowrap font-mono text-[clamp(1.85rem,6vw,2.75rem)] font-bold leading-none tracking-[-0.04em] text-[#111113] tabular-nums dark:text-[#F4F4F5]">
               {formatCurrency(dayTotal, currency)}
             </div>
-            <div className="mt-2 flex items-center gap-2 whitespace-nowrap text-[12px] text-[#8E8E96] tabular-nums dark:text-[#71717A]">
+            <div className="mt-2 flex items-center gap-2 whitespace-nowrap text-[11px] text-[#8E8E96] tabular-nums dark:text-[#71717A]">
               <span>
                 {dayExpenses.length} {dayExpenses.length > 1 ? 'entrées' : 'entrée'}
               </span>
@@ -168,7 +168,7 @@ export function HomeView({
           <button
             type="button"
             onClick={onOpenAddTab}
-            className="nb-btn-accent inline-flex h-11 shrink-0 items-center justify-center gap-1.5 whitespace-nowrap rounded-md px-4 text-[13px] font-semibold transition-all duration-150 active:scale-[0.985] lg:hidden"
+            className="nb-btn-accent inline-flex h-11 shrink-0 items-center justify-center gap-1.5 whitespace-nowrap rounded-md px-4 text-[12px] font-semibold transition-all duration-150 active:scale-[0.985] lg:hidden"
           >
             <Plus className="h-4 w-4 shrink-0" strokeWidth={2.4} />
             <span>Ajouter</span>
@@ -182,14 +182,14 @@ export function HomeView({
             onClick={onOpenDashboard}
             className="group min-w-0 rounded-md bg-[#E7F4ED] px-3 py-3 text-left transition-colors hover:bg-[#DAEEE3] dark:bg-[#13221C] dark:hover:bg-[#182B23] sm:px-4 sm:py-3.5"
           >
-            <div className="flex items-center justify-between gap-1 text-[11px] font-semibold text-[#1E563B] dark:text-[#6EE7B7] sm:text-[12px]">
+            <div className="flex items-center justify-between gap-1 text-[10.5px] font-semibold text-[#1E563B] dark:text-[#6EE7B7] sm:text-[11px]">
               <span className="inline-flex items-center gap-1 whitespace-nowrap">
                 <Calendar className="h-3.5 w-3.5 shrink-0" />
                 <span>Mois</span>
               </span>
               <ArrowUpRight className="hidden h-3.5 w-3.5 shrink-0 opacity-50 transition-opacity group-hover:opacity-100 sm:block" />
             </div>
-            <div className="mt-1.5 truncate whitespace-nowrap font-mono text-[13px] font-bold tracking-tight text-[#0D2E1E] tabular-nums dark:text-[#ECFDF5] sm:text-[17px]">
+            <div className="mt-1.5 truncate whitespace-nowrap font-mono text-[12px] font-bold tracking-tight text-[#0D2E1E] tabular-nums dark:text-[#ECFDF5] sm:text-[15px]">
               {formatCurrency(monthTotal, currency)}
             </div>
           </button>
@@ -199,14 +199,14 @@ export function HomeView({
             onClick={onOpenDashboard}
             className="group min-w-0 rounded-md bg-[#EAF1FA] px-3 py-3 text-left transition-colors hover:bg-[#DDE7F6] dark:bg-[#151D2B] dark:hover:bg-[#1A2436] sm:px-4 sm:py-3.5"
           >
-            <div className="flex items-center justify-between gap-1 text-[11px] font-semibold text-[#23457A] dark:text-[#93C5FD] sm:text-[12px]">
+            <div className="flex items-center justify-between gap-1 text-[10.5px] font-semibold text-[#23457A] dark:text-[#93C5FD] sm:text-[11px]">
               <span className="inline-flex items-center gap-1 whitespace-nowrap">
                 <CalendarRange className="h-3.5 w-3.5 shrink-0" />
                 <span>T{currentQuarter}</span>
               </span>
               <ArrowUpRight className="hidden h-3.5 w-3.5 shrink-0 opacity-50 transition-opacity group-hover:opacity-100 sm:block" />
             </div>
-            <div className="mt-1.5 truncate whitespace-nowrap font-mono text-[13px] font-bold tracking-tight text-[#102340] tabular-nums dark:text-[#EFF6FF] sm:text-[17px]">
+            <div className="mt-1.5 truncate whitespace-nowrap font-mono text-[12px] font-bold tracking-tight text-[#102340] tabular-nums dark:text-[#EFF6FF] sm:text-[15px]">
               {formatCurrency(quarterTotal, currency)}
             </div>
           </button>
@@ -216,14 +216,14 @@ export function HomeView({
             onClick={onOpenDashboard}
             className="group min-w-0 rounded-md bg-[#F6EFE6] px-3 py-3 text-left transition-colors hover:bg-[#EDE2D4] dark:bg-[#221D17] dark:hover:bg-[#2B241D] sm:px-4 sm:py-3.5"
           >
-            <div className="flex items-center justify-between gap-1 text-[11px] font-semibold text-[#6E491E] dark:text-[#FCD34D] sm:text-[12px]">
+            <div className="flex items-center justify-between gap-1 text-[10.5px] font-semibold text-[#6E491E] dark:text-[#FCD34D] sm:text-[11px]">
               <span className="inline-flex items-center gap-1 whitespace-nowrap">
                 <CalendarDays className="h-3.5 w-3.5 shrink-0" />
                 <span>{curYear}</span>
               </span>
               <ArrowUpRight className="hidden h-3.5 w-3.5 shrink-0 opacity-50 transition-opacity group-hover:opacity-100 sm:block" />
             </div>
-            <div className="mt-1.5 truncate whitespace-nowrap font-mono text-[13px] font-bold tracking-tight text-[#2F1E0A] tabular-nums dark:text-[#FFFBEB] sm:text-[17px]">
+            <div className="mt-1.5 truncate whitespace-nowrap font-mono text-[12px] font-bold tracking-tight text-[#2F1E0A] tabular-nums dark:text-[#FFFBEB] sm:text-[15px]">
               {formatCurrency(yearTotal, currency)}
             </div>
           </button>
@@ -254,7 +254,7 @@ export function HomeView({
               }`}
             >
               <span
-                className={`whitespace-nowrap text-[10px] font-medium sm:text-[11px] ${
+                className={`whitespace-nowrap text-[10px] font-medium sm:text-[10.5px] ${
                   isSelected
                     ? 'opacity-75'
                     : 'text-[#8E8E96] dark:text-[#71717A]'
@@ -262,7 +262,7 @@ export function HomeView({
               >
                 {DAY_SHORT_FR[d.getDay()]}
               </span>
-              <span className="mt-0.5 font-mono text-[14px] font-semibold tabular-nums sm:text-[15px]">
+              <span className="mt-0.5 font-mono text-[12.5px] font-semibold tabular-nums sm:text-[13.5px]">
                 {d.getDate()}
               </span>
               <span
@@ -284,11 +284,11 @@ export function HomeView({
       <div className="grid grid-cols-1 gap-4 lg:grid-cols-12">
         <section className="overflow-hidden rounded-lg bg-white shadow-[0_2px_14px_-6px_rgba(17,17,19,0.06)] dark:bg-[#16161A] dark:shadow-none lg:col-span-7">
           <div className="flex items-center justify-between gap-2 px-4 pb-2 pt-4 sm:px-5 sm:pt-5">
-            <h2 className="inline-flex items-center gap-2 whitespace-nowrap text-[15px] font-semibold tracking-tight text-[#111113] dark:text-[#F4F4F5]">
+            <h2 className="inline-flex items-center gap-2 whitespace-nowrap text-[13.5px] font-semibold tracking-tight text-[#111113] dark:text-[#F4F4F5]">
               <ReceiptText className="h-4 w-4 text-[#8E8E96] dark:text-[#71717A]" />
               <span>Opérations</span>
             </h2>
-            <span className="whitespace-nowrap font-mono text-[12px] text-[#8E8E96] tabular-nums dark:text-[#71717A]">
+            <span className="whitespace-nowrap font-mono text-[11px] text-[#8E8E96] tabular-nums dark:text-[#71717A]">
               {dayExpenses.length}
             </span>
           </div>
@@ -298,16 +298,16 @@ export function HomeView({
               <div className="flex h-12 w-12 items-center justify-center rounded-md bg-[#F2F2F5] text-[#8E8E96] dark:bg-[#222228] dark:text-[#71717A]">
                 <ReceiptText className="h-5 w-5" strokeWidth={1.8} />
               </div>
-              <p className="mt-3 whitespace-nowrap text-[14px] font-semibold text-[#111113] dark:text-[#F4F4F5]">
+              <p className="mt-3 whitespace-nowrap text-[12.5px] font-semibold text-[#111113] dark:text-[#F4F4F5]">
                 Aucune opération
               </p>
-              <p className="mt-1 hidden max-w-xs text-[13px] text-[#6E6E77] dark:text-[#A1A1AA] sm:block">
+              <p className="mt-1 hidden max-w-xs text-[12px] text-[#6E6E77] dark:text-[#A1A1AA] sm:block">
                 Ajoutez vos achats ou revenus du quotidien pour suivre votre budget.
               </p>
               <button
                 type="button"
                 onClick={onOpenAddTab}
-                className="mt-4 inline-flex h-10 items-center gap-1.5 whitespace-nowrap rounded-md bg-[#F2F2F5] px-4 text-[13px] font-semibold text-[#111113] transition-colors hover:bg-[#E7E7EC] dark:bg-[#222228] dark:text-[#F4F4F5] dark:hover:bg-[#2B2B33] lg:hidden"
+                className="mt-4 inline-flex h-10 items-center gap-1.5 whitespace-nowrap rounded-md bg-[#F2F2F5] px-4 text-[12px] font-semibold text-[#111113] transition-colors hover:bg-[#E7E7EC] dark:bg-[#222228] dark:text-[#F4F4F5] dark:hover:bg-[#2B2B33] lg:hidden"
               >
                 <Plus className="h-4 w-4" />
                 <span>Ajouter</span>
@@ -330,7 +330,7 @@ export function HomeView({
         </section>
 
         <section className="hidden rounded-lg bg-white p-5 shadow-[0_2px_14px_-6px_rgba(17,17,19,0.06)] dark:bg-[#16161A] dark:shadow-none lg:col-span-5 lg:block">
-          <h2 className="mb-4 text-[15px] font-semibold tracking-tight text-[#111113] dark:text-[#F4F4F5]">
+          <h2 className="mb-4 text-[13.5px] font-semibold tracking-tight text-[#111113] dark:text-[#F4F4F5]">
             Saisie rapide
           </h2>
           <ExpenseForm

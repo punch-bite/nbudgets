@@ -68,10 +68,10 @@ export function ExpenseRow({
       </div>
 
       <div className="min-w-0 flex-1">
-        <div className="truncate text-[14px] font-semibold tracking-tight text-[#111113] dark:text-[#F4F4F5]">
+        <div className="truncate text-[12.5px] font-semibold tracking-tight text-[#111113] dark:text-[#F4F4F5]">
           {expense.label}
         </div>
-        <div className="mt-0.5 flex items-center gap-1.5 overflow-hidden whitespace-nowrap text-[12px] text-[#6E6E77] dark:text-[#A1A1AA]">
+        <div className="mt-0.5 flex items-center gap-1.5 overflow-hidden whitespace-nowrap text-[11px] text-[#6E6E77] dark:text-[#A1A1AA]">
           <span className="truncate">{cat.shortLabel}</span>
           <span className="shrink-0 text-[#D4D4D8] dark:text-[#3F3F46]" aria-hidden="true">
             ·
@@ -92,7 +92,7 @@ export function ExpenseRow({
 
       <div className="flex shrink-0 items-center gap-1.5 pl-1">
         <span
-          className={`whitespace-nowrap font-mono text-[14px] font-semibold tracking-tight tabular-nums ${
+          className={`whitespace-nowrap font-mono text-[12.5px] font-semibold tracking-tight tabular-nums ${
             income
               ? 'text-[#059669] dark:text-[#34D399]'
               : 'text-[#111113] dark:text-[#F4F4F5]'

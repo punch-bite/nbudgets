@@ -250,7 +250,7 @@ export function ExpenseForm({
         <button
           type="button"
           onClick={() => setEntryType('expense')}
-          className={`flex h-9 items-center justify-center gap-1.5 whitespace-nowrap rounded text-[12px] font-semibold transition-all ${
+          className={`flex h-9 items-center justify-center gap-1.5 whitespace-nowrap rounded text-[11px] font-semibold transition-all ${
             !isIncome
               ? 'bg-white text-[#111113] shadow-[0_1px_2px_rgba(0,0,0,0.06)] dark:bg-[#2A2A32] dark:text-[#F4F4F5]'
               : 'text-[#6E6E77] hover:text-[#111113] dark:text-[#A1A1AA] dark:hover:text-[#F4F4F5]'
@@ -262,7 +262,7 @@ export function ExpenseForm({
         <button
           type="button"
           onClick={() => setEntryType('income')}
-          className={`flex h-9 items-center justify-center gap-1.5 whitespace-nowrap rounded text-[12px] font-semibold transition-all ${
+          className={`flex h-9 items-center justify-center gap-1.5 whitespace-nowrap rounded text-[11px] font-semibold transition-all ${
             isIncome
               ? 'bg-[#059669] text-white shadow-[0_1px_2px_rgba(5,150,105,0.28)] dark:bg-[#10B981] dark:text-[#0C0C0E]'
               : 'text-[#6E6E77] hover:text-[#111113] dark:text-[#A1A1AA] dark:hover:text-[#F4F4F5]'
@@ -276,7 +276,7 @@ export function ExpenseForm({
       <div>
         <label
           htmlFor="expense-amount"
-          className="mb-1.5 block text-[12px] font-medium text-[#6E6E77] dark:text-[#A1A1AA]"
+          className="mb-1.5 block text-[11px] font-medium text-[#6E6E77] dark:text-[#A1A1AA]"
         >
           Montant
         </label>
@@ -304,7 +304,7 @@ export function ExpenseForm({
       <div>
         <label
           htmlFor="expense-label"
-          className="mb-1.5 block text-[12px] font-medium text-[#6E6E77] dark:text-[#A1A1AA]"
+          className="mb-1.5 block text-[11px] font-medium text-[#6E6E77] dark:text-[#A1A1AA]"
         >
           Libellé
         </label>
@@ -318,12 +318,12 @@ export function ExpenseForm({
             setLabel(e.target.value);
             if (error) setError('');
           }}
-          className="h-11 w-full rounded-md bg-[#F2F2F5] px-4 text-[14px] text-[#111113] placeholder:text-[#8E8E96] transition-colors focus:bg-[#E9E9EE] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#111113]/15 dark:bg-[#1F1F26] dark:text-[#F4F4F5] dark:placeholder:text-[#63636D] dark:focus:bg-[#272730] dark:focus-visible:ring-[#F4F4F5]/15 sm:h-12"
+          className="h-11 w-full rounded-md bg-[#F2F2F5] px-4 text-[12.5px] text-[#111113] placeholder:text-[#8E8E96] transition-colors focus:bg-[#E9E9EE] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#111113]/15 dark:bg-[#1F1F26] dark:text-[#F4F4F5] dark:placeholder:text-[#63636D] dark:focus:bg-[#272730] dark:focus-visible:ring-[#F4F4F5]/15 sm:h-12"
         />
       </div>
 
       <div>
-        <span className="mb-2 block text-[12px] font-medium text-[#6E6E77] dark:text-[#A1A1AA]">
+        <span className="mb-2 block text-[11px] font-medium text-[#6E6E77] dark:text-[#A1A1AA]">
           Catégorie
         </span>
         <div className="grid grid-cols-4 gap-1.5 sm:gap-2">
@@ -353,7 +353,7 @@ export function ExpenseForm({
                     strokeWidth={2}
                   />
                 </span>
-                <span className="max-w-full truncate whitespace-nowrap text-[11px] font-medium sm:text-[12px]">
+                <span className="max-w-full truncate whitespace-nowrap text-[10.5px] font-medium sm:text-[11px]">
                   {cat.shortLabel}
                 </span>
               </button>
@@ -366,13 +366,13 @@ export function ExpenseForm({
         <div className="min-w-0">
           <label
             htmlFor="expense-date"
-            className="mb-1.5 flex items-center justify-between gap-2 text-[12px] font-medium text-[#6E6E77] dark:text-[#A1A1AA]"
+            className="mb-1.5 flex items-center justify-between gap-2 text-[11px] font-medium text-[#6E6E77] dark:text-[#A1A1AA]"
           >
             <span className="inline-flex items-center gap-1.5 whitespace-nowrap">
               <Calendar className="h-3.5 w-3.5 shrink-0" />
               <span>Date</span>
             </span>
-            <span className="inline-flex items-center gap-1.5 text-[11px]">
+            <span className="inline-flex items-center gap-1.5 text-[10.5px]">
               <button
                 type="button"
                 onClick={() => setDate(today)}
@@ -405,14 +405,14 @@ export function ExpenseForm({
             type="date"
             value={date}
             onChange={(e) => setDate(e.target.value)}
-            className="h-11 w-full rounded-md bg-[#F2F2F5] px-3.5 text-[13px] font-medium text-[#111113] tabular-nums transition-colors focus:bg-[#E9E9EE] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#111113]/15 dark:bg-[#1F1F26] dark:text-[#F4F4F5] dark:focus:bg-[#272730] dark:focus-visible:ring-[#F4F4F5]/15"
+            className="h-11 w-full rounded-md bg-[#F2F2F5] px-3.5 text-[12px] font-medium text-[#111113] tabular-nums transition-colors focus:bg-[#E9E9EE] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#111113]/15 dark:bg-[#1F1F26] dark:text-[#F4F4F5] dark:focus:bg-[#272730] dark:focus-visible:ring-[#F4F4F5]/15"
           />
         </div>
 
         <div className="min-w-0">
           <label
             htmlFor="expense-time"
-            className="mb-1.5 flex items-center gap-1.5 whitespace-nowrap text-[12px] font-medium text-[#6E6E77] dark:text-[#A1A1AA]"
+            className="mb-1.5 flex items-center gap-1.5 whitespace-nowrap text-[11px] font-medium text-[#6E6E77] dark:text-[#A1A1AA]"
           >
             <Clock className="h-3.5 w-3.5 shrink-0" />
             <span>Heure</span>
@@ -422,13 +422,13 @@ export function ExpenseForm({
             type="time"
             value={time}
             onChange={(e) => setTime(e.target.value)}
-            className="h-11 w-full rounded-md bg-[#F2F2F5] px-3.5 text-[13px] font-medium text-[#111113] tabular-nums transition-colors focus:bg-[#E9E9EE] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#111113]/15 dark:bg-[#1F1F26] dark:text-[#F4F4F5] dark:focus:bg-[#272730] dark:focus-visible:ring-[#F4F4F5]/15"
+            className="h-11 w-full rounded-md bg-[#F2F2F5] px-3.5 text-[12px] font-medium text-[#111113] tabular-nums transition-colors focus:bg-[#E9E9EE] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#111113]/15 dark:bg-[#1F1F26] dark:text-[#F4F4F5] dark:focus:bg-[#272730] dark:focus-visible:ring-[#F4F4F5]/15"
           />
         </div>
       </div>
 
       <div>
-        <span className="mb-2 block text-[12px] font-medium text-[#6E6E77] dark:text-[#A1A1AA]">
+        <span className="mb-2 block text-[11px] font-medium text-[#6E6E77] dark:text-[#A1A1AA]">
           Paiement
         </span>
         <div className="grid grid-cols-4 gap-1 rounded-md bg-[#F2F2F5] p-1 dark:bg-[#1B1B20]">
@@ -446,7 +446,7 @@ export function ExpenseForm({
                 }`}
               >
                 <PaymentIcon method={method.id} />
-                <span className="whitespace-nowrap text-[10px] font-medium sm:text-[11px]">
+                <span className="whitespace-nowrap text-[10px] font-medium sm:text-[10.5px]">
                   {getShortPaymentText(method.id)}
                 </span>
               </button>
@@ -459,7 +459,7 @@ export function ExpenseForm({
         <div>
           <label
             htmlFor="expense-wallet"
-            className="mb-1.5 block text-[12px] font-medium text-[#6E6E77] dark:text-[#A1A1AA]"
+            className="mb-1.5 block text-[11px] font-medium text-[#6E6E77] dark:text-[#A1A1AA]"
           >
             Portefeuille
           </label>
@@ -485,7 +485,7 @@ export function ExpenseForm({
         <div>
           <label
             htmlFor="expense-note"
-            className="mb-1.5 block text-[12px] font-medium text-[#6E6E77] dark:text-[#A1A1AA]"
+            className="mb-1.5 block text-[11px] font-medium text-[#6E6E77] dark:text-[#A1A1AA]"
           >
             Note
           </label>
@@ -504,7 +504,7 @@ export function ExpenseForm({
       {error && (
         <div
           role="alert"
-          className="rounded-md bg-[#FFF1F2] px-3.5 py-2.5 text-[13px] font-medium text-[#BE123C] dark:bg-[#4C0519]/45 dark:text-[#FDA4AF]"
+          className="rounded-md bg-[#FFF1F2] px-3.5 py-2.5 text-[12px] font-medium text-[#BE123C] dark:bg-[#4C0519]/45 dark:text-[#FDA4AF]"
         >
           {error}
         </div>
@@ -513,7 +513,7 @@ export function ExpenseForm({
       <div className="flex gap-2.5 pt-1">
         <button
           type="submit"
-          className={`flex h-12 flex-1 items-center justify-center gap-2 whitespace-nowrap rounded-md px-5 text-[14px] font-semibold transition-all duration-150 active:scale-[0.985] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 ${
+          className={`flex h-12 flex-1 items-center justify-center gap-2 whitespace-nowrap rounded-md px-5 text-[12.5px] font-semibold transition-all duration-150 active:scale-[0.985] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 ${
             isIncome
               ? 'bg-[#059669] text-white hover:bg-[#047857] focus-visible:ring-[#059669] dark:bg-[#10B981] dark:text-[#0C0C0E] dark:hover:bg-[#34D399]'
               : 'nb-btn-accent'
@@ -534,7 +534,7 @@ export function ExpenseForm({
           <button
             type="button"
             onClick={onCancel}
-            className="flex h-12 shrink-0 items-center justify-center whitespace-nowrap rounded-md bg-[#F2F2F5] px-4 text-[13px] font-medium text-[#3F3F46] transition-colors hover:bg-[#E7E7EC] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#111113] dark:bg-[#22222A] dark:text-[#E4E4E7] dark:hover:bg-[#2B2B34] dark:focus-visible:ring-[#F4F4F5]"
+            className="flex h-12 shrink-0 items-center justify-center whitespace-nowrap rounded-md bg-[#F2F2F5] px-4 text-[12px] font-medium text-[#3F3F46] transition-colors hover:bg-[#E7E7EC] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#111113] dark:bg-[#22222A] dark:text-[#E4E4E7] dark:hover:bg-[#2B2B34] dark:focus-visible:ring-[#F4F4F5]"
           >
             Annuler
           </button>
@@ -545,7 +545,7 @@ export function ExpenseForm({
         <div className="pt-2">
           {confirmingDelete ? (
             <div className="flex items-center justify-between gap-2 rounded-md bg-[#FFF1F2] px-3.5 py-2.5 dark:bg-[#4C0519]/40">
-              <span className="whitespace-nowrap text-[13px] font-medium text-[#BE123C] dark:text-[#FDA4AF]">
+              <span className="whitespace-nowrap text-[12px] font-medium text-[#BE123C] dark:text-[#FDA4AF]">
                 Supprimer ?
               </span>
               <div className="flex items-center gap-2">
@@ -569,7 +569,7 @@ export function ExpenseForm({
             <button
               type="button"
               onClick={() => setConfirmingDelete(true)}
-              className="flex h-10 w-full items-center justify-center gap-2 whitespace-nowrap rounded-md bg-[#FFF1F2]/70 text-[13px] font-medium text-[#E11D48] transition-colors hover:bg-[#FFF1F2] dark:bg-[#4C0519]/25 dark:text-[#FB7185] dark:hover:bg-[#4C0519]/40"
+              className="flex h-10 w-full items-center justify-center gap-2 whitespace-nowrap rounded-md bg-[#FFF1F2]/70 text-[12px] font-medium text-[#E11D48] transition-colors hover:bg-[#FFF1F2] dark:bg-[#4C0519]/25 dark:text-[#FB7185] dark:hover:bg-[#4C0519]/40"
             >
               <Trash2 className="h-4 w-4 shrink-0" />
               <span>Supprimer</span>

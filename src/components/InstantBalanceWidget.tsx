@@ -309,7 +309,7 @@ export function InstantBalanceWidget({
               <Wallet className="h-[18px] w-[18px]" strokeWidth={2} />
             </span>
             <div className="min-w-0">
-              <div className="flex items-center gap-2 text-[12px] font-medium text-[#6E6E77] dark:text-[#A1A1AA]">
+              <div className="flex items-center gap-2 text-[11px] font-medium text-[#6E6E77] dark:text-[#A1A1AA]">
                 <span className="whitespace-nowrap">Solde instantané</span>
                 <span aria-hidden="true" className="hidden sm:inline">
                   ·
@@ -323,7 +323,7 @@ export function InstantBalanceWidget({
                 </span>
               </div>
               <div
-                className={`truncate whitespace-nowrap font-mono text-[20px] font-bold leading-tight tracking-[-0.03em] tabular-nums ${
+                className={`truncate whitespace-nowrap font-mono text-[17px] font-bold leading-tight tracking-[-0.03em] tabular-nums ${
                   stats.instantBalance < 0 && !hidden
                     ? 'text-[#E11D48] dark:text-[#FB7185]'
                     : 'text-[#111113] dark:text-[#F4F4F5]'
@@ -351,7 +351,7 @@ export function InstantBalanceWidget({
             <button
               type="button"
               onClick={() => setPreviewOpen(true)}
-              className="inline-flex h-10 shrink-0 items-center gap-1.5 whitespace-nowrap rounded-md bg-[#F2F2F5] px-3 text-[12px] font-semibold text-[#111113] transition-colors hover:bg-[#E7E7EC] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#111113] dark:bg-[#222228] dark:text-[#F4F4F5] dark:hover:bg-[#2C2C34] dark:focus-visible:ring-[#F4F4F5]"
+              className="inline-flex h-10 shrink-0 items-center gap-1.5 whitespace-nowrap rounded-md bg-[#F2F2F5] px-3 text-[11px] font-semibold text-[#111113] transition-colors hover:bg-[#E7E7EC] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#111113] dark:bg-[#222228] dark:text-[#F4F4F5] dark:hover:bg-[#2C2C34] dark:focus-visible:ring-[#F4F4F5]"
             >
               <LayoutGrid className="h-3.5 w-3.5 shrink-0" strokeWidth={2} />
               <span>Widget</span>
@@ -365,8 +365,8 @@ export function InstantBalanceWidget({
         >
           {/* Header Row */}
           <div className="flex items-center justify-between gap-2">
-            <div className="flex min-w-0 items-center gap-2 text-[12px] text-[#6E6E77] dark:text-[#A1A1AA]">
-              <span className="truncate whitespace-nowrap text-[13px] font-semibold text-[#111113] dark:text-[#F4F4F5]">
+            <div className="flex min-w-0 items-center gap-2 text-[11px] text-[#6E6E77] dark:text-[#A1A1AA]">
+              <span className="truncate whitespace-nowrap text-[12px] font-semibold text-[#111113] dark:text-[#F4F4F5]">
                 Solde instantané
               </span>
               <span aria-hidden="true" className="hidden sm:inline">
@@ -396,7 +396,7 @@ export function InstantBalanceWidget({
               <button
                 type="button"
                 onClick={() => setPreviewOpen(true)}
-                className="nb-btn-accent inline-flex h-9 shrink-0 items-center gap-1.5 whitespace-nowrap rounded-md px-3 text-[12px] font-semibold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-offset-1"
+                className="nb-btn-accent inline-flex h-9 shrink-0 items-center gap-1.5 whitespace-nowrap rounded-md px-3 text-[11px] font-semibold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-offset-1"
               >
                 <LayoutGrid className="h-3.5 w-3.5 shrink-0" strokeWidth={2.1} />
                 <span>Aperçu widget</span>
@@ -407,7 +407,7 @@ export function InstantBalanceWidget({
                   type="button"
                   onClick={onOpenWallets}
                   aria-label="Gérer les portefeuilles"
-                  className="hidden h-9 shrink-0 items-center gap-1 whitespace-nowrap rounded-md bg-[#F2F2F5] px-3 text-[12px] font-medium text-[#3F3F46] transition-colors hover:bg-[#E7E7EC] hover:text-[#111113] dark:bg-[#222228] dark:text-[#D4D4D8] dark:hover:bg-[#2C2C34] dark:hover:text-[#F4F4F5] sm:inline-flex"
+                  className="hidden h-9 shrink-0 items-center gap-1 whitespace-nowrap rounded-md bg-[#F2F2F5] px-3 text-[11px] font-medium text-[#3F3F46] transition-colors hover:bg-[#E7E7EC] hover:text-[#111113] dark:bg-[#222228] dark:text-[#D4D4D8] dark:hover:bg-[#2C2C34] dark:hover:text-[#F4F4F5] sm:inline-flex"
                 >
                   <span>Gérer</span>
                   <ArrowRight className="h-3.5 w-3.5 shrink-0" />
@@ -420,7 +420,7 @@ export function InstantBalanceWidget({
           <div className="mt-3.5 flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
             <div className="min-w-0">
               <div
-                className={`truncate whitespace-nowrap font-mono text-[28px] font-bold leading-none tracking-[-0.04em] tabular-nums sm:text-[34px] ${
+                className={`truncate whitespace-nowrap font-mono text-[22px] font-bold leading-none tracking-[-0.04em] tabular-nums sm:text-[26px] ${
                   stats.instantBalance < 0 && !hidden
                     ? 'text-[#E11D48] dark:text-[#FB7185]'
                     : 'text-[#111113] dark:text-[#F4F4F5]'
@@ -428,7 +428,7 @@ export function InstantBalanceWidget({
               >
                 {maskValue(stats.instantBalance)}
               </div>
-              <div className="mt-2 flex flex-wrap items-center gap-x-3 gap-y-1 text-[12px]">
+              <div className="mt-2 flex flex-wrap items-center gap-x-3 gap-y-1 text-[11px]">
                 <span className={`inline-flex items-center gap-1 whitespace-nowrap font-medium tabular-nums ${todayFlowColor}`}>
                   {stats.todayNet >= 0 ? (
                     <ArrowDownLeft className="h-3.5 w-3.5 shrink-0" />
@@ -483,7 +483,7 @@ export function InstantBalanceWidget({
                       );
                     })}
                 </div>
-                <div className="mt-1.5 flex items-center justify-between text-[11px] text-[#8E8E96] dark:text-[#71717A]">
+                <div className="mt-1.5 flex items-center justify-between text-[10.5px] text-[#8E8E96] dark:text-[#71717A]">
                   <span>Répartition</span>
                   <span className="font-mono tabular-nums">100%</span>
                 </div>
@@ -507,7 +507,7 @@ export function InstantBalanceWidget({
                   className="flex min-w-0 flex-col items-start rounded-md bg-[#F6F6F9] px-3 py-2.5 text-left transition-colors hover:bg-[#ECECF1] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#111113] dark:bg-[#1E1E24] dark:hover:bg-[#26262E] dark:focus-visible:ring-[#F4F4F5] sm:px-3.5 sm:py-3"
                 >
                   <div className="flex w-full items-center justify-between gap-1.5">
-                    <span className="truncate whitespace-nowrap text-[11px] font-semibold text-[#6E6E77] dark:text-[#A1A1AA] sm:text-[12px]">
+                    <span className="truncate whitespace-nowrap text-[10.5px] font-semibold text-[#6E6E77] dark:text-[#A1A1AA] sm:text-[11px]">
                       <span className="sm:hidden">{wallet.shortName}</span>
                       <span className="hidden sm:inline">{wallet.name}</span>
                     </span>
@@ -516,7 +516,7 @@ export function InstantBalanceWidget({
                     </span>
                   </div>
                   <div
-                    className={`mt-1.5 w-full truncate whitespace-nowrap font-mono text-[13px] font-bold tracking-tight tabular-nums sm:text-[16px] ${
+                    className={`mt-1.5 w-full truncate whitespace-nowrap font-mono text-[12px] font-bold tracking-tight tabular-nums sm:text-[14px] ${
                       balance < 0 && !hidden
                         ? 'text-[#E11D48] dark:text-[#FB7185]'
                         : 'text-[#111113] dark:text-[#F4F4F5]'
@@ -524,7 +524,7 @@ export function InstantBalanceWidget({
                   >
                     {maskValue(balance, true)}
                   </div>
-                  <span className="mt-0.5 hidden whitespace-nowrap font-mono text-[10.5px] text-[#8E8E96] tabular-nums dark:text-[#71717A] sm:inline">
+                  <span className="mt-0.5 hidden whitespace-nowrap font-mono text-[10px] text-[#8E8E96] tabular-nums dark:text-[#71717A] sm:inline">
                     {hidden ? '••%' : `${share}% du solde`}
                   </span>
                 </button>
@@ -561,7 +561,7 @@ export function InstantBalanceWidget({
                   role="tab"
                   aria-selected={widgetSize === item.id}
                   onClick={() => setWidgetSize(item.id)}
-                  className={`h-8 whitespace-nowrap rounded px-2.5 text-[12px] font-semibold transition-colors ${
+                  className={`h-8 whitespace-nowrap rounded px-2.5 text-[11px] font-semibold transition-colors ${
                     widgetSize === item.id
                       ? 'bg-white text-[#111113] shadow-sm dark:bg-[#2C2C34] dark:text-[#F4F4F5]'
                       : 'text-[#6E6E77] hover:text-[#111113] dark:text-[#A1A1AA] dark:hover:text-[#F4F4F5]'
@@ -590,7 +590,7 @@ export function InstantBalanceWidget({
                   role="tab"
                   aria-selected={widgetTheme === item.id}
                   onClick={() => setWidgetTheme(item.id)}
-                  className={`h-8 whitespace-nowrap rounded px-2.5 text-[12px] font-medium transition-colors ${
+                  className={`h-8 whitespace-nowrap rounded px-2.5 text-[11px] font-medium transition-colors ${
                     widgetTheme === item.id
                       ? 'bg-white text-[#111113] shadow-sm dark:bg-[#2C2C34] dark:text-[#F4F4F5]'
                       : 'text-[#6E6E77] hover:text-[#111113] dark:text-[#A1A1AA] dark:hover:text-[#F4F4F5]'
@@ -610,14 +610,14 @@ export function InstantBalanceWidget({
               >
                 <div className="flex items-center justify-between">
                   <NBudgetLogo size={22} />
-                  <span className={`text-[11px] font-medium ${previewMutedClass}`}>
+                  <span className={`text-[10.5px] font-medium ${previewMutedClass}`}>
                     Solde
                   </span>
                 </div>
 
                 <div>
                   <div
-                    className={`truncate font-mono text-[22px] font-bold leading-tight tracking-[-0.03em] tabular-nums ${
+                    className={`truncate font-mono text-[18px] font-bold leading-tight tracking-[-0.03em] tabular-nums ${
                       stats.instantBalance < 0 && !hidden
                         ? previewNegativeColor
                         : previewStrongClass
@@ -626,7 +626,7 @@ export function InstantBalanceWidget({
                     {maskValue(stats.instantBalance, true)}
                   </div>
                   <div
-                    className={`mt-1 truncate font-mono text-[11px] font-medium tabular-nums ${previewFlowColor}`}
+                    className={`mt-1 truncate font-mono text-[10.5px] font-medium tabular-nums ${previewFlowColor}`}
                   >
                     {hidden
                       ? '••••'
@@ -634,7 +634,7 @@ export function InstantBalanceWidget({
                   </div>
                 </div>
 
-                <div className={`text-[10.5px] font-medium ${previewMutedClass}`}>
+                <div className={`text-[10px] font-medium ${previewMutedClass}`}>
                   {stats.walletSummaries.length} portefeuilles
                 </div>
               </div>
@@ -648,12 +648,12 @@ export function InstantBalanceWidget({
                   <div className="min-w-0">
                     <div className="flex items-center gap-2">
                       <NBudgetLogo size={20} />
-                      <span className={`text-[12px] font-semibold ${previewMutedClass}`}>
+                      <span className={`text-[11px] font-semibold ${previewMutedClass}`}>
                         Solde instantané
                       </span>
                     </div>
                     <div
-                      className={`mt-2 truncate font-mono text-[26px] font-bold leading-none tracking-[-0.04em] tabular-nums ${
+                      className={`mt-2 truncate font-mono text-[21px] font-bold leading-none tracking-[-0.04em] tabular-nums ${
                         stats.instantBalance < 0 && !hidden
                           ? previewNegativeColor
                           : previewStrongClass
@@ -663,10 +663,10 @@ export function InstantBalanceWidget({
                     </div>
                   </div>
                   <div className="text-right">
-                    <div className={`text-[10.5px] font-medium ${previewMutedClass}`}>
+                    <div className={`text-[10px] font-medium ${previewMutedClass}`}>
                       Aujourd’hui
                     </div>
-                    <div className={`mt-0.5 font-mono text-[12px] font-semibold tabular-nums ${previewFlowColor}`}>
+                    <div className={`mt-0.5 font-mono text-[11px] font-semibold tabular-nums ${previewFlowColor}`}>
                       {hidden
                         ? '••••'
                         : `${stats.todayNet > 0 ? '+' : ''}${formatCurrency(stats.todayNet, currency, true)}`}
@@ -680,7 +680,7 @@ export function InstantBalanceWidget({
                       <div className={`truncate text-[10px] font-medium ${previewMutedClass}`}>
                         {wallet.shortName}
                       </div>
-                      <div className={`mt-0.5 truncate font-mono text-[12px] font-bold tabular-nums ${previewStrongClass}`}>
+                      <div className={`mt-0.5 truncate font-mono text-[11px] font-bold tabular-nums ${previewStrongClass}`}>
                         {maskValue(balance, true)}
                       </div>
                     </div>
@@ -688,7 +688,7 @@ export function InstantBalanceWidget({
                 </div>
 
                 {stats.monthRemaining !== null && (
-                  <div className={`mt-3 flex items-center justify-between text-[11px] ${previewMutedClass}`}>
+                  <div className={`mt-3 flex items-center justify-between text-[10.5px] ${previewMutedClass}`}>
                     <span>Reste ({stats.monthLabel})</span>
                     <span className={`font-mono font-semibold tabular-nums ${previewStrongClass}`}>
                       {maskValue(stats.monthRemaining, true)}
@@ -706,12 +706,12 @@ export function InstantBalanceWidget({
                   <div className="min-w-0">
                     <div className="flex items-center gap-2">
                       <NBudgetLogo size={20} />
-                      <span className={`text-[12px] font-semibold ${previewMutedClass}`}>
+                      <span className={`text-[11px] font-semibold ${previewMutedClass}`}>
                         N Budget · Instantané
                       </span>
                     </div>
                     <div
-                      className={`mt-2 truncate font-mono text-[28px] font-bold leading-none tracking-[-0.04em] tabular-nums ${
+                      className={`mt-2 truncate font-mono text-[22px] font-bold leading-none tracking-[-0.04em] tabular-nums ${
                         stats.instantBalance < 0 && !hidden
                           ? previewNegativeColor
                           : previewStrongClass
@@ -721,10 +721,10 @@ export function InstantBalanceWidget({
                     </div>
                   </div>
                   <div className="text-right">
-                    <div className={`text-[10.5px] font-medium ${previewMutedClass}`}>
+                    <div className={`text-[10px] font-medium ${previewMutedClass}`}>
                       Flux du jour
                     </div>
-                    <div className={`mt-0.5 font-mono text-[12px] font-semibold tabular-nums ${previewFlowColor}`}>
+                    <div className={`mt-0.5 font-mono text-[11px] font-semibold tabular-nums ${previewFlowColor}`}>
                       {hidden
                         ? '••••'
                         : `${stats.todayNet > 0 ? '+' : ''}${formatCurrency(stats.todayNet, currency, true)}`}
@@ -738,7 +738,7 @@ export function InstantBalanceWidget({
                       <div className={`truncate text-[10px] font-medium ${previewMutedClass}`}>
                         {wallet.shortName}
                       </div>
-                      <div className={`mt-0.5 truncate font-mono text-[12px] font-bold tabular-nums ${previewStrongClass}`}>
+                      <div className={`mt-0.5 truncate font-mono text-[11px] font-bold tabular-nums ${previewStrongClass}`}>
                         {maskValue(balance, true)}
                       </div>
                     </div>
@@ -747,7 +747,7 @@ export function InstantBalanceWidget({
 
                 {stats.goalTarget > 0 && (
                   <div className="mt-3.5">
-                    <div className={`flex items-center justify-between text-[11px] ${previewMutedClass}`}>
+                    <div className={`flex items-center justify-between text-[10.5px] ${previewMutedClass}`}>
                       <span>Objectif d’épargne ({stats.monthLabel})</span>
                       <span className={`font-mono font-semibold tabular-nums ${previewStrongClass}`}>
                         {hidden ? '••%' : `${Math.round(stats.goalRatio * 100)}%`}
@@ -765,11 +765,11 @@ export function InstantBalanceWidget({
                 )}
 
                 <div className="mt-3.5 space-y-1.5">
-                  <div className={`text-[10.5px] font-semibold ${previewMutedClass}`}>
+                  <div className={`text-[10px] font-semibold ${previewMutedClass}`}>
                     Aujourd’hui
                   </div>
                   {stats.todayEntries.length === 0 ? (
-                    <div className={`rounded px-3 py-2 text-[11.5px] ${previewSubCardClass} ${previewMutedClass}`}>
+                    <div className={`rounded px-3 py-2 text-[10.5px] ${previewSubCardClass} ${previewMutedClass}`}>
                       Aucune opération enregistrée aujourd’hui.
                     </div>
                   ) : (
@@ -786,7 +786,7 @@ export function InstantBalanceWidget({
                               customCategories={customCategories}
                               className={`h-3.5 w-3.5 shrink-0 ${previewMutedClass}`}
                             />
-                            <span className={`truncate text-[11.5px] font-medium ${previewStrongClass}`}>
+                            <span className={`truncate text-[10.5px] font-medium ${previewStrongClass}`}>
                               {entry.label}
                             </span>
                             {entry.time && (
@@ -796,7 +796,7 @@ export function InstantBalanceWidget({
                             )}
                           </div>
                           <span
-                            className={`shrink-0 font-mono text-[11.5px] font-semibold tabular-nums ${
+                            className={`shrink-0 font-mono text-[10.5px] font-semibold tabular-nums ${
                               income ? previewPositiveColor : previewStrongClass
                             }`}
                           >
@@ -817,7 +817,7 @@ export function InstantBalanceWidget({
                       setPreviewOpen(false);
                       onAddClick();
                     }}
-                    className={`mt-3.5 flex h-9 w-full items-center justify-center gap-1.5 rounded text-[12px] font-semibold transition-colors ${
+                    className={`mt-3.5 flex h-9 w-full items-center justify-center gap-1.5 rounded text-[11px] font-semibold transition-colors ${
                       previewIsDark
                         ? 'bg-white text-[#111113] hover:bg-white/90'
                         : 'bg-[#111113] text-white hover:bg-[#232329]'
@@ -836,7 +836,7 @@ export function InstantBalanceWidget({
             <button
               type="button"
               onClick={toggleHidden}
-              className="flex h-11 items-center justify-center gap-2 whitespace-nowrap rounded-md bg-[#F2F2F5] px-3 text-[13px] font-semibold text-[#111113] transition-colors hover:bg-[#E7E7EC] dark:bg-[#222228] dark:text-[#F4F4F5] dark:hover:bg-[#2C2C34]"
+              className="flex h-11 items-center justify-center gap-2 whitespace-nowrap rounded-md bg-[#F2F2F5] px-3 text-[12px] font-semibold text-[#111113] transition-colors hover:bg-[#E7E7EC] dark:bg-[#222228] dark:text-[#F4F4F5] dark:hover:bg-[#2C2C34]"
             >
               {hidden ? (
                 <>
@@ -854,7 +854,7 @@ export function InstantBalanceWidget({
             <button
               type="button"
               onClick={() => void handleCopySnapshot()}
-              className="nb-btn-accent flex h-11 items-center justify-center gap-2 whitespace-nowrap rounded-md px-3 text-[13px] font-semibold transition-colors"
+              className="nb-btn-accent flex h-11 items-center justify-center gap-2 whitespace-nowrap rounded-md px-3 text-[12px] font-semibold transition-colors"
             >
               {copied ? (
                 <>
@@ -877,7 +877,7 @@ export function InstantBalanceWidget({
                 setPreviewOpen(false);
                 onOpenWallets();
               }}
-              className="flex h-10 w-full items-center justify-center gap-1.5 rounded-md bg-[#F6F6F9] text-[12.5px] font-medium text-[#52525B] transition-colors hover:bg-[#ECECF1] hover:text-[#111113] dark:bg-[#1E1E24] dark:text-[#A1A1AA] dark:hover:bg-[#26262E] dark:hover:text-[#F4F4F5]"
+              className="flex h-10 w-full items-center justify-center gap-1.5 rounded-md bg-[#F6F6F9] text-[11.5px] font-medium text-[#52525B] transition-colors hover:bg-[#ECECF1] hover:text-[#111113] dark:bg-[#1E1E24] dark:text-[#A1A1AA] dark:hover:bg-[#26262E] dark:hover:text-[#F4F4F5]"
             >
               <Wallet className="h-3.5 w-3.5 shrink-0" />
               <span>Gérer les portefeuilles</span>
@@ -885,7 +885,7 @@ export function InstantBalanceWidget({
             </button>
           )}
 
-          <p className="text-center text-[11.5px] leading-relaxed text-[#8E8E96] dark:text-[#71717A]">
+          <p className="text-center text-[10.5px] leading-relaxed text-[#8E8E96] dark:text-[#71717A]">
             Aperçu en temps réel basé sur vos données locales. Les widgets natifs d’écran
             d’accueil iOS/Android s’activent lors de la compilation dans Xcode ou Android Studio.
           </p>

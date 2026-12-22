@@ -124,11 +124,11 @@ export function LockScreen({ config, onUnlock, onResetApp }: LockScreenProps) {
 
         {!showResetFlow ? (
           <>
-            <div className="inline-flex items-center gap-1.5 text-[12px] font-medium text-[#6E6E77] dark:text-[#A1A1AA]">
+            <div className="inline-flex items-center gap-1.5 text-[11px] font-medium text-[#6E6E77] dark:text-[#A1A1AA]">
               <Lock className="h-3.5 w-3.5 shrink-0" />
               <span>Accès protégé</span>
             </div>
-            <h1 className="mt-1 text-[22px] font-bold tracking-[-0.03em] text-[#111113] dark:text-[#F4F4F5]">
+            <h1 className="mt-1 text-[18px] font-bold tracking-[-0.03em] text-[#111113] dark:text-[#F4F4F5]">
               Entrez votre code PIN
             </h1>
 
@@ -155,18 +155,18 @@ export function LockScreen({ config, onUnlock, onResetApp }: LockScreenProps) {
               {error ? (
                 <span
                   role="alert"
-                  className="whitespace-nowrap text-[12px] font-medium text-[#E11D48] dark:text-[#FB7185]"
+                  className="whitespace-nowrap text-[11px] font-medium text-[#E11D48] dark:text-[#FB7185]"
                 >
                   {lockoutSeconds > 0
                     ? `Patientez ${lockoutSeconds} s avant de réessayer`
                     : error}
                 </span>
               ) : lockoutSeconds > 0 ? (
-                <span className="whitespace-nowrap text-[12px] font-medium text-[#E11D48] dark:text-[#FB7185]">
+                <span className="whitespace-nowrap text-[11px] font-medium text-[#E11D48] dark:text-[#FB7185]">
                   Patientez {lockoutSeconds} s avant de réessayer
                 </span>
               ) : (
-                <span className="text-[12px] text-[#8E8E96] dark:text-[#71717A]">
+                <span className="text-[11px] text-[#8E8E96] dark:text-[#71717A]">
                   Données stockées localement sur cet appareil
                 </span>
               )}
@@ -179,7 +179,7 @@ export function LockScreen({ config, onUnlock, onResetApp }: LockScreenProps) {
                   type="button"
                   disabled={checking || lockoutSeconds > 0}
                   onClick={() => handleDigit(num)}
-                  className="flex h-14 items-center justify-center rounded-md bg-white font-mono text-[22px] font-semibold text-[#111113] shadow-[0_2px_10px_-6px_rgba(17,17,19,0.1)] transition-all hover:bg-[#FAFAFC] active:scale-[0.96] disabled:opacity-40 dark:bg-[#16161A] dark:text-[#F4F4F5] dark:shadow-none dark:hover:bg-[#1F1F27]"
+                  className="flex h-14 items-center justify-center rounded-md bg-white font-mono text-[18px] font-semibold text-[#111113] shadow-[0_2px_10px_-6px_rgba(17,17,19,0.1)] transition-all hover:bg-[#FAFAFC] active:scale-[0.96] disabled:opacity-40 dark:bg-[#16161A] dark:text-[#F4F4F5] dark:shadow-none dark:hover:bg-[#1F1F27]"
                 >
                   {num}
                 </button>
@@ -191,7 +191,7 @@ export function LockScreen({ config, onUnlock, onResetApp }: LockScreenProps) {
                 type="button"
                 disabled={checking || lockoutSeconds > 0}
                 onClick={() => handleDigit('0')}
-                className="flex h-14 items-center justify-center rounded-md bg-white font-mono text-[22px] font-semibold text-[#111113] shadow-[0_2px_10px_-6px_rgba(17,17,19,0.1)] transition-all hover:bg-[#FAFAFC] active:scale-[0.96] disabled:opacity-40 dark:bg-[#16161A] dark:text-[#F4F4F5] dark:shadow-none dark:hover:bg-[#1F1F27]"
+                className="flex h-14 items-center justify-center rounded-md bg-white font-mono text-[18px] font-semibold text-[#111113] shadow-[0_2px_10px_-6px_rgba(17,17,19,0.1)] transition-all hover:bg-[#FAFAFC] active:scale-[0.96] disabled:opacity-40 dark:bg-[#16161A] dark:text-[#F4F4F5] dark:shadow-none dark:hover:bg-[#1F1F27]"
               >
                 0
               </button>
@@ -214,7 +214,7 @@ export function LockScreen({ config, onUnlock, onResetApp }: LockScreenProps) {
                   setShowResetFlow(true);
                   setConfirmWord('');
                 }}
-                className="mt-6 text-[12px] font-medium text-[#6E6E77] transition-colors hover:text-[#E11D48] dark:text-[#8E8E96] dark:hover:text-[#FB7185]"
+                className="mt-6 text-[11px] font-medium text-[#6E6E77] transition-colors hover:text-[#E11D48] dark:text-[#8E8E96] dark:hover:text-[#FB7185]"
               >
                 Code PIN oublié ?
               </button>
@@ -227,10 +227,10 @@ export function LockScreen({ config, onUnlock, onResetApp }: LockScreenProps) {
                 <AlertTriangle className="h-4 w-4" />
               </span>
               <div>
-                <h2 className="text-[15px] font-bold text-[#111113] dark:text-[#F4F4F5]">
+                <h2 className="text-[13.5px] font-bold text-[#111113] dark:text-[#F4F4F5]">
                   Réinitialisation sécurisée
                 </h2>
-                <p className="mt-1 text-[12px] leading-relaxed text-[#6E6E77] dark:text-[#A1A1AA]">
+                <p className="mt-1 text-[11px] leading-relaxed text-[#6E6E77] dark:text-[#A1A1AA]">
                   Sans votre code PIN, vos données locales restent protégées. Réinitialiser
                   supprimera définitivement vos opérations, portefeuilles, budgets, rappels,
                   factures et votre code PIN sur cet appareil.
@@ -241,7 +241,7 @@ export function LockScreen({ config, onUnlock, onResetApp }: LockScreenProps) {
             <div>
               <label
                 htmlFor="pin-reset-confirm"
-                className="mb-1.5 block text-[12px] font-medium text-[#52525B] dark:text-[#D4D4D8]"
+                className="mb-1.5 block text-[11px] font-medium text-[#52525B] dark:text-[#D4D4D8]"
               >
                 Tapez <strong className="font-mono text-[#E11D48]">EFFACER</strong> pour confirmer
               </label>
@@ -252,7 +252,7 @@ export function LockScreen({ config, onUnlock, onResetApp }: LockScreenProps) {
                 onChange={(e) => setConfirmWord(e.target.value)}
                 placeholder="EFFACER"
                 autoComplete="off"
-                className="h-10 w-full rounded-md bg-[#F2F2F5] px-3.5 font-mono text-[13px] font-semibold uppercase text-[#111113] focus:outline-none dark:bg-[#1F1F26] dark:text-[#F4F4F5]"
+                className="h-10 w-full rounded-md bg-[#F2F2F5] px-3.5 font-mono text-[12px] font-semibold uppercase text-[#111113] focus:outline-none dark:bg-[#1F1F26] dark:text-[#F4F4F5]"
               />
             </div>
 
@@ -263,7 +263,7 @@ export function LockScreen({ config, onUnlock, onResetApp }: LockScreenProps) {
                   setShowResetFlow(false);
                   setConfirmWord('');
                 }}
-                className="h-10 flex-1 rounded-md bg-[#F2F2F5] text-[13px] font-medium text-[#3F3F46] dark:bg-[#222228] dark:text-[#E4E4E7]"
+                className="h-10 flex-1 rounded-md bg-[#F2F2F5] text-[12px] font-medium text-[#3F3F46] dark:bg-[#222228] dark:text-[#E4E4E7]"
               >
                 Annuler
               </button>
@@ -271,7 +271,7 @@ export function LockScreen({ config, onUnlock, onResetApp }: LockScreenProps) {
                 type="button"
                 disabled={resetting || confirmWord.trim().toUpperCase() !== 'EFFACER'}
                 onClick={() => void handleConfirmReset()}
-                className="h-10 flex-1 rounded-md bg-[#E11D48] text-[13px] font-semibold text-white transition-opacity disabled:cursor-not-allowed disabled:opacity-40"
+                className="h-10 flex-1 rounded-md bg-[#E11D48] text-[12px] font-semibold text-white transition-opacity disabled:cursor-not-allowed disabled:opacity-40"
               >
                 {resetting ? 'Effacement...' : 'Réinitialiser'}
               </button>

@@ -368,10 +368,10 @@ export function ReportView({
             <ArrowLeft className="h-4 w-4" />
           </button>
           <div className="min-w-0">
-            <h1 className="truncate whitespace-nowrap text-[22px] font-bold tracking-[-0.03em] text-[#111113] dark:text-[#F4F4F5] sm:text-[26px]">
+            <h1 className="truncate whitespace-nowrap text-[18px] font-bold tracking-[-0.03em] text-[#111113] dark:text-[#F4F4F5] sm:text-[21px]">
               Facturation &amp; rapports
             </h1>
-            <p className="hidden text-[13px] text-[#6E6E77] dark:text-[#A1A1AA] sm:block">
+            <p className="hidden text-[12px] text-[#6E6E77] dark:text-[#A1A1AA] sm:block">
               Numérotation auto, historique local, PDF imprimable, HTML et CSV.
             </p>
           </div>
@@ -381,7 +381,7 @@ export function ReportView({
           <button
             type="button"
             onClick={() => setViewMode((v) => (v === 'editor' ? 'history' : 'editor'))}
-            className={`inline-flex h-10 items-center gap-1.5 whitespace-nowrap rounded-md px-3.5 text-[13px] font-semibold transition-colors ${
+            className={`inline-flex h-10 items-center gap-1.5 whitespace-nowrap rounded-md px-3.5 text-[12px] font-semibold transition-colors ${
               viewMode === 'history'
                 ? 'bg-[#111113] text-white dark:bg-[#F4F4F5] dark:text-[#0C0C0E]'
                 : 'bg-white text-[#111113] shadow-[0_2px_10px_-4px_rgba(17,17,19,0.08)] hover:bg-[#FAFAFC] dark:bg-[#16161A] dark:text-[#F4F4F5] dark:shadow-none dark:hover:bg-[#1F1F26]'
@@ -397,7 +397,7 @@ export function ReportView({
                 <button
                   type="button"
                   onClick={handleSaveRecord}
-                  className="inline-flex h-10 items-center gap-1.5 whitespace-nowrap rounded-md bg-[#E7F4ED] px-3.5 text-[13px] font-semibold text-[#047857] transition-colors hover:bg-[#D1EAD9] dark:bg-[#13221C] dark:text-[#6EE7B7] dark:hover:bg-[#192E26]"
+                  className="inline-flex h-10 items-center gap-1.5 whitespace-nowrap rounded-md bg-[#E7F4ED] px-3.5 text-[12px] font-semibold text-[#047857] transition-colors hover:bg-[#D1EAD9] dark:bg-[#13221C] dark:text-[#6EE7B7] dark:hover:bg-[#192E26]"
                 >
                   <BookmarkCheck className="h-4 w-4 shrink-0" />
                   <span>{savedFlash ? 'Archivé' : 'Archiver'}</span>
@@ -408,7 +408,7 @@ export function ReportView({
                 type="button"
                 onClick={() => exportExpensesToCsv(report.expenses, currency, customCategories)}
                 disabled={report.expenses.length === 0}
-                className="inline-flex h-10 items-center gap-1.5 whitespace-nowrap rounded-md bg-white px-3 text-[13px] font-semibold text-[#111113] shadow-[0_2px_10px_-4px_rgba(17,17,19,0.08)] transition-colors hover:bg-[#FAFAFC] disabled:cursor-not-allowed disabled:opacity-40 dark:bg-[#16161A] dark:text-[#F4F4F5] dark:shadow-none dark:hover:bg-[#1F1F26]"
+                className="inline-flex h-10 items-center gap-1.5 whitespace-nowrap rounded-md bg-white px-3 text-[12px] font-semibold text-[#111113] shadow-[0_2px_10px_-4px_rgba(17,17,19,0.08)] transition-colors hover:bg-[#FAFAFC] disabled:cursor-not-allowed disabled:opacity-40 dark:bg-[#16161A] dark:text-[#F4F4F5] dark:shadow-none dark:hover:bg-[#1F1F26]"
               >
                 <Download className="h-4 w-4 shrink-0" />
                 <span>CSV</span>
@@ -417,7 +417,7 @@ export function ReportView({
               <button
                 type="button"
                 onClick={handleDownloadHtml}
-                className="inline-flex h-10 items-center gap-1.5 whitespace-nowrap rounded-md bg-white px-3 text-[13px] font-semibold text-[#111113] shadow-[0_2px_10px_-4px_rgba(17,17,19,0.08)] transition-colors hover:bg-[#FAFAFC] dark:bg-[#16161A] dark:text-[#F4F4F5] dark:shadow-none dark:hover:bg-[#1F1F26]"
+                className="inline-flex h-10 items-center gap-1.5 whitespace-nowrap rounded-md bg-white px-3 text-[12px] font-semibold text-[#111113] shadow-[0_2px_10px_-4px_rgba(17,17,19,0.08)] transition-colors hover:bg-[#FAFAFC] dark:bg-[#16161A] dark:text-[#F4F4F5] dark:shadow-none dark:hover:bg-[#1F1F26]"
               >
                 <FileCode2 className="h-4 w-4 shrink-0" />
                 <span>HTML</span>
@@ -426,7 +426,7 @@ export function ReportView({
               <button
                 type="button"
                 onClick={handlePrint}
-                className="inline-flex h-10 items-center gap-1.5 whitespace-nowrap rounded-md bg-[#111113] px-4 text-[13px] font-semibold text-white transition-colors hover:bg-[#27272A] dark:bg-[#F4F4F5] dark:text-[#0C0C0E] dark:hover:bg-white"
+                className="inline-flex h-10 items-center gap-1.5 whitespace-nowrap rounded-md bg-[#111113] px-4 text-[12px] font-semibold text-white transition-colors hover:bg-[#27272A] dark:bg-[#F4F4F5] dark:text-[#0C0C0E] dark:hover:bg-white"
               >
                 <Printer className="h-4 w-4 shrink-0" />
                 <span>PDF</span>
@@ -440,17 +440,17 @@ export function ReportView({
       {viewMode === 'history' && (
         <section className="no-print overflow-hidden rounded-lg bg-white shadow-[0_2px_14px_-6px_rgba(17,17,19,0.06)] dark:bg-[#16161A] dark:shadow-none">
           <div className="flex items-center justify-between px-5 pb-3 pt-5">
-            <h2 className="text-[15px] font-semibold text-[#111113] dark:text-[#F4F4F5]">
+            <h2 className="text-[13.5px] font-semibold text-[#111113] dark:text-[#F4F4F5]">
               Factures &amp; rapports archivés ({invoices.length})
             </h2>
           </div>
 
           {invoices.length === 0 ? (
             <div className="px-6 py-14 text-center">
-              <p className="text-[14px] font-semibold text-[#111113] dark:text-[#F4F4F5]">
+              <p className="text-[12.5px] font-semibold text-[#111113] dark:text-[#F4F4F5]">
                 Aucune archive pour le moment
               </p>
-              <p className="mt-1 text-[13px] text-[#6E6E77] dark:text-[#A1A1AA]">
+              <p className="mt-1 text-[12px] text-[#6E6E77] dark:text-[#A1A1AA]">
                 Cliquez sur &laquo; Archiver &raquo; pour enregistrer une facture numérotée.
               </p>
             </div>
@@ -463,26 +463,26 @@ export function ReportView({
                 >
                   <div className="min-w-0 flex-1">
                     <div className="flex flex-wrap items-center gap-2">
-                      <span className="font-mono text-[13px] font-bold text-[#111113] dark:text-[#F4F4F5]">
+                      <span className="font-mono text-[12px] font-bold text-[#111113] dark:text-[#F4F4F5]">
                         {inv.ref}
                       </span>
-                      <span className="rounded bg-[#F2F2F5] px-2 py-0.5 text-[11px] font-medium text-[#52525B] dark:bg-[#22222B] dark:text-[#D4D4D8]">
+                      <span className="rounded bg-[#F2F2F5] px-2 py-0.5 text-[10.5px] font-medium text-[#52525B] dark:bg-[#22222B] dark:text-[#D4D4D8]">
                         {inv.docType === 'facture' ? 'Facture' : 'Rapport'}
                       </span>
                     </div>
-                    <div className="mt-1 text-[12px] text-[#6E6E77] tabular-nums dark:text-[#A1A1AA]">
+                    <div className="mt-1 text-[11px] text-[#6E6E77] tabular-nums dark:text-[#A1A1AA]">
                       {inv.periodLabel} · Émis le {inv.issueDate} · {inv.expenseCount} opér.
                     </div>
                   </div>
 
                   <div className="flex shrink-0 items-center gap-2">
-                    <span className="whitespace-nowrap font-mono text-[14px] font-bold text-[#111113] tabular-nums dark:text-[#F4F4F5]">
+                    <span className="whitespace-nowrap font-mono text-[12.5px] font-bold text-[#111113] tabular-nums dark:text-[#F4F4F5]">
                       {formatCurrency(inv.totalAmount, currency)}
                     </span>
                     <button
                       type="button"
                       onClick={() => handleLoadSaved(inv)}
-                      className="h-9 rounded-md bg-[#F2F2F5] px-3 text-[12px] font-semibold text-[#111113] hover:bg-[#E5E5EB] dark:bg-[#22222B] dark:text-[#F4F4F5] dark:hover:bg-[#2C2C36]"
+                      className="h-9 rounded-md bg-[#F2F2F5] px-3 text-[11px] font-semibold text-[#111113] hover:bg-[#E5E5EB] dark:bg-[#22222B] dark:text-[#F4F4F5] dark:hover:bg-[#2C2C36]"
                     >
                       Ouvrir
                     </button>
@@ -510,14 +510,14 @@ export function ReportView({
           <section className="no-print space-y-4 rounded-lg bg-white p-4 shadow-[0_2px_14px_-6px_rgba(17,17,19,0.06)] dark:bg-[#16161A] dark:shadow-none sm:p-6">
             <div className="grid grid-cols-1 gap-4 lg:grid-cols-12">
               <div className="lg:col-span-4">
-                <span className="mb-1.5 block text-[12px] font-medium text-[#6E6E77] dark:text-[#A1A1AA]">
+                <span className="mb-1.5 block text-[11px] font-medium text-[#6E6E77] dark:text-[#A1A1AA]">
                   Type de document
                 </span>
                 <div className="grid grid-cols-2 gap-1 rounded-md bg-[#F2F2F5] p-1 dark:bg-[#1B1B20]">
                   <button
                     type="button"
                     onClick={() => setDocType('facture')}
-                    className={`h-9 rounded text-[13px] font-medium transition-all ${
+                    className={`h-9 rounded text-[12px] font-medium transition-all ${
                       docType === 'facture'
                         ? 'bg-white text-[#111113] shadow-[0_1px_2px_rgba(0,0,0,0.06)] dark:bg-[#2A2A32] dark:text-[#F4F4F5]'
                         : 'text-[#6E6E77] hover:text-[#111113] dark:text-[#A1A1AA] dark:hover:text-[#F4F4F5]'
@@ -528,7 +528,7 @@ export function ReportView({
                   <button
                     type="button"
                     onClick={() => setDocType('rapport')}
-                    className={`h-9 rounded text-[13px] font-medium transition-all ${
+                    className={`h-9 rounded text-[12px] font-medium transition-all ${
                       docType === 'rapport'
                         ? 'bg-white text-[#111113] shadow-[0_1px_2px_rgba(0,0,0,0.06)] dark:bg-[#2A2A32] dark:text-[#F4F4F5]'
                         : 'text-[#6E6E77] hover:text-[#111113] dark:text-[#A1A1AA] dark:hover:text-[#F4F4F5]'
@@ -540,7 +540,7 @@ export function ReportView({
               </div>
 
               <div className="lg:col-span-8">
-                <span className="mb-1.5 block text-[12px] font-medium text-[#6E6E77] dark:text-[#A1A1AA]">
+                <span className="mb-1.5 block text-[11px] font-medium text-[#6E6E77] dark:text-[#A1A1AA]">
                   Période couverte
                 </span>
                 <div className="grid grid-cols-4 gap-1 rounded-md bg-[#F2F2F5] p-1 dark:bg-[#1B1B20]">
@@ -556,7 +556,7 @@ export function ReportView({
                       key={item.id}
                       type="button"
                       onClick={() => setMode(item.id)}
-                      className={`h-9 whitespace-nowrap rounded px-1.5 text-[12px] font-medium transition-all sm:text-[13px] ${
+                      className={`h-9 whitespace-nowrap rounded px-1.5 text-[11px] font-medium transition-all sm:text-[12px] ${
                         mode === item.id
                           ? 'bg-white text-[#111113] shadow-[0_1px_2px_rgba(0,0,0,0.06)] dark:bg-[#2A2A32] dark:text-[#F4F4F5]'
                           : 'text-[#6E6E77] hover:text-[#111113] dark:text-[#A1A1AA] dark:hover:text-[#F4F4F5]'
@@ -574,7 +574,7 @@ export function ReportView({
                 <div>
                   <label
                     htmlFor="report-year"
-                    className="mb-1.5 block text-[12px] font-medium text-[#6E6E77] dark:text-[#A1A1AA]"
+                    className="mb-1.5 block text-[11px] font-medium text-[#6E6E77] dark:text-[#A1A1AA]"
                   >
                     Année
                   </label>
@@ -596,7 +596,7 @@ export function ReportView({
                   <div>
                     <label
                       htmlFor="report-start"
-                      className="mb-1.5 block text-[12px] font-medium text-[#6E6E77] dark:text-[#A1A1AA]"
+                      className="mb-1.5 block text-[11px] font-medium text-[#6E6E77] dark:text-[#A1A1AA]"
                     >
                       Du
                     </label>
@@ -605,13 +605,13 @@ export function ReportView({
                       type="date"
                       value={startDate}
                       onChange={(e) => setStartDate(e.target.value)}
-                      className="h-11 w-full rounded-md bg-[#F2F2F5] px-3.5 text-[13px] font-medium text-[#111113] tabular-nums focus:bg-[#E9E9EE] focus:outline-none dark:bg-[#1F1F26] dark:text-[#F4F4F5] dark:focus:bg-[#272730]"
+                      className="h-11 w-full rounded-md bg-[#F2F2F5] px-3.5 text-[12px] font-medium text-[#111113] tabular-nums focus:bg-[#E9E9EE] focus:outline-none dark:bg-[#1F1F26] dark:text-[#F4F4F5] dark:focus:bg-[#272730]"
                     />
                   </div>
                   <div>
                     <label
                       htmlFor="report-end"
-                      className="mb-1.5 block text-[12px] font-medium text-[#6E6E77] dark:text-[#A1A1AA]"
+                      className="mb-1.5 block text-[11px] font-medium text-[#6E6E77] dark:text-[#A1A1AA]"
                     >
                       Au
                     </label>
@@ -620,7 +620,7 @@ export function ReportView({
                       type="date"
                       value={endDate}
                       onChange={(e) => setEndDate(e.target.value)}
-                      className="h-11 w-full rounded-md bg-[#F2F2F5] px-3.5 text-[13px] font-medium text-[#111113] tabular-nums focus:bg-[#E9E9EE] focus:outline-none dark:bg-[#1F1F26] dark:text-[#F4F4F5] dark:focus:bg-[#272730]"
+                      className="h-11 w-full rounded-md bg-[#F2F2F5] px-3.5 text-[12px] font-medium text-[#111113] tabular-nums focus:bg-[#E9E9EE] focus:outline-none dark:bg-[#1F1F26] dark:text-[#F4F4F5] dark:focus:bg-[#272730]"
                     />
                   </div>
                 </>
@@ -630,7 +630,7 @@ export function ReportView({
                 <div>
                   <label
                     htmlFor="report-quarter"
-                    className="mb-1.5 block text-[12px] font-medium text-[#6E6E77] dark:text-[#A1A1AA]"
+                    className="mb-1.5 block text-[11px] font-medium text-[#6E6E77] dark:text-[#A1A1AA]"
                   >
                     Trimestre
                   </label>
@@ -652,7 +652,7 @@ export function ReportView({
                 <div>
                   <label
                     htmlFor="report-month"
-                    className="mb-1.5 block text-[12px] font-medium text-[#6E6E77] dark:text-[#A1A1AA]"
+                    className="mb-1.5 block text-[11px] font-medium text-[#6E6E77] dark:text-[#A1A1AA]"
                   >
                     Mois
                   </label>
@@ -673,13 +673,13 @@ export function ReportView({
               <div>
                 <label
                   htmlFor="report-ref"
-                  className="mb-1.5 flex items-center justify-between gap-2 text-[12px] font-medium text-[#6E6E77] dark:text-[#A1A1AA]"
+                  className="mb-1.5 flex items-center justify-between gap-2 text-[11px] font-medium text-[#6E6E77] dark:text-[#A1A1AA]"
                 >
                   <span>N° auto</span>
                   <button
                     type="button"
                     onClick={() => setInvoiceRef(getNextInvoiceRef(invoices, selectedYear))}
-                    className="text-[11px] font-semibold text-[#059669] hover:underline dark:text-[#34D399]"
+                    className="text-[10.5px] font-semibold text-[#059669] hover:underline dark:text-[#34D399]"
                   >
                     Suivant
                   </button>
@@ -690,14 +690,14 @@ export function ReportView({
                   value={invoiceRef}
                   onChange={(e) => setInvoiceRef(e.target.value)}
                   placeholder="NB-2026-001"
-                  className="h-11 w-full rounded-md bg-[#F2F2F5] px-4 font-mono text-[13px] font-medium text-[#111113] placeholder:text-[#8E8E96] focus:bg-[#E9E9EE] focus:outline-none dark:bg-[#1F1F26] dark:text-[#F4F4F5] dark:placeholder:text-[#63636D] dark:focus:bg-[#272730]"
+                  className="h-11 w-full rounded-md bg-[#F2F2F5] px-4 font-mono text-[12px] font-medium text-[#111113] placeholder:text-[#8E8E96] focus:bg-[#E9E9EE] focus:outline-none dark:bg-[#1F1F26] dark:text-[#F4F4F5] dark:placeholder:text-[#63636D] dark:focus:bg-[#272730]"
                 />
               </div>
 
               <div className={mode === 'annuel' ? 'sm:col-span-2' : ''}>
                 <label
                   htmlFor="report-owner"
-                  className="mb-1.5 flex items-center gap-1.5 text-[12px] font-medium text-[#6E6E77] dark:text-[#A1A1AA]"
+                  className="mb-1.5 flex items-center gap-1.5 text-[11px] font-medium text-[#6E6E77] dark:text-[#A1A1AA]"
                 >
                   <User className="h-3.5 w-3.5 shrink-0" />
                   <span>Titulaire / Entreprise (optionnel)</span>
@@ -708,7 +708,7 @@ export function ReportView({
                   value={profile.ownerName}
                   onChange={(e) => setProfile((p) => ({ ...p, ownerName: e.target.value }))}
                   placeholder="Nom complet ou société"
-                  className="h-11 w-full rounded-md bg-[#F2F2F5] px-4 text-[13px] text-[#111113] placeholder:text-[#8E8E96] focus:bg-[#E9E9EE] focus:outline-none dark:bg-[#1F1F26] dark:text-[#F4F4F5] dark:placeholder:text-[#63636D] dark:focus:bg-[#272730]"
+                  className="h-11 w-full rounded-md bg-[#F2F2F5] px-4 text-[12px] text-[#111113] placeholder:text-[#8E8E96] focus:bg-[#E9E9EE] focus:outline-none dark:bg-[#1F1F26] dark:text-[#F4F4F5] dark:placeholder:text-[#63636D] dark:focus:bg-[#272730]"
                 />
               </div>
             </div>
@@ -717,7 +717,7 @@ export function ReportView({
               <div>
                 <label
                   htmlFor="report-contact"
-                  className="mb-1.5 block text-[12px] font-medium text-[#6E6E77] dark:text-[#A1A1AA]"
+                  className="mb-1.5 block text-[11px] font-medium text-[#6E6E77] dark:text-[#A1A1AA]"
                 >
                   Contact / Adresse (optionnel)
                 </label>
@@ -727,14 +727,14 @@ export function ReportView({
                   value={profile.ownerContact}
                   onChange={(e) => setProfile((p) => ({ ...p, ownerContact: e.target.value }))}
                   placeholder="Ville, email ou téléphone"
-                  className="h-11 w-full rounded-md bg-[#F2F2F5] px-4 text-[13px] text-[#111113] placeholder:text-[#8E8E96] focus:bg-[#E9E9EE] focus:outline-none dark:bg-[#1F1F26] dark:text-[#F4F4F5] dark:placeholder:text-[#63636D] dark:focus:bg-[#272730]"
+                  className="h-11 w-full rounded-md bg-[#F2F2F5] px-4 text-[12px] text-[#111113] placeholder:text-[#8E8E96] focus:bg-[#E9E9EE] focus:outline-none dark:bg-[#1F1F26] dark:text-[#F4F4F5] dark:placeholder:text-[#63636D] dark:focus:bg-[#272730]"
                 />
               </div>
 
               <div>
                 <label
                   htmlFor="report-footer"
-                  className="mb-1.5 block text-[12px] font-medium text-[#6E6E77] dark:text-[#A1A1AA]"
+                  className="mb-1.5 block text-[11px] font-medium text-[#6E6E77] dark:text-[#A1A1AA]"
                 >
                   Note de bas de page (optionnel)
                 </label>
@@ -744,13 +744,13 @@ export function ReportView({
                   value={profile.footerNote}
                   onChange={(e) => setProfile((p) => ({ ...p, footerNote: e.target.value }))}
                   placeholder="Ex : Relevé certifié pour suivi personnel"
-                  className="h-11 w-full rounded-md bg-[#F2F2F5] px-4 text-[13px] text-[#111113] placeholder:text-[#8E8E96] focus:bg-[#E9E9EE] focus:outline-none dark:bg-[#1F1F26] dark:text-[#F4F4F5] dark:placeholder:text-[#63636D] dark:focus:bg-[#272730]"
+                  className="h-11 w-full rounded-md bg-[#F2F2F5] px-4 text-[12px] text-[#111113] placeholder:text-[#8E8E96] focus:bg-[#E9E9EE] focus:outline-none dark:bg-[#1F1F26] dark:text-[#F4F4F5] dark:placeholder:text-[#63636D] dark:focus:bg-[#272730]"
                 />
               </div>
             </div>
 
             <div className="flex items-center justify-between pt-1">
-              <span className="text-[13px] font-medium text-[#27272A] dark:text-[#E4E4E7]">
+              <span className="text-[12px] font-medium text-[#27272A] dark:text-[#E4E4E7]">
                 Inclure le détail des opérations ({report.expenses.length})
               </span>
               <button
@@ -779,23 +779,23 @@ export function ReportView({
               <div className="flex items-center gap-3">
                 <NBudgetLogo size={40} />
                 <div>
-                  <div className="text-[20px] font-bold leading-tight tracking-[-0.03em] text-[#111113]">
+                  <div className="text-[17px] font-bold leading-tight tracking-[-0.03em] text-[#111113]">
                     N <span className="font-medium text-[#6E6E77]">Budget</span>
                   </div>
-                  <div className="text-[12px] text-[#6E6E77]">
+                  <div className="text-[11px] text-[#6E6E77]">
                     Noir Budget · Gestion locale hors ligne
                   </div>
                 </div>
               </div>
 
               <div className="sm:text-right">
-                <div className="text-[18px] font-bold tracking-[-0.02em] text-[#111113]">
+                <div className="text-[15.5px] font-bold tracking-[-0.02em] text-[#111113]">
                   {docTitle}
                 </div>
-                <div className="mt-0.5 text-[13px] font-semibold text-[#059669]">
+                <div className="mt-0.5 text-[12px] font-semibold text-[#059669]">
                   {report.periodLabel}
                 </div>
-                <div className="mt-1 font-mono text-[12px] text-[#6E6E77] tabular-nums">
+                <div className="mt-1 font-mono text-[11px] text-[#6E6E77] tabular-nums">
                   Réf. {invoiceRef.trim() || getNextInvoiceRef(invoices, selectedYear)} · Émis le{' '}
                   {issueDate}
                 </div>
@@ -803,9 +803,9 @@ export function ReportView({
             </header>
 
             {(profile.ownerName.trim() || profile.ownerContact.trim()) && (
-              <div className="mb-6 flex flex-col justify-between gap-3 rounded-md bg-[#F5F5F8] px-4 py-3.5 text-[13px] sm:flex-row sm:items-center">
+              <div className="mb-6 flex flex-col justify-between gap-3 rounded-md bg-[#F5F5F8] px-4 py-3.5 text-[12px] sm:flex-row sm:items-center">
                 <div>
-                  <div className="text-[11px] font-semibold uppercase tracking-[0.04em] text-[#6E6E77]">
+                  <div className="text-[10.5px] font-semibold uppercase tracking-[0.04em] text-[#6E6E77]">
                     Titulaire
                   </div>
                   <div className="mt-0.5 font-semibold text-[#111113]">
@@ -814,7 +814,7 @@ export function ReportView({
                 </div>
                 {profile.ownerContact.trim() && (
                   <div className="sm:text-right">
-                    <div className="text-[11px] font-semibold uppercase tracking-[0.04em] text-[#6E6E77]">
+                    <div className="text-[10.5px] font-semibold uppercase tracking-[0.04em] text-[#6E6E77]">
                       Contact / Adresse
                     </div>
                     <div className="mt-0.5 text-[#27272A]">{profile.ownerContact.trim()}</div>
@@ -825,27 +825,27 @@ export function ReportView({
 
             <div className="print-break-inside-avoid grid grid-cols-2 gap-2.5 sm:grid-cols-4 sm:gap-3">
               <div className="rounded-md bg-[#111113] p-4 text-white">
-                <div className="text-[11px] font-semibold uppercase tracking-[0.04em] text-white/60">
+                <div className="text-[10.5px] font-semibold uppercase tracking-[0.04em] text-white/60">
                   Total dépensé
                 </div>
-                <div className="mt-1.5 truncate font-mono text-[18px] font-bold tabular-nums sm:text-[20px]">
+                <div className="mt-1.5 truncate font-mono text-[15.5px] font-bold tabular-nums sm:text-[17px]">
                   {formatCurrency(report.totalAmount, currency)}
                 </div>
-                <div className="mt-0.5 truncate text-[11px] text-white/55">
+                <div className="mt-0.5 truncate text-[10.5px] text-white/55">
                   {report.periodLabel}
                 </div>
               </div>
 
               <div className="rounded-md bg-[#E7F4ED] p-4">
-                <div className="text-[11px] font-semibold uppercase tracking-[0.04em] text-[#1E563B]">
+                <div className="text-[10.5px] font-semibold uppercase tracking-[0.04em] text-[#1E563B]">
                   {report.incomeTotal > 0 ? 'Revenus' : 'Opérations'}
                 </div>
-                <div className="mt-1.5 truncate font-mono text-[18px] font-bold text-[#0D2E1E] tabular-nums sm:text-[20px]">
+                <div className="mt-1.5 truncate font-mono text-[15.5px] font-bold text-[#0D2E1E] tabular-nums sm:text-[17px]">
                   {report.incomeTotal > 0
                     ? `+${formatCurrency(report.incomeTotal, currency)}`
                     : report.expenses.length}
                 </div>
-                <div className="mt-0.5 text-[11px] text-[#1E563B]/75">
+                <div className="mt-0.5 text-[10.5px] text-[#1E563B]/75">
                   {report.incomeTotal > 0
                     ? `Solde net : ${formatCurrency(report.incomeTotal - report.totalAmount, currency, true)}`
                     : 'enregistrées'}
@@ -853,43 +853,43 @@ export function ReportView({
               </div>
 
               <div className="rounded-md bg-[#F5F5F8] p-4">
-                <div className="text-[11px] font-semibold uppercase tracking-[0.04em] text-[#6E6E77]">
+                <div className="text-[10.5px] font-semibold uppercase tracking-[0.04em] text-[#6E6E77]">
                   {report.averageLabel}
                 </div>
-                <div className="mt-1.5 truncate font-mono text-[18px] font-bold text-[#111113] tabular-nums sm:text-[20px]">
+                <div className="mt-1.5 truncate font-mono text-[15.5px] font-bold text-[#111113] tabular-nums sm:text-[17px]">
                   {formatCurrency(report.averageAmount, currency)}
                 </div>
-                <div className="mt-0.5 text-[11px] text-[#6E6E77]">moyenne période</div>
+                <div className="mt-0.5 text-[10.5px] text-[#6E6E77]">moyenne période</div>
               </div>
 
               <div className="rounded-md bg-[#F6EFE6] p-4">
-                <div className="text-[11px] font-semibold uppercase tracking-[0.04em] text-[#6E491E]">
+                <div className="text-[10.5px] font-semibold uppercase tracking-[0.04em] text-[#6E491E]">
                   Poste principal
                 </div>
-                <div className="mt-1.5 truncate text-[15px] font-bold text-[#2F1E0A] sm:text-[16px]">
+                <div className="mt-1.5 truncate text-[13.5px] font-bold text-[#2F1E0A] sm:text-[14px]">
                   {report.topCategoryLabel}
                 </div>
-                <div className="mt-0.5 truncate font-mono text-[11px] font-semibold text-[#6E491E] tabular-nums">
+                <div className="mt-0.5 truncate font-mono text-[10.5px] font-semibold text-[#6E491E] tabular-nums">
                   {formatCurrency(report.topCategoryAmount, currency)}
                 </div>
               </div>
             </div>
 
             {report.expenses.length === 0 ? (
-              <div className="mt-8 rounded-md bg-[#F5F5F8] px-6 py-12 text-center text-[13px] text-[#6E6E77]">
+              <div className="mt-8 rounded-md bg-[#F5F5F8] px-6 py-12 text-center text-[12px] text-[#6E6E77]">
                 Aucune dépense enregistrée sur la période {report.periodLabel}.
               </div>
             ) : (
               <>
                 {report.monthlyRows.length > 0 && (
                   <section className="print-break-inside-avoid mt-7">
-                    <h2 className="mb-2.5 text-[13px] font-bold tracking-tight text-[#111113]">
+                    <h2 className="mb-2.5 text-[12px] font-bold tracking-tight text-[#111113]">
                       Ventilation mensuelle
                     </h2>
                     <div className="overflow-x-auto rounded-md bg-[#FAFAFC]">
-                      <table className="w-full text-left text-[12.5px]">
+                      <table className="w-full text-left text-[11.5px]">
                         <thead>
-                          <tr className="bg-[#F2F2F5] text-[11px] font-semibold text-[#6E6E77]">
+                          <tr className="bg-[#F2F2F5] text-[10.5px] font-semibold text-[#6E6E77]">
                             <th className="px-3.5 py-2.5">Mois</th>
                             <th className="hidden px-3.5 py-2.5 sm:table-cell">Proportion</th>
                             <th className="px-3.5 py-2.5 text-right">Opér.</th>
@@ -930,13 +930,13 @@ export function ReportView({
 
                 <div className="print-break-inside-avoid mt-7 grid grid-cols-1 gap-5 sm:grid-cols-2">
                   <section>
-                    <h2 className="mb-2.5 text-[13px] font-bold tracking-tight text-[#111113]">
+                    <h2 className="mb-2.5 text-[12px] font-bold tracking-tight text-[#111113]">
                       Par catégorie
                     </h2>
                     <div className="overflow-hidden rounded-md bg-[#FAFAFC]">
-                      <table className="w-full text-left text-[12.5px]">
+                      <table className="w-full text-left text-[11.5px]">
                         <thead>
-                          <tr className="bg-[#F2F2F5] text-[11px] font-semibold text-[#6E6E77]">
+                          <tr className="bg-[#F2F2F5] text-[10.5px] font-semibold text-[#6E6E77]">
                             <th className="px-3.5 py-2">Catégorie</th>
                             <th className="px-3.5 py-2 text-right">Part</th>
                             <th className="px-3.5 py-2 text-right">Montant</th>
@@ -968,13 +968,13 @@ export function ReportView({
                   </section>
 
                   <section>
-                    <h2 className="mb-2.5 text-[13px] font-bold tracking-tight text-[#111113]">
+                    <h2 className="mb-2.5 text-[12px] font-bold tracking-tight text-[#111113]">
                       Par mode de paiement
                     </h2>
                     <div className="overflow-hidden rounded-md bg-[#FAFAFC]">
-                      <table className="w-full text-left text-[12.5px]">
+                      <table className="w-full text-left text-[11.5px]">
                         <thead>
-                          <tr className="bg-[#F2F2F5] text-[11px] font-semibold text-[#6E6E77]">
+                          <tr className="bg-[#F2F2F5] text-[10.5px] font-semibold text-[#6E6E77]">
                             <th className="px-3.5 py-2">Mode</th>
                             <th className="px-3.5 py-2 text-right">Part</th>
                             <th className="px-3.5 py-2 text-right">Montant</th>
@@ -1002,13 +1002,13 @@ export function ReportView({
 
                 {includeDetails && (
                   <section className="mt-7">
-                    <h2 className="mb-2.5 text-[13px] font-bold tracking-tight text-[#111113]">
+                    <h2 className="mb-2.5 text-[12px] font-bold tracking-tight text-[#111113]">
                       Détail des dépenses ({report.expenses.length})
                     </h2>
                     <div className="overflow-x-auto rounded-md bg-[#FAFAFC]">
-                      <table className="w-full text-left text-[12px]">
+                      <table className="w-full text-left text-[11px]">
                         <thead>
-                          <tr className="bg-[#F2F2F5] text-[11px] font-semibold text-[#6E6E77]">
+                          <tr className="bg-[#F2F2F5] text-[10.5px] font-semibold text-[#6E6E77]">
                             <th className="px-3.5 py-2.5">Date</th>
                             <th className="px-3.5 py-2.5">Libellé</th>
                             <th className="hidden px-3.5 py-2.5 sm:table-cell">Catégorie</th>
@@ -1025,7 +1025,7 @@ export function ReportView({
                               <td className="px-3.5 py-2 text-[#111113]">
                                 <div className="font-medium">{item.label}</div>
                                 {item.note && (
-                                  <div className="text-[11px] text-[#6E6E77]">{item.note}</div>
+                                  <div className="text-[10.5px] text-[#6E6E77]">{item.note}</div>
                                 )}
                               </td>
                               <td className="hidden whitespace-nowrap px-3.5 py-2 text-[#6E6E77] sm:table-cell">
@@ -1042,17 +1042,17 @@ export function ReportView({
                           <tr className="bg-[#111113] text-white">
                             <td
                               colSpan={4}
-                              className="hidden px-3.5 py-3 text-[12.5px] font-bold sm:table-cell"
+                              className="hidden px-3.5 py-3 text-[11.5px] font-bold sm:table-cell"
                             >
                               Total général ({report.periodLabel})
                             </td>
                             <td
                               colSpan={2}
-                              className="px-3.5 py-3 text-[12.5px] font-bold sm:hidden"
+                              className="px-3.5 py-3 text-[11.5px] font-bold sm:hidden"
                             >
                               Total ({report.periodLabel})
                             </td>
-                            <td className="whitespace-nowrap px-3.5 py-3 text-right font-mono text-[13px] font-bold tabular-nums">
+                            <td className="whitespace-nowrap px-3.5 py-3 text-right font-mono text-[12px] font-bold tabular-nums">
                               {formatCurrency(report.totalAmount, currency)}
                             </td>
                           </tr>
@@ -1064,7 +1064,7 @@ export function ReportView({
               </>
             )}
 
-            <footer className="mt-8 flex flex-col justify-between gap-2 rounded-md bg-[#F5F5F8] px-4 py-3 text-[11.5px] text-[#6E6E77] sm:flex-row sm:items-center">
+            <footer className="mt-8 flex flex-col justify-between gap-2 rounded-md bg-[#F5F5F8] px-4 py-3 text-[10.5px] text-[#6E6E77] sm:flex-row sm:items-center">
               <span>
                 {profile.footerNote.trim() ||
                   'Document généré localement hors ligne par N Budget — Noir Budget.'}

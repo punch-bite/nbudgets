@@ -36,10 +36,10 @@ export function LegalView({ onBack }: LegalViewProps) {
           <ArrowLeft className="h-4 w-4" />
         </button>
         <div className="min-w-0">
-          <h1 className="truncate whitespace-nowrap text-[22px] font-bold tracking-[-0.03em] text-[#111113] dark:text-[#F4F4F5] sm:text-[26px]">
+          <h1 className="truncate whitespace-nowrap text-[18px] font-bold tracking-[-0.03em] text-[#111113] dark:text-[#F4F4F5] sm:text-[21px]">
             Mentions légales
           </h1>
-          <p className="hidden text-[13px] text-[#6E6E77] dark:text-[#A1A1AA] sm:block">
+          <p className="hidden text-[12px] text-[#6E6E77] dark:text-[#A1A1AA] sm:block">
             Informations légales, protection des données locales et conditions d’utilisation.
           </p>
         </div>
@@ -50,15 +50,15 @@ export function LegalView({ onBack }: LegalViewProps) {
         <div className="flex items-center gap-3.5">
           <NBudgetLogo size={44} className="bg-white/[0.1]" />
           <div>
-            <div className="text-[18px] font-bold tracking-[-0.03em]">
+            <div className="text-[15.5px] font-bold tracking-[-0.03em]">
               N <span className="font-medium text-white/60">Budget</span>
             </div>
-            <div className="text-[12px] text-white/60">
+            <div className="text-[11px] text-white/60">
               Noir Budget · Édition locale hors ligne
             </div>
           </div>
         </div>
-        <div className="inline-flex items-center gap-1.5 text-[12px] font-medium text-[#34D399]">
+        <div className="inline-flex items-center gap-1.5 text-[11px] font-medium text-[#34D399]">
           <Lock className="h-3.5 w-3.5 shrink-0" />
           <span>Données stockées sur votre appareil</span>
         </div>
@@ -80,7 +80,7 @@ export function LegalView({ onBack }: LegalViewProps) {
               role="tab"
               aria-selected={active}
               onClick={() => setTab(item.id)}
-              className={`flex h-9 items-center justify-center gap-1.5 whitespace-nowrap rounded px-3 text-[12px] font-medium transition-all sm:px-4 sm:text-[13px] ${
+              className={`flex h-9 items-center justify-center gap-1.5 whitespace-nowrap rounded px-3 text-[11px] font-medium transition-all sm:px-4 sm:text-[12px] ${
                 active
                   ? 'bg-[#111113] text-white dark:bg-[#F4F4F5] dark:text-[#0C0C0E]'
                   : 'text-[#6E6E77] hover:text-[#111113] dark:text-[#A1A1AA] dark:hover:text-[#F4F4F5]'
@@ -94,11 +94,11 @@ export function LegalView({ onBack }: LegalViewProps) {
       </div>
 
       {/* Content */}
-      <article className="space-y-4 rounded-lg bg-white p-5 text-[14px] leading-relaxed text-[#27272A] shadow-[0_2px_14px_-6px_rgba(17,17,19,0.06)] dark:bg-[#16161A] dark:text-[#D4D4D8] dark:shadow-none sm:p-7">
+      <article className="space-y-4 rounded-lg bg-white p-5 text-[12.5px] leading-relaxed text-[#27272A] shadow-[0_2px_14px_-6px_rgba(17,17,19,0.06)] dark:bg-[#16161A] dark:text-[#D4D4D8] dark:shadow-none sm:p-7">
         {tab === 'mentions' && (
           <>
             <section className="space-y-1.5">
-              <h2 className="text-[15px] font-semibold tracking-tight text-[#111113] dark:text-[#F4F4F5]">
+              <h2 className="text-[13.5px] font-semibold tracking-tight text-[#111113] dark:text-[#F4F4F5]">
                 Éditeur de l’application
               </h2>
               <p>
@@ -106,16 +106,16 @@ export function LegalView({ onBack }: LegalViewProps) {
                 budgétaire quotidien et de gestion des rappels, conçue pour fonctionner
                 localement et hors ligne sur mobile (Android et iOS) et ordinateur.
               </p>
-              <p className="text-[13px] text-[#6E6E77] dark:text-[#A1A1AA]">
+              <p className="text-[12px] text-[#6E6E77] dark:text-[#A1A1AA]">
                 Contact éditeur : ilionsdigitale@gmail.com
               </p>
             </section>
 
             <section className="space-y-1.5 rounded-md bg-[#F5F5F8] p-4 dark:bg-[#1E1E24]">
-              <h2 className="text-[15px] font-semibold tracking-tight text-[#111113] dark:text-[#F4F4F5]">
+              <h2 className="text-[13.5px] font-semibold tracking-tight text-[#111113] dark:text-[#F4F4F5]">
                 Fonctionnement local sans serveur distant
               </h2>
-              <p className="text-[13px]">
+              <p className="text-[12px]">
                 Dans sa version actuelle, N Budget ne requiert aucune création de compte en
                 ligne et n’envoie vos opérations financières vers aucun serveur externe.
                 L’application conserve vos dépenses, rappels et préférences directement dans la
@@ -124,7 +124,7 @@ export function LegalView({ onBack }: LegalViewProps) {
             </section>
 
             <section className="space-y-1.5">
-              <h2 className="text-[15px] font-semibold tracking-tight text-[#111113] dark:text-[#F4F4F5]">
+              <h2 className="text-[13.5px] font-semibold tracking-tight text-[#111113] dark:text-[#F4F4F5]">
                 Propriété intellectuelle
               </h2>
               <p>
@@ -136,7 +136,7 @@ export function LegalView({ onBack }: LegalViewProps) {
             </section>
 
             <section className="space-y-1.5">
-              <h2 className="text-[15px] font-semibold tracking-tight text-[#111113] dark:text-[#F4F4F5]">
+              <h2 className="text-[13.5px] font-semibold tracking-tight text-[#111113] dark:text-[#F4F4F5]">
                 Responsabilité
               </h2>
               <p>
@@ -152,7 +152,7 @@ export function LegalView({ onBack }: LegalViewProps) {
         {tab === 'confidentialite' && (
           <>
             <section className="space-y-1.5">
-              <h2 className="text-[15px] font-semibold tracking-tight text-[#111113] dark:text-[#F4F4F5]">
+              <h2 className="text-[13.5px] font-semibold tracking-tight text-[#111113] dark:text-[#F4F4F5]">
                 Vos données restent chez vous
               </h2>
               <p>
@@ -164,10 +164,10 @@ export function LegalView({ onBack }: LegalViewProps) {
             </section>
 
             <section className="space-y-1.5 rounded-md bg-[#E7F4ED] p-4 text-[#0D2E1E] dark:bg-[#13221C] dark:text-[#ECFDF5]">
-              <h2 className="text-[15px] font-semibold tracking-tight">
+              <h2 className="text-[13.5px] font-semibold tracking-tight">
                 Aucun traceur ni publicité
               </h2>
-              <p className="text-[13px] opacity-90">
+              <p className="text-[12px] opacity-90">
                 N Budget n’utilise ni cookies publicitaires, ni suivi marketing, ni mesure
                 d’audience tierce. Seules les polices d’écriture peuvent être chargées depuis
                 Google Fonts lors de la première ouverture, puis mises en cache localement.
@@ -175,7 +175,7 @@ export function LegalView({ onBack }: LegalViewProps) {
             </section>
 
             <section className="space-y-1.5">
-              <h2 className="text-[15px] font-semibold tracking-tight text-[#111113] dark:text-[#F4F4F5]">
+              <h2 className="text-[13.5px] font-semibold tracking-tight text-[#111113] dark:text-[#F4F4F5]">
                 Sécurité par code PIN local
               </h2>
               <p>
@@ -187,7 +187,7 @@ export function LegalView({ onBack }: LegalViewProps) {
             </section>
 
             <section className="space-y-1.5">
-              <h2 className="text-[15px] font-semibold tracking-tight text-[#111113] dark:text-[#F4F4F5]">
+              <h2 className="text-[13.5px] font-semibold tracking-tight text-[#111113] dark:text-[#F4F4F5]">
                 Vos droits : export et suppression
               </h2>
               <p>
@@ -203,7 +203,7 @@ export function LegalView({ onBack }: LegalViewProps) {
         {tab === 'conditions' && (
           <>
             <section className="space-y-1.5">
-              <h2 className="text-[15px] font-semibold tracking-tight text-[#111113] dark:text-[#F4F4F5]">
+              <h2 className="text-[13.5px] font-semibold tracking-tight text-[#111113] dark:text-[#F4F4F5]">
                 Objet du service
               </h2>
               <p>
@@ -214,7 +214,7 @@ export function LegalView({ onBack }: LegalViewProps) {
             </section>
 
             <section className="space-y-1.5">
-              <h2 className="text-[15px] font-semibold tracking-tight text-[#111113] dark:text-[#F4F4F5]">
+              <h2 className="text-[13.5px] font-semibold tracking-tight text-[#111113] dark:text-[#F4F4F5]">
                 Sauvegardes et intégrité
               </h2>
               <p>
@@ -226,7 +226,7 @@ export function LegalView({ onBack }: LegalViewProps) {
             </section>
 
             <section className="space-y-1.5">
-              <h2 className="text-[15px] font-semibold tracking-tight text-[#111113] dark:text-[#F4F4F5]">
+              <h2 className="text-[13.5px] font-semibold tracking-tight text-[#111113] dark:text-[#F4F4F5]">
                 Rappels et notifications locales
               </h2>
               <p>
@@ -238,7 +238,7 @@ export function LegalView({ onBack }: LegalViewProps) {
             </section>
 
             <section className="space-y-1.5">
-              <h2 className="text-[15px] font-semibold tracking-tight text-[#111113] dark:text-[#F4F4F5]">
+              <h2 className="text-[13.5px] font-semibold tracking-tight text-[#111113] dark:text-[#F4F4F5]">
                 Évolutions futures
               </h2>
               <p>
@@ -250,7 +250,7 @@ export function LegalView({ onBack }: LegalViewProps) {
           </>
         )}
 
-        <div className="pt-3 text-[12px] text-[#8E8E96] dark:text-[#71717A]">
+        <div className="pt-3 text-[11px] text-[#8E8E96] dark:text-[#71717A]">
           Dernière mise à jour : décembre 2026 · N Budget (Noir Budget)
         </div>
       </article>

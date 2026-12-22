@@ -89,10 +89,10 @@ export function ShareAppModal({ onClose }: ShareAppModalProps) {
         <div className="flex items-center gap-3">
           <NBudgetLogo size={42} className="bg-white/[0.1]" />
           <div className="min-w-0">
-            <div className="text-[18px] font-bold tracking-[-0.03em]">
+            <div className="text-[15.5px] font-bold tracking-[-0.03em]">
               N <span className="font-medium text-white/60">Budget</span>
             </div>
-            <div className="text-[12px] text-white/60">
+            <div className="text-[11px] text-white/60">
               Recommandez l’application autour de vous
             </div>
           </div>
@@ -113,10 +113,10 @@ export function ShareAppModal({ onClose }: ShareAppModalProps) {
               >
                 <Icon className="nb-text-accent-bright mt-0.5 h-3.5 w-3.5 shrink-0" />
                 <div className="min-w-0">
-                  <div className="truncate text-[11.5px] font-semibold text-white">
+                  <div className="truncate text-[10.5px] font-semibold text-white">
                     {item.label}
                   </div>
-                  <div className="truncate text-[10.5px] text-white/55">{item.sub}</div>
+                  <div className="truncate text-[10px] text-white/55">{item.sub}</div>
                 </div>
               </div>
             );
@@ -126,10 +126,10 @@ export function ShareAppModal({ onClose }: ShareAppModalProps) {
 
       {/* Shareable Message Preview */}
       <div>
-        <span className="mb-1.5 block text-[12px] font-medium text-[#6E6E77] dark:text-[#A1A1AA]">
+        <span className="mb-1.5 block text-[11px] font-medium text-[#6E6E77] dark:text-[#A1A1AA]">
           Message prêt à envoyer (WhatsApp, SMS, réseaux)
         </span>
-        <div className="rounded-md bg-[#F4F4F7] p-3.5 text-[12px] leading-relaxed text-[#27272A] whitespace-pre-line dark:bg-[#1E1E24] dark:text-[#D4D4D8]">
+        <div className="rounded-md bg-[#F4F4F7] p-3.5 text-[11px] leading-relaxed text-[#27272A] whitespace-pre-line dark:bg-[#1E1E24] dark:text-[#D4D4D8]">
           {shareMessage}
         </div>
       </div>
@@ -149,7 +149,7 @@ export function ShareAppModal({ onClose }: ShareAppModalProps) {
           <button
             type="button"
             onClick={() => void copyText(shareMessage, 'message')}
-            className="flex h-10 items-center justify-center gap-1.5 whitespace-nowrap rounded-md bg-[#F2F2F5] px-3 text-[12.5px] font-semibold text-[#111113] transition-colors hover:bg-[#E7E7EC] dark:bg-[#222228] dark:text-[#F4F4F5] dark:hover:bg-[#2C2C34]"
+            className="flex h-10 items-center justify-center gap-1.5 whitespace-nowrap rounded-md bg-[#F2F2F5] px-3 text-[11.5px] font-semibold text-[#111113] transition-colors hover:bg-[#E7E7EC] dark:bg-[#222228] dark:text-[#F4F4F5] dark:hover:bg-[#2C2C34]"
           >
             {copiedMode === 'message' ? (
               <>
@@ -167,7 +167,7 @@ export function ShareAppModal({ onClose }: ShareAppModalProps) {
           <button
             type="button"
             onClick={() => void copyText(shareUrl, 'link')}
-            className="flex h-10 items-center justify-center gap-1.5 whitespace-nowrap rounded-md bg-[#F2F2F5] px-3 text-[12.5px] font-semibold text-[#111113] transition-colors hover:bg-[#E7E7EC] dark:bg-[#222228] dark:text-[#F4F4F5] dark:hover:bg-[#2C2C34]"
+            className="flex h-10 items-center justify-center gap-1.5 whitespace-nowrap rounded-md bg-[#F2F2F5] px-3 text-[11.5px] font-semibold text-[#111113] transition-colors hover:bg-[#E7E7EC] dark:bg-[#222228] dark:text-[#F4F4F5] dark:hover:bg-[#2C2C34]"
           >
             {copiedMode === 'link' ? (
               <>
@@ -188,7 +188,7 @@ export function ShareAppModal({ onClose }: ShareAppModalProps) {
         <button
           type="button"
           onClick={onClose}
-          className="h-9 w-full rounded-md text-[12.5px] font-medium text-[#6E6E77] transition-colors hover:text-[#111113] dark:text-[#A1A1AA] dark:hover:text-[#F4F4F5]"
+          className="h-9 w-full rounded-md text-[11.5px] font-medium text-[#6E6E77] transition-colors hover:text-[#111113] dark:text-[#A1A1AA] dark:hover:text-[#F4F4F5]"
         >
           Fermer
         </button>

@@ -322,11 +322,11 @@ export function OnboardingStage({
               animated
               className="cb-anim-mark rounded-lg shadow-[0_24px_48px_-16px_rgba(17,17,19,0.42)] dark:shadow-[0_24px_56px_-16px_rgba(0,0,0,0.7)]"
             />
-            <div className="nb-slide-copy-2 mt-5 text-[22px] font-bold tracking-[-0.03em] text-[#111113] dark:text-[#F4F4F5]">
+            <div className="nb-slide-copy-2 mt-5 text-[18px] font-bold tracking-[-0.03em] text-[#111113] dark:text-[#F4F4F5]">
               <span>N</span>
               <span className="ml-1.5 font-medium text-[#6E6E77] dark:text-[#A1A1AA]">Budget</span>
             </div>
-            <div className="nb-slide-copy-3 mt-1.5 text-[12px] font-medium text-[#6E6E77] dark:text-[#A1A1AA]">
+            <div className="nb-slide-copy-3 mt-1.5 text-[11px] font-medium text-[#6E6E77] dark:text-[#A1A1AA]">
               Noir Budget · Hors-ligne
             </div>
           </div>
@@ -356,11 +356,11 @@ export function OnboardingStage({
       visual: (tick) => (
         <div key={`dashboard-${tick}`} className="mx-auto w-full max-w-[360px] space-y-3">
           <div className="nb-slide-stage-card rounded-lg bg-[linear-gradient(145deg,#1C1C21_0%,#101013_100%)] p-5 text-white shadow-[0_20px_44px_-18px_rgba(17,17,19,0.48)]">
-            <div className="flex items-center justify-between text-[11px] font-medium text-white/55">
+            <div className="flex items-center justify-between text-[10.5px] font-medium text-white/55">
               <span>{live.remaining !== null ? 'Reste à dépenser ce mois' : `Dépenses · ${live.monthLabel}`}</span>
               <span>Mois · Trim. · Année</span>
             </div>
-            <div className="nb-text-accent-bright mt-2 font-mono text-[28px] font-bold tracking-[-0.04em] tabular-nums sm:text-[32px]">
+            <div className="nb-text-accent-bright mt-2 font-mono text-[22px] font-bold tracking-[-0.04em] tabular-nums sm:text-[25px]">
               {live.remaining !== null
                 ? formatCurrency(live.remaining, currency)
                 : formatCurrency(live.monthExpenses, currency)}
@@ -371,7 +371,7 @@ export function OnboardingStage({
                 style={{ width: `${Math.max(live.progressPct, live.monthExpenses > 0 ? 6 : 0)}%` }}
               />
             </div>
-            <div className="mt-3 flex flex-wrap items-center gap-x-4 gap-y-1 text-[11px] text-white/65 tabular-nums">
+            <div className="mt-3 flex flex-wrap items-center gap-x-4 gap-y-1 text-[10.5px] text-white/65 tabular-nums">
               <span className="inline-flex items-center gap-1">
                 <ArrowUpRight className="h-3 w-3 text-white/45" />
                 Dép. {formatCurrency(live.monthExpenses, currency, true)}
@@ -384,7 +384,7 @@ export function OnboardingStage({
           </div>
 
           <div className="nb-slide-row-2 rounded-lg bg-white p-4 shadow-[0_12px_30px_-14px_rgba(17,17,19,0.12)] dark:bg-[#17171C] dark:shadow-none">
-            <div className="mb-2 flex items-center justify-between text-[11px]">
+            <div className="mb-2 flex items-center justify-between text-[10.5px]">
               <span className="font-semibold text-[#111113] dark:text-[#F4F4F5]">
                 Pics de consommation
               </span>
@@ -460,16 +460,16 @@ export function OnboardingStage({
                       )}
                     </span>
                     <div className="min-w-0">
-                      <div className="truncate text-[14px] font-semibold text-[#111113] dark:text-[#F4F4F5]">
+                      <div className="truncate text-[12.5px] font-semibold text-[#111113] dark:text-[#F4F4F5]">
                         {entry.label}
                       </div>
-                      <div className="truncate text-[11px] text-[#6E6E77] dark:text-[#A1A1AA]">
+                      <div className="truncate text-[10.5px] text-[#6E6E77] dark:text-[#A1A1AA]">
                         {meta.shortLabel} · {entry.date}
                       </div>
                     </div>
                   </div>
                   <span
-                    className={`shrink-0 font-mono text-[14px] font-bold tabular-nums ${
+                    className={`shrink-0 font-mono text-[12.5px] font-bold tabular-nums ${
                       income ? 'nb-text-accent' : 'text-[#111113] dark:text-[#F4F4F5]'
                     }`}
                   >
@@ -484,7 +484,7 @@ export function OnboardingStage({
               <div className="text-[13.5px] font-semibold text-[#111113] dark:text-[#F4F4F5]">
                 Prêt pour votre première opération
               </div>
-              <p className="mt-1 text-[12px] text-[#6E6E77] dark:text-[#A1A1AA]">
+              <p className="mt-1 text-[11px] text-[#6E6E77] dark:text-[#A1A1AA]">
                 Dès que vous ajoutez une dépense ou un revenu, il apparaît ici en temps réel.
               </p>
             </div>
@@ -496,8 +496,8 @@ export function OnboardingStage({
                 <Repeat className="nb-slide-spin-slow h-4 w-4" strokeWidth={2} />
               </span>
               <div>
-                <div className="text-[13px] font-semibold">Opérations récurrentes</div>
-                <div className="text-[11px] text-white/60">
+                <div className="text-[12px] font-semibold">Opérations récurrentes</div>
+                <div className="text-[10.5px] text-white/60">
                   Ajoutées automatiquement à chaque échéance
                 </div>
               </div>
@@ -532,10 +532,10 @@ export function OnboardingStage({
                   className={`${idx === 0 ? 'nb-slide-row-1' : idx === 1 ? 'nb-slide-row-2' : 'nb-slide-row-3'} min-w-0 rounded-lg bg-white p-3.5 shadow-[0_10px_24px_-12px_rgba(17,17,19,0.1)] dark:bg-[#17171C] dark:shadow-none`}
                 >
                   <Icon className="h-4 w-4" strokeWidth={2} style={{ color: wallet.color }} />
-                  <div className="mt-2.5 truncate text-[11px] font-medium text-[#6E6E77] dark:text-[#A1A1AA]">
+                  <div className="mt-2.5 truncate text-[10.5px] font-medium text-[#6E6E77] dark:text-[#A1A1AA]">
                     {wallet.shortName}
                   </div>
-                  <div className="mt-0.5 truncate font-mono text-[13px] font-bold text-[#111113] tabular-nums dark:text-[#F4F4F5]">
+                  <div className="mt-0.5 truncate font-mono text-[12px] font-bold text-[#111113] tabular-nums dark:text-[#F4F4F5]">
                     {formatCurrency(balance, currency, true)}
                   </div>
                 </div>
@@ -550,27 +550,27 @@ export function OnboardingStage({
                   <PiggyBank className="h-4 w-4" strokeWidth={2} />
                 </span>
                 <div>
-                  <div className="text-[13px] font-semibold text-[#111113] dark:text-[#F4F4F5]">
+                  <div className="text-[12px] font-semibold text-[#111113] dark:text-[#F4F4F5]">
                     Objectif d’épargne
                   </div>
-                  <div className="text-[11px] text-[#6E6E77] dark:text-[#A1A1AA]">
+                  <div className="text-[10.5px] text-[#6E6E77] dark:text-[#A1A1AA]">
                     {live.monthLabel} · {live.goalTarget > 0 ? 'Actif' : 'À configurer'}
                   </div>
                 </div>
               </div>
-              <span className="nb-text-accent font-mono text-[13px] font-bold tabular-nums">
+              <span className="nb-text-accent font-mono text-[12px] font-bold tabular-nums">
                 {live.goalTarget > 0 ? `${live.goalPct}%` : '—'}
               </span>
             </div>
 
             <div className="mt-4 flex items-baseline gap-2">
-              <span className="font-mono text-[22px] font-bold text-[#111113] tabular-nums dark:text-[#F4F4F5]">
+              <span className="font-mono text-[18px] font-bold text-[#111113] tabular-nums dark:text-[#F4F4F5]">
                 {live.goalTarget > 0
                   ? `${live.goalNet >= 0 ? '+' : ''}${formatCurrency(live.goalNet, currency, true)}`
                   : formatCurrency(0, currency)}
               </span>
               {live.goalTarget > 0 && (
-                <span className="font-mono text-[12px] text-[#8E8E96] tabular-nums">
+                <span className="font-mono text-[11px] text-[#8E8E96] tabular-nums">
                   / {formatCurrency(live.goalTarget, currency, true)}
                 </span>
               )}
@@ -620,10 +620,10 @@ export function OnboardingStage({
                   className={`${idx === 0 ? 'nb-slide-row-1' : 'nb-slide-row-2'} flex items-center justify-between gap-3 rounded-lg bg-white px-4 py-3 shadow-[0_8px_22px_-12px_rgba(17,17,19,0.1)] dark:bg-[#17171C] dark:shadow-none`}
                 >
                   <div className="flex min-w-0 items-center gap-3">
-                    <span className="nb-text-accent shrink-0 font-mono text-[12px] font-bold tabular-nums">
+                    <span className="nb-text-accent shrink-0 font-mono text-[11px] font-bold tabular-nums">
                       {formatTimeDisplay(rem.time)}
                     </span>
-                    <span className="truncate text-[13px] font-semibold text-[#111113] dark:text-[#F4F4F5]">
+                    <span className="truncate text-[12px] font-semibold text-[#111113] dark:text-[#F4F4F5]">
                       {rem.title}
                     </span>
                   </div>
@@ -632,10 +632,10 @@ export function OnboardingStage({
               ))
             ) : (
               <div className="nb-slide-row-1 rounded-lg bg-white px-4 py-4 text-center shadow-[0_8px_22px_-12px_rgba(17,17,19,0.1)] dark:bg-[#17171C] dark:shadow-none">
-                <div className="text-[13px] font-semibold text-[#111113] dark:text-[#F4F4F5]">
+                <div className="text-[12px] font-semibold text-[#111113] dark:text-[#F4F4F5]">
                   Aucun rappel actif
                 </div>
-                <div className="mt-0.5 text-[11.5px] text-[#6E6E77] dark:text-[#A1A1AA]">
+                <div className="mt-0.5 text-[10.5px] text-[#6E6E77] dark:text-[#A1A1AA]">
                   Créez une alarme personnalisée depuis l’onglet Rappels.
                 </div>
               </div>
@@ -658,10 +658,10 @@ export function OnboardingStage({
               <div className="flex items-center gap-2.5">
                 <NBudgetLogo size={26} />
                 <div>
-                  <div className="text-[12px] font-bold text-[#111113] dark:text-[#F4F4F5]">
+                  <div className="text-[11px] font-bold text-[#111113] dark:text-[#F4F4F5]">
                     {live.latestInvoice ? 'Dernière archive' : `Bilan ${live.year}`}
                   </div>
-                  <div className="font-mono text-[11px] text-[#6E6E77] tabular-nums dark:text-[#A1A1AA]">
+                  <div className="font-mono text-[10.5px] text-[#6E6E77] tabular-nums dark:text-[#A1A1AA]">
                     {live.latestInvoice ? live.latestInvoice.ref : 'Numérotation auto'}
                   </div>
                 </div>
@@ -673,7 +673,7 @@ export function OnboardingStage({
               {live.topCategories.length > 0 ? (
                 live.topCategories.map((cat, idx) => (
                   <div key={cat.id} className={idx === 0 ? 'nb-slide-row-1' : 'nb-slide-row-2'}>
-                    <div className="flex items-center justify-between text-[12px]">
+                    <div className="flex items-center justify-between text-[11px]">
                       <span className="truncate text-[#6E6E77] dark:text-[#A1A1AA]">{cat.label}</span>
                       <span className="shrink-0 font-mono font-semibold text-[#111113] tabular-nums dark:text-[#F4F4F5]">
                         {formatCurrency(cat.value, currency, true)}
@@ -688,16 +688,16 @@ export function OnboardingStage({
                   </div>
                 ))
               ) : (
-                <p className="text-[12px] text-[#6E6E77] dark:text-[#A1A1AA]">
+                <p className="text-[11px] text-[#6E6E77] dark:text-[#A1A1AA]">
                   Vos principaux postes de dépenses s’afficheront ici automatiquement.
                 </p>
               )}
 
               <div className="nb-slide-row-3 mt-3 flex items-center justify-between rounded-md bg-[#F4F4F7] px-3 py-2.5 dark:bg-[#202028]">
-                <span className="text-[11px] font-semibold text-[#52525B] dark:text-[#A1A1AA]">
+                <span className="text-[10.5px] font-semibold text-[#52525B] dark:text-[#A1A1AA]">
                   {live.latestInvoice ? 'Total archivé' : `Total ${live.monthLabel}`}
                 </span>
-                <span className="font-mono text-[14px] font-bold text-[#111113] tabular-nums dark:text-[#F4F4F5]">
+                <span className="font-mono text-[12.5px] font-bold text-[#111113] tabular-nums dark:text-[#F4F4F5]">
                   {formatCurrency(
                     live.latestInvoice ? live.latestInvoice.totalAmount : live.monthExpenses,
                     currency,
@@ -743,7 +743,7 @@ export function OnboardingStage({
             ))}
           </div>
 
-          <div className="nb-slide-row-2 flex items-center gap-2 text-[12px] font-medium text-[#6E6E77] dark:text-[#A1A1AA]">
+          <div className="nb-slide-row-2 flex items-center gap-2 text-[11px] font-medium text-[#6E6E77] dark:text-[#A1A1AA]">
             <Lock className="nb-text-accent h-3.5 w-3.5" />
             <span>Empreinte SHA-256 locale · Aucun serveur externe</span>
           </div>
@@ -781,7 +781,7 @@ export function OnboardingStage({
         <div className="flex h-16 items-center justify-between">
           <div className="flex items-center gap-2.5">
             <NBudgetLogo size={28} />
-            <span className="whitespace-nowrap text-[15px] font-bold tracking-[-0.03em]">
+            <span className="whitespace-nowrap text-[13.5px] font-bold tracking-[-0.03em]">
               <span>N</span>
               <span className="ml-1 font-medium text-[#6E6E77] dark:text-[#A1A1AA]">Budget</span>
             </span>
@@ -790,7 +790,7 @@ export function OnboardingStage({
           <button
             type="button"
             onClick={finishStage}
-            className="inline-flex h-10 items-center whitespace-nowrap rounded-md px-3 text-[13px] font-medium text-[#6E6E77] transition-colors hover:bg-black/[0.05] hover:text-[#111113] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#111113] dark:text-[#A1A1AA] dark:hover:bg-white/[0.08] dark:hover:text-[#F4F4F5] dark:focus-visible:ring-[#F4F4F5]"
+            className="inline-flex h-10 items-center whitespace-nowrap rounded-md px-3 text-[12px] font-medium text-[#6E6E77] transition-colors hover:bg-black/[0.05] hover:text-[#111113] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#111113] dark:text-[#A1A1AA] dark:hover:bg-white/[0.08] dark:hover:text-[#F4F4F5] dark:focus-visible:ring-[#F4F4F5]"
           >
             {isLast ? 'Fermer' : 'Passer'}
           </button>
@@ -832,28 +832,28 @@ export function OnboardingStage({
                       <>
                         <div
                           key={`kicker-${slide.id}-${visitTick}`}
-                          className="nb-text-accent nb-slide-copy-1 text-[12px] font-semibold tracking-[0.01em]"
+                          className="nb-text-accent nb-slide-copy-1 text-[11px] font-semibold tracking-[0.01em]"
                         >
                           {slide.kicker}
                         </div>
 
                         <h1
                           key={`title-${slide.id}-${visitTick}`}
-                          className="nb-slide-copy-2 mt-2.5 text-balance text-[28px] font-bold leading-[1.12] tracking-[-0.035em] text-[#111113] dark:text-[#F4F4F5] sm:text-[36px] lg:text-[42px]"
+                          className="nb-slide-copy-2 mt-2.5 text-balance text-[22px] font-bold leading-[1.12] tracking-[-0.035em] text-[#111113] dark:text-[#F4F4F5] sm:text-[28px] lg:text-[34px]"
                         >
                           {slide.title}
                         </h1>
 
                         <p
                           key={`desc-${slide.id}-${visitTick}`}
-                          className="nb-slide-copy-3 mt-4 text-[14px] leading-relaxed text-[#52525B] dark:text-[#A1A1AA] sm:text-[15.5px]"
+                          className="nb-slide-copy-3 mt-4 text-[12.5px] leading-relaxed text-[#52525B] dark:text-[#A1A1AA] sm:text-[15.5px]"
                         >
                           {slide.description}
                         </p>
 
                         <div
                           key={`hl-${slide.id}-${visitTick}`}
-                          className="nb-slide-copy-3 mt-5 flex flex-wrap items-center justify-center gap-x-2.5 gap-y-1 text-[12px] font-medium text-[#6E6E77] dark:text-[#8E8E96] lg:justify-start"
+                          className="nb-slide-copy-3 mt-5 flex flex-wrap items-center justify-center gap-x-2.5 gap-y-1 text-[11px] font-medium text-[#6E6E77] dark:text-[#8E8E96] lg:justify-start"
                         >
                           {slide.highlights.map((label, idx) => (
                             <span key={label} className="inline-flex items-center gap-2.5 whitespace-nowrap">
@@ -898,7 +898,7 @@ export function OnboardingStage({
                 </button>
               );
             })}
-            <span className="ml-2 hidden font-mono text-[11px] font-medium text-[#6E6E77] tabular-nums dark:text-[#8E8E96] sm:inline">
+            <span className="ml-2 hidden font-mono text-[10.5px] font-medium text-[#6E6E77] tabular-nums dark:text-[#8E8E96] sm:inline">
               {String(activeIndex + 1).padStart(2, '0')} / {String(SLIDE_COUNT).padStart(2, '0')}
             </span>
           </div>
@@ -918,7 +918,7 @@ export function OnboardingStage({
             <button
               type="button"
               onClick={handleNext}
-              className="nb-btn-accent inline-flex h-11 items-center gap-2 whitespace-nowrap rounded-md px-5 text-[13px] font-semibold shadow-[0_10px_24px_-10px_rgba(17,17,19,0.35)] transition-all active:scale-[0.98]"
+              className="nb-btn-accent inline-flex h-11 items-center gap-2 whitespace-nowrap rounded-md px-5 text-[12px] font-semibold shadow-[0_10px_24px_-10px_rgba(17,17,19,0.35)] transition-all active:scale-[0.98]"
             >
               <span>{isLast ? 'Commencer' : currentSlide.id === 'welcome' ? 'Découvrir' : 'Suivant'}</span>
               <ArrowRight className="h-4 w-4 shrink-0" />

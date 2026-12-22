@@ -31,7 +31,7 @@ export function SelectField({
       <select
         {...props}
         className={`w-full min-w-0 cursor-pointer appearance-none truncate rounded-md bg-[#F2F2F5] font-medium text-[#111113] transition-colors focus:bg-[#E9E9EE] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#111113]/20 dark:bg-[#1F1F26] dark:text-[#F4F4F5] dark:focus:bg-[#272730] dark:focus-visible:ring-[#F4F4F5]/20 ${
-          compact ? 'h-10 text-[12px] sm:h-11 sm:text-[13px]' : 'h-11 text-[14px]'
+          compact ? 'h-10 text-[11px] sm:h-11 sm:text-[12px]' : 'h-11 text-[12.5px]'
         } ${leadingIcon ? 'pl-10 pr-10' : 'pl-3.5 pr-10'} ${className}`}
       >
         {children}
