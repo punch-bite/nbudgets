@@ -355,9 +355,9 @@ export function ReportView({
   };
 
   return (
-    <div className="space-y-4 sm:space-y-5">
+    <div className="min-w-0 space-y-4 sm:space-y-5">
       {/* Screen-only Header */}
-      <div className="no-print flex flex-wrap items-center justify-between gap-3 px-0.5">
+      <div className="no-print flex min-w-0 flex-col gap-3 px-0.5 lg:flex-row lg:items-center lg:justify-between">
         <div className="flex min-w-0 items-center gap-2.5">
           <button
             type="button"
@@ -377,11 +377,15 @@ export function ReportView({
           </div>
         </div>
 
-        <div className="flex shrink-0 flex-wrap items-center gap-2">
+        <div
+          role="region"
+          aria-label="Options d'export et d'archive"
+          className="no-scrollbar flex w-full min-w-0 max-w-full flex-nowrap items-center gap-2 overflow-x-auto overscroll-x-contain pb-0.5 touch-pan-x lg:w-auto lg:pb-0"
+        >
           <button
             type="button"
             onClick={() => setViewMode((v) => (v === 'editor' ? 'history' : 'editor'))}
-            className={`inline-flex h-10 items-center gap-1.5 whitespace-nowrap rounded-md px-3.5 text-[12px] font-semibold transition-colors ${
+            className={`inline-flex h-10 shrink-0 items-center gap-1.5 whitespace-nowrap rounded-md px-3.5 text-[12px] font-semibold transition-colors ${
               viewMode === 'history'
                 ? 'bg-[#111113] text-white dark:bg-[#F4F4F5] dark:text-[#0C0C0E]'
                 : 'bg-white text-[#111113] shadow-[0_2px_10px_-4px_rgba(17,17,19,0.08)] hover:bg-[#FAFAFC] dark:bg-[#16161A] dark:text-[#F4F4F5] dark:shadow-none dark:hover:bg-[#1F1F26]'
@@ -397,7 +401,7 @@ export function ReportView({
                 <button
                   type="button"
                   onClick={handleSaveRecord}
-                  className="inline-flex h-10 items-center gap-1.5 whitespace-nowrap rounded-md bg-[#E7F4ED] px-3.5 text-[12px] font-semibold text-[#047857] transition-colors hover:bg-[#D1EAD9] dark:bg-[#13221C] dark:text-[#6EE7B7] dark:hover:bg-[#192E26]"
+                  className="inline-flex h-10 shrink-0 items-center gap-1.5 whitespace-nowrap rounded-md bg-[#E7F4ED] px-3.5 text-[12px] font-semibold text-[#047857] transition-colors hover:bg-[#D1EAD9] dark:bg-[#13221C] dark:text-[#6EE7B7] dark:hover:bg-[#192E26]"
                 >
                   <BookmarkCheck className="h-4 w-4 shrink-0" />
                   <span>{savedFlash ? 'Archivé' : 'Archiver'}</span>
@@ -408,7 +412,7 @@ export function ReportView({
                 type="button"
                 onClick={() => exportExpensesToCsv(report.expenses, currency, customCategories)}
                 disabled={report.expenses.length === 0}
-                className="inline-flex h-10 items-center gap-1.5 whitespace-nowrap rounded-md bg-white px-3 text-[12px] font-semibold text-[#111113] shadow-[0_2px_10px_-4px_rgba(17,17,19,0.08)] transition-colors hover:bg-[#FAFAFC] disabled:cursor-not-allowed disabled:opacity-40 dark:bg-[#16161A] dark:text-[#F4F4F5] dark:shadow-none dark:hover:bg-[#1F1F26]"
+                className="inline-flex h-10 shrink-0 items-center gap-1.5 whitespace-nowrap rounded-md bg-white px-3 text-[12px] font-semibold text-[#111113] shadow-[0_2px_10px_-4px_rgba(17,17,19,0.08)] transition-colors hover:bg-[#FAFAFC] disabled:cursor-not-allowed disabled:opacity-40 dark:bg-[#16161A] dark:text-[#F4F4F5] dark:shadow-none dark:hover:bg-[#1F1F26]"
               >
                 <Download className="h-4 w-4 shrink-0" />
                 <span>CSV</span>
@@ -417,7 +421,7 @@ export function ReportView({
               <button
                 type="button"
                 onClick={handleDownloadHtml}
-                className="inline-flex h-10 items-center gap-1.5 whitespace-nowrap rounded-md bg-white px-3 text-[12px] font-semibold text-[#111113] shadow-[0_2px_10px_-4px_rgba(17,17,19,0.08)] transition-colors hover:bg-[#FAFAFC] dark:bg-[#16161A] dark:text-[#F4F4F5] dark:shadow-none dark:hover:bg-[#1F1F26]"
+                className="inline-flex h-10 shrink-0 items-center gap-1.5 whitespace-nowrap rounded-md bg-white px-3 text-[12px] font-semibold text-[#111113] shadow-[0_2px_10px_-4px_rgba(17,17,19,0.08)] transition-colors hover:bg-[#FAFAFC] dark:bg-[#16161A] dark:text-[#F4F4F5] dark:shadow-none dark:hover:bg-[#1F1F26]"
               >
                 <FileCode2 className="h-4 w-4 shrink-0" />
                 <span>HTML</span>
@@ -426,7 +430,7 @@ export function ReportView({
               <button
                 type="button"
                 onClick={handlePrint}
-                className="inline-flex h-10 items-center gap-1.5 whitespace-nowrap rounded-md bg-[#111113] px-4 text-[12px] font-semibold text-white transition-colors hover:bg-[#27272A] dark:bg-[#F4F4F5] dark:text-[#0C0C0E] dark:hover:bg-white"
+                className="inline-flex h-10 shrink-0 items-center gap-1.5 whitespace-nowrap rounded-md bg-[#111113] px-4 text-[12px] font-semibold text-white transition-colors hover:bg-[#27272A] dark:bg-[#F4F4F5] dark:text-[#0C0C0E] dark:hover:bg-white"
               >
                 <Printer className="h-4 w-4 shrink-0" />
                 <span>PDF</span>
