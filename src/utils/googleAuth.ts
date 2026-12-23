@@ -23,8 +23,15 @@ for (const scope of GOOGLE_DRIVE_SCOPES) {
 provider.setCustomParameters({ prompt: 'select_account' });
 
 let isSigningIn = false;
+let lastSignInEndedAt = 0;
+const SIGN_IN_LOCK_GRACE_MS = 5000;
 // Strictly in-memory OAuth access token (never stored in localStorage or sessionStorage).
 let cachedAccessToken: string | null = null;
+
+export function isGoogleAuthInProgress(): boolean {
+  if (isSigningIn) return true;
+  return lastSignInEndedAt > 0 && Date.now() - lastSignInEndedAt < SIGN_IN_LOCK_GRACE_MS;
+}
 
 export function initGoogleAuth(
   onAuthSuccess?: (user: User, token: string) => void,
@@ -105,6 +112,7 @@ export async function googleSignIn(): Promise<{ user: User; accessToken: string 
     throw mapFirebaseAuthError(err);
   } finally {
     isSigningIn = false;
+    lastSignInEndedAt = Date.now();
   }
 }
 

@@ -143,6 +143,7 @@ import {
   loadSecurityPrefs,
   saveSecurityPrefs,
 } from './utils/security';
+import { isGoogleAuthInProgress } from './utils/googleAuth';
 import { useAppUpdates } from './hooks/useAppUpdates';
 
 const ONBOARDING_SEEN_KEY = 'nbudget_onboarding_seen_v1';
@@ -362,6 +363,10 @@ export default function App() {
     window.addEventListener('scroll', markActivity, { passive: true });
 
     const onVisibility = () => {
+      if (isGoogleAuthInProgress()) {
+        lastActivityRef.current = Date.now();
+        return;
+      }
       if (document.hidden && securityPrefs.lockOnHide) {
         setIsLocked(true);
       }
@@ -372,6 +377,10 @@ export default function App() {
     if (securityPrefs.autoLockMinutes > 0) {
       const limitMs = securityPrefs.autoLockMinutes * 60 * 1000;
       intervalId = window.setInterval(() => {
+        if (isGoogleAuthInProgress()) {
+          lastActivityRef.current = Date.now();
+          return;
+        }
         if (Date.now() - lastActivityRef.current >= limitMs) {
           setIsLocked(true);
         }

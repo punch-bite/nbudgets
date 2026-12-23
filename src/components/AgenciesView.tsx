@@ -10,10 +10,14 @@ import {
   Download,
   ExternalLink,
   FileJson,
+  FileSpreadsheet,
+  FolderKanban,
   FolderPlus,
+  LayoutDashboard,
   Link2,
   LogOut,
   Pencil,
+  PiggyBank,
   RefreshCw,
   ShieldCheck,
   SlidersHorizontal,
@@ -51,10 +55,12 @@ import {
   AgencyBudgetSettings,
   AgencyDriveFolder,
   AgencyFileItem,
+  AgencyManifest,
   AgencyMember,
   AgencyMemberRole,
   DrivePermissionEntry,
   createAgency,
+  createAgencyActivityEntry,
   deleteAgencyFile,
   deleteAgencyFolder,
   downloadAgencyFileText,
@@ -68,8 +74,11 @@ import {
   resolveAgencyByFolderId,
   updateAgencyBudgets,
   updateAgencyExportFile,
+  updateAgencyManifest,
   uploadAgencyExport,
 } from '../utils/googleDriveAgency';
+import { exportAgencyReportCsv } from '../utils/agencyExport';
+import { AgencySubTab, AgencyWorkspacePanel } from './AgencyWorkspacePanel';
 import { BottomSheetModal } from './BottomSheetModal';
 import { CategoryIcon } from './CategoryIcon';
 import { SelectField } from './SelectField';
@@ -242,6 +251,7 @@ export function AgenciesView({
   const [draftByCategory, setDraftByCategory] = useState<Record<string, string>>({});
   const [savingBudgets, setSavingBudgets] = useState(false);
   const [budgetFormError, setBudgetFormError] = useState<string | null>(null);
+  const [activeSubTab, setActiveSubTab] = useState<AgencySubTab>('apercu');
 
   const mountedRef = useRef(true);
   useEffect(() => {
@@ -930,6 +940,78 @@ export function AgenciesView({
     }
   };
 
+  const handleSaveManifestPatch = useCallback(
+    async (
+      patch: Partial<
+        Pick<AgencyManifest, 'projects' | 'pooledBudgets' | 'expenses' | 'budgets' | 'activity'>
+      >,
+      activityText: string
+    ): Promise<boolean> => {
+      if (!accessToken || !selectedAgency) return false;
+      setDriveError(null);
+      try {
+        const actor =
+          googleUser?.displayName || googleUser?.email || selectedAgency.manifest.ownerEmail || 'Membre';
+        const activityEntry = createAgencyActivityEntry(actor, activityText);
+        const updated = await updateAgencyManifest(
+          accessToken,
+          selectedAgency,
+          patch,
+          activityEntry
+        );
+        if (!mountedRef.current) return false;
+        setAgencies((prev) =>
+          prev.map((a) => (a.folderId === updated.folderId ? updated : a))
+        );
+        notify(activityText);
+        return true;
+      } catch (err) {
+        if (!mountedRef.current) return false;
+        if (isAuthExpiredError(err)) {
+          handleExpiredToken();
+          return false;
+        }
+        const status = (err as { status?: number })?.status;
+        if (status === 403 || status === 404) {
+          setDriveError(
+            'Seul le propriétaire du dossier Google Drive peut modifier le manifeste partagé de l’agence.'
+          );
+          return false;
+        }
+        handleDriveFailure(err, 'Impossible d’enregistrer les modifications sur Google Drive.');
+        return false;
+      }
+    },
+    [accessToken, selectedAgency, googleUser, notify, handleExpiredToken, handleDriveFailure]
+  );
+
+  const handleExportAgencyCsv = useCallback(() => {
+    if (!selectedAgency) return;
+    exportAgencyReportCsv(selectedAgency, currency, customCategories);
+    notify('Bilan CSV de l’agence téléchargé');
+  }, [selectedAgency, currency, customCategories, notify]);
+
+  const memberStatsByEmail = useMemo(() => {
+    const map = new Map<string, { projectsCount: number; contributed: number }>();
+    if (!selectedAgency) return map;
+    for (const p of selectedAgency.manifest.projects || []) {
+      if (!p.ownerEmail) continue;
+      const key = p.ownerEmail.toLowerCase();
+      const cur = map.get(key) || { projectsCount: 0, contributed: 0 };
+      cur.projectsCount += 1;
+      map.set(key, cur);
+    }
+    for (const pb of selectedAgency.manifest.pooledBudgets || []) {
+      for (const c of pb.contributions) {
+        const key = c.memberEmail.toLowerCase();
+        const cur = map.get(key) || { projectsCount: 0, contributed: 0 };
+        cur.contributed += c.amount;
+        map.set(key, cur);
+      }
+    }
+    return map;
+  }, [selectedAgency]);
+
   const canWrite = selectedAgency?.myRole === 'owner' || selectedAgency?.myRole === 'writer';
   const isOwner = Boolean(selectedAgency?.isOwner);
 
@@ -1273,120 +1355,201 @@ export function AgenciesView({
 
           {/* Selected Agency Workspace */}
           {selectedAgency && (
-            <div className="grid grid-cols-1 gap-4 lg:grid-cols-3">
-              {/* Left 2 columns: Info + Shared Files */}
-              <div className="space-y-4 lg:col-span-2">
-                {/* Agency metadata card */}
-                <div className="rounded-lg bg-white p-4 shadow-[0_2px_14px_-6px_rgba(17,17,19,0.06)] dark:bg-[#16161A] sm:p-5">
-                  <div className="flex flex-wrap items-start justify-between gap-3">
-                    <div className="min-w-0">
-                      <div className="flex flex-wrap items-center gap-2">
-                        <h2 className="truncate text-[16px] font-bold tracking-[-0.02em] text-[#111113] dark:text-[#F4F4F5]">
-                          {selectedAgency.manifest.name}
-                        </h2>
-                        <span className="nb-bg-accent-soft nb-text-accent rounded px-2 py-0.5 text-[10.5px] font-semibold">
-                          {getRoleLabel(selectedAgency.myRole)}
-                        </span>
-                      </div>
-                      {selectedAgency.manifest.description && (
-                        <p className="mt-1 text-[12.5px] text-[#6E6E77] dark:text-[#A1A1AA]">
-                          {selectedAgency.manifest.description}
-                        </p>
-                      )}
+            <div className="space-y-4">
+              {/* Agency metadata header card */}
+              <div className="rounded-lg bg-white p-4 shadow-[0_2px_14px_-6px_rgba(17,17,19,0.06)] dark:bg-[#16161A] sm:p-5">
+                <div className="flex flex-wrap items-start justify-between gap-3">
+                  <div className="min-w-0">
+                    <div className="flex flex-wrap items-center gap-2">
+                      <h2 className="truncate text-[16px] font-bold tracking-[-0.02em] text-[#111113] dark:text-[#F4F4F5]">
+                        {selectedAgency.manifest.name}
+                      </h2>
+                      <span className="nb-bg-accent-soft nb-text-accent rounded px-2 py-0.5 text-[10.5px] font-semibold">
+                        {getRoleLabel(selectedAgency.myRole)}
+                      </span>
                     </div>
-
-                    <div className="flex items-center gap-2">
-                      {selectedAgency.webViewLink && (
-                        <a
-                          href={selectedAgency.webViewLink}
-                          target="_blank"
-                          rel="noopener noreferrer"
-                          className="inline-flex h-9 items-center gap-1.5 rounded-md bg-[#F2F2F5] px-3 text-[11.5px] font-medium text-[#111113] transition-colors hover:bg-[#E7E7EC] dark:bg-[#222228] dark:text-[#F4F4F5] dark:hover:bg-[#2C2C34]"
-                        >
-                          <ExternalLink className="h-3.5 w-3.5" />
-                          <span>Ouvrir Drive</span>
-                        </a>
-                      )}
-                      {isOwner && (
-                        <button
-                          type="button"
-                          onClick={() =>
-                            setConfirmAction({ kind: 'deleteAgency', agency: selectedAgency })
-                          }
-                          aria-label="Supprimer l’agence"
-                          className="inline-flex h-9 w-9 items-center justify-center rounded-md bg-[#FEF2F2] text-[#B91C1C] transition-colors hover:bg-[#FEE2E2] dark:bg-[#2A1515] dark:text-[#FCA5A5] dark:hover:bg-[#3B1B1B]"
-                        >
-                          <Trash2 className="h-4 w-4" />
-                        </button>
-                      )}
-                    </div>
+                    {selectedAgency.manifest.description && (
+                      <p className="mt-1 text-[12.5px] text-[#6E6E77] dark:text-[#A1A1AA]">
+                        {selectedAgency.manifest.description}
+                      </p>
+                    )}
                   </div>
 
-                  <div className="mt-4 grid grid-cols-1 gap-2 sm:grid-cols-2">
-                    {selectedAgency.manifest.code && (
-                      <div className="flex items-center justify-between gap-2 rounded-md bg-[#F7F7FA] px-3 py-2 dark:bg-[#1D1D23]">
-                        <div className="min-w-0">
-                          <p className="text-[10px] font-semibold uppercase tracking-[0.05em] text-[#8E8E96]">
-                            Code d’agence
-                          </p>
-                          <p className="truncate font-mono text-[12.5px] font-semibold tabular-nums text-[#111113] dark:text-[#F4F4F5]">
-                            {selectedAgency.manifest.code}
-                          </p>
-                        </div>
-                        <button
-                          type="button"
-                          onClick={() =>
-                            void copyText(
-                              selectedAgency.manifest.code,
-                              'code',
-                              'Code d’agence'
-                            )
-                          }
-                          aria-label="Copier le code d’agence"
-                          className="flex h-8 w-8 shrink-0 items-center justify-center rounded bg-white text-[#52525B] hover:text-[#111113] dark:bg-[#16161A] dark:text-[#A1A1AA] dark:hover:text-[#F4F4F5]"
-                        >
-                          {copiedKey === 'code' ? (
-                            <Check className="h-3.5 w-3.5 text-[#059669]" />
-                          ) : (
-                            <Copy className="h-3.5 w-3.5" />
-                          )}
-                        </button>
-                      </div>
+                  <div className="flex flex-wrap items-center gap-2">
+                    <button
+                      type="button"
+                      onClick={handleExportAgencyCsv}
+                      className="inline-flex h-9 items-center gap-1.5 rounded-md bg-[#F2F2F5] px-3 text-[11.5px] font-medium text-[#111113] transition-colors hover:bg-[#E7E7EC] dark:bg-[#222228] dark:text-[#F4F4F5] dark:hover:bg-[#2C2C34]"
+                    >
+                      <FileSpreadsheet className="h-3.5 w-3.5" />
+                      <span>Exporter CSV</span>
+                    </button>
+                    {selectedAgency.webViewLink && (
+                      <a
+                        href={selectedAgency.webViewLink}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="inline-flex h-9 items-center gap-1.5 rounded-md bg-[#F2F2F5] px-3 text-[11.5px] font-medium text-[#111113] transition-colors hover:bg-[#E7E7EC] dark:bg-[#222228] dark:text-[#F4F4F5] dark:hover:bg-[#2C2C34]"
+                      >
+                        <ExternalLink className="h-3.5 w-3.5" />
+                        <span>Ouvrir Drive</span>
+                      </a>
                     )}
+                    {isOwner && (
+                      <button
+                        type="button"
+                        onClick={() =>
+                          setConfirmAction({ kind: 'deleteAgency', agency: selectedAgency })
+                        }
+                        aria-label="Supprimer l’agence"
+                        className="inline-flex h-9 w-9 items-center justify-center rounded-md bg-[#FEF2F2] text-[#B91C1C] transition-colors hover:bg-[#FEE2E2] dark:bg-[#2A1515] dark:text-[#FCA5A5] dark:hover:bg-[#3B1B1B]"
+                      >
+                        <Trash2 className="h-4 w-4" />
+                      </button>
+                    )}
+                  </div>
+                </div>
 
+                <div className="mt-4 grid grid-cols-1 gap-2 sm:grid-cols-2">
+                  {selectedAgency.manifest.code && (
                     <div className="flex items-center justify-between gap-2 rounded-md bg-[#F7F7FA] px-3 py-2 dark:bg-[#1D1D23]">
                       <div className="min-w-0">
                         <p className="text-[10px] font-semibold uppercase tracking-[0.05em] text-[#8E8E96]">
-                          ID du dossier Drive
+                          Code d’agence
                         </p>
-                        <p className="truncate font-mono text-[11.5px] text-[#111113] dark:text-[#F4F4F5]">
-                          {selectedAgency.folderId}
+                        <p className="truncate font-mono text-[12.5px] font-semibold tabular-nums text-[#111113] dark:text-[#F4F4F5]">
+                          {selectedAgency.manifest.code}
                         </p>
                       </div>
                       <button
                         type="button"
                         onClick={() =>
                           void copyText(
-                            selectedAgency.folderId,
-                            'folderId',
-                            'ID du dossier Drive'
+                            selectedAgency.manifest.code,
+                            'code',
+                            'Code d’agence'
                           )
                         }
-                        aria-label="Copier l’ID du dossier Drive"
+                        aria-label="Copier le code d’agence"
                         className="flex h-8 w-8 shrink-0 items-center justify-center rounded bg-white text-[#52525B] hover:text-[#111113] dark:bg-[#16161A] dark:text-[#A1A1AA] dark:hover:text-[#F4F4F5]"
                       >
-                        {copiedKey === 'folderId' ? (
+                        {copiedKey === 'code' ? (
                           <Check className="h-3.5 w-3.5 text-[#059669]" />
                         ) : (
                           <Copy className="h-3.5 w-3.5" />
                         )}
                       </button>
                     </div>
+                  )}
+
+                  <div className="flex items-center justify-between gap-2 rounded-md bg-[#F7F7FA] px-3 py-2 dark:bg-[#1D1D23]">
+                    <div className="min-w-0">
+                      <p className="text-[10px] font-semibold uppercase tracking-[0.05em] text-[#8E8E96]">
+                        ID du dossier Drive
+                      </p>
+                      <p className="truncate font-mono text-[11.5px] text-[#111113] dark:text-[#F4F4F5]">
+                        {selectedAgency.folderId}
+                      </p>
+                    </div>
+                    <button
+                      type="button"
+                      onClick={() =>
+                        void copyText(
+                          selectedAgency.folderId,
+                          'folderId',
+                          'ID du dossier Drive'
+                        )
+                      }
+                      aria-label="Copier l’ID du dossier Drive"
+                      className="flex h-8 w-8 shrink-0 items-center justify-center rounded bg-white text-[#52525B] hover:text-[#111113] dark:bg-[#16161A] dark:text-[#A1A1AA] dark:hover:text-[#F4F4F5]"
+                    >
+                      {copiedKey === 'folderId' ? (
+                        <Check className="h-3.5 w-3.5 text-[#059669]" />
+                      ) : (
+                        <Copy className="h-3.5 w-3.5" />
+                      )}
+                    </button>
                   </div>
                 </div>
 
-                {/* Per-Agency Budgets Card */}
-                <div className="rounded-lg bg-white p-4 shadow-[0_2px_14px_-6px_rgba(17,17,19,0.06)] dark:bg-[#16161A] sm:p-5">
+                {/* Sub-tabs navigation */}
+                <div className="mt-4 flex gap-1.5 overflow-x-auto pb-0.5">
+                  {(
+                    [
+                      { id: 'apercu', label: 'Aperçu', icon: LayoutDashboard },
+                      {
+                        id: 'projets',
+                        label: 'Projets',
+                        icon: FolderKanban,
+                        count: (selectedAgency.manifest.projects || []).length,
+                      },
+                      {
+                        id: 'budgets',
+                        label: 'Budgets',
+                        icon: PiggyBank,
+                        count: (selectedAgency.manifest.pooledBudgets || []).length,
+                      },
+                      {
+                        id: 'fichiers',
+                        label: 'Fichiers',
+                        icon: FileJson,
+                        count: files.length,
+                      },
+                      {
+                        id: 'membres',
+                        label: 'Membres',
+                        icon: Users,
+                        count: syncedMembers.length,
+                      },
+                    ] as const
+                  ).map((tab) => {
+                    const Icon = tab.icon;
+                    const active = activeSubTab === tab.id;
+                    return (
+                      <button
+                        key={tab.id}
+                        type="button"
+                        onClick={() => setActiveSubTab(tab.id)}
+                        className={`inline-flex h-9 shrink-0 items-center gap-1.5 rounded-md px-3 text-[12px] font-semibold transition-colors ${
+                          active
+                            ? 'nb-btn-accent'
+                            : 'bg-[#F2F2F5] text-[#52525B] hover:bg-[#E7E7EC] hover:text-[#111113] dark:bg-[#222228] dark:text-[#A1A1AA] dark:hover:bg-[#2C2C34] dark:hover:text-[#F4F4F5]'
+                        }`}
+                      >
+                        <Icon className="h-3.5 w-3.5 shrink-0" />
+                        <span>{tab.label}</span>
+                        {'count' in tab && tab.count > 0 && (
+                          <span
+                            className={`rounded px-1.5 py-0.5 font-mono text-[10px] tabular-nums ${
+                              active
+                                ? 'bg-white/20 text-white'
+                                : 'bg-white text-[#6E6E77] dark:bg-[#16161A] dark:text-[#A1A1AA]'
+                            }`}
+                          >
+                            {tab.count}
+                          </span>
+                        )}
+                      </button>
+                    );
+                  })}
+                </div>
+              </div>
+
+              <AgencyWorkspacePanel
+                activeSubTab={activeSubTab}
+                agency={selectedAgency}
+                members={syncedMembers}
+                currentUserEmail={googleUser?.email || ''}
+                currentUserName={googleUser?.displayName || ''}
+                fallbackCurrency={currency}
+                customCategories={customCategories}
+                canWrite={canWrite}
+                authExpired={authExpired}
+                onSaveManifestPatch={handleSaveManifestPatch}
+                onExportCsv={handleExportAgencyCsv}
+                onNavigateTab={setActiveSubTab}
+                monthlyBudgetNode={
+                  <div className="rounded-lg bg-white p-4 shadow-[0_2px_14px_-6px_rgba(17,17,19,0.06)] dark:bg-[#16161A] sm:p-5">
                   <div className="flex flex-wrap items-start justify-between gap-3">
                     <div className="min-w-0">
                       <div className="flex flex-wrap items-center gap-2">
@@ -1647,8 +1810,9 @@ export function AgenciesView({
                   )}
                 </div>
 
-                {/* Shared Exported Files */}
-                <div className="rounded-lg bg-white p-4 shadow-[0_2px_14px_-6px_rgba(17,17,19,0.06)] dark:bg-[#16161A] sm:p-5">
+                }
+                filesNode={
+                  <div className="rounded-lg bg-white p-4 shadow-[0_2px_14px_-6px_rgba(17,17,19,0.06)] dark:bg-[#16161A] sm:p-5">
                   <div className="flex flex-wrap items-center justify-between gap-3">
                     <div>
                       <h3 className="text-[14px] font-semibold text-[#111113] dark:text-[#F4F4F5]">
@@ -1782,11 +1946,10 @@ export function AgenciesView({
                       ))}
                     </ul>
                   )}
-                </div>
-              </div>
-
-              {/* Right column: Authorized Members */}
-              <div className="rounded-lg bg-white p-4 shadow-[0_2px_14px_-6px_rgba(17,17,19,0.06)] dark:bg-[#16161A] sm:p-5">
+                  </div>
+                }
+                membersNode={
+                  <div className="rounded-lg bg-white p-4 shadow-[0_2px_14px_-6px_rgba(17,17,19,0.06)] dark:bg-[#16161A] sm:p-5">
                 <div className="flex items-center gap-2">
                   <Users className="nb-text-accent h-4 w-4" />
                   <h3 className="text-[14px] font-semibold text-[#111113] dark:text-[#F4F4F5]">
@@ -1838,6 +2001,7 @@ export function AgenciesView({
                   {syncedMembers.map((member) => {
                     const isSelf =
                       googleUser?.email?.toLowerCase() === member.email.toLowerCase();
+                    const stats = memberStatsByEmail.get(member.email.toLowerCase());
                     return (
                       <li
                         key={member.email}
@@ -1852,6 +2016,12 @@ export function AgenciesView({
                           </p>
                           <p className="text-[11px] text-[#6E6E77] dark:text-[#A1A1AA]">
                             {getRoleLabel(member.role)}
+                            {stats && stats.projectsCount > 0
+                              ? ` · ${stats.projectsCount} projet${stats.projectsCount > 1 ? 's' : ''}`
+                              : ''}
+                            {stats && stats.contributed > 0
+                              ? ` · ${formatCurrency(stats.contributed, budgetCurrency)} contribué`
+                              : ''}
                           </p>
                         </div>
 
@@ -1871,6 +2041,8 @@ export function AgenciesView({
                   })}
                 </ul>
               </div>
+                }
+              />
             </div>
           )}
         </>

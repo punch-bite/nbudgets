@@ -23,6 +23,74 @@ export interface AgencyBudgetSettings {
   updatedBy?: string;
 }
 
+export type AgencyProjectStatus = 'actif' | 'termine' | 'archive';
+
+export interface AgencyProjectTask {
+  id: string;
+  title: string;
+  estimatedCost?: number;
+  done: boolean;
+}
+
+export interface AgencyProject {
+  id: string;
+  name: string;
+  description?: string;
+  budgetLimit: number;
+  color: string;
+  status: AgencyProjectStatus;
+  ownerEmail?: string;
+  deadline?: string;
+  tasks: AgencyProjectTask[];
+  createdAt: string;
+  updatedAt: string;
+}
+
+export type AgencyPooledPeriod = 'mensuel' | 'trimestriel' | 'annuel' | 'libre';
+
+export interface AgencyContribution {
+  id: string;
+  memberEmail: string;
+  amount: number;
+  date: string;
+  note?: string;
+}
+
+export interface AgencyPooledBudget {
+  id: string;
+  name: string;
+  description?: string;
+  targetAmount: number;
+  currency: CurrencyCode;
+  period: AgencyPooledPeriod;
+  color: string;
+  deadline?: string;
+  memberEmails: string[];
+  contributions: AgencyContribution[];
+  createdAt: string;
+  updatedAt: string;
+}
+
+export interface AgencyExpense {
+  id: string;
+  label: string;
+  amount: number;
+  category: string;
+  date: string;
+  paidByEmail?: string;
+  projectId?: string;
+  pooledBudgetId?: string;
+  note?: string;
+  createdAt: string;
+}
+
+export interface AgencyActivityItem {
+  id: string;
+  actor: string;
+  action: string;
+  at: string;
+}
+
 export interface AgencyManifest {
   version: 1;
   id: string;
@@ -35,6 +103,10 @@ export interface AgencyManifest {
   updatedAt: string;
   members: AgencyMember[];
   budgets?: AgencyBudgetSettings;
+  projects?: AgencyProject[];
+  pooledBudgets?: AgencyPooledBudget[];
+  expenses?: AgencyExpense[];
+  activity?: AgencyActivityItem[];
 }
 
 export interface AgencyDriveFolder {
@@ -236,6 +308,205 @@ function sanitizeAgencyBudgets(raw: unknown): AgencyBudgetSettings | undefined {
   };
 }
 
+const DATE_KEY_RE = /^\d{4}-(0[1-9]|1[0-2])-(0[1-9]|[12]\d|3[01])$/;
+const HEX_RE = /^#[0-9a-fA-F]{6}$/;
+const VALID_PROJECT_STATUS = new Set<string>(['actif', 'termine', 'archive']);
+const VALID_POOLED_PERIOD = new Set<string>(['mensuel', 'trimestriel', 'annuel', 'libre']);
+
+function cleanStr(val: unknown, maxLen: number): string {
+  return typeof val === 'string'
+    ? val.replace(/[\u0000-\u0008\u000B\u000C\u000E-\u001F\u007F]/g, '').trim().slice(0, maxLen)
+    : '';
+}
+
+function sanitizeAgencyProjects(raw: unknown): AgencyProject[] {
+  if (!Array.isArray(raw)) return [];
+  const out: AgencyProject[] = [];
+  for (const item of raw.slice(0, 100)) {
+    if (!item || typeof item !== 'object') continue;
+    const p = item as Record<string, unknown>;
+    const id = cleanStr(p.id, 80);
+    const name = cleanStr(p.name, 70);
+    const limit = typeof p.budgetLimit === 'number' && Number.isFinite(p.budgetLimit) ? p.budgetLimit : 0;
+    if (!id || !name || limit <= 0 || limit > MAX_BUDGET_AMOUNT) continue;
+
+    const tasks: AgencyProjectTask[] = [];
+    if (Array.isArray(p.tasks)) {
+      for (const rawTask of p.tasks.slice(0, 60)) {
+        if (!rawTask || typeof rawTask !== 'object') continue;
+        const t = rawTask as Record<string, unknown>;
+        const tid = cleanStr(t.id, 80);
+        const title = cleanStr(t.title, 80);
+        if (!tid || !title) continue;
+        const est =
+          typeof t.estimatedCost === 'number' &&
+          Number.isFinite(t.estimatedCost) &&
+          t.estimatedCost > 0 &&
+          t.estimatedCost <= MAX_BUDGET_AMOUNT
+            ? t.estimatedCost
+            : undefined;
+        tasks.push({ id: tid, title, estimatedCost: est, done: Boolean(t.done) });
+      }
+    }
+
+    const status =
+      typeof p.status === 'string' && VALID_PROJECT_STATUS.has(p.status)
+        ? (p.status as AgencyProjectStatus)
+        : 'actif';
+    const deadline =
+      typeof p.deadline === 'string' && DATE_KEY_RE.test(p.deadline) ? p.deadline : undefined;
+    const nowIso = new Date().toISOString();
+
+    out.push({
+      id,
+      name,
+      description: cleanStr(p.description, 220) || undefined,
+      budgetLimit: limit,
+      color: typeof p.color === 'string' && HEX_RE.test(p.color) ? p.color : '#059669',
+      status,
+      ownerEmail: cleanStr(p.ownerEmail, 120).toLowerCase() || undefined,
+      deadline,
+      tasks,
+      createdAt: cleanStr(p.createdAt, 40) || nowIso,
+      updatedAt: cleanStr(p.updatedAt, 40) || nowIso,
+    });
+  }
+  return out;
+}
+
+function sanitizeAgencyPooledBudgets(raw: unknown): AgencyPooledBudget[] {
+  if (!Array.isArray(raw)) return [];
+  const out: AgencyPooledBudget[] = [];
+  for (const item of raw.slice(0, 60)) {
+    if (!item || typeof item !== 'object') continue;
+    const b = item as Record<string, unknown>;
+    const id = cleanStr(b.id, 80);
+    const name = cleanStr(b.name, 70);
+    const target =
+      typeof b.targetAmount === 'number' && Number.isFinite(b.targetAmount) ? b.targetAmount : 0;
+    if (!id || !name || target <= 0 || target > MAX_BUDGET_AMOUNT) continue;
+
+    const contributions: AgencyContribution[] = [];
+    if (Array.isArray(b.contributions)) {
+      for (const rawC of b.contributions.slice(0, 300)) {
+        if (!rawC || typeof rawC !== 'object') continue;
+        const c = rawC as Record<string, unknown>;
+        const cid = cleanStr(c.id, 80);
+        const memberEmail = cleanStr(c.memberEmail, 120).toLowerCase();
+        const amount =
+          typeof c.amount === 'number' && Number.isFinite(c.amount) ? c.amount : 0;
+        const date =
+          typeof c.date === 'string' && DATE_KEY_RE.test(c.date)
+            ? c.date
+            : new Date().toISOString().slice(0, 10);
+        if (!cid || !memberEmail || amount <= 0 || amount > MAX_BUDGET_AMOUNT) continue;
+        contributions.push({
+          id: cid,
+          memberEmail,
+          amount,
+          date,
+          note: cleanStr(c.note, 140) || undefined,
+        });
+      }
+    }
+
+    const memberEmails = Array.isArray(b.memberEmails)
+      ? Array.from(
+          new Set(
+            b.memberEmails
+              .map((em) => cleanStr(em, 120).toLowerCase())
+              .filter(Boolean)
+              .slice(0, 50)
+          )
+        )
+      : [];
+
+    const period =
+      typeof b.period === 'string' && VALID_POOLED_PERIOD.has(b.period)
+        ? (b.period as AgencyPooledPeriod)
+        : 'mensuel';
+    const currency: CurrencyCode =
+      typeof b.currency === 'string' && b.currency in CURRENCY_MAP
+        ? (b.currency as CurrencyCode)
+        : 'EUR';
+    const deadline =
+      typeof b.deadline === 'string' && DATE_KEY_RE.test(b.deadline) ? b.deadline : undefined;
+    const nowIso = new Date().toISOString();
+
+    out.push({
+      id,
+      name,
+      description: cleanStr(b.description, 220) || undefined,
+      targetAmount: target,
+      currency,
+      period,
+      color: typeof b.color === 'string' && HEX_RE.test(b.color) ? b.color : '#2563EB',
+      deadline,
+      memberEmails,
+      contributions,
+      createdAt: cleanStr(b.createdAt, 40) || nowIso,
+      updatedAt: cleanStr(b.updatedAt, 40) || nowIso,
+    });
+  }
+  return out;
+}
+
+function sanitizeAgencyExpenses(raw: unknown): AgencyExpense[] {
+  if (!Array.isArray(raw)) return [];
+  const out: AgencyExpense[] = [];
+  for (const item of raw.slice(0, 1000)) {
+    if (!item || typeof item !== 'object') continue;
+    const e = item as Record<string, unknown>;
+    const id = cleanStr(e.id, 80);
+    const label = cleanStr(e.label, 80);
+    const amount = typeof e.amount === 'number' && Number.isFinite(e.amount) ? e.amount : 0;
+    const date = typeof e.date === 'string' && DATE_KEY_RE.test(e.date) ? e.date : '';
+    if (!id || !label || !date || amount <= 0 || amount > MAX_BUDGET_AMOUNT) continue;
+    out.push({
+      id,
+      label,
+      amount,
+      category: cleanStr(e.category, 80) || 'autre',
+      date,
+      paidByEmail: cleanStr(e.paidByEmail, 120).toLowerCase() || undefined,
+      projectId: cleanStr(e.projectId, 80) || undefined,
+      pooledBudgetId: cleanStr(e.pooledBudgetId, 80) || undefined,
+      note: cleanStr(e.note, 200) || undefined,
+      createdAt: cleanStr(e.createdAt, 40) || new Date().toISOString(),
+    });
+  }
+  return out;
+}
+
+function sanitizeAgencyActivity(raw: unknown): AgencyActivityItem[] {
+  if (!Array.isArray(raw)) return [];
+  const out: AgencyActivityItem[] = [];
+  for (const item of raw.slice(0, 40)) {
+    if (!item || typeof item !== 'object') continue;
+    const a = item as Record<string, unknown>;
+    const id = cleanStr(a.id, 80);
+    const actor = cleanStr(a.actor, 120);
+    const action = cleanStr(a.action, 200);
+    if (!id || !action) continue;
+    out.push({
+      id,
+      actor: actor || 'Membre',
+      action,
+      at: cleanStr(a.at, 40) || new Date().toISOString(),
+    });
+  }
+  return out;
+}
+
+export function createAgencyActivityEntry(actor: string, action: string): AgencyActivityItem {
+  return {
+    id: `act_${Date.now().toString(36)}_${Math.random().toString(36).slice(2, 6)}`,
+    actor: actor.trim().slice(0, 120) || 'Membre',
+    action: action.trim().slice(0, 200),
+    at: new Date().toISOString(),
+  };
+}
+
 async function readManifestInFolder(
   token: string,
   folderId: string
@@ -270,6 +541,10 @@ async function readManifestInFolder(
       updatedAt: typeof parsed.updatedAt === 'string' ? parsed.updatedAt : new Date().toISOString(),
       members: Array.isArray(parsed.members) ? parsed.members : [],
       budgets: sanitizeAgencyBudgets(parsed.budgets),
+      projects: sanitizeAgencyProjects(parsed.projects),
+      pooledBudgets: sanitizeAgencyPooledBudgets(parsed.pooledBudgets),
+      expenses: sanitizeAgencyExpenses(parsed.expenses),
+      activity: sanitizeAgencyActivity(parsed.activity),
     },
   };
 }
@@ -748,6 +1023,43 @@ export async function updateAgencyBudgets(
   const nextManifest: AgencyManifest = {
     ...agency.manifest,
     budgets: sanitized,
+  };
+  return saveManifest(token, agency, nextManifest);
+}
+
+export async function updateAgencyManifest(
+  token: string,
+  agency: AgencyDriveFolder,
+  patch: Partial<
+    Pick<AgencyManifest, 'projects' | 'pooledBudgets' | 'expenses' | 'budgets' | 'activity'>
+  >,
+  activityEntry?: AgencyActivityItem
+): Promise<AgencyDriveFolder> {
+  const nextActivity = activityEntry
+    ? [activityEntry, ...(patch.activity ?? agency.manifest.activity ?? [])].slice(0, 40)
+    : sanitizeAgencyActivity(patch.activity ?? agency.manifest.activity ?? []);
+
+  const nextManifest: AgencyManifest = {
+    ...agency.manifest,
+    budgets:
+      'budgets' in patch
+        ? patch.budgets
+          ? sanitizeAgencyBudgets(patch.budgets)
+          : undefined
+        : agency.manifest.budgets,
+    projects:
+      'projects' in patch
+        ? sanitizeAgencyProjects(patch.projects)
+        : agency.manifest.projects || [],
+    pooledBudgets:
+      'pooledBudgets' in patch
+        ? sanitizeAgencyPooledBudgets(patch.pooledBudgets)
+        : agency.manifest.pooledBudgets || [],
+    expenses:
+      'expenses' in patch
+        ? sanitizeAgencyExpenses(patch.expenses)
+        : agency.manifest.expenses || [],
+    activity: nextActivity,
   };
   return saveManifest(token, agency, nextManifest);
 }
