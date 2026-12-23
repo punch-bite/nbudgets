@@ -1,9 +1,7 @@
-import { useMemo } from 'react';
+import { useCallback, useEffect, useMemo, useState } from 'react';
 import {
-  ArrowUpRight,
-  Calendar,
-  CalendarDays,
-  CalendarRange,
+  Eye,
+  EyeOff,
   Plus,
   ReceiptText,
 } from 'lucide-react';
@@ -18,6 +16,7 @@ import {
   WalletAccount,
   isIncomeEntry,
 } from '../types/expense';
+import { computeWalletBalances } from '../utils/finance';
 import {
   DAY_SHORT_FR,
   formatCurrency,
@@ -29,7 +28,26 @@ import {
 } from '../utils/format';
 import { ExpenseForm, ExpenseFormValues } from './ExpenseForm';
 import { ExpenseRow } from './ExpenseRow';
-import { InstantBalanceWidget } from './InstantBalanceWidget';
+
+const BALANCE_HIDDEN_KEY = 'nbudget_balance_hidden_v1';
+const BALANCE_VISIBILITY_EVENT = 'nbudget:balance-visibility';
+
+function readBalanceHidden(): boolean {
+  try {
+    return window.localStorage.getItem(BALANCE_HIDDEN_KEY) === '1';
+  } catch {
+    return false;
+  }
+}
+
+function writeBalanceHidden(hidden: boolean): void {
+  try {
+    window.localStorage.setItem(BALANCE_HIDDEN_KEY, hidden ? '1' : '0');
+  } catch {
+    // ignore storage errors
+  }
+  window.dispatchEvent(new CustomEvent(BALANCE_VISIBILITY_EVENT, { detail: hidden }));
+}
 
 interface HomeViewProps {
   expenses: Expense[];
@@ -54,8 +72,6 @@ export function HomeView({
   customCategories = [],
   wallets = DEFAULT_WALLETS,
   projects = [],
-  budgets = { byCategory: {}, updatedAt: 0 },
-  savingsGoal = { updatedAt: 0 },
   selectedDate,
   onSelectDate,
   onAddExpense,
@@ -66,6 +82,34 @@ export function HomeView({
 }: HomeViewProps) {
   const todayKey = getTodayKey();
   const recentDays = useMemo(() => getRecentDays(7, todayKey), [todayKey]);
+
+  const [balanceHidden, setBalanceHidden] = useState<boolean>(() => readBalanceHidden());
+
+  useEffect(() => {
+    const onSync = (event: Event) => {
+      const custom = event as CustomEvent<boolean>;
+      if (typeof custom.detail === 'boolean') {
+        setBalanceHidden(custom.detail);
+      } else {
+        setBalanceHidden(readBalanceHidden());
+      }
+    };
+    window.addEventListener(BALANCE_VISIBILITY_EVENT, onSync);
+    return () => window.removeEventListener(BALANCE_VISIBILITY_EVENT, onSync);
+  }, []);
+
+  const toggleBalanceHidden = useCallback(() => {
+    setBalanceHidden((prev) => {
+      const next = !prev;
+      writeBalanceHidden(next);
+      return next;
+    });
+  }, []);
+
+  const instantBalance = useMemo(() => {
+    const walletSummaries = computeWalletBalances(wallets, expenses);
+    return walletSummaries.reduce((sum, w) => sum + w.balance, 0);
+  }, [wallets, expenses]);
 
   const { dayExpenses, dayTotal, dayIncome, monthTotal, quarterTotal, yearTotal, currentQuarter } =
     useMemo(() => {
@@ -132,110 +176,101 @@ export function HomeView({
   const curYear = new Date().getFullYear();
 
   return (
-    <div className="space-y-4 sm:space-y-5">
-      {/* Compact Instant Balance Summary Widget */}
-      <InstantBalanceWidget
-        expenses={expenses}
-        currency={currency}
-        wallets={wallets}
-        budgets={budgets}
-        savingsGoal={savingsGoal}
-        customCategories={customCategories}
-        variant="compact"
-        onOpenWallets={onOpenWallets}
-        onAddClick={onOpenAddTab}
-      />
-
-      {/* Borderless Elevated Hero Balance */}
-      <section className="overflow-hidden rounded-lg bg-white shadow-[0_2px_14px_-6px_rgba(17,17,19,0.06)] dark:bg-[#16161A] dark:shadow-none">
-        <div className="flex items-center justify-between gap-3 p-5 sm:items-end sm:p-6">
-          <div className="min-w-0">
-            <div className="truncate text-[12px] font-medium text-[#6E6E77] dark:text-[#A1A1AA]">
-              {formatDateHeading(selectedDate)}
-            </div>
-            <div className="mt-1.5 whitespace-nowrap font-mono text-[clamp(1.85rem,6vw,2.75rem)] font-bold leading-none tracking-[-0.04em] text-[#111113] tabular-nums dark:text-[#F4F4F5]">
-              {formatCurrency(dayTotal, currency)}
-            </div>
-            <div className="mt-2 flex items-center gap-2 whitespace-nowrap text-[11px] text-[#8E8E96] tabular-nums dark:text-[#71717A]">
-              <span>
-                {dayExpenses.length} {dayExpenses.length > 1 ? 'entrées' : 'entrée'}
+    <div className="mx-auto max-w-5xl space-y-6">
+      {/* Compact single-row header with quiet inline balance */}
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <div className="min-w-0">
+          <h1 className="truncate text-[20px] font-bold tracking-[-0.03em] text-[#111113] dark:text-[#F4F4F5] sm:text-[22px]">
+            {formatDateHeading(selectedDate)}
+          </h1>
+          <div className="mt-1 flex flex-wrap items-center gap-x-2 gap-y-0.5 text-[12.5px] text-[#6E6E77] dark:text-[#A1A1AA]">
+            <button
+              type="button"
+              onClick={() => onOpenWallets?.()}
+              disabled={!onOpenWallets}
+              className="inline-flex items-center gap-1.5 transition-colors hover:text-[#111113] disabled:cursor-default dark:hover:text-[#F4F4F5]"
+            >
+              <span>Solde</span>
+              <span className="font-mono font-semibold tabular-nums text-[#111113] dark:text-[#F4F4F5]">
+                {balanceHidden ? '•••••' : formatCurrency(instantBalance, currency)}
               </span>
-              {dayIncome > 0 && (
-                <span className="font-mono font-semibold text-[#059669] dark:text-[#34D399]">
-                  · +{formatCurrency(dayIncome, currency)}
-                </span>
-              )}
-            </div>
+            </button>
+            <button
+              type="button"
+              onClick={toggleBalanceHidden}
+              aria-label={balanceHidden ? 'Afficher le solde' : 'Masquer le solde'}
+              className="inline-flex h-6 w-6 items-center justify-center rounded text-[#8E8E96] transition-colors hover:text-[#111113] dark:text-[#71717A] dark:hover:text-[#F4F4F5]"
+            >
+              {balanceHidden ? <Eye className="h-3.5 w-3.5" /> : <EyeOff className="h-3.5 w-3.5" />}
+            </button>
+            <span aria-hidden="true">·</span>
+            <span className="tabular-nums">
+              {dayExpenses.length} {dayExpenses.length > 1 ? 'entrées' : 'entrée'}
+            </span>
           </div>
-
-          <button
-            type="button"
-            onClick={onOpenAddTab}
-            className="nb-btn-accent inline-flex h-11 shrink-0 items-center justify-center gap-1.5 whitespace-nowrap rounded-md px-4 text-[12px] font-semibold transition-all duration-150 active:scale-[0.985] lg:hidden"
-          >
-            <Plus className="h-4 w-4 shrink-0" strokeWidth={2.4} />
-            <span>Ajouter</span>
-          </button>
         </div>
 
-        {/* Tonal 3-Horizon Strip */}
-        <div className="grid grid-cols-3 gap-2 px-3 pb-3 sm:gap-2.5 sm:px-5 sm:pb-5">
-          <button
-            type="button"
-            onClick={onOpenDashboard}
-            className="group min-w-0 rounded-md bg-[#E7F4ED] px-3 py-3 text-left transition-colors hover:bg-[#DAEEE3] dark:bg-[#13221C] dark:hover:bg-[#182B23] sm:px-4 sm:py-3.5"
-          >
-            <div className="flex items-center justify-between gap-1 text-[10.5px] font-semibold text-[#1E563B] dark:text-[#6EE7B7] sm:text-[11px]">
-              <span className="inline-flex items-center gap-1 whitespace-nowrap">
-                <Calendar className="h-3.5 w-3.5 shrink-0" />
-                <span>Mois</span>
-              </span>
-              <ArrowUpRight className="hidden h-3.5 w-3.5 shrink-0 opacity-50 transition-opacity group-hover:opacity-100 sm:block" />
-            </div>
-            <div className="mt-1.5 truncate whitespace-nowrap font-mono text-[12px] font-bold tracking-tight text-[#0D2E1E] tabular-nums dark:text-[#ECFDF5] sm:text-[15px]">
-              {formatCurrency(monthTotal, currency)}
-            </div>
-          </button>
+        <button
+          type="button"
+          onClick={onOpenAddTab}
+          className="nb-btn-accent inline-flex h-10 shrink-0 items-center gap-1.5 whitespace-nowrap rounded-lg px-4 text-[13px] font-semibold transition-all active:scale-[0.985] lg:hidden"
+        >
+          <Plus className="h-4 w-4 shrink-0" strokeWidth={2.3} />
+          <span>Ajouter</span>
+        </button>
+      </div>
 
-          <button
-            type="button"
-            onClick={onOpenDashboard}
-            className="group min-w-0 rounded-md bg-[#EAF1FA] px-3 py-3 text-left transition-colors hover:bg-[#DDE7F6] dark:bg-[#151D2B] dark:hover:bg-[#1A2436] sm:px-4 sm:py-3.5"
-          >
-            <div className="flex items-center justify-between gap-1 text-[10.5px] font-semibold text-[#23457A] dark:text-[#93C5FD] sm:text-[11px]">
-              <span className="inline-flex items-center gap-1 whitespace-nowrap">
-                <CalendarRange className="h-3.5 w-3.5 shrink-0" />
-                <span>T{currentQuarter}</span>
-              </span>
-              <ArrowUpRight className="hidden h-3.5 w-3.5 shrink-0 opacity-50 transition-opacity group-hover:opacity-100 sm:block" />
-            </div>
-            <div className="mt-1.5 truncate whitespace-nowrap font-mono text-[12px] font-bold tracking-tight text-[#102340] tabular-nums dark:text-[#EFF6FF] sm:text-[15px]">
-              {formatCurrency(quarterTotal, currency)}
-            </div>
-          </button>
-
-          <button
-            type="button"
-            onClick={onOpenDashboard}
-            className="group min-w-0 rounded-md bg-[#F6EFE6] px-3 py-3 text-left transition-colors hover:bg-[#EDE2D4] dark:bg-[#221D17] dark:hover:bg-[#2B241D] sm:px-4 sm:py-3.5"
-          >
-            <div className="flex items-center justify-between gap-1 text-[10.5px] font-semibold text-[#6E491E] dark:text-[#FCD34D] sm:text-[11px]">
-              <span className="inline-flex items-center gap-1 whitespace-nowrap">
-                <CalendarDays className="h-3.5 w-3.5 shrink-0" />
-                <span>{curYear}</span>
-              </span>
-              <ArrowUpRight className="hidden h-3.5 w-3.5 shrink-0 opacity-50 transition-opacity group-hover:opacity-100 sm:block" />
-            </div>
-            <div className="mt-1.5 truncate whitespace-nowrap font-mono text-[12px] font-bold tracking-tight text-[#2F1E0A] tabular-nums dark:text-[#FFFBEB] sm:text-[15px]">
-              {formatCurrency(yearTotal, currency)}
-            </div>
-          </button>
+      {/* Single flat 4-column horizon KPI strip */}
+      <section className="grid grid-cols-2 divide-x divide-y divide-black/[0.06] rounded-xl border border-black/[0.06] bg-white dark:divide-white/[0.07] dark:border-white/[0.07] dark:bg-[#16161A] sm:grid-cols-4 sm:divide-y-0">
+        <div className="p-4 sm:p-5">
+          <p className="text-[12px] text-[#6E6E77] dark:text-[#A1A1AA]">Dépenses du jour</p>
+          <p className="mt-1.5 truncate font-mono text-[19px] font-bold tracking-[-0.025em] text-[#111113] tabular-nums dark:text-[#F4F4F5] sm:text-[21px]">
+            {formatCurrency(dayTotal, currency)}
+          </p>
+          {dayIncome > 0 && (
+            <p className="mt-1 truncate font-mono text-[11.5px] font-medium text-[#059669] tabular-nums dark:text-[#34D399]">
+              +{formatCurrency(dayIncome, currency)}
+            </p>
+          )}
         </div>
+
+        <button
+          type="button"
+          onClick={onOpenDashboard}
+          className="p-4 text-left transition-colors hover:bg-[#FAFAFC] dark:hover:bg-[#1C1C22] sm:p-5"
+        >
+          <p className="text-[12px] text-[#6E6E77] dark:text-[#A1A1AA]">Mois</p>
+          <p className="mt-1.5 truncate font-mono text-[19px] font-bold tracking-[-0.025em] text-[#111113] tabular-nums dark:text-[#F4F4F5] sm:text-[21px]">
+            {formatCurrency(monthTotal, currency, true)}
+          </p>
+        </button>
+
+        <button
+          type="button"
+          onClick={onOpenDashboard}
+          className="p-4 text-left transition-colors hover:bg-[#FAFAFC] dark:hover:bg-[#1C1C22] sm:p-5"
+        >
+          <p className="text-[12px] text-[#6E6E77] dark:text-[#A1A1AA]">Trimestre T{currentQuarter}</p>
+          <p className="mt-1.5 truncate font-mono text-[19px] font-bold tracking-[-0.025em] text-[#111113] tabular-nums dark:text-[#F4F4F5] sm:text-[21px]">
+            {formatCurrency(quarterTotal, currency, true)}
+          </p>
+        </button>
+
+        <button
+          type="button"
+          onClick={onOpenDashboard}
+          className="p-4 text-left transition-colors hover:bg-[#FAFAFC] dark:hover:bg-[#1C1C22] sm:rounded-r-xl sm:p-5"
+        >
+          <p className="text-[12px] text-[#6E6E77] dark:text-[#A1A1AA]">Année {curYear}</p>
+          <p className="mt-1.5 truncate font-mono text-[19px] font-bold tracking-[-0.025em] text-[#111113] tabular-nums dark:text-[#F4F4F5] sm:text-[21px]">
+            {formatCurrency(yearTotal, currency, true)}
+          </p>
+        </button>
       </section>
 
-      {/* Borderless Horizontal 7-Day Selector */}
+      {/* Single flat 7-day strip */}
       <div
-        className="flex gap-1.5 overflow-x-auto pb-1 no-scrollbar sm:gap-2"
+        className="flex gap-1 overflow-x-auto rounded-xl border border-black/[0.06] bg-white p-1.5 no-scrollbar dark:border-white/[0.07] dark:bg-[#16161A]"
         role="tablist"
         aria-label="Sélection du jour"
       >
@@ -250,22 +285,20 @@ export function HomeView({
               role="tab"
               aria-selected={isSelected}
               onClick={() => onSelectDate(dayKey)}
-              className={`flex min-w-[46px] flex-1 flex-col items-center justify-center rounded-md px-1.5 py-2.5 transition-all duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#111113] dark:focus-visible:ring-[#F4F4F5] sm:px-2 ${
+              className={`flex min-w-[44px] flex-1 flex-col items-center justify-center rounded-lg px-2 py-2 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#111113] dark:focus-visible:ring-[#F4F4F5] ${
                 isSelected
-                  ? 'nb-btn-accent shadow-[0_6px_16px_-10px_rgba(17,17,19,0.4)] dark:shadow-none'
-                  : 'bg-white text-[#27272A] shadow-[0_1px_6px_-2px_rgba(17,17,19,0.05)] hover:bg-[#FAFAFC] dark:bg-[#16161A] dark:text-[#E4E4E7] dark:shadow-none dark:hover:bg-[#1E1E24]'
+                  ? 'nb-btn-accent'
+                  : 'text-[#27272A] hover:bg-[#F6F6F9] dark:text-[#E4E4E7] dark:hover:bg-[#1F1F26]'
               }`}
             >
               <span
-                className={`whitespace-nowrap text-[10px] font-medium sm:text-[10.5px] ${
-                  isSelected
-                    ? 'opacity-75'
-                    : 'text-[#8E8E96] dark:text-[#71717A]'
+                className={`whitespace-nowrap text-[10.5px] font-medium ${
+                  isSelected ? 'opacity-80' : 'text-[#8E8E96] dark:text-[#71717A]'
                 }`}
               >
                 {DAY_SHORT_FR[d.getDay()]}
               </span>
-              <span className="mt-0.5 font-mono text-[12.5px] font-semibold tabular-nums sm:text-[13.5px]">
+              <span className="mt-0.5 font-mono text-[13px] font-semibold tabular-nums">
                 {d.getDate()}
               </span>
               <span
@@ -283,41 +316,38 @@ export function HomeView({
         })}
       </div>
 
-      {/* Main Content Split */}
-      <div className="grid grid-cols-1 gap-4 lg:grid-cols-12">
-        <section className="overflow-hidden rounded-lg bg-white shadow-[0_2px_14px_-6px_rgba(17,17,19,0.06)] dark:bg-[#16161A] dark:shadow-none lg:col-span-7">
-          <div className="flex items-center justify-between gap-2 px-4 pb-2 pt-4 sm:px-5 sm:pt-5">
-            <h2 className="inline-flex items-center gap-2 whitespace-nowrap text-[13.5px] font-semibold tracking-tight text-[#111113] dark:text-[#F4F4F5]">
-              <ReceiptText className="h-4 w-4 text-[#8E8E96] dark:text-[#71717A]" />
-              <span>Opérations</span>
+      {/* Airy Main Content Split */}
+      <div className="grid grid-cols-1 gap-6 lg:grid-cols-12 lg:items-start">
+        <section className="overflow-hidden rounded-xl border border-black/[0.06] bg-white dark:border-white/[0.07] dark:bg-[#16161A] lg:col-span-7">
+          <div className="flex items-center justify-between gap-2 border-b border-black/[0.05] px-5 py-4 dark:border-white/[0.06]">
+            <h2 className="text-[14.5px] font-semibold tracking-[-0.01em] text-[#111113] dark:text-[#F4F4F5]">
+              Opérations
             </h2>
-            <span className="whitespace-nowrap font-mono text-[11px] text-[#8E8E96] tabular-nums dark:text-[#71717A]">
+            <span className="font-mono text-[12px] text-[#8E8E96] tabular-nums dark:text-[#71717A]">
               {dayExpenses.length}
             </span>
           </div>
 
           {dayExpenses.length === 0 ? (
-            <div className="flex flex-col items-center px-6 py-12 text-center sm:py-16">
-              <div className="flex h-12 w-12 items-center justify-center rounded-md bg-[#F2F2F5] text-[#8E8E96] dark:bg-[#222228] dark:text-[#71717A]">
-                <ReceiptText className="h-5 w-5" strokeWidth={1.8} />
-              </div>
-              <p className="mt-3 whitespace-nowrap text-[12.5px] font-semibold text-[#111113] dark:text-[#F4F4F5]">
-                Aucune opération
+            <div className="flex flex-col items-center px-6 py-14 text-center">
+              <ReceiptText className="h-6 w-6 text-[#A1A1AA]" strokeWidth={1.7} />
+              <p className="mt-3 text-[13.5px] font-medium text-[#111113] dark:text-[#F4F4F5]">
+                Aucune opération ce jour
               </p>
-              <p className="mt-1 hidden max-w-xs text-[12px] text-[#6E6E77] dark:text-[#A1A1AA] sm:block">
+              <p className="mt-1 max-w-xs text-[12.5px] text-[#6E6E77] dark:text-[#A1A1AA]">
                 Ajoutez vos achats ou revenus du quotidien pour suivre votre budget.
               </p>
               <button
                 type="button"
                 onClick={onOpenAddTab}
-                className="mt-4 inline-flex h-10 items-center gap-1.5 whitespace-nowrap rounded-md bg-[#F2F2F5] px-4 text-[12px] font-semibold text-[#111113] transition-colors hover:bg-[#E7E7EC] dark:bg-[#222228] dark:text-[#F4F4F5] dark:hover:bg-[#2B2B33] lg:hidden"
+                className="mt-5 inline-flex h-10 items-center gap-1.5 whitespace-nowrap rounded-lg border border-black/[0.08] px-4 text-[13px] font-medium text-[#111113] transition-colors hover:bg-[#FAFAFC] dark:border-white/[0.1] dark:text-[#F4F4F5] dark:hover:bg-[#1F1F26] lg:hidden"
               >
                 <Plus className="h-4 w-4" />
                 <span>Ajouter</span>
               </button>
             </div>
           ) : (
-            <div className="pb-2">
+            <div className="py-1.5">
               {dayExpenses.map((expense) => (
                 <ExpenseRow
                   key={expense.id}
@@ -333,8 +363,8 @@ export function HomeView({
           )}
         </section>
 
-        <section className="hidden rounded-lg bg-white p-5 shadow-[0_2px_14px_-6px_rgba(17,17,19,0.06)] dark:bg-[#16161A] dark:shadow-none lg:col-span-5 lg:block">
-          <h2 className="mb-4 text-[13.5px] font-semibold tracking-tight text-[#111113] dark:text-[#F4F4F5]">
+        <section className="hidden rounded-xl border border-black/[0.06] bg-white p-6 dark:border-white/[0.07] dark:bg-[#16161A] lg:col-span-5 lg:block">
+          <h2 className="mb-4 text-[14.5px] font-semibold tracking-[-0.01em] text-[#111113] dark:text-[#F4F4F5]">
             Saisie rapide
           </h2>
           <ExpenseForm

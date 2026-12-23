@@ -1,0 +1,313 @@
+<!doctype html>
+<html lang="fr">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Politique de confidentialité — N Budget</title>
+    <meta
+      name="description"
+      content="Politique de confidentialité de N Budget (Noir Budget) : stockage local, absence de traceurs et utilisation limitée de Google Drive."
+    />
+    <meta name="robots" content="index, follow" />
+    <link rel="icon" type="image/svg+xml" href="/icon.svg" />
+    <style>
+      :root {
+        color-scheme: light dark;
+        --bg: #f6f6f9;
+        --card: #ffffff;
+        --border: rgba(17, 17, 19, 0.08);
+        --text: #111113;
+        --muted: #52525b;
+        --subtle: #71717a;
+        --accent: #059669;
+        --accent-soft: #ecfdf5;
+        --accent-text: #065f46;
+      }
+      @media (prefers-color-scheme: dark) {
+        :root {
+          --bg: #0c0c0e;
+          --card: #16161a;
+          --border: rgba(255, 255, 255, 0.09);
+          --text: #f4f4f5;
+          --muted: #b4b4be;
+          --subtle: #8e8e96;
+          --accent: #34d399;
+          --accent-soft: #13221c;
+          --accent-text: #a7f3d0;
+        }
+      }
+      * {
+        box-sizing: border-box;
+      }
+      body {
+        margin: 0;
+        background: var(--bg);
+        color: var(--text);
+        font-family: Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+        line-height: 1.65;
+        -webkit-font-smoothing: antialiased;
+      }
+      .container {
+        max-width: 760px;
+        margin: 0 auto;
+        padding: 32px 20px 64px;
+      }
+      header {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        justify-content: space-between;
+        gap: 12px;
+        margin-bottom: 24px;
+      }
+      .brand {
+        display: inline-flex;
+        align-items: center;
+        gap: 10px;
+        text-decoration: none;
+        color: var(--text);
+        font-weight: 700;
+        font-size: 16px;
+        letter-spacing: -0.02em;
+      }
+      .brand img {
+        width: 32px;
+        height: 32px;
+        border-radius: 8px;
+      }
+      nav {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 16px;
+        font-size: 13px;
+      }
+      nav a {
+        color: var(--muted);
+        text-decoration: none;
+        font-weight: 500;
+      }
+      nav a:hover,
+      nav a.active {
+        color: var(--text);
+      }
+      nav a.active {
+        border-bottom: 2px solid var(--accent);
+        padding-bottom: 2px;
+      }
+      main {
+        background: var(--card);
+        border: 1px solid var(--border);
+        border-radius: 14px;
+        padding: 32px 28px;
+      }
+      @media (max-width: 520px) {
+        main {
+          padding: 24px 18px;
+        }
+      }
+      h1 {
+        margin: 0 0 6px;
+        font-size: 26px;
+        letter-spacing: -0.03em;
+        line-height: 1.2;
+      }
+      .updated {
+        margin: 0 0 28px;
+        font-size: 13px;
+        color: var(--subtle);
+      }
+      section {
+        padding-top: 22px;
+        margin-top: 22px;
+        border-top: 1px solid var(--border);
+      }
+      section:first-of-type {
+        padding-top: 0;
+        margin-top: 0;
+        border-top: 0;
+      }
+      h2 {
+        margin: 0 0 8px;
+        font-size: 16px;
+        letter-spacing: -0.01em;
+      }
+      p,
+      li {
+        margin: 0 0 10px;
+        font-size: 14.5px;
+        color: var(--muted);
+      }
+      ul {
+        margin: 8px 0 0;
+        padding-left: 20px;
+      }
+      a {
+        color: var(--accent);
+      }
+      .callout {
+        margin-top: 12px;
+        padding: 14px 16px;
+        border-radius: 10px;
+        background: var(--accent-soft);
+        color: var(--accent-text);
+        font-size: 13.5px;
+      }
+      .callout strong {
+        color: inherit;
+      }
+      footer {
+        margin-top: 28px;
+        text-align: center;
+        font-size: 12.5px;
+        color: var(--subtle);
+      }
+    </style>
+  </head>
+  <body>
+    <div class="container">
+      <header>
+        <a class="brand" href="/">
+          <img src="/icon.svg" alt="N Budget" />
+          <span>N Budget</span>
+        </a>
+        <nav aria-label="Navigation légale">
+          <a href="/">Ouvrir l’application</a>
+          <a href="/confidentialite" class="active">Confidentialité</a>
+          <a href="/mentions-legales">Mentions légales</a>
+        </nav>
+      </header>
+
+      <main>
+        <h1>Politique de confidentialité</h1>
+        <p class="updated">Dernière mise à jour : décembre 2026 · N Budget (Noir Budget)</p>
+
+        <section>
+          <h2>1. Identité et contact</h2>
+          <p>
+            <strong>N Budget</strong> (<em>Noir Budget</em>), accessible à l’adresse
+            <a href="https://nbudgets.vercel.app">https://nbudgets.vercel.app</a>, est une
+            application progressive de gestion budgétaire personnelle et collaborative. Pour toute
+            question relative à vos données personnelles, vous pouvez contacter l’éditeur à :
+            <a href="mailto:ilionsdigitale@gmail.com">ilionsdigitale@gmail.com</a>.
+          </p>
+        </section>
+
+        <section>
+          <h2>2. Stockage local de vos finances personnelles</h2>
+          <p>
+            Toutes vos données personnelles (dépenses, revenus, budgets prévisionnels, projets
+            personnels, rappels, portefeuilles, préférences et devise) sont enregistrées
+            <strong>exclusivement en local sur votre appareil</strong> (IndexedDB et stockage local
+            du navigateur).
+          </p>
+          <p>
+            N Budget ne dispose d’aucun serveur applicatif collectant vos opérations financières
+            personnelles. Nous ne vendons, ne louons et n’analysons aucune de vos données.
+          </p>
+        </section>
+
+        <section>
+          <h2>3. Intégration optionnelle Google Drive (module Agences)</h2>
+          <p>
+            Le module <strong>Agences</strong> permet, uniquement sur action volontaire de
+            l’utilisateur, de se connecter avec un compte Google pour créer ou rejoindre un dossier
+            d’agence partagé sur son propre Google Drive.
+          </p>
+          <ul>
+            <li>
+              <strong>Autorisations demandées :</strong> accès aux fichiers créés ou ouverts par
+              l’application (<code>https://www.googleapis.com/auth/drive.file</code>) et lecture des
+              dossiers/fichiers explicitement partagés avec l’utilisateur
+              (<code>https://www.googleapis.com/auth/drive.readonly</code>).
+            </li>
+            <li>
+              <strong>Données traitées :</strong> adresse e-mail, nom d’affichage et photo de profil
+              Google (pour afficher votre identité et gérer les membres de l’agence), ainsi que les
+              dossiers d’agence, le fichier de configuration <code>agency-manifest.json</code>
+              (budgets d’agence, projets, jalons, budgets groupés, journal d’activité) et les
+              exports JSON choisis par les membres.
+            </li>
+            <li>
+              <strong>Isolation :</strong> vos projets, budgets prévisionnels et objectifs
+              personnels ne sont jamais inclus dans les fichiers partagés d’agence.
+            </li>
+            <li>
+              <strong>Conservation du jeton :</strong> le jeton d’accès Google OAuth reste
+              uniquement en mémoire vive pendant votre session active et n’est jamais stocké dans
+              <code>localStorage</code>, <code>sessionStorage</code> ni envoyé à un serveur tiers.
+            </li>
+          </ul>
+          <div class="callout">
+            <strong>Conformité à l’utilisation limitée des API Google :</strong> l’utilisation et le
+            transfert par N Budget vers toute autre application d’informations reçues des API Google
+            respectent la
+            <a
+              href="https://developers.google.com/terms/api-services-user-data-policy"
+              target="_blank"
+              rel="noopener noreferrer"
+              >politique relative aux données utilisateur des services API Google</a
+            >, y compris les exigences d’utilisation limitée (<em>Limited Use</em>).
+          </div>
+        </section>
+
+        <section>
+          <h2>4. Absence de traceurs et de publicité</h2>
+          <p>
+            N Budget n’utilise aucun cookie publicitaire, aucun outil de suivi marketing ni aucune
+            mesure d’audience tierce. Seules les polices d’écriture peuvent être chargées depuis
+            Google Fonts puis mises en cache localement.
+          </p>
+        </section>
+
+        <section>
+          <h2>5. Sécurité locale (code PIN et biométrie)</h2>
+          <p>
+            Lorsque vous activez le verrouillage par code PIN, le code n’est jamais conservé en
+            clair : seule une empreinte chiffrée (SHA-256 salée) est stockée sur votre appareil. La
+            biométrie éventuelle repose sur les mécanismes natifs (WebAuthn) de votre appareil.
+          </p>
+        </section>
+
+        <section>
+          <h2>6. Vos droits : export, suppression et révocation</h2>
+          <ul>
+            <li>
+              <strong>Export et suppression locale :</strong> vous pouvez à tout moment exporter vos
+              données (JSON, CSV, HTML, PDF) ou effacer l’intégralité des données locales depuis les
+              Préférences de l’application.
+            </li>
+            <li>
+              <strong>Révocation Google Drive :</strong> vous pouvez vous déconnecter depuis le menu
+              <strong>Gérer</strong> de la section Agences ou révoquer l’accès à tout moment dans
+              les
+              <a
+                href="https://myaccount.google.com/permissions"
+                target="_blank"
+                rel="noopener noreferrer"
+                >autorisations de votre compte Google</a
+              >.
+            </li>
+            <li>
+              <strong>Suppression des fichiers d’agence :</strong> le propriétaire d’une agence peut
+              supprimer son dossier directement depuis l’application ou depuis Google Drive.
+            </li>
+          </ul>
+        </section>
+
+        <section>
+          <h2>7. Modifications de cette politique</h2>
+          <p>
+            Cette politique de confidentialité peut être mise à jour en cas d’évolution des
+            fonctionnalités de N Budget. La date de dernière mise à jour figure en haut de cette
+            page.
+          </p>
+        </section>
+      </main>
+
+      <footer>
+        N Budget (Noir Budget) · <a href="/mentions-legales">Mentions légales</a> ·
+        <a href="mailto:ilionsdigitale@gmail.com">ilionsdigitale@gmail.com</a>
+      </footer>
+    </div>
+  </body>
+</html>

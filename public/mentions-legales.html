@@ -1,0 +1,241 @@
+<!doctype html>
+<html lang="fr">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Mentions légales &amp; conditions — N Budget</title>
+    <meta
+      name="description"
+      content="Mentions légales, éditeur, hébergement et conditions d’utilisation de N Budget (Noir Budget)."
+    />
+    <meta name="robots" content="index, follow" />
+    <link rel="icon" type="image/svg+xml" href="/icon.svg" />
+    <style>
+      :root {
+        color-scheme: light dark;
+        --bg: #f6f6f9;
+        --card: #ffffff;
+        --border: rgba(17, 17, 19, 0.08);
+        --text: #111113;
+        --muted: #52525b;
+        --subtle: #71717a;
+        --accent: #059669;
+      }
+      @media (prefers-color-scheme: dark) {
+        :root {
+          --bg: #0c0c0e;
+          --card: #16161a;
+          --border: rgba(255, 255, 255, 0.09);
+          --text: #f4f4f5;
+          --muted: #b4b4be;
+          --subtle: #8e8e96;
+          --accent: #34d399;
+        }
+      }
+      * {
+        box-sizing: border-box;
+      }
+      body {
+        margin: 0;
+        background: var(--bg);
+        color: var(--text);
+        font-family: Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+        line-height: 1.65;
+        -webkit-font-smoothing: antialiased;
+      }
+      .container {
+        max-width: 760px;
+        margin: 0 auto;
+        padding: 32px 20px 64px;
+      }
+      header {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        justify-content: space-between;
+        gap: 12px;
+        margin-bottom: 24px;
+      }
+      .brand {
+        display: inline-flex;
+        align-items: center;
+        gap: 10px;
+        text-decoration: none;
+        color: var(--text);
+        font-weight: 700;
+        font-size: 16px;
+        letter-spacing: -0.02em;
+      }
+      .brand img {
+        width: 32px;
+        height: 32px;
+        border-radius: 8px;
+      }
+      nav {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 16px;
+        font-size: 13px;
+      }
+      nav a {
+        color: var(--muted);
+        text-decoration: none;
+        font-weight: 500;
+      }
+      nav a:hover,
+      nav a.active {
+        color: var(--text);
+      }
+      nav a.active {
+        border-bottom: 2px solid var(--accent);
+        padding-bottom: 2px;
+      }
+      main {
+        background: var(--card);
+        border: 1px solid var(--border);
+        border-radius: 14px;
+        padding: 32px 28px;
+      }
+      @media (max-width: 520px) {
+        main {
+          padding: 24px 18px;
+        }
+      }
+      h1 {
+        margin: 0 0 6px;
+        font-size: 26px;
+        letter-spacing: -0.03em;
+        line-height: 1.2;
+      }
+      .updated {
+        margin: 0 0 28px;
+        font-size: 13px;
+        color: var(--subtle);
+      }
+      section {
+        padding-top: 22px;
+        margin-top: 22px;
+        border-top: 1px solid var(--border);
+      }
+      section:first-of-type {
+        padding-top: 0;
+        margin-top: 0;
+        border-top: 0;
+      }
+      h2 {
+        margin: 0 0 8px;
+        font-size: 16px;
+        letter-spacing: -0.01em;
+      }
+      p {
+        margin: 0 0 10px;
+        font-size: 14.5px;
+        color: var(--muted);
+      }
+      a {
+        color: var(--accent);
+      }
+      footer {
+        margin-top: 28px;
+        text-align: center;
+        font-size: 12.5px;
+        color: var(--subtle);
+      }
+    </style>
+  </head>
+  <body>
+    <div class="container">
+      <header>
+        <a class="brand" href="/">
+          <img src="/icon.svg" alt="N Budget" />
+          <span>N Budget</span>
+        </a>
+        <nav aria-label="Navigation légale">
+          <a href="/">Ouvrir l’application</a>
+          <a href="/confidentialite">Confidentialité</a>
+          <a href="/mentions-legales" class="active">Mentions légales</a>
+        </nav>
+      </header>
+
+      <main>
+        <h1>Mentions légales &amp; conditions</h1>
+        <p class="updated">Dernière mise à jour : décembre 2026 · N Budget (Noir Budget)</p>
+
+        <section>
+          <h2>1. Éditeur de l’application</h2>
+          <p>
+            <strong>N Budget (Noir Budget)</strong> est une application progressive (PWA) de suivi
+            budgétaire quotidien, de projets, de rappels et de gestion d’agences via Google Drive,
+            accessible à l’adresse
+            <a href="https://nbudgets.vercel.app">https://nbudgets.vercel.app</a>.
+          </p>
+          <p>
+            Contact éditeur :
+            <a href="mailto:ilionsdigitale@gmail.com">ilionsdigitale@gmail.com</a>
+          </p>
+        </section>
+
+        <section>
+          <h2>2. Hébergement</h2>
+          <p>
+            L’application web est hébergée par <strong>Vercel Inc.</strong>, 440 N Barranca Ave
+            #4133, Covina, CA 91723, États-Unis (<a
+              href="https://vercel.com"
+              target="_blank"
+              rel="noopener noreferrer"
+              >vercel.com</a
+            >).
+          </p>
+        </section>
+
+        <section>
+          <h2>3. Propriété intellectuelle</h2>
+          <p>
+            Le nom <strong>N Budget</strong>, le monogramme géométrique, la charte visuelle, les
+            icônes d’application et les éléments logiciels associés sont protégés par les règles
+            relatives à la propriété intellectuelle. Toute reproduction ou exploitation non
+            autorisée est interdite.
+          </p>
+        </section>
+
+        <section>
+          <h2>4. Conditions d’utilisation &amp; sauvegardes</h2>
+          <p>
+            L’utilisation personnelle de N Budget fonctionne hors ligne dans la mémoire locale de
+            votre navigateur. L’effacement des données du site ou la désinstallation du navigateur
+            peut entraîner leur perte définitive : vous demeurez responsable de vos sauvegardes
+            externes régulières.
+          </p>
+          <p>
+            La synchronisation optionnelle des espaces <strong>Agences</strong> s’effectue
+            directement sur votre compte Google Drive et reste soumise aux conditions d’utilisation
+            de Google.
+          </p>
+        </section>
+
+        <section>
+          <h2>5. Responsabilité</h2>
+          <p>
+            Les tableaux de bord, totaux, rapports et factures récapitulatives générés par N Budget
+            sont fournis à titre indicatif pour faciliter votre organisation quotidienne ou celle de
+            votre équipe. Ils ne constituent pas un conseil fiscal, juridique ou comptable certifié.
+          </p>
+        </section>
+
+        <section>
+          <h2>6. Protection des données personnelles</h2>
+          <p>
+            Les modalités de conservation locale, d’accès Google Drive et d’exercice de vos droits
+            sont détaillées dans notre
+            <a href="/confidentialite">politique de confidentialité</a>.
+          </p>
+        </section>
+      </main>
+
+      <footer>
+        N Budget (Noir Budget) · <a href="/confidentialite">Politique de confidentialité</a> ·
+        <a href="mailto:ilionsdigitale@gmail.com">ilionsdigitale@gmail.com</a>
+      </footer>
+    </div>
+  </body>
+</html>
