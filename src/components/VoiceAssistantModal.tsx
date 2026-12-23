@@ -268,21 +268,37 @@ export function VoiceAssistantModal({
     lastSpokenTranscriptRef.current = '';
 
     const runId = ++recognitionRunIdRef.current;
+    let silenceTimer: number | null = null;
+
+    const resetSilenceTimer = () => {
+      if (silenceTimer !== null) window.clearTimeout(silenceTimer);
+      silenceTimer = window.setTimeout(() => {
+        if (recognitionRef.current && recognitionRunIdRef.current === runId) {
+          try {
+            recognitionRef.current.stop();
+          } catch {
+            // ignore
+          }
+        }
+      }, 7000);
+    };
 
     try {
       const rec = new Ctor();
       rec.lang = 'fr-FR';
-      rec.continuous = false;
+      rec.continuous = true;
       rec.interimResults = true;
       rec.maxAlternatives = 1;
 
       rec.onstart = () => {
         if (recognitionRunIdRef.current !== runId) return;
         setListening(true);
+        resetSilenceTimer();
       };
 
       rec.onresult = (event) => {
         if (recognitionRunIdRef.current !== runId) return;
+        resetSilenceTimer();
         let combined = '';
         for (let i = 0; i < event.results.length; i++) {
           combined += event.results[i][0]?.transcript || '';
@@ -298,6 +314,7 @@ export function VoiceAssistantModal({
 
       rec.onerror = (event) => {
         if (recognitionRunIdRef.current !== runId) return;
+        if (silenceTimer !== null) window.clearTimeout(silenceTimer);
         const msg = getSpeechErrorMessage(event.error);
         if (msg) setSpeechError(msg);
         setListening(false);
@@ -305,6 +322,7 @@ export function VoiceAssistantModal({
 
       rec.onend = () => {
         if (recognitionRunIdRef.current !== runId) return;
+        if (silenceTimer !== null) window.clearTimeout(silenceTimer);
         setListening(false);
         recognitionRef.current = null;
         const finalText = latestTranscriptRef.current.trim();
@@ -317,6 +335,7 @@ export function VoiceAssistantModal({
       recognitionRef.current = rec;
       rec.start();
     } catch {
+      if (silenceTimer !== null) window.clearTimeout(silenceTimer);
       setListening(false);
       setSpeechError('Impossible de démarrer le microphone sur cet appareil.');
     }

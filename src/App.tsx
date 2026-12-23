@@ -1636,13 +1636,24 @@ export default function App() {
 
               {activeTab === 'ajouter' && (
                 <div className="mx-auto max-w-xl space-y-4 sm:space-y-5">
-                  <div className="px-0.5">
-                    <h1 className="whitespace-nowrap text-[19px] font-bold tracking-[-0.03em] text-[#111113] dark:text-[#F4F4F5] sm:text-[22px]">
-                      Ajouter
-                    </h1>
-                    <p className="mt-0.5 hidden text-sm text-[#6E6E77] dark:text-[#A1A1AA] sm:block">
-                      Dépense ou revenu enregistré localement sur votre appareil.
-                    </p>
+                  <div className="flex items-center justify-between gap-3 px-0.5">
+                    <div>
+                      <h1 className="whitespace-nowrap text-[19px] font-bold tracking-[-0.03em] text-[#111113] dark:text-[#F4F4F5] sm:text-[22px]">
+                        Ajouter
+                      </h1>
+                      <p className="mt-0.5 hidden text-sm text-[#6E6E77] dark:text-[#A1A1AA] sm:block">
+                        Dépense ou revenu enregistré localement sur votre appareil.
+                      </p>
+                    </div>
+                    <button
+                      type="button"
+                      onClick={() => setVoiceSheet({ open: true })}
+                      aria-label="Dicter par la voix"
+                      className="inline-flex h-10 shrink-0 items-center gap-1.5 whitespace-nowrap rounded-md bg-white px-3.5 text-[12px] font-semibold text-[#111113] shadow-[0_2px_10px_-4px_rgba(17,17,19,0.08)] transition-colors hover:bg-[#FAFAFC] dark:bg-[#16161A] dark:text-[#F4F4F5] dark:shadow-none dark:hover:bg-[#1F1F26]"
+                    >
+                      <Mic className="h-4 w-4 shrink-0 text-[#059669] dark:text-[#34D399]" strokeWidth={2.1} />
+                      <span>Dicter</span>
+                    </button>
                   </div>
                   <div className="rounded-lg bg-white p-4 shadow-[0_2px_14px_-6px_rgba(17,17,19,0.06)] dark:bg-[#16161A] sm:p-6">
                     <ExpenseForm
