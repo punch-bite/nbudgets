@@ -1787,13 +1787,14 @@ export default function App() {
               },
             },
             {
-              key: 'vocal',
-              label: 'Vocal',
-              icon: Mic,
-              active: voiceSheet.open,
+              key: 'projets',
+              label: 'Projets',
+              icon: FolderKanban,
+              hasBadge: projects.filter((p) => p.status === 'actif').length > 0,
+              active: !moreMenuOpen && !voiceSheet.open && activeTab === 'projets',
               onClick: () => {
                 setMoreMenuOpen(false);
-                setVoiceSheet({ open: true });
+                setActiveTab('projets');
               },
             },
             {
@@ -1807,7 +1808,6 @@ export default function App() {
                   (activeTab === 'finances' ||
                     activeTab === 'rappels' ||
                     activeTab === 'historique' ||
-                    activeTab === 'projets' ||
                     activeTab === 'rapports' ||
                     activeTab === 'parametres' ||
                     activeTab === 'legal')),
