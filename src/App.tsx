@@ -7,6 +7,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import {
   BarChart3,
   Bell,
+  Building2,
   CheckCircle2,
   ChevronRight,
   Compass,
@@ -28,6 +29,7 @@ import {
   Wallet,
   X,
 } from 'lucide-react';
+import { AgenciesView } from './components/AgenciesView';
 import { AlarmModal } from './components/AlarmModal';
 import { BottomSheetModal } from './components/BottomSheetModal';
 import { DashboardView } from './components/DashboardView';
@@ -977,7 +979,11 @@ export default function App() {
   }, [showToast]);
 
   const handleImportJson = useCallback(
-    async (rawText: string): Promise<number> => {
+    async (
+      rawText: string,
+      options?: { isolatePersonalData?: boolean }
+    ): Promise<number> => {
+      const isolatePersonalData = Boolean(options?.isolatePersonalData);
       const parsed = parseBackupJson(rawText);
       const countAll =
         parsed.expenses.length +
@@ -986,16 +992,22 @@ export default function App() {
         parsed.recurring.length +
         parsed.invoices.length +
         parsed.customCategories.length +
-        parsed.projects.length;
-      if (countAll === 0 && !parsed.budgets && !parsed.savingsGoal) {
+        (isolatePersonalData ? 0 : parsed.projects.length);
+      if (
+        countAll === 0 &&
+        (isolatePersonalData || (!parsed.budgets && !parsed.savingsGoal))
+      ) {
         throw new Error('Aucune donnée valide dans ce fichier.');
       }
 
       if (parsed.expenses.length > 0) {
+        const incomingExpenses = isolatePersonalData
+          ? parsed.expenses.map(({ projectId: _ignoredProjectId, ...rest }) => rest)
+          : parsed.expenses;
         const mergedMap = new Map<string, Expense>();
         for (const existing of expenses) mergedMap.set(existing.id, existing);
-        for (const incoming of parsed.expenses) mergedMap.set(incoming.id, incoming);
-        await putAllExpensesLocal(parsed.expenses);
+        for (const incoming of incomingExpenses) mergedMap.set(incoming.id, incoming);
+        await putAllExpensesLocal(incomingExpenses);
         setExpenses(Array.from(mergedMap.values()));
       }
 
@@ -1039,30 +1051,36 @@ export default function App() {
         setCustomCategories(Array.from(merged.values()));
       }
 
-      if (parsed.projects.length > 0) {
-        const merged = new Map<string, BudgetProject>();
-        for (const p of projects) merged.set(p.id, p);
-        for (const p of parsed.projects) merged.set(p.id, p);
-        await putAllProjectsLocal(parsed.projects);
-        setProjects(Array.from(merged.values()));
+      if (!isolatePersonalData) {
+        if (parsed.projects.length > 0) {
+          const merged = new Map<string, BudgetProject>();
+          for (const p of projects) merged.set(p.id, p);
+          for (const p of parsed.projects) merged.set(p.id, p);
+          await putAllProjectsLocal(parsed.projects);
+          setProjects(Array.from(merged.values()));
+        }
+
+        if (parsed.budgets) {
+          setBudgets(parsed.budgets);
+          await setBudgetsLocal(parsed.budgets);
+        }
+
+        if (parsed.savingsGoal) {
+          setSavingsGoal(parsed.savingsGoal);
+          await setSavingsGoalLocal(parsed.savingsGoal);
+        }
+
+        if (parsed.currency) {
+          setCurrency(parsed.currency);
+          await setCurrencyLocal(parsed.currency);
+        }
       }
 
-      if (parsed.budgets) {
-        setBudgets(parsed.budgets);
-        await setBudgetsLocal(parsed.budgets);
-      }
-
-      if (parsed.savingsGoal) {
-        setSavingsGoal(parsed.savingsGoal);
-        await setSavingsGoalLocal(parsed.savingsGoal);
-      }
-
-      if (parsed.currency) {
-        setCurrency(parsed.currency);
-        await setCurrencyLocal(parsed.currency);
-      }
-
-      showToast(`Sauvegarde importée (${countAll})`);
+      showToast(
+        isolatePersonalData
+          ? `Données d’agence importées (${countAll})`
+          : `Sauvegarde importée (${countAll})`
+      );
       return countAll;
     },
     [expenses, reminders, wallets, recurringRules, invoices, customCategories, projects, showToast]
@@ -1264,6 +1282,21 @@ export default function App() {
                 {projects.filter((p) => p.status === 'actif').length}
               </span>
             )}
+          </button>
+
+          <button
+            type="button"
+            onClick={() => setActiveTab('agences')}
+            className={`flex h-11 w-full items-center justify-between whitespace-nowrap rounded-md px-3.5 text-[12.5px] font-medium transition-colors ${
+              activeTab === 'agences'
+                ? 'nb-btn-accent'
+                : 'text-[#62626B] hover:bg-[#F2F2F5] hover:text-[#111113] dark:text-[#A1A1AA] dark:hover:bg-[#1E1E24] dark:hover:text-[#F4F4F5]'
+            }`}
+          >
+            <span className="inline-flex items-center gap-3">
+              <Building2 className="h-4 w-4 shrink-0" strokeWidth={activeTab === 'agences' ? 2.2 : 1.9} />
+              <span>Agences</span>
+            </span>
           </button>
 
           <button
@@ -1587,6 +1620,23 @@ export default function App() {
                 />
               )}
 
+              {activeTab === 'agences' && (
+                <AgenciesView
+                  expenses={expenses}
+                  currency={currency}
+                  reminders={reminders}
+                  wallets={wallets}
+                  recurringRules={recurringRules}
+                  invoices={invoices}
+                  customCategories={customCategories}
+                  onImportJson={(rawText) =>
+                    handleImportJson(rawText, { isolatePersonalData: true })
+                  }
+                  onBack={() => setActiveTab('tableau')}
+                  onNotify={showToast}
+                />
+              )}
+
               {activeTab === 'finances' && (
                 <FinancesView
                   key={financesInitialTab}
@@ -1817,6 +1867,7 @@ export default function App() {
                 moreMenuOpen ||
                 (!voiceSheet.open &&
                   (activeTab === 'finances' ||
+                    activeTab === 'agences' ||
                     activeTab === 'rappels' ||
                     activeTab === 'historique' ||
                     activeTab === 'rapports' ||
@@ -1925,6 +1976,12 @@ export default function App() {
                       projects.filter((p) => p.status === 'actif').length > 0
                         ? String(projects.filter((p) => p.status === 'actif').length)
                         : undefined,
+                  },
+                  {
+                    id: 'agences' as ActiveTab,
+                    label: 'Agences (Google Drive)',
+                    subtitle: 'Exports partagés et accès par équipe',
+                    icon: Building2,
                   },
                   {
                     id: 'rapports' as ActiveTab,

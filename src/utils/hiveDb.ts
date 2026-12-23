@@ -1045,21 +1045,23 @@ export async function clearEntireLocalDatabase(): Promise<void> {
   clearAllLocalSecurityKeys();
 }
 
-export function exportLocalBackupJson(
+export interface BackupExtras {
+  wallets?: WalletAccount[];
+  budgets?: BudgetSettings;
+  savingsGoal?: SavingsGoalSettings;
+  recurring?: RecurringRule[];
+  invoices?: SavedInvoiceRecord[];
+  customCategories?: CustomCategory[];
+  projects?: BudgetProject[];
+}
+
+export function buildLocalBackupPayload(
   expenses: Expense[],
   currency: CurrencyCode,
   reminders: ReminderTask[] = [],
-  extras?: {
-    wallets?: WalletAccount[];
-    budgets?: BudgetSettings;
-    savingsGoal?: SavingsGoalSettings;
-    recurring?: RecurringRule[];
-    invoices?: SavedInvoiceRecord[];
-    customCategories?: CustomCategory[];
-    projects?: BudgetProject[];
-  }
-): number {
-  const payload: LocalBackupPayload = {
+  extras?: BackupExtras
+): LocalBackupPayload {
+  return {
     app: 'N Budget',
     version: 4,
     exportedAt: new Date().toISOString(),
@@ -1074,6 +1076,15 @@ export function exportLocalBackupJson(
     customCategories: extras?.customCategories,
     projects: extras?.projects,
   };
+}
+
+export function exportLocalBackupJson(
+  expenses: Expense[],
+  currency: CurrencyCode,
+  reminders: ReminderTask[] = [],
+  extras?: BackupExtras
+): number {
+  const payload = buildLocalBackupPayload(expenses, currency, reminders, extras);
   const blob = new Blob([JSON.stringify(payload, null, 2)], {
     type: 'application/json;charset=utf-8;',
   });

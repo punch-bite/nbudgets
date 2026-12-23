@@ -50,6 +50,7 @@ export type ActiveTab =
   | 'tableau'
   | 'finances'
   | 'projets'
+  | 'agences'
   | 'rappels'
   | 'historique'
   | 'rapports'
