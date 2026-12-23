@@ -15,6 +15,7 @@ export const GOOGLE_DRIVE_SCOPES = [
 
 const app = getApps().length > 0 ? getApp() : initializeApp(firebaseConfig);
 export const auth = getAuth(app);
+auth.languageCode = 'fr';
 
 const provider = new GoogleAuthProvider();
 for (const scope of GOOGLE_DRIVE_SCOPES) {
@@ -65,7 +66,7 @@ function mapFirebaseAuthError(err: unknown): Error {
   switch (code) {
     case 'auth/unauthorized-domain':
       return new Error(
-        `Le domaine « ${host} » n’est pas encore autorisé dans Firebase Authentication (Domaines autorisés). Ajoutez-le dans la console Firebase pour activer Google Drive sur Vercel.`
+        `Le domaine « ${host} » n’est pas encore autorisé dans Firebase Authentication (Domaines autorisés). Ajoutez-le dans la console Firebase pour activer Google Drive.`
       );
     case 'auth/popup-blocked':
       return new Error(
@@ -85,6 +86,14 @@ function mapFirebaseAuthError(err: unknown): Error {
       return new Error(
         'Impossible de contacter Google/Firebase. Vérifiez votre connexion ou les bloqueurs de contenu.'
       );
+    case 'auth/web-storage-unsupported':
+      return new Error(
+        'Le stockage navigateur ou les cookies tiers sont bloqués. Essayez dans un onglet normal (hors navigation privée).'
+      );
+    case 'auth/internal-error':
+      return new Error(
+        `Erreur interne lors de l’authentification Google sur « ${host} » (auth/internal-error). Vérifiez les bloqueurs de pop-up/cookies ou réessayez.`
+      );
     case 'auth/api-key-not-valid':
     case 'auth/invalid-api-key':
       return new Error(
@@ -92,23 +101,33 @@ function mapFirebaseAuthError(err: unknown): Error {
       );
     default:
       if (err instanceof Error && err.message) {
-        return err;
+        return new Error(code ? `${err.message} (${code})` : err.message);
       }
-      return new Error('La connexion Google a échoué.');
+      return new Error(
+        code ? `La connexion Google a échoué (${code}).` : 'La connexion Google a échoué.'
+      );
   }
 }
 
-export async function googleSignIn(): Promise<{ user: User; accessToken: string }> {
+export async function googleSignIn(options?: {
+  forceConsent?: boolean;
+}): Promise<{ user: User; accessToken: string }> {
   try {
     isSigningIn = true;
+    provider.setCustomParameters({
+      prompt: options?.forceConsent ? 'consent select_account' : 'select_account',
+    });
     const result = await signInWithPopup(auth, provider);
     const credential = GoogleAuthProvider.credentialFromResult(result);
     if (!credential?.accessToken) {
-      throw new Error('Impossible de récupérer le jeton d’accès Google Drive.');
+      throw new Error(
+        'Impossible de récupérer le jeton d’accès Google Drive. Autorisez les cases Google Drive lors de la connexion.'
+      );
     }
     cachedAccessToken = credential.accessToken;
     return { user: result.user, accessToken: cachedAccessToken };
   } catch (err) {
+    console.error('[GoogleAuth] Sign-in failed:', err);
     throw mapFirebaseAuthError(err);
   } finally {
     isSigningIn = false;

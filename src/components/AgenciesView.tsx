@@ -11,22 +11,18 @@ import {
   ExternalLink,
   FileJson,
   FileSpreadsheet,
-  FolderKanban,
   FolderPlus,
-  LayoutDashboard,
   Link2,
   LogOut,
   Pencil,
-  PiggyBank,
   RefreshCw,
+  Settings2,
   ShieldCheck,
   SlidersHorizontal,
   Trash2,
   Upload,
   UserMinus,
   UserPlus,
-  Users,
-  Wallet,
 } from 'lucide-react';
 import { User } from 'firebase/auth';
 import {
@@ -252,6 +248,7 @@ export function AgenciesView({
   const [savingBudgets, setSavingBudgets] = useState(false);
   const [budgetFormError, setBudgetFormError] = useState<string | null>(null);
   const [activeSubTab, setActiveSubTab] = useState<AgencySubTab>('apercu');
+  const [manageSheetOpen, setManageSheetOpen] = useState(false);
 
   const mountedRef = useRef(true);
   useEffect(() => {
@@ -448,12 +445,12 @@ export function AgenciesView({
     });
   }, [selectedAgency, permissions]);
 
-  const handleSignIn = async () => {
+  const handleSignIn = async (forceConsent = false) => {
     setSigningIn(true);
     setAuthError(null);
     setDriveError(null);
     try {
-      const { user, accessToken: token } = await googleSignIn();
+      const { user, accessToken: token } = await googleSignIn({ forceConsent });
       if (!mountedRef.current) return;
       setGoogleUser(user);
       setAccessToken(token);
@@ -1020,32 +1017,69 @@ export function AgenciesView({
     .toUpperCase();
 
   return (
-    <div className="mx-auto max-w-5xl space-y-4 sm:space-y-5">
-      {/* Header */}
-      <div className="flex flex-wrap items-center justify-between gap-3 px-0.5">
-        <div className="flex items-center gap-3">
+    <div className="mx-auto max-w-5xl space-y-6">
+      {/* Compact single-row header */}
+      <div className="flex items-center justify-between gap-3">
+        <div className="flex min-w-0 flex-1 items-center gap-3">
           <button
             type="button"
             onClick={onBack}
             aria-label="Retour au tableau de bord"
-            className="flex h-10 w-10 shrink-0 items-center justify-center rounded-md bg-white text-[#111113] shadow-[0_2px_10px_-4px_rgba(17,17,19,0.08)] transition-colors hover:bg-[#FAFAFC] dark:bg-[#16161A] dark:text-[#F4F4F5] dark:shadow-none dark:hover:bg-[#1F1F26]"
+            className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg border border-black/[0.06] bg-white text-[#111113] transition-colors hover:bg-[#FAFAFC] dark:border-white/[0.07] dark:bg-[#16161A] dark:text-[#F4F4F5] dark:hover:bg-[#1F1F26]"
           >
             <ArrowLeft className="h-4 w-4" strokeWidth={2.1} />
           </button>
-          <div>
-            <h1 className="text-[19px] font-bold tracking-[-0.03em] text-[#111113] dark:text-[#F4F4F5] sm:text-[22px]">
+
+          {!isCheckingAuth && !needsAuth && agencies.length > 0 ? (
+            <div className="min-w-0 flex-1 max-w-[280px]">
+              <SelectField
+                compact
+                value={selectedFolderId || ''}
+                onChange={(e) => setSelectedFolderId(e.target.value)}
+                aria-label="Sélectionner une agence"
+              >
+                {agencies.map((agency) => (
+                  <option key={agency.folderId} value={agency.folderId}>
+                    {agency.manifest.name}
+                  </option>
+                ))}
+              </SelectField>
+            </div>
+          ) : (
+            <h1 className="truncate text-[20px] font-bold tracking-[-0.03em] text-[#111113] dark:text-[#F4F4F5] sm:text-[22px]">
               Agences
             </h1>
-            <p className="mt-0.5 text-[12px] text-[#6E6E77] dark:text-[#A1A1AA]">
-              Partagez vos exports JSON uniquement avec les membres de votre agence via Google Drive.
-            </p>
-          </div>
+          )}
         </div>
+
+        {!isCheckingAuth && !needsAuth && (
+          <div className="flex shrink-0 items-center gap-2">
+            <button
+              type="button"
+              onClick={() => void handleRefresh()}
+              disabled={loadingAgencies || loadingDetails || authExpired}
+              aria-label="Actualiser les agences"
+              className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg border border-black/[0.06] bg-white text-[#52525B] transition-colors hover:text-[#111113] disabled:opacity-50 dark:border-white/[0.07] dark:bg-[#16161A] dark:text-[#A1A1AA] dark:hover:text-[#F4F4F5]"
+            >
+              <RefreshCw
+                className={`h-4 w-4 ${loadingAgencies || loadingDetails ? 'animate-spin' : ''}`}
+              />
+            </button>
+            <button
+              type="button"
+              onClick={() => setManageSheetOpen(true)}
+              className="inline-flex h-10 shrink-0 items-center gap-2 whitespace-nowrap rounded-lg border border-black/[0.06] bg-white px-3.5 text-[13px] font-medium text-[#111113] transition-colors hover:bg-[#FAFAFC] dark:border-white/[0.07] dark:bg-[#16161A] dark:text-[#F4F4F5] dark:hover:bg-[#1F1F26]"
+            >
+              <Settings2 className="h-4 w-4 text-[#6E6E77] dark:text-[#A1A1AA]" />
+              <span>Gérer</span>
+            </button>
+          </div>
+        )}
       </div>
 
       {/* Loading auth check */}
       {isCheckingAuth && (
-        <div className="rounded-lg bg-white p-6 dark:bg-[#16161A]">
+        <div className="rounded-xl border border-black/[0.06] bg-white p-6 dark:border-white/[0.07] dark:bg-[#16161A]">
           <div className="h-6 w-48 animate-pulse rounded bg-[#F2F2F5] dark:bg-[#222228]" />
           <div className="mt-3 h-4 w-80 max-w-full animate-pulse rounded bg-[#F2F2F5] dark:bg-[#222228]" />
         </div>
@@ -1053,42 +1087,52 @@ export function AgenciesView({
 
       {/* Signed-out gate */}
       {!isCheckingAuth && needsAuth && (
-        <div className="rounded-lg bg-white p-6 shadow-[0_2px_14px_-6px_rgba(17,17,19,0.06)] dark:bg-[#16161A] sm:p-8">
+        <div className="rounded-xl border border-black/[0.06] bg-white px-6 py-10 dark:border-white/[0.07] dark:bg-[#16161A] sm:p-12">
           <div className="mx-auto flex max-w-md flex-col items-center text-center">
-            <div className="nb-bg-accent-soft flex h-12 w-12 items-center justify-center rounded-lg">
+            <div className="nb-bg-accent-soft flex h-12 w-12 items-center justify-center rounded-xl">
               <Building2 className="nb-text-accent h-6 w-6" strokeWidth={2} />
             </div>
-            <h2 className="mt-4 text-[17px] font-bold tracking-[-0.02em] text-[#111113] dark:text-[#F4F4F5]">
+            <h2 className="mt-5 text-[18px] font-bold tracking-[-0.02em] text-[#111113] dark:text-[#F4F4F5]">
               Connectez Google Drive
             </h2>
-            <p className="mt-2 text-[13px] leading-relaxed text-[#6E6E77] dark:text-[#A1A1AA]">
-              Créez une agence adossée à un dossier Google Drive dédié, invitez uniquement vos collaborateurs par e-mail et échangez vos exports N Budget en toute confidentialité.
+            <p className="mt-2 text-[13.5px] leading-relaxed text-[#6E6E77] dark:text-[#A1A1AA]">
+              Créez un espace partagé adossé à Google Drive, invitez vos collaborateurs par e-mail et pilotez vos budgets d’agence séparément de vos finances personnelles.
             </p>
 
-            <div className="mt-5 grid w-full grid-cols-1 gap-2 text-left text-[12px] text-[#52525B] dark:text-[#A1A1AA]">
-              <div className="flex items-start gap-2.5 rounded-md bg-[#F7F7FA] px-3.5 py-2.5 dark:bg-[#1E1E24]">
+            <div className="mt-6 w-full divide-y divide-black/[0.06] border-y border-black/[0.06] text-left text-[12.5px] text-[#52525B] dark:divide-white/[0.07] dark:border-white/[0.07] dark:text-[#A1A1AA]">
+              <div className="flex items-start gap-3 py-3">
                 <ShieldCheck className="nb-text-accent mt-0.5 h-4 w-4 shrink-0" />
                 <span>Accès contrôlé directement par les permissions Google Drive de chaque agence.</span>
               </div>
-              <div className="flex items-start gap-2.5 rounded-md bg-[#F7F7FA] px-3.5 py-2.5 dark:bg-[#1E1E24]">
+              <div className="flex items-start gap-3 py-3">
                 <FileJson className="nb-text-accent mt-0.5 h-4 w-4 shrink-0" />
                 <span>Le jeton d’accès reste uniquement en mémoire vive pendant la session.</span>
               </div>
             </div>
 
             {authError && (
-              <div className="mt-4 flex w-full items-start gap-2 rounded-md bg-[#FEF2F2] px-3.5 py-2.5 text-left text-[12px] text-[#B91C1C] dark:bg-[#2A1515] dark:text-[#FCA5A5]">
+              <div className="mt-5 flex w-full items-start gap-2.5 rounded-lg bg-[#FEF2F2] px-3.5 py-2.5 text-left text-[12.5px] text-[#B91C1C] dark:bg-[#2A1515] dark:text-[#FCA5A5]">
                 <AlertCircle className="mt-0.5 h-4 w-4 shrink-0" />
                 <span>{authError}</span>
               </div>
             )}
 
-            <div className="mt-6">
+            <div className="mt-6 flex flex-col items-center gap-2.5">
               <GoogleSignInButton
-                onClick={() => void handleSignIn()}
+                onClick={() => void handleSignIn(false)}
                 disabled={signingIn}
                 label={signingIn ? 'Connexion en cours…' : 'Se connecter avec Google'}
               />
+              {authError && (
+                <button
+                  type="button"
+                  disabled={signingIn}
+                  onClick={() => void handleSignIn(true)}
+                  className="text-[12px] font-medium text-[#52525B] underline underline-offset-2 hover:text-[#111113] disabled:opacity-50 dark:text-[#A1A1AA] dark:hover:text-[#F4F4F5]"
+                >
+                  Réautoriser l’accès Google Drive
+                </button>
+              )}
             </div>
           </div>
         </div>
@@ -1097,72 +1141,31 @@ export function AgenciesView({
       {/* Authenticated content */}
       {!isCheckingAuth && !needsAuth && (
         <>
-          {/* Connected account bar */}
-          <div className="flex flex-wrap items-center justify-between gap-3 rounded-lg bg-white px-4 py-3 shadow-[0_2px_14px_-6px_rgba(17,17,19,0.06)] dark:bg-[#16161A]">
-            <div className="flex min-w-0 items-center gap-3">
-              {googleUser?.photoURL ? (
-                <img
-                  src={googleUser.photoURL}
-                  alt={googleUser.displayName || 'Compte Google'}
-                  className="h-9 w-9 shrink-0 rounded-full object-cover"
-                  referrerPolicy="no-referrer"
-                />
-              ) : (
-                <div className="nb-bg-accent-soft nb-text-accent flex h-9 w-9 shrink-0 items-center justify-center rounded-full text-[13px] font-bold">
-                  {userInitial}
-                </div>
-              )}
-              <div className="min-w-0">
-                <p className="truncate text-[13px] font-semibold text-[#111113] dark:text-[#F4F4F5]">
-                  {googleUser?.displayName || 'Compte Google connecté'}
-                </p>
-                <p className="truncate text-[11.5px] text-[#6E6E77] dark:text-[#A1A1AA]">
-                  {googleUser?.email}
-                </p>
-              </div>
-            </div>
-
-            <div className="flex items-center gap-2">
-              <button
-                type="button"
-                onClick={() => void handleRefresh()}
-                disabled={loadingAgencies || loadingDetails || authExpired}
-                className="inline-flex h-9 items-center gap-1.5 rounded-md bg-[#F2F2F5] px-3 text-[12px] font-medium text-[#111113] transition-colors hover:bg-[#E7E7EC] disabled:opacity-50 dark:bg-[#222228] dark:text-[#F4F4F5] dark:hover:bg-[#2C2C34]"
-              >
-                <RefreshCw
-                  className={`h-3.5 w-3.5 ${loadingAgencies || loadingDetails ? 'animate-spin' : ''}`}
-                />
-                <span>Actualiser</span>
-              </button>
-              <button
-                type="button"
-                onClick={() => void handleSignOut()}
-                className="inline-flex h-9 items-center gap-1.5 rounded-md bg-[#F2F2F5] px-3 text-[12px] font-medium text-[#52525B] transition-colors hover:bg-[#FEE2E2] hover:text-[#B91C1C] dark:bg-[#222228] dark:text-[#A1A1AA] dark:hover:bg-[#2A1515] dark:hover:text-[#FCA5A5]"
-              >
-                <LogOut className="h-3.5 w-3.5" />
-                <span>Déconnexion</span>
-              </button>
-            </div>
-          </div>
-
           {/* 401 re-auth inline banner */}
           {authExpired && (
-            <div className="flex flex-wrap items-center justify-between gap-3 rounded-lg bg-[#FEF3C7] px-4 py-3 text-[12.5px] text-[#92400E] dark:bg-[#2E2210] dark:text-[#FCD34D]">
-              <div className="flex items-center gap-2.5">
-                <AlertCircle className="h-4 w-4 shrink-0" />
-                <span>Session Google Drive expirée. Reconnectez-vous pour accéder aux agences.</span>
+            <div className="space-y-2 rounded-xl border border-[#F59E0B]/30 bg-[#FEF3C7]/80 px-4 py-3 text-[12.5px] text-[#92400E] dark:bg-[#2E2210] dark:text-[#FCD34D]">
+              <div className="flex flex-wrap items-center justify-between gap-3">
+                <div className="flex items-center gap-2.5">
+                  <AlertCircle className="h-4 w-4 shrink-0" />
+                  <span>Session Google Drive expirée. Reconnectez-vous pour accéder aux agences.</span>
+                </div>
+                <GoogleSignInButton
+                  onClick={() => void handleSignIn(true)}
+                  disabled={signingIn}
+                  label={signingIn ? 'Reconnexion…' : 'Reconnecter Google'}
+                />
               </div>
-              <GoogleSignInButton
-                onClick={() => void handleSignIn()}
-                disabled={signingIn}
-                label={signingIn ? 'Reconnexion…' : 'Reconnecter Google'}
-              />
+              {authError && (
+                <p className="rounded-lg bg-[#FEF2F2] px-3 py-1.5 text-[11.5px] text-[#B91C1C] dark:bg-[#2A1515] dark:text-[#FCA5A5]">
+                  {authError}
+                </p>
+              )}
             </div>
           )}
 
           {/* Error banner */}
           {driveError && !authExpired && (
-            <div className="flex items-start justify-between gap-3 rounded-lg bg-[#FEF2F2] px-4 py-3 text-[12.5px] text-[#B91C1C] dark:bg-[#2A1515] dark:text-[#FCA5A5]">
+            <div className="flex items-start justify-between gap-3 rounded-xl border border-[#EF4444]/20 bg-[#FEF2F2] px-4 py-3 text-[12.5px] text-[#B91C1C] dark:bg-[#2A1515] dark:text-[#FCA5A5]">
               <div className="flex items-start gap-2.5">
                 <AlertCircle className="mt-0.5 h-4 w-4 shrink-0" />
                 <span>{driveError}</span>
@@ -1170,360 +1173,148 @@ export function AgenciesView({
               <button
                 type="button"
                 onClick={() => setDriveError(null)}
-                className="shrink-0 text-[11px] font-semibold underline"
+                className="shrink-0 text-[11.5px] font-semibold underline"
               >
                 Fermer
               </button>
             </div>
           )}
 
-          {/* Agencies selector + Create/Join actions */}
-          <div className="rounded-lg bg-white p-4 shadow-[0_2px_14px_-6px_rgba(17,17,19,0.06)] dark:bg-[#16161A] sm:p-5">
-            <div className="flex flex-wrap items-center justify-between gap-3">
-              <h2 className="text-[13.5px] font-semibold text-[#111113] dark:text-[#F4F4F5]">
-                Vos agences Google Drive
+          {/* Loading agencies skeleton */}
+          {loadingAgencies && (
+            <div className="space-y-4">
+              <div className="h-5 w-64 animate-pulse rounded bg-[#EBEBF0] dark:bg-[#222228]" />
+              <div className="h-10 w-full animate-pulse rounded-lg bg-[#EBEBF0] dark:bg-[#222228]" />
+              <div className="h-40 w-full animate-pulse rounded-xl bg-[#EBEBF0] dark:bg-[#222228]" />
+            </div>
+          )}
+
+          {/* Empty state when signed in with no agencies */}
+          {!loadingAgencies && agencies.length === 0 && (
+            <div className="rounded-xl border border-black/[0.06] bg-white px-6 py-12 text-center dark:border-white/[0.07] dark:bg-[#16161A]">
+              <Building2 className="mx-auto h-7 w-7 text-[#A1A1AA]" strokeWidth={1.7} />
+              <h2 className="mt-3 text-[15px] font-semibold text-[#111113] dark:text-[#F4F4F5]">
+                Aucune agence sur ce compte Google
               </h2>
-              <div className="flex flex-wrap items-center gap-2">
+              <p className="mx-auto mt-1.5 max-w-sm text-[13px] leading-relaxed text-[#6E6E77] dark:text-[#A1A1AA]">
+                Créez un dossier partagé Google Drive pour votre équipe, ou rejoignez celui d’un collaborateur.
+              </p>
+              <div className="mt-6 flex flex-wrap items-center justify-center gap-2.5">
                 <button
                   type="button"
-                  onClick={() => setPanelMode((m) => (m === 'create' ? 'none' : 'create'))}
-                  className="nb-btn-accent inline-flex h-9 items-center gap-1.5 rounded-md px-3.5 text-[12px] font-semibold"
+                  onClick={() => setPanelMode('create')}
+                  className="nb-btn-accent inline-flex h-10 items-center gap-2 whitespace-nowrap rounded-lg px-4 text-[13px] font-semibold"
                 >
-                  <FolderPlus className="h-3.5 w-3.5" />
+                  <FolderPlus className="h-4 w-4" />
                   <span>Créer une agence</span>
                 </button>
                 <button
                   type="button"
-                  onClick={() => setPanelMode((m) => (m === 'join' ? 'none' : 'join'))}
-                  className="inline-flex h-9 items-center gap-1.5 rounded-md bg-[#F2F2F5] px-3.5 text-[12px] font-medium text-[#111113] transition-colors hover:bg-[#E7E7EC] dark:bg-[#222228] dark:text-[#F4F4F5] dark:hover:bg-[#2C2C34]"
+                  onClick={() => setPanelMode('join')}
+                  className="inline-flex h-10 items-center gap-2 whitespace-nowrap rounded-lg border border-black/[0.08] bg-white px-4 text-[13px] font-medium text-[#111113] transition-colors hover:bg-[#FAFAFC] dark:border-white/[0.1] dark:bg-[#1D1D23] dark:text-[#F4F4F5] dark:hover:bg-[#26262E]"
                 >
-                  <Link2 className="h-3.5 w-3.5" />
+                  <Link2 className="h-4 w-4" />
                   <span>Rejoindre par lien / ID</span>
                 </button>
               </div>
             </div>
-
-            {/* Create Agency form */}
-            {panelMode === 'create' && (
-              <form
-                onSubmit={(e) => void handleCreateAgency(e)}
-                className="mt-4 space-y-3 rounded-lg bg-[#F7F7FA] p-4 dark:bg-[#1D1D23]"
-              >
-                <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
-                  <label className="block space-y-1">
-                    <span className="text-[11px] font-medium text-[#52525B] dark:text-[#A1A1AA]">
-                      Nom de l’agence *
-                    </span>
-                    <input
-                      type="text"
-                      required
-                      maxLength={80}
-                      value={newAgencyName}
-                      onChange={(e) => setNewAgencyName(e.target.value)}
-                      placeholder="Ex. Cabinet Horizon"
-                      className="h-10 w-full rounded-md bg-white px-3 text-[13px] text-[#111113] placeholder:text-[#A1A1AA] focus:outline-none focus:ring-2 focus:ring-[#111113]/20 dark:bg-[#16161A] dark:text-[#F4F4F5] dark:focus:ring-[#F4F4F5]/20"
-                    />
-                  </label>
-                  <label className="block space-y-1">
-                    <span className="text-[11px] font-medium text-[#52525B] dark:text-[#A1A1AA]">
-                      Description (optionnelle)
-                    </span>
-                    <input
-                      type="text"
-                      maxLength={200}
-                      value={newAgencyDesc}
-                      onChange={(e) => setNewAgencyDesc(e.target.value)}
-                      placeholder="Ex. Suivi budgétaire équipe Nord"
-                      className="h-10 w-full rounded-md bg-white px-3 text-[13px] text-[#111113] placeholder:text-[#A1A1AA] focus:outline-none focus:ring-2 focus:ring-[#111113]/20 dark:bg-[#16161A] dark:text-[#F4F4F5] dark:focus:ring-[#F4F4F5]/20"
-                    />
-                  </label>
-                </div>
-                <div className="flex items-center justify-end gap-2">
-                  <button
-                    type="button"
-                    onClick={() => setPanelMode('none')}
-                    className="h-9 rounded-md px-3 text-[12px] font-medium text-[#6E6E77] hover:text-[#111113] dark:text-[#A1A1AA] dark:hover:text-[#F4F4F5]"
-                  >
-                    Annuler
-                  </button>
-                  <button
-                    type="submit"
-                    disabled={creatingAgency || !newAgencyName.trim()}
-                    className="nb-btn-accent inline-flex h-9 items-center gap-1.5 rounded-md px-4 text-[12px] font-semibold disabled:opacity-50"
-                  >
-                    {creatingAgency ? 'Création sur Drive…' : 'Créer le dossier'}
-                  </button>
-                </div>
-              </form>
-            )}
-
-            {/* Join Agency form */}
-            {panelMode === 'join' && (
-              <form
-                onSubmit={(e) => void handleJoinAgency(e)}
-                className="mt-4 space-y-3 rounded-lg bg-[#F7F7FA] p-4 dark:bg-[#1D1D23]"
-              >
-                <label className="block space-y-1">
-                  <span className="text-[11px] font-medium text-[#52525B] dark:text-[#A1A1AA]">
-                    Lien ou identifiant du dossier Google Drive partagé
-                  </span>
-                  <input
-                    type="text"
-                    required
-                    value={joinInput}
-                    onChange={(e) => setJoinInput(e.target.value)}
-                    placeholder="https://drive.google.com/drive/folders/..."
-                    className="h-10 w-full rounded-md bg-white px-3 text-[13px] text-[#111113] placeholder:text-[#A1A1AA] focus:outline-none focus:ring-2 focus:ring-[#111113]/20 dark:bg-[#16161A] dark:text-[#F4F4F5] dark:focus:ring-[#F4F4F5]/20"
-                  />
-                </label>
-                <p className="text-[11.5px] text-[#6E6E77] dark:text-[#A1A1AA]">
-                  Le propriétaire de l’agence doit d’abord partager le dossier avec votre adresse {googleUser?.email}.
-                </p>
-                <div className="flex items-center justify-end gap-2">
-                  <button
-                    type="button"
-                    onClick={() => setPanelMode('none')}
-                    className="h-9 rounded-md px-3 text-[12px] font-medium text-[#6E6E77] hover:text-[#111113] dark:text-[#A1A1AA] dark:hover:text-[#F4F4F5]"
-                  >
-                    Annuler
-                  </button>
-                  <button
-                    type="submit"
-                    disabled={joiningAgency || !joinInput.trim()}
-                    className="nb-btn-accent inline-flex h-9 items-center gap-1.5 rounded-md px-4 text-[12px] font-semibold disabled:opacity-50"
-                  >
-                    {joiningAgency ? 'Vérification…' : 'Ajouter l’agence'}
-                  </button>
-                </div>
-              </form>
-            )}
-
-            {/* Loading skeletons */}
-            {loadingAgencies && (
-              <div className="mt-4 flex flex-wrap gap-2">
-                <div className="h-10 w-36 animate-pulse rounded-md bg-[#F2F2F5] dark:bg-[#222228]" />
-                <div className="h-10 w-44 animate-pulse rounded-md bg-[#F2F2F5] dark:bg-[#222228]" />
-              </div>
-            )}
-
-            {/* Real empty state */}
-            {!loadingAgencies && agencies.length === 0 && (
-              <div className="mt-4 rounded-lg bg-[#F7F7FA] px-4 py-6 text-center dark:bg-[#1D1D23]">
-                <Building2 className="mx-auto h-6 w-6 text-[#A1A1AA]" strokeWidth={1.7} />
-                <p className="mt-2 text-[13px] font-medium text-[#111113] dark:text-[#F4F4F5]">
-                  Aucune agence trouvée sur ce compte Google
-                </p>
-                <p className="mt-1 text-[12px] text-[#6E6E77] dark:text-[#A1A1AA]">
-                  Créez votre première agence pour générer un dossier partagé Google Drive, ou rejoignez celle d’un collègue via son lien.
-                </p>
-              </div>
-            )}
-
-            {/* Agency switcher chips */}
-            {!loadingAgencies && agencies.length > 0 && (
-              <div className="mt-4 flex flex-wrap gap-2">
-                {agencies.map((agency) => {
-                  const active = agency.folderId === selectedFolderId;
-                  return (
-                    <button
-                      key={agency.folderId}
-                      type="button"
-                      onClick={() => setSelectedFolderId(agency.folderId)}
-                      className={`inline-flex h-10 max-w-full items-center gap-2 rounded-md px-3.5 text-[12.5px] font-medium transition-colors ${
-                        active
-                          ? 'nb-btn-accent'
-                          : 'bg-[#F2F2F5] text-[#3F3F46] hover:bg-[#E7E7EC] dark:bg-[#222228] dark:text-[#D4D4D8] dark:hover:bg-[#2C2C34]'
-                      }`}
-                    >
-                      <Building2 className="h-3.5 w-3.5 shrink-0" />
-                      <span className="truncate">{agency.manifest.name}</span>
-                      <span
-                        className={`rounded px-1.5 py-0.5 text-[10px] font-semibold ${
-                          active
-                            ? 'bg-white/20 text-white'
-                            : 'bg-white text-[#6E6E77] dark:bg-[#16161A] dark:text-[#A1A1AA]'
-                        }`}
-                      >
-                        {getRoleLabel(agency.myRole)}
-                      </span>
-                    </button>
-                  );
-                })}
-              </div>
-            )}
-          </div>
+          )}
 
           {/* Selected Agency Workspace */}
-          {selectedAgency && (
-            <div className="space-y-4">
-              {/* Agency metadata header card */}
-              <div className="rounded-lg bg-white p-4 shadow-[0_2px_14px_-6px_rgba(17,17,19,0.06)] dark:bg-[#16161A] sm:p-5">
-                <div className="flex flex-wrap items-start justify-between gap-3">
-                  <div className="min-w-0">
-                    <div className="flex flex-wrap items-center gap-2">
-                      <h2 className="truncate text-[16px] font-bold tracking-[-0.02em] text-[#111113] dark:text-[#F4F4F5]">
-                        {selectedAgency.manifest.name}
-                      </h2>
-                      <span className="nb-bg-accent-soft nb-text-accent rounded px-2 py-0.5 text-[10.5px] font-semibold">
-                        {getRoleLabel(selectedAgency.myRole)}
-                      </span>
-                    </div>
-                    {selectedAgency.manifest.description && (
-                      <p className="mt-1 text-[12.5px] text-[#6E6E77] dark:text-[#A1A1AA]">
-                        {selectedAgency.manifest.description}
-                      </p>
+          {!loadingAgencies && selectedAgency && (
+            <div className="space-y-6">
+              {/* Quiet unboxed metadata + underline navigation */}
+              <div className="space-y-4">
+                <div className="space-y-1">
+                  <div className="flex flex-wrap items-center gap-x-2 gap-y-1 text-[12.5px] text-[#6E6E77] dark:text-[#A1A1AA]">
+                    <span className="font-medium text-[#111113] dark:text-[#F4F4F5]">
+                      {getRoleLabel(selectedAgency.myRole)}
+                    </span>
+                    <span aria-hidden="true">·</span>
+                    <span>
+                      {syncedMembers.length} membre{syncedMembers.length > 1 ? 's' : ''}
+                    </span>
+                    {selectedAgency.manifest.code && (
+                      <>
+                        <span aria-hidden="true">·</span>
+                        <button
+                          type="button"
+                          onClick={() =>
+                            void copyText(
+                              selectedAgency.manifest.code,
+                              'code',
+                              'Code d’agence'
+                            )
+                          }
+                          className="inline-flex items-center gap-1 font-mono text-[12px] tabular-nums text-[#52525B] transition-colors hover:text-[#111113] dark:text-[#A1A1AA] dark:hover:text-[#F4F4F5]"
+                          title="Copier le code d’agence"
+                        >
+                          <span>{selectedAgency.manifest.code}</span>
+                          {copiedKey === 'code' ? (
+                            <Check className="h-3 w-3 text-[#059669]" />
+                          ) : (
+                            <Copy className="h-3 w-3 opacity-70" />
+                          )}
+                        </button>
+                      </>
                     )}
+                    <span aria-hidden="true">·</span>
+                    <span>Isolé du budget personnel</span>
                   </div>
-
-                  <div className="flex flex-wrap items-center gap-2">
-                    <button
-                      type="button"
-                      onClick={handleExportAgencyCsv}
-                      className="inline-flex h-9 items-center gap-1.5 rounded-md bg-[#F2F2F5] px-3 text-[11.5px] font-medium text-[#111113] transition-colors hover:bg-[#E7E7EC] dark:bg-[#222228] dark:text-[#F4F4F5] dark:hover:bg-[#2C2C34]"
-                    >
-                      <FileSpreadsheet className="h-3.5 w-3.5" />
-                      <span>Exporter CSV</span>
-                    </button>
-                    {selectedAgency.webViewLink && (
-                      <a
-                        href={selectedAgency.webViewLink}
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        className="inline-flex h-9 items-center gap-1.5 rounded-md bg-[#F2F2F5] px-3 text-[11.5px] font-medium text-[#111113] transition-colors hover:bg-[#E7E7EC] dark:bg-[#222228] dark:text-[#F4F4F5] dark:hover:bg-[#2C2C34]"
-                      >
-                        <ExternalLink className="h-3.5 w-3.5" />
-                        <span>Ouvrir Drive</span>
-                      </a>
-                    )}
-                    {isOwner && (
-                      <button
-                        type="button"
-                        onClick={() =>
-                          setConfirmAction({ kind: 'deleteAgency', agency: selectedAgency })
-                        }
-                        aria-label="Supprimer l’agence"
-                        className="inline-flex h-9 w-9 items-center justify-center rounded-md bg-[#FEF2F2] text-[#B91C1C] transition-colors hover:bg-[#FEE2E2] dark:bg-[#2A1515] dark:text-[#FCA5A5] dark:hover:bg-[#3B1B1B]"
-                      >
-                        <Trash2 className="h-4 w-4" />
-                      </button>
-                    )}
-                  </div>
-                </div>
-
-                <div className="mt-4 grid grid-cols-1 gap-2 sm:grid-cols-2">
-                  {selectedAgency.manifest.code && (
-                    <div className="flex items-center justify-between gap-2 rounded-md bg-[#F7F7FA] px-3 py-2 dark:bg-[#1D1D23]">
-                      <div className="min-w-0">
-                        <p className="text-[10px] font-semibold uppercase tracking-[0.05em] text-[#8E8E96]">
-                          Code d’agence
-                        </p>
-                        <p className="truncate font-mono text-[12.5px] font-semibold tabular-nums text-[#111113] dark:text-[#F4F4F5]">
-                          {selectedAgency.manifest.code}
-                        </p>
-                      </div>
-                      <button
-                        type="button"
-                        onClick={() =>
-                          void copyText(
-                            selectedAgency.manifest.code,
-                            'code',
-                            'Code d’agence'
-                          )
-                        }
-                        aria-label="Copier le code d’agence"
-                        className="flex h-8 w-8 shrink-0 items-center justify-center rounded bg-white text-[#52525B] hover:text-[#111113] dark:bg-[#16161A] dark:text-[#A1A1AA] dark:hover:text-[#F4F4F5]"
-                      >
-                        {copiedKey === 'code' ? (
-                          <Check className="h-3.5 w-3.5 text-[#059669]" />
-                        ) : (
-                          <Copy className="h-3.5 w-3.5" />
-                        )}
-                      </button>
-                    </div>
+                  {selectedAgency.manifest.description && (
+                    <p className="text-[13px] text-[#6E6E77] dark:text-[#A1A1AA]">
+                      {selectedAgency.manifest.description}
+                    </p>
                   )}
-
-                  <div className="flex items-center justify-between gap-2 rounded-md bg-[#F7F7FA] px-3 py-2 dark:bg-[#1D1D23]">
-                    <div className="min-w-0">
-                      <p className="text-[10px] font-semibold uppercase tracking-[0.05em] text-[#8E8E96]">
-                        ID du dossier Drive
-                      </p>
-                      <p className="truncate font-mono text-[11.5px] text-[#111113] dark:text-[#F4F4F5]">
-                        {selectedAgency.folderId}
-                      </p>
-                    </div>
-                    <button
-                      type="button"
-                      onClick={() =>
-                        void copyText(
-                          selectedAgency.folderId,
-                          'folderId',
-                          'ID du dossier Drive'
-                        )
-                      }
-                      aria-label="Copier l’ID du dossier Drive"
-                      className="flex h-8 w-8 shrink-0 items-center justify-center rounded bg-white text-[#52525B] hover:text-[#111113] dark:bg-[#16161A] dark:text-[#A1A1AA] dark:hover:text-[#F4F4F5]"
-                    >
-                      {copiedKey === 'folderId' ? (
-                        <Check className="h-3.5 w-3.5 text-[#059669]" />
-                      ) : (
-                        <Copy className="h-3.5 w-3.5" />
-                      )}
-                    </button>
-                  </div>
                 </div>
 
-                {/* Sub-tabs navigation */}
-                <div className="mt-4 flex gap-1.5 overflow-x-auto pb-0.5">
+                {/* Clean underline tab bar */}
+                <nav
+                  aria-label="Sections de l’agence"
+                  className="-mx-1 flex gap-6 overflow-x-auto border-b border-black/[0.07] px-1 dark:border-white/[0.08]"
+                >
                   {(
                     [
-                      { id: 'apercu', label: 'Aperçu', icon: LayoutDashboard },
+                      { id: 'apercu', label: 'Aperçu' },
                       {
                         id: 'projets',
                         label: 'Projets',
-                        icon: FolderKanban,
                         count: (selectedAgency.manifest.projects || []).length,
                       },
                       {
                         id: 'budgets',
                         label: 'Budgets',
-                        icon: PiggyBank,
                         count: (selectedAgency.manifest.pooledBudgets || []).length,
                       },
                       {
                         id: 'fichiers',
                         label: 'Fichiers',
-                        icon: FileJson,
                         count: files.length,
                       },
                       {
                         id: 'membres',
                         label: 'Membres',
-                        icon: Users,
                         count: syncedMembers.length,
                       },
                     ] as const
                   ).map((tab) => {
-                    const Icon = tab.icon;
                     const active = activeSubTab === tab.id;
                     return (
                       <button
                         key={tab.id}
                         type="button"
                         onClick={() => setActiveSubTab(tab.id)}
-                        className={`inline-flex h-9 shrink-0 items-center gap-1.5 rounded-md px-3 text-[12px] font-semibold transition-colors ${
+                        className={`relative shrink-0 whitespace-nowrap pb-3 text-[13.5px] font-medium transition-colors ${
                           active
-                            ? 'nb-btn-accent'
-                            : 'bg-[#F2F2F5] text-[#52525B] hover:bg-[#E7E7EC] hover:text-[#111113] dark:bg-[#222228] dark:text-[#A1A1AA] dark:hover:bg-[#2C2C34] dark:hover:text-[#F4F4F5]'
+                            ? 'nb-text-accent border-b-2 border-current font-semibold'
+                            : 'border-b-2 border-transparent text-[#6E6E77] hover:text-[#111113] dark:text-[#A1A1AA] dark:hover:text-[#F4F4F5]'
                         }`}
                       >
-                        <Icon className="h-3.5 w-3.5 shrink-0" />
                         <span>{tab.label}</span>
                         {'count' in tab && tab.count > 0 && (
                           <span
-                            className={`rounded px-1.5 py-0.5 font-mono text-[10px] tabular-nums ${
-                              active
-                                ? 'bg-white/20 text-white'
-                                : 'bg-white text-[#6E6E77] dark:bg-[#16161A] dark:text-[#A1A1AA]'
+                            className={`ml-1.5 font-mono text-[11px] tabular-nums ${
+                              active ? 'opacity-80' : 'text-[#8E8E96] dark:text-[#71717A]'
                             }`}
                           >
                             {tab.count}
@@ -1532,7 +1323,7 @@ export function AgenciesView({
                       </button>
                     );
                   })}
-                </div>
+                </nav>
               </div>
 
               <AgencyWorkspacePanel
@@ -1549,498 +1340,484 @@ export function AgenciesView({
                 onExportCsv={handleExportAgencyCsv}
                 onNavigateTab={setActiveSubTab}
                 monthlyBudgetNode={
-                  <div className="rounded-lg bg-white p-4 shadow-[0_2px_14px_-6px_rgba(17,17,19,0.06)] dark:bg-[#16161A] sm:p-5">
-                  <div className="flex flex-wrap items-start justify-between gap-3">
-                    <div className="min-w-0">
-                      <div className="flex flex-wrap items-center gap-2">
-                        <Wallet className="nb-text-accent h-4 w-4 shrink-0" />
-                        <h3 className="text-[14px] font-semibold text-[#111113] dark:text-[#F4F4F5]">
-                          Budget de l’agence
+                  <section className="rounded-xl border border-black/[0.06] bg-white p-5 dark:border-white/[0.07] dark:bg-[#16161A] sm:p-6">
+                    <div className="flex flex-wrap items-start justify-between gap-3">
+                      <div className="min-w-0">
+                        <h3 className="text-[15px] font-semibold tracking-[-0.01em] text-[#111113] dark:text-[#F4F4F5]">
+                          Budget mensuel
                         </h3>
-                        <span className="inline-flex items-center gap-1 rounded bg-[#E7F4ED] px-2 py-0.5 text-[10.5px] font-semibold text-[#047857] dark:bg-[#13221C] dark:text-[#34D399]">
-                          <ShieldCheck className="h-3 w-3" />
-                          <span>Indépendant</span>
-                        </span>
-                        {agencyBudgets && (
-                          <span className="rounded bg-[#F2F2F5] px-2 py-0.5 font-mono text-[10.5px] font-medium text-[#52525B] dark:bg-[#222228] dark:text-[#A1A1AA]">
-                            {CURRENCY_MAP[budgetCurrency]?.symbol || budgetCurrency}
-                          </span>
+                        <p className="mt-1 text-[12.5px] text-[#6E6E77] dark:text-[#A1A1AA]">
+                          {agencyBudgets
+                            ? `Devise : ${CURRENCY_MAP[budgetCurrency]?.symbol || budgetCurrency} · Indépendant du budget personnel`
+                            : 'Plafonds partagés sur Google Drive, indépendants de votre budget personnel.'}
+                        </p>
+                      </div>
+
+                      {canWrite && (
+                        <button
+                          type="button"
+                          onClick={openBudgetEditor}
+                          disabled={authExpired}
+                          className={`${
+                            agencyBudgets
+                              ? 'border border-black/[0.08] bg-white text-[#111113] hover:bg-[#FAFAFC] dark:border-white/[0.1] dark:bg-[#1D1D23] dark:text-[#F4F4F5] dark:hover:bg-[#26262E]'
+                              : 'nb-btn-accent'
+                          } inline-flex h-9 shrink-0 items-center gap-1.5 whitespace-nowrap rounded-lg px-3.5 text-[12.5px] font-semibold transition-colors disabled:opacity-50`}
+                        >
+                          {agencyBudgets ? (
+                            <>
+                              <Pencil className="h-3.5 w-3.5" />
+                              <span>Modifier</span>
+                            </>
+                          ) : (
+                            <>
+                              <SlidersHorizontal className="h-3.5 w-3.5" />
+                              <span>Définir un budget</span>
+                            </>
+                          )}
+                        </button>
+                      )}
+                    </div>
+
+                    {!agencyBudgets ? (
+                      <div className="mt-6 border-t border-black/[0.06] pt-6 text-center dark:border-white/[0.07]">
+                        <p className="text-[13px] font-medium text-[#111113] dark:text-[#F4F4F5]">
+                          Aucun plafond mensuel défini
+                        </p>
+                        <p className="mt-1 text-[12.5px] text-[#6E6E77] dark:text-[#A1A1AA]">
+                          {canWrite
+                            ? 'Fixez un plafond global ou par catégorie pour suivre les dépenses de l’équipe.'
+                            : 'Le propriétaire n’a pas encore défini de budget mensuel pour cette agence.'}
+                        </p>
+                      </div>
+                    ) : (
+                      <div className="mt-5 space-y-6">
+                        {/* Controls: Month switcher + Data source */}
+                        <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+                          <div className="inline-flex h-9 items-center self-start rounded-lg border border-black/[0.07] dark:border-white/[0.08]">
+                            <button
+                              type="button"
+                              onClick={() => handleShiftBudgetMonth(-1)}
+                              aria-label="Mois précédent"
+                              className="flex h-full w-9 items-center justify-center rounded-l-lg text-[#52525B] transition-colors hover:bg-[#F7F7FA] hover:text-[#111113] dark:text-[#A1A1AA] dark:hover:bg-[#1F1F26] dark:hover:text-[#F4F4F5]"
+                            >
+                              <ChevronLeft className="h-4 w-4" />
+                            </button>
+                            <span className="min-w-[132px] px-2 text-center text-[12.5px] font-semibold text-[#111113] dark:text-[#F4F4F5]">
+                              {budgetMonthLabel}
+                            </span>
+                            <button
+                              type="button"
+                              onClick={() => handleShiftBudgetMonth(1)}
+                              aria-label="Mois suivant"
+                              className="flex h-full w-9 items-center justify-center rounded-r-lg text-[#52525B] transition-colors hover:bg-[#F7F7FA] hover:text-[#111113] dark:text-[#A1A1AA] dark:hover:bg-[#1F1F26] dark:hover:text-[#F4F4F5]"
+                            >
+                              <ChevronRight className="h-4 w-4" />
+                            </button>
+                          </div>
+
+                          {files.length > 0 && (
+                            <div className="w-full sm:w-64">
+                              <SelectField
+                                compact
+                                value={budgetSource}
+                                disabled={loadingBudgetSource || authExpired}
+                                onChange={(e) => void handleSelectBudgetSource(e.target.value)}
+                                aria-label="Source des dépenses à comparer au budget"
+                              >
+                                <option value="local">Comparer : Données locales</option>
+                                {files.map((f) => (
+                                  <option key={f.id} value={f.id}>
+                                    Export : {f.name}
+                                  </option>
+                                ))}
+                              </SelectField>
+                            </div>
+                          )}
+                        </div>
+
+                        {loadingBudgetSource && (
+                          <div className="h-14 animate-pulse rounded-lg bg-[#F2F2F5] dark:bg-[#222228]" />
+                        )}
+
+                        {!loadingBudgetSource && (
+                          <>
+                            {budgetSource !== 'local' && driveSourceLabel && (
+                              <p className="text-[12px] text-[#6E6E77] dark:text-[#A1A1AA]">
+                                Comparaison basée sur{' '}
+                                <span className="font-medium text-[#111113] dark:text-[#F4F4F5]">
+                                  {driveSourceLabel}
+                                </span>{' '}
+                                ({budgetMetrics.entryCount} dépense{budgetMetrics.entryCount > 1 ? 's' : ''} ce mois).
+                              </p>
+                            )}
+
+                            {/* Global Monthly Budget Progress directly on card surface */}
+                            {budgetMetrics.globalLimit !== undefined && (() => {
+                              const pct = budgetMetrics.globalPct;
+                              const barWidth = Math.min(Math.max(pct, 0), 100);
+                              const isOver = pct >= 100;
+                              const isWarn = pct >= 80 && pct < 100;
+                              const barColor = isOver
+                                ? 'bg-[#E11D48]'
+                                : isWarn
+                                  ? 'bg-[#D97706]'
+                                  : 'bg-[#059669]';
+                              const textColor = isOver
+                                ? 'text-[#E11D48] dark:text-[#FB7185]'
+                                : isWarn
+                                  ? 'text-[#B45309] dark:text-[#FBBF24]'
+                                  : 'text-[#059669] dark:text-[#34D399]';
+
+                              return (
+                                <div className="border-t border-black/[0.06] pt-5 dark:border-white/[0.07]">
+                                  <div className="flex flex-wrap items-baseline justify-between gap-2">
+                                    <span className="text-[12.5px] font-medium text-[#6E6E77] dark:text-[#A1A1AA]">
+                                      Plafond global mensuel
+                                    </span>
+                                    <span className={`font-mono text-[12.5px] font-semibold tabular-nums ${textColor}`}>
+                                      {pct}%
+                                    </span>
+                                  </div>
+
+                                  <div className="mt-2 flex flex-wrap items-baseline justify-between gap-2 font-mono tabular-nums">
+                                    <span className="text-[20px] font-bold tracking-[-0.02em] text-[#111113] dark:text-[#F4F4F5]">
+                                      {formatCurrency(budgetMetrics.totalSpent, budgetCurrency)}
+                                      <span className="ml-2 text-[13px] font-normal text-[#8E8E96]">
+                                        / {formatCurrency(budgetMetrics.globalLimit, budgetCurrency)}
+                                      </span>
+                                    </span>
+                                    {budgetMetrics.globalRemaining !== undefined && (
+                                      <span className={`text-[12.5px] font-medium ${textColor}`}>
+                                        {budgetMetrics.globalRemaining >= 0
+                                          ? `Reste ${formatCurrency(budgetMetrics.globalRemaining, budgetCurrency)}`
+                                          : `Dépassé de ${formatCurrency(Math.abs(budgetMetrics.globalRemaining), budgetCurrency)}`}
+                                      </span>
+                                    )}
+                                  </div>
+
+                                  <div className="mt-3 h-1.5 w-full overflow-hidden rounded-full bg-black/[0.06] dark:bg-white/[0.09]">
+                                    <div
+                                      className={`h-full rounded-full transition-all duration-300 ${barColor}`}
+                                      style={{ width: `${barWidth}%` }}
+                                    />
+                                  </div>
+                                </div>
+                              );
+                            })()}
+
+                            {/* Category Budgets List — hairline grid directly on surface */}
+                            {budgetMetrics.categoryRows.length > 0 && (
+                              <div className="space-y-3 border-t border-black/[0.06] pt-5 dark:border-white/[0.07]">
+                                <div className="flex items-center justify-between">
+                                  <span className="text-[12px] font-medium text-[#6E6E77] dark:text-[#A1A1AA]">
+                                    Par catégorie
+                                  </span>
+                                  <span className="font-mono text-[11.5px] tabular-nums text-[#8E8E96]">
+                                    Total : {formatCurrency(budgetMetrics.sumCategoryLimits, budgetCurrency)}
+                                  </span>
+                                </div>
+                                <div className="grid grid-cols-1 gap-x-8 gap-y-5 sm:grid-cols-2">
+                                  {budgetMetrics.categoryRows.map((row) => {
+                                    const isOver = row.pct >= 100;
+                                    const isWarn = row.pct >= 80 && row.pct < 100;
+                                    const barColor = isOver
+                                      ? 'bg-[#E11D48]'
+                                      : isWarn
+                                        ? 'bg-[#D97706]'
+                                        : 'bg-[#059669]';
+                                    const statusColor = isOver
+                                      ? 'text-[#E11D48] dark:text-[#FB7185]'
+                                      : isWarn
+                                        ? 'text-[#B45309] dark:text-[#FBBF24]'
+                                        : 'text-[#6E6E77] dark:text-[#A1A1AA]';
+                                    return (
+                                      <div key={row.catId} className="space-y-2">
+                                        <div className="flex items-center justify-between gap-2">
+                                          <span className="flex min-w-0 items-center gap-2">
+                                            <span
+                                              className="flex h-6 w-6 shrink-0 items-center justify-center rounded-md"
+                                              style={{
+                                                color: row.meta.color,
+                                                backgroundColor: `${row.meta.color}18`,
+                                              }}
+                                            >
+                                              <CategoryIcon
+                                                category={row.catId}
+                                                customCategories={customCategories}
+                                                className="h-3.5 w-3.5"
+                                              />
+                                            </span>
+                                            <span className="truncate text-[13px] font-medium text-[#111113] dark:text-[#F4F4F5]">
+                                              {row.meta.label}
+                                            </span>
+                                          </span>
+                                          <span className={`font-mono text-[11.5px] font-semibold tabular-nums ${statusColor}`}>
+                                            {row.pct}%
+                                          </span>
+                                        </div>
+
+                                        <div className="h-1.5 w-full overflow-hidden rounded-full bg-black/[0.06] dark:bg-white/[0.09]">
+                                          <div
+                                            className={`h-full rounded-full transition-all duration-300 ${barColor}`}
+                                            style={{ width: `${Math.min(Math.max(row.pct, 0), 100)}%` }}
+                                          />
+                                        </div>
+
+                                        <div className="flex items-baseline justify-between gap-2 font-mono text-[11.5px] tabular-nums">
+                                          <span className="font-medium text-[#111113] dark:text-[#F4F4F5]">
+                                            {formatCurrency(row.spent, budgetCurrency)}
+                                          </span>
+                                          <span className="text-[#8E8E96]">
+                                            / {formatCurrency(row.limit, budgetCurrency)}
+                                          </span>
+                                        </div>
+                                      </div>
+                                    );
+                                  })}
+                                </div>
+                              </div>
+                            )}
+
+                            {/* Updated footer metadata */}
+                            <p className="text-[11.5px] text-[#8E8E96] dark:text-[#71717A]">
+                              Mis à jour le {formatShortDateTime(agencyBudgets.updatedAt)}
+                              {agencyBudgets.updatedBy ? ` · ${agencyBudgets.updatedBy}` : ''}
+                            </p>
+                          </>
                         )}
                       </div>
-                      <p className="mt-0.5 text-[11.5px] text-[#6E6E77] dark:text-[#A1A1AA]">
-                        Plafonds partagés sur Google Drive uniquement : n’affecte pas votre application ni votre budget prévisionnel personnel.
+                    )}
+                  </section>
+                }
+                filesNode={
+                  <section className="rounded-xl border border-black/[0.06] bg-white p-5 dark:border-white/[0.07] dark:bg-[#16161A] sm:p-6">
+                    <div>
+                      <h3 className="text-[15px] font-semibold tracking-[-0.01em] text-[#111113] dark:text-[#F4F4F5]">
+                        Fichiers exportés
+                      </h3>
+                      <p className="mt-1 text-[12.5px] text-[#6E6E77] dark:text-[#A1A1AA]">
+                        <span className="font-mono font-semibold tabular-nums text-[#111113] dark:text-[#F4F4F5]">
+                          {expenses.length}
+                        </span>{' '}
+                        opérations ·{' '}
+                        <span className="font-mono font-semibold tabular-nums text-[#111113] dark:text-[#F4F4F5]">
+                          {wallets.length}
+                        </span>{' '}
+                        portefeuilles prêts à exporter · Projets et budgets personnels exclus.
                       </p>
                     </div>
 
                     {canWrite && (
-                      <button
-                        type="button"
-                        onClick={openBudgetEditor}
-                        disabled={authExpired}
-                        className={`${
-                          agencyBudgets
-                            ? 'bg-[#F2F2F5] text-[#111113] hover:bg-[#E7E7EC] dark:bg-[#222228] dark:text-[#F4F4F5] dark:hover:bg-[#2C2C34]'
-                            : 'nb-btn-accent'
-                        } inline-flex h-9 shrink-0 items-center gap-1.5 rounded-md px-3 text-[12px] font-semibold transition-colors disabled:opacity-50`}
-                      >
-                        {agencyBudgets ? (
-                          <>
-                            <Pencil className="h-3.5 w-3.5" />
-                            <span>Modifier</span>
-                          </>
-                        ) : (
-                          <>
-                            <SlidersHorizontal className="h-3.5 w-3.5" />
-                            <span>Définir un budget</span>
-                          </>
-                        )}
-                      </button>
-                    )}
-                  </div>
-
-                  {!agencyBudgets ? (
-                    <div className="mt-4 rounded-lg bg-[#F7F7FA] px-4 py-6 text-center dark:bg-[#1D1D23]">
-                      <Wallet className="mx-auto h-6 w-6 text-[#A1A1AA]" strokeWidth={1.7} />
-                      <p className="mt-2 text-[12.5px] font-medium text-[#111113] dark:text-[#F4F4F5]">
-                        Aucun budget défini pour cette agence
-                      </p>
-                      <p className="mt-1 text-[11.5px] text-[#6E6E77] dark:text-[#A1A1AA]">
-                        {canWrite
-                          ? 'Fixez un plafond global mensuel ou par catégorie pour suivre les dépenses de l’équipe.'
-                          : 'Le propriétaire n’a pas encore défini de budget mensuel pour cette agence.'}
-                      </p>
-                    </div>
-                  ) : (
-                    <div className="mt-4 space-y-4">
-                      {/* Controls: Month switcher + Data source */}
-                      <div className="flex flex-col gap-2.5 sm:flex-row sm:items-center sm:justify-between">
-                        <div className="inline-flex h-9 items-center self-start rounded-md bg-[#F2F2F5] p-0.5 dark:bg-[#222228]">
-                          <button
-                            type="button"
-                            onClick={() => handleShiftBudgetMonth(-1)}
-                            aria-label="Mois précédent"
-                            className="flex h-8 w-8 items-center justify-center rounded text-[#52525B] hover:bg-white hover:text-[#111113] dark:text-[#A1A1AA] dark:hover:bg-[#16161A] dark:hover:text-[#F4F4F5]"
-                          >
-                            <ChevronLeft className="h-4 w-4" />
-                          </button>
-                          <span className="min-w-[126px] px-2 text-center text-[12px] font-semibold text-[#111113] dark:text-[#F4F4F5]">
-                            {budgetMonthLabel}
-                          </span>
-                          <button
-                            type="button"
-                            onClick={() => handleShiftBudgetMonth(1)}
-                            aria-label="Mois suivant"
-                            className="flex h-8 w-8 items-center justify-center rounded text-[#52525B] hover:bg-white hover:text-[#111113] dark:text-[#A1A1AA] dark:hover:bg-[#16161A] dark:hover:text-[#F4F4F5]"
-                          >
-                            <ChevronRight className="h-4 w-4" />
-                          </button>
-                        </div>
-
-                        {files.length > 0 && (
-                          <div className="w-full sm:w-64">
-                            <SelectField
-                              compact
-                              value={budgetSource}
-                              disabled={loadingBudgetSource || authExpired}
-                              onChange={(e) => void handleSelectBudgetSource(e.target.value)}
-                              aria-label="Source des dépenses à comparer au budget"
-                            >
-                              <option value="local">Comparer : Données locales (lecture seule)</option>
-                              {files.map((f) => (
-                                <option key={f.id} value={f.id}>
-                                  Export : {f.name}
-                                </option>
-                              ))}
-                            </SelectField>
-                          </div>
-                        )}
-                      </div>
-
-                      {loadingBudgetSource && (
-                        <div className="h-14 animate-pulse rounded-md bg-[#F2F2F5] dark:bg-[#222228]" />
-                      )}
-
-                      {!loadingBudgetSource && (
-                        <>
-                          {budgetSource !== 'local' && driveSourceLabel && (
-                            <p className="text-[11px] text-[#6E6E77] dark:text-[#A1A1AA]">
-                              Mesure basée sur l’export Drive{' '}
-                              <span className="font-medium text-[#111113] dark:text-[#F4F4F5]">
-                                {driveSourceLabel}
-                              </span>{' '}
-                              ({budgetMetrics.entryCount} dépense{budgetMetrics.entryCount > 1 ? 's' : ''} ce mois).
-                            </p>
-                          )}
-
-                          {/* Global Monthly Budget Progress */}
-                          {budgetMetrics.globalLimit !== undefined && (() => {
-                            const pct = budgetMetrics.globalPct;
-                            const barWidth = Math.min(Math.max(pct, 0), 100);
-                            const isOver = pct >= 100;
-                            const isWarn = pct >= 80 && pct < 100;
-                            const barColor = isOver
-                              ? 'bg-[#E11D48]'
-                              : isWarn
-                                ? 'bg-[#D97706]'
-                                : 'bg-[#059669]';
-                            const textColor = isOver
-                              ? 'text-[#E11D48] dark:text-[#FB7185]'
-                              : isWarn
-                                ? 'text-[#B45309] dark:text-[#FBBF24]'
-                                : 'text-[#059669] dark:text-[#34D399]';
-
-                            return (
-                              <div className="rounded-lg bg-[#F7F7FA] p-3.5 dark:bg-[#1D1D23]">
-                                <div className="flex flex-wrap items-baseline justify-between gap-2">
-                                  <span className="text-[12px] font-semibold text-[#111113] dark:text-[#F4F4F5]">
-                                    Plafond global mensuel
-                                  </span>
-                                  <span className={`font-mono text-[12px] font-bold tabular-nums ${textColor}`}>
-                                    {pct}%
-                                  </span>
-                                </div>
-
-                                <div className="mt-2 flex flex-wrap items-baseline justify-between gap-2 font-mono text-[13px] tabular-nums">
-                                  <span className="font-bold text-[#111113] dark:text-[#F4F4F5]">
-                                    {formatCurrency(budgetMetrics.totalSpent, budgetCurrency)}
-                                    <span className="ml-1.5 text-[11.5px] font-normal text-[#6E6E77] dark:text-[#A1A1AA]">
-                                      / {formatCurrency(budgetMetrics.globalLimit, budgetCurrency)}
-                                    </span>
-                                  </span>
-                                  {budgetMetrics.globalRemaining !== undefined && (
-                                    <span className={`text-[11.5px] font-semibold ${textColor}`}>
-                                      {budgetMetrics.globalRemaining >= 0
-                                        ? `Reste ${formatCurrency(budgetMetrics.globalRemaining, budgetCurrency)}`
-                                        : `Dépassé de ${formatCurrency(Math.abs(budgetMetrics.globalRemaining), budgetCurrency)}`}
-                                    </span>
-                                  )}
-                                </div>
-
-                                <div className="mt-2.5 h-2 w-full overflow-hidden rounded-full bg-black/[0.07] dark:bg-white/[0.1]">
-                                  <div
-                                    className={`h-full rounded-full transition-all duration-300 ${barColor}`}
-                                    style={{ width: `${barWidth}%` }}
-                                  />
-                                </div>
-                              </div>
-                            );
-                          })()}
-
-                          {/* Category Budgets List */}
-                          {budgetMetrics.categoryRows.length > 0 && (
-                            <div className="space-y-2.5">
-                              <div className="flex items-center justify-between px-0.5">
-                                <span className="text-[11px] font-semibold uppercase tracking-[0.05em] text-[#8E8E96]">
-                                  Plafonds par catégorie
-                                </span>
-                                <span className="font-mono text-[11px] tabular-nums text-[#6E6E77] dark:text-[#A1A1AA]">
-                                  Total : {formatCurrency(budgetMetrics.sumCategoryLimits, budgetCurrency)}
-                                </span>
-                              </div>
-                              <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
-                                {budgetMetrics.categoryRows.map((row) => {
-                                  const isOver = row.pct >= 100;
-                                  const isWarn = row.pct >= 80 && row.pct < 100;
-                                  const barColor = isOver
-                                    ? 'bg-[#E11D48]'
-                                    : isWarn
-                                      ? 'bg-[#D97706]'
-                                      : 'bg-[#059669]';
-                                  const statusColor = isOver
-                                    ? 'text-[#E11D48] dark:text-[#FB7185]'
-                                    : isWarn
-                                      ? 'text-[#B45309] dark:text-[#FBBF24]'
-                                      : 'text-[#6E6E77] dark:text-[#A1A1AA]';
-                                  return (
-                                    <div
-                                      key={row.catId}
-                                      className="rounded-md bg-[#F7F7FA] p-3 dark:bg-[#1D1D23]"
-                                    >
-                                      <div className="flex items-center justify-between gap-2">
-                                        <span className="flex min-w-0 items-center gap-2">
-                                          <span
-                                            className="flex h-7 w-7 shrink-0 items-center justify-center rounded bg-white dark:bg-[#16161A]"
-                                            style={{ color: row.meta.color }}
-                                          >
-                                            <CategoryIcon
-                                              category={row.catId}
-                                              customCategories={customCategories}
-                                              className="h-3.5 w-3.5"
-                                            />
-                                          </span>
-                                          <span className="truncate text-[12px] font-semibold text-[#111113] dark:text-[#F4F4F5]">
-                                            {row.meta.label}
-                                          </span>
-                                        </span>
-                                        <span className={`font-mono text-[11px] font-semibold tabular-nums ${statusColor}`}>
-                                          {row.pct}%
-                                        </span>
-                                      </div>
-
-                                      <div className="mt-2 h-1.5 w-full overflow-hidden rounded-full bg-black/[0.07] dark:bg-white/[0.1]">
-                                        <div
-                                          className={`h-full rounded-full transition-all duration-300 ${barColor}`}
-                                          style={{ width: `${Math.min(Math.max(row.pct, 0), 100)}%` }}
-                                        />
-                                      </div>
-
-                                      <div className="mt-1.5 flex items-baseline justify-between gap-2 font-mono text-[11px] tabular-nums">
-                                        <span className="text-[#111113] dark:text-[#F4F4F5]">
-                                          {formatCurrency(row.spent, budgetCurrency)}
-                                        </span>
-                                        <span className="text-[#6E6E77] dark:text-[#A1A1AA]">
-                                          / {formatCurrency(row.limit, budgetCurrency)}
-                                        </span>
-                                      </div>
-                                    </div>
-                                  );
-                                })}
-                              </div>
-                            </div>
-                          )}
-
-                          {/* Updated footer metadata */}
-                          <p className="text-[11px] text-[#8E8E96] dark:text-[#71717A]">
-                            Dernière mise à jour : {formatShortDateTime(agencyBudgets.updatedAt)}
-                            {agencyBudgets.updatedBy ? ` · ${agencyBudgets.updatedBy}` : ''}
-                          </p>
-                        </>
-                      )}
-                    </div>
-                  )}
-                </div>
-
-                }
-                filesNode={
-                  <div className="rounded-lg bg-white p-4 shadow-[0_2px_14px_-6px_rgba(17,17,19,0.06)] dark:bg-[#16161A] sm:p-5">
-                  <div className="flex flex-wrap items-center justify-between gap-3">
-                    <div>
-                      <h3 className="text-[14px] font-semibold text-[#111113] dark:text-[#F4F4F5]">
-                        Fichiers exportés partagés
-                      </h3>
-                      <p className="mt-0.5 text-[11.5px] text-[#6E6E77] dark:text-[#A1A1AA]">
-                        Données locales prêtes à exporter :{' '}
-                        <span className="font-mono font-semibold tabular-nums text-[#111113] dark:text-[#F4F4F5]">
-                          {expenses.length}
-                        </span>{' '}
-                        opérations,{' '}
-                        <span className="font-mono font-semibold tabular-nums text-[#111113] dark:text-[#F4F4F5]">
-                          {wallets.length}
-                        </span>{' '}
-                        portefeuilles. Projets et budgets personnels exclus.
-                      </p>
-                    </div>
-                  </div>
-
-                  {canWrite && (
-                    <div className="mt-4 flex flex-col gap-2 rounded-lg bg-[#F7F7FA] p-3 dark:bg-[#1D1D23] sm:flex-row">
-                      <input
-                        type="text"
-                        maxLength={40}
-                        value={exportLabel}
-                        onChange={(e) => setExportLabel(e.target.value)}
-                        placeholder="Étiquette d’export optionnelle (ex. Clôture mars)"
-                        className="h-10 min-w-0 flex-1 rounded-md bg-white px-3 text-[12.5px] text-[#111113] placeholder:text-[#A1A1AA] focus:outline-none focus:ring-2 focus:ring-[#111113]/20 dark:bg-[#16161A] dark:text-[#F4F4F5] dark:focus:ring-[#F4F4F5]/20"
-                      />
-                      <button
-                        type="button"
-                        onClick={() => void handleExportToAgency()}
-                        disabled={exporting || authExpired}
-                        className="nb-btn-accent inline-flex h-10 shrink-0 items-center justify-center gap-2 whitespace-nowrap rounded-md px-4 text-[12.5px] font-semibold disabled:opacity-50"
-                      >
-                        <Upload className="h-4 w-4" />
-                        <span>{exporting ? 'Envoi…' : 'Exporter vers l’agence'}</span>
-                      </button>
-                    </div>
-                  )}
-
-                  {loadingDetails ? (
-                    <div className="mt-4 space-y-2">
-                      <div className="h-16 animate-pulse rounded-md bg-[#F2F2F5] dark:bg-[#222228]" />
-                      <div className="h-16 animate-pulse rounded-md bg-[#F2F2F5] dark:bg-[#222228]" />
-                    </div>
-                  ) : files.length === 0 ? (
-                    <div className="mt-4 rounded-lg bg-[#F7F7FA] px-4 py-6 text-center dark:bg-[#1D1D23]">
-                      <FileJson className="mx-auto h-6 w-6 text-[#A1A1AA]" strokeWidth={1.7} />
-                      <p className="mt-2 text-[12.5px] font-medium text-[#111113] dark:text-[#F4F4F5]">
-                        Aucun export dans ce dossier
-                      </p>
-                      <p className="mt-1 text-[11.5px] text-[#6E6E77] dark:text-[#A1A1AA]">
-                        {canWrite
-                          ? 'Publiez votre première sauvegarde JSON pour permettre aux membres de la synchroniser.'
-                          : 'Attendez qu’un éditeur ou le propriétaire publie un fichier JSON.'}
-                      </p>
-                    </div>
-                  ) : (
-                    <ul className="mt-4 divide-y divide-black/[0.05] dark:divide-white/[0.06]">
-                      {files.map((file) => (
-                        <li
-                          key={file.id}
-                          className="flex flex-col gap-3 py-3 first:pt-1 last:pb-1 sm:flex-row sm:items-center sm:justify-between"
+                      <div className="mt-5 flex flex-col gap-2.5 border-y border-black/[0.06] py-4 dark:border-white/[0.07] sm:flex-row">
+                        <input
+                          type="text"
+                          maxLength={40}
+                          value={exportLabel}
+                          onChange={(e) => setExportLabel(e.target.value)}
+                          placeholder="Étiquette d’export (optionnel, ex. Clôture mars)"
+                          className="h-10 min-w-0 flex-1 rounded-lg border border-black/[0.08] bg-[#FAFAFC] px-3 text-[13px] text-[#111113] placeholder:text-[#A1A1AA] focus:border-[#111113]/30 focus:outline-none dark:border-white/[0.09] dark:bg-[#1D1D23] dark:text-[#F4F4F5] dark:focus:border-white/30"
+                        />
+                        <button
+                          type="button"
+                          onClick={() => void handleExportToAgency()}
+                          disabled={exporting || authExpired}
+                          className="nb-btn-accent inline-flex h-10 shrink-0 items-center justify-center gap-2 whitespace-nowrap rounded-lg px-4 text-[13px] font-semibold disabled:opacity-50"
                         >
-                          <div className="flex min-w-0 items-start gap-3">
-                            <div className="nb-bg-accent-soft mt-0.5 flex h-9 w-9 shrink-0 items-center justify-center rounded-md">
-                              <FileJson className="nb-text-accent h-4 w-4" />
-                            </div>
-                            <div className="min-w-0">
-                              <p className="truncate text-[13px] font-semibold text-[#111113] dark:text-[#F4F4F5]">
-                                {file.name}
-                              </p>
-                              <p className="mt-0.5 text-[11px] text-[#6E6E77] dark:text-[#A1A1AA]">
-                                <span className="font-mono tabular-nums">
-                                  {formatBytes(file.sizeBytes)}
-                                </span>
-                                {' · '}
-                                {formatShortDateTime(file.modifiedTime)}
-                                {(file.lastModifyingName || file.ownerName) &&
-                                  ` · ${file.lastModifyingName || file.ownerName}`}
-                              </p>
-                            </div>
-                          </div>
+                          <Upload className="h-4 w-4" />
+                          <span>{exporting ? 'Envoi…' : 'Exporter vers Drive'}</span>
+                        </button>
+                      </div>
+                    )}
 
-                          <div className="flex flex-wrap items-center gap-1.5 sm:shrink-0">
-                            <button
-                              type="button"
-                              onClick={() => void handlePrepareImport(file)}
-                              disabled={importingFileId === file.id || authExpired}
-                              className="nb-btn-accent inline-flex h-8 items-center gap-1.5 rounded px-2.5 text-[11.5px] font-semibold disabled:opacity-50"
-                            >
-                              <Download className="h-3.5 w-3.5" />
-                              <span>
-                                {importingFileId === file.id ? 'Analyse…' : 'Importer'}
-                              </span>
-                            </button>
-                            {canWrite && (
+                    {loadingDetails ? (
+                      <div className="mt-5 space-y-3">
+                        <div className="h-14 animate-pulse rounded-lg bg-[#F2F2F5] dark:bg-[#222228]" />
+                        <div className="h-14 animate-pulse rounded-lg bg-[#F2F2F5] dark:bg-[#222228]" />
+                      </div>
+                    ) : files.length === 0 ? (
+                      <div className="py-10 text-center">
+                        <FileJson className="mx-auto h-6 w-6 text-[#A1A1AA]" strokeWidth={1.7} />
+                        <p className="mt-2.5 text-[13.5px] font-medium text-[#111113] dark:text-[#F4F4F5]">
+                          Aucun export dans ce dossier
+                        </p>
+                        <p className="mt-1 text-[12.5px] text-[#6E6E77] dark:text-[#A1A1AA]">
+                          {canWrite
+                            ? 'Publiez votre première sauvegarde JSON pour permettre aux membres de la synchroniser.'
+                            : 'Attendez qu’un éditeur ou le propriétaire publie un fichier JSON.'}
+                        </p>
+                      </div>
+                    ) : (
+                      <ul className="mt-2 divide-y divide-black/[0.05] dark:divide-white/[0.06]">
+                        {files.map((file) => (
+                          <li
+                            key={file.id}
+                            className="flex flex-col gap-3 py-4 last:pb-1 sm:flex-row sm:items-center sm:justify-between"
+                          >
+                            <div className="flex min-w-0 items-start gap-3">
+                              <FileJson className="nb-text-accent mt-0.5 h-4 w-4 shrink-0" />
+                              <div className="min-w-0">
+                                <p className="truncate text-[13.5px] font-medium text-[#111113] dark:text-[#F4F4F5]">
+                                  {file.name}
+                                </p>
+                                <p className="mt-0.5 text-[12px] text-[#6E6E77] dark:text-[#A1A1AA]">
+                                  <span className="font-mono tabular-nums">
+                                    {formatBytes(file.sizeBytes)}
+                                  </span>
+                                  {' · '}
+                                  {formatShortDateTime(file.modifiedTime)}
+                                  {(file.lastModifyingName || file.ownerName) &&
+                                    ` · ${file.lastModifyingName || file.ownerName}`}
+                                </p>
+                              </div>
+                            </div>
+
+                            <div className="flex flex-wrap items-center gap-1.5 sm:shrink-0">
                               <button
                                 type="button"
-                                onClick={() => setConfirmAction({ kind: 'overwrite', file })}
-                                disabled={authExpired}
-                                className="inline-flex h-8 items-center gap-1 rounded bg-[#F2F2F5] px-2.5 text-[11.5px] font-medium text-[#111113] transition-colors hover:bg-[#E7E7EC] disabled:opacity-50 dark:bg-[#222228] dark:text-[#F4F4F5] dark:hover:bg-[#2C2C34]"
+                                onClick={() => void handlePrepareImport(file)}
+                                disabled={importingFileId === file.id || authExpired}
+                                className="nb-btn-accent inline-flex h-8 items-center gap-1.5 whitespace-nowrap rounded-md px-3 text-[12px] font-semibold disabled:opacity-50"
                               >
-                                <RefreshCw className="h-3 w-3" />
-                                <span>Mettre à jour</span>
+                                <Download className="h-3.5 w-3.5" />
+                                <span>
+                                  {importingFileId === file.id ? 'Analyse…' : 'Importer'}
+                                </span>
                               </button>
-                            )}
-                            <button
-                              type="button"
-                              onClick={() => void handleDownloadFile(file)}
-                              disabled={downloadingFileId === file.id || authExpired}
-                              aria-label="Télécharger le fichier"
-                              className="inline-flex h-8 w-8 items-center justify-center rounded bg-[#F2F2F5] text-[#52525B] hover:bg-[#E7E7EC] hover:text-[#111113] disabled:opacity-50 dark:bg-[#222228] dark:text-[#A1A1AA] dark:hover:bg-[#2C2C34] dark:hover:text-[#F4F4F5]"
-                            >
-                              <FileJson className="h-3.5 w-3.5" />
-                            </button>
-                            {isOwner && (
+                              {canWrite && (
+                                <button
+                                  type="button"
+                                  onClick={() => setConfirmAction({ kind: 'overwrite', file })}
+                                  disabled={authExpired}
+                                  className="inline-flex h-8 items-center gap-1 whitespace-nowrap rounded-md border border-black/[0.08] px-2.5 text-[12px] font-medium text-[#111113] transition-colors hover:bg-[#FAFAFC] disabled:opacity-50 dark:border-white/[0.1] dark:text-[#F4F4F5] dark:hover:bg-[#1F1F26]"
+                                >
+                                  <RefreshCw className="h-3 w-3" />
+                                  <span>Remplacer</span>
+                                </button>
+                              )}
                               <button
                                 type="button"
-                                onClick={() => setConfirmAction({ kind: 'deleteFile', file })}
-                                disabled={authExpired}
-                                aria-label="Supprimer le fichier"
-                                className="inline-flex h-8 w-8 items-center justify-center rounded bg-[#FEF2F2] text-[#B91C1C] hover:bg-[#FEE2E2] disabled:opacity-50 dark:bg-[#2A1515] dark:text-[#FCA5A5] dark:hover:bg-[#3B1B1B]"
+                                onClick={() => void handleDownloadFile(file)}
+                                disabled={downloadingFileId === file.id || authExpired}
+                                aria-label="Télécharger le fichier"
+                                className="inline-flex h-8 w-8 items-center justify-center rounded-md border border-black/[0.08] text-[#52525B] transition-colors hover:bg-[#FAFAFC] hover:text-[#111113] disabled:opacity-50 dark:border-white/[0.1] dark:text-[#A1A1AA] dark:hover:bg-[#1F1F26] dark:hover:text-[#F4F4F5]"
                               >
-                                <Trash2 className="h-3.5 w-3.5" />
+                                <FileJson className="h-3.5 w-3.5" />
                               </button>
-                            )}
-                          </div>
-                        </li>
-                      ))}
-                    </ul>
-                  )}
-                  </div>
+                              {isOwner && (
+                                <button
+                                  type="button"
+                                  onClick={() => setConfirmAction({ kind: 'deleteFile', file })}
+                                  disabled={authExpired}
+                                  aria-label="Supprimer le fichier"
+                                  className="inline-flex h-8 w-8 items-center justify-center rounded-md text-[#B91C1C] transition-colors hover:bg-[#FEF2F2] disabled:opacity-50 dark:text-[#FCA5A5] dark:hover:bg-[#2A1515]"
+                                >
+                                  <Trash2 className="h-3.5 w-3.5" />
+                                </button>
+                              )}
+                            </div>
+                          </li>
+                        ))}
+                      </ul>
+                    )}
+                  </section>
                 }
                 membersNode={
-                  <div className="rounded-lg bg-white p-4 shadow-[0_2px_14px_-6px_rgba(17,17,19,0.06)] dark:bg-[#16161A] sm:p-5">
-                <div className="flex items-center gap-2">
-                  <Users className="nb-text-accent h-4 w-4" />
-                  <h3 className="text-[14px] font-semibold text-[#111113] dark:text-[#F4F4F5]">
-                    Membres autorisés ({syncedMembers.length})
-                  </h3>
-                </div>
-                <p className="mt-1 text-[11.5px] text-[#6E6E77] dark:text-[#A1A1AA]">
-                  Seuls ces comptes Google peuvent lire ou synchroniser les fichiers de l’agence.
-                </p>
-
-                {isOwner && (
-                  <form
-                    onSubmit={(e) => void handleInviteMember(e)}
-                    className="mt-4 space-y-2.5 rounded-lg bg-[#F7F7FA] p-3 dark:bg-[#1D1D23]"
-                  >
-                    <input
-                      type="email"
-                      required
-                      value={inviteEmail}
-                      onChange={(e) => setInviteEmail(e.target.value)}
-                      placeholder="adresse@gmail.com"
-                      className="h-10 w-full rounded-md bg-white px-3 text-[12.5px] text-[#111113] placeholder:text-[#A1A1AA] focus:outline-none focus:ring-2 focus:ring-[#111113]/20 dark:bg-[#16161A] dark:text-[#F4F4F5] dark:focus:ring-[#F4F4F5]/20"
-                    />
-                    <div className="flex items-center gap-2">
-                      <SelectField
-                        compact
-                        value={inviteRole}
-                        onChange={(e) =>
-                          setInviteRole(e.target.value === 'reader' ? 'reader' : 'writer')
-                        }
-                        aria-label="Rôle du membre"
-                      >
-                        <option value="writer">Éditeur (export + import)</option>
-                        <option value="reader">Lecteur (import seul)</option>
-                      </SelectField>
-                      <button
-                        type="submit"
-                        disabled={inviting || !inviteEmail.trim() || authExpired}
-                        className="nb-btn-accent inline-flex h-10 shrink-0 items-center gap-1.5 rounded-md px-3.5 text-[12px] font-semibold disabled:opacity-50"
-                      >
-                        <UserPlus className="h-3.5 w-3.5" />
-                        <span>{inviting ? '…' : 'Inviter'}</span>
-                      </button>
+                  <section className="rounded-xl border border-black/[0.06] bg-white p-5 dark:border-white/[0.07] dark:bg-[#16161A] sm:p-6">
+                    <div>
+                      <h3 className="text-[15px] font-semibold tracking-[-0.01em] text-[#111113] dark:text-[#F4F4F5]">
+                        Membres ({syncedMembers.length})
+                      </h3>
+                      <p className="mt-1 text-[12.5px] text-[#6E6E77] dark:text-[#A1A1AA]">
+                        Seuls ces comptes Google peuvent lire ou modifier l’espace partagé.
+                      </p>
                     </div>
-                  </form>
-                )}
 
-                <ul className="mt-4 divide-y divide-black/[0.05] dark:divide-white/[0.06]">
-                  {syncedMembers.map((member) => {
-                    const isSelf =
-                      googleUser?.email?.toLowerCase() === member.email.toLowerCase();
-                    const stats = memberStatsByEmail.get(member.email.toLowerCase());
-                    return (
-                      <li
-                        key={member.email}
-                        className="flex items-center justify-between gap-2 py-2.5 first:pt-0 last:pb-0"
+                    {isOwner && (
+                      <form
+                        onSubmit={(e) => void handleInviteMember(e)}
+                        className="mt-5 flex flex-col gap-2.5 border-y border-black/[0.06] py-4 dark:border-white/[0.07] sm:flex-row"
                       >
-                        <div className="min-w-0">
-                          <p className="truncate text-[12.5px] font-medium text-[#111113] dark:text-[#F4F4F5]">
-                            {member.email}
-                            {isSelf && (
-                              <span className="ml-1.5 text-[10.5px] text-[#8E8E96]">(vous)</span>
-                            )}
-                          </p>
-                          <p className="text-[11px] text-[#6E6E77] dark:text-[#A1A1AA]">
-                            {getRoleLabel(member.role)}
-                            {stats && stats.projectsCount > 0
-                              ? ` · ${stats.projectsCount} projet${stats.projectsCount > 1 ? 's' : ''}`
-                              : ''}
-                            {stats && stats.contributed > 0
-                              ? ` · ${formatCurrency(stats.contributed, budgetCurrency)} contribué`
-                              : ''}
-                          </p>
-                        </div>
-
-                        {isOwner && member.role !== 'owner' && (
+                        <input
+                          type="email"
+                          required
+                          value={inviteEmail}
+                          onChange={(e) => setInviteEmail(e.target.value)}
+                          placeholder="adresse@gmail.com"
+                          className="h-10 min-w-0 flex-1 rounded-lg border border-black/[0.08] bg-[#FAFAFC] px-3 text-[13px] text-[#111113] placeholder:text-[#A1A1AA] focus:border-[#111113]/30 focus:outline-none dark:border-white/[0.09] dark:bg-[#1D1D23] dark:text-[#F4F4F5] dark:focus:border-white/30"
+                        />
+                        <div className="flex items-center gap-2 sm:shrink-0">
+                          <div className="w-40">
+                            <SelectField
+                              compact
+                              value={inviteRole}
+                              onChange={(e) =>
+                                setInviteRole(e.target.value === 'reader' ? 'reader' : 'writer')
+                              }
+                              aria-label="Rôle du membre"
+                            >
+                              <option value="writer">Éditeur</option>
+                              <option value="reader">Lecteur</option>
+                            </SelectField>
+                          </div>
                           <button
-                            type="button"
-                            onClick={() => setConfirmAction({ kind: 'removeMember', member })}
-                            disabled={authExpired}
-                            aria-label={`Retirer ${member.email}`}
-                            className="flex h-8 w-8 shrink-0 items-center justify-center rounded bg-[#FEF2F2] text-[#B91C1C] transition-colors hover:bg-[#FEE2E2] disabled:opacity-50 dark:bg-[#2A1515] dark:text-[#FCA5A5] dark:hover:bg-[#3B1B1B]"
+                            type="submit"
+                            disabled={inviting || !inviteEmail.trim() || authExpired}
+                            className="nb-btn-accent inline-flex h-10 shrink-0 items-center gap-1.5 whitespace-nowrap rounded-lg px-4 text-[13px] font-semibold disabled:opacity-50"
                           >
-                            <UserMinus className="h-3.5 w-3.5" />
+                            <UserPlus className="h-4 w-4" />
+                            <span>{inviting ? '…' : 'Inviter'}</span>
                           </button>
-                        )}
-                      </li>
-                    );
-                  })}
-                </ul>
-              </div>
+                        </div>
+                      </form>
+                    )}
+
+                    <ul className="mt-2 divide-y divide-black/[0.05] dark:divide-white/[0.06]">
+                      {syncedMembers.map((member) => {
+                        const isSelf =
+                          googleUser?.email?.toLowerCase() === member.email.toLowerCase();
+                        const stats = memberStatsByEmail.get(member.email.toLowerCase());
+                        return (
+                          <li
+                            key={member.email}
+                            className="flex items-center justify-between gap-3 py-3.5 last:pb-1"
+                          >
+                            <div className="min-w-0">
+                              <p className="truncate text-[13.5px] font-medium text-[#111113] dark:text-[#F4F4F5]">
+                                {member.email}
+                                {isSelf && (
+                                  <span className="ml-1.5 text-[11.5px] font-normal text-[#8E8E96]">
+                                    (vous)
+                                  </span>
+                                )}
+                              </p>
+                              <p className="mt-0.5 text-[12px] text-[#6E6E77] dark:text-[#A1A1AA]">
+                                {getRoleLabel(member.role)}
+                                {stats && stats.projectsCount > 0
+                                  ? ` · ${stats.projectsCount} projet${stats.projectsCount > 1 ? 's' : ''}`
+                                  : ''}
+                                {stats && stats.contributed > 0
+                                  ? ` · ${formatCurrency(stats.contributed, budgetCurrency)} contribué`
+                                  : ''}
+                              </p>
+                            </div>
+
+                            {isOwner && member.role !== 'owner' && (
+                              <button
+                                type="button"
+                                onClick={() => setConfirmAction({ kind: 'removeMember', member })}
+                                disabled={authExpired}
+                                aria-label={`Retirer ${member.email}`}
+                                className="flex h-8 w-8 shrink-0 items-center justify-center rounded-md text-[#B91C1C] transition-colors hover:bg-[#FEF2F2] disabled:opacity-50 dark:text-[#FCA5A5] dark:hover:bg-[#2A1515]"
+                              >
+                                <UserMinus className="h-4 w-4" />
+                              </button>
+                            )}
+                          </li>
+                        );
+                      })}
+                    </ul>
+                  </section>
                 }
               />
             </div>
@@ -2363,6 +2140,278 @@ export function AgenciesView({
             </div>
           </div>
         )}
+      </BottomSheetModal>
+
+      {/* Manage account & agency sheet */}
+      <BottomSheetModal
+        open={manageSheetOpen}
+        onClose={() => setManageSheetOpen(false)}
+        title="Gérer"
+      >
+        <div className="space-y-6">
+          {/* Google Account */}
+          <div className="flex items-center justify-between gap-3 border-b border-black/[0.06] pb-4 dark:border-white/[0.07]">
+            <div className="flex min-w-0 items-center gap-3">
+              {googleUser?.photoURL ? (
+                <img
+                  src={googleUser.photoURL}
+                  alt={googleUser.displayName || 'Compte Google'}
+                  className="h-10 w-10 shrink-0 rounded-full object-cover"
+                  referrerPolicy="no-referrer"
+                />
+              ) : (
+                <div className="nb-bg-accent-soft nb-text-accent flex h-10 w-10 shrink-0 items-center justify-center rounded-full text-[14px] font-bold">
+                  {userInitial}
+                </div>
+              )}
+              <div className="min-w-0">
+                <p className="truncate text-[13.5px] font-semibold text-[#111113] dark:text-[#F4F4F5]">
+                  {googleUser?.displayName || 'Compte Google'}
+                </p>
+                <p className="truncate text-[12px] text-[#6E6E77] dark:text-[#A1A1AA]">
+                  {googleUser?.email}
+                </p>
+              </div>
+            </div>
+            <button
+              type="button"
+              onClick={() => {
+                setManageSheetOpen(false);
+                void handleSignOut();
+              }}
+              className="inline-flex h-9 shrink-0 items-center gap-1.5 rounded-lg border border-black/[0.08] px-3 text-[12.5px] font-medium text-[#52525B] transition-colors hover:border-[#EF4444]/30 hover:bg-[#FEF2F2] hover:text-[#B91C1C] dark:border-white/[0.1] dark:text-[#A1A1AA] dark:hover:bg-[#2A1515] dark:hover:text-[#FCA5A5]"
+            >
+              <LogOut className="h-3.5 w-3.5" />
+              <span>Déconnexion</span>
+            </button>
+          </div>
+
+          {/* Agency creation / join */}
+          <div className="space-y-1">
+            <p className="pb-1 text-[11px] font-semibold uppercase tracking-[0.06em] text-[#8E8E96]">
+              Espaces partagés
+            </p>
+            <button
+              type="button"
+              onClick={() => {
+                setManageSheetOpen(false);
+                setPanelMode('create');
+              }}
+              className="flex w-full items-center gap-3 rounded-lg px-2 py-2.5 text-left text-[13.5px] font-medium text-[#111113] transition-colors hover:bg-[#F7F7FA] dark:text-[#F4F4F5] dark:hover:bg-[#1F1F26]"
+            >
+              <FolderPlus className="nb-text-accent h-4 w-4 shrink-0" />
+              <span>Créer une agence</span>
+            </button>
+            <button
+              type="button"
+              onClick={() => {
+                setManageSheetOpen(false);
+                setPanelMode('join');
+              }}
+              className="flex w-full items-center gap-3 rounded-lg px-2 py-2.5 text-left text-[13.5px] font-medium text-[#111113] transition-colors hover:bg-[#F7F7FA] dark:text-[#F4F4F5] dark:hover:bg-[#1F1F26]"
+            >
+              <Link2 className="h-4 w-4 shrink-0 text-[#6E6E77] dark:text-[#A1A1AA]" />
+              <span>Rejoindre par lien / ID</span>
+            </button>
+          </div>
+
+          {/* Active agency actions */}
+          {selectedAgency && (
+            <div className="space-y-1 border-t border-black/[0.06] pt-4 dark:border-white/[0.07]">
+              <p className="pb-1 text-[11px] font-semibold uppercase tracking-[0.06em] text-[#8E8E96]">
+                {selectedAgency.manifest.name}
+              </p>
+
+              {selectedAgency.manifest.code && (
+                <button
+                  type="button"
+                  onClick={() =>
+                    void copyText(
+                      selectedAgency.manifest.code,
+                      'code',
+                      'Code d’agence'
+                    )
+                  }
+                  className="flex w-full items-center justify-between gap-3 rounded-lg px-2 py-2.5 text-left text-[13.5px] text-[#111113] transition-colors hover:bg-[#F7F7FA] dark:text-[#F4F4F5] dark:hover:bg-[#1F1F26]"
+                >
+                  <span className="flex min-w-0 items-center gap-3">
+                    {copiedKey === 'code' ? (
+                      <Check className="h-4 w-4 shrink-0 text-[#059669]" />
+                    ) : (
+                      <Copy className="h-4 w-4 shrink-0 text-[#6E6E77] dark:text-[#A1A1AA]" />
+                    )}
+                    <span className="truncate font-medium">Copier le code d’agence</span>
+                  </span>
+                  <span className="shrink-0 font-mono text-[11.5px] tabular-nums text-[#8E8E96]">
+                    {selectedAgency.manifest.code}
+                  </span>
+                </button>
+              )}
+
+              <button
+                type="button"
+                onClick={() =>
+                  void copyText(
+                    selectedAgency.folderId,
+                    'folderId',
+                    'ID du dossier Drive'
+                  )
+                }
+                className="flex w-full items-center justify-between gap-3 rounded-lg px-2 py-2.5 text-left text-[13.5px] text-[#111113] transition-colors hover:bg-[#F7F7FA] dark:text-[#F4F4F5] dark:hover:bg-[#1F1F26]"
+              >
+                <span className="flex min-w-0 items-center gap-3">
+                  {copiedKey === 'folderId' ? (
+                    <Check className="h-4 w-4 shrink-0 text-[#059669]" />
+                  ) : (
+                    <Copy className="h-4 w-4 shrink-0 text-[#6E6E77] dark:text-[#A1A1AA]" />
+                  )}
+                  <span className="truncate font-medium">Copier l’ID du dossier Drive</span>
+                </span>
+                <span className="max-w-[110px] shrink-0 truncate font-mono text-[11px] text-[#8E8E96]">
+                  {selectedAgency.folderId}
+                </span>
+              </button>
+
+              {selectedAgency.webViewLink && (
+                <a
+                  href={selectedAgency.webViewLink}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  onClick={() => setManageSheetOpen(false)}
+                  className="flex w-full items-center gap-3 rounded-lg px-2 py-2.5 text-left text-[13.5px] font-medium text-[#111113] transition-colors hover:bg-[#F7F7FA] dark:text-[#F4F4F5] dark:hover:bg-[#1F1F26]"
+                >
+                  <ExternalLink className="h-4 w-4 shrink-0 text-[#6E6E77] dark:text-[#A1A1AA]" />
+                  <span>Ouvrir sur Google Drive</span>
+                </a>
+              )}
+
+              <button
+                type="button"
+                onClick={() => {
+                  setManageSheetOpen(false);
+                  handleExportAgencyCsv();
+                }}
+                className="flex w-full items-center gap-3 rounded-lg px-2 py-2.5 text-left text-[13.5px] font-medium text-[#111113] transition-colors hover:bg-[#F7F7FA] dark:text-[#F4F4F5] dark:hover:bg-[#1F1F26]"
+              >
+                <FileSpreadsheet className="h-4 w-4 shrink-0 text-[#6E6E77] dark:text-[#A1A1AA]" />
+                <span>Exporter le bilan CSV</span>
+              </button>
+
+              {isOwner && (
+                <button
+                  type="button"
+                  onClick={() => {
+                    setManageSheetOpen(false);
+                    setConfirmAction({ kind: 'deleteAgency', agency: selectedAgency });
+                  }}
+                  className="flex w-full items-center gap-3 rounded-lg px-2 py-2.5 text-left text-[13.5px] font-medium text-[#B91C1C] transition-colors hover:bg-[#FEF2F2] dark:text-[#FCA5A5] dark:hover:bg-[#2A1515]"
+                >
+                  <Trash2 className="h-4 w-4 shrink-0" />
+                  <span>Supprimer l’agence</span>
+                </button>
+              )}
+            </div>
+          )}
+        </div>
+      </BottomSheetModal>
+
+      {/* Create Agency modal */}
+      <BottomSheetModal
+        open={panelMode === 'create'}
+        onClose={() => {
+          if (!creatingAgency) setPanelMode('none');
+        }}
+        title="Créer une agence"
+      >
+        <form onSubmit={(e) => void handleCreateAgency(e)} className="space-y-4">
+          <label className="block space-y-1.5">
+            <span className="text-[12px] font-medium text-[#52525B] dark:text-[#A1A1AA]">
+              Nom de l’agence *
+            </span>
+            <input
+              type="text"
+              required
+              maxLength={80}
+              value={newAgencyName}
+              onChange={(e) => setNewAgencyName(e.target.value)}
+              placeholder="Ex. Cabinet Horizon"
+              className="h-11 w-full rounded-lg border border-black/[0.1] bg-white px-3 text-[13.5px] text-[#111113] placeholder:text-[#A1A1AA] focus:border-[#111113]/30 focus:outline-none dark:border-white/[0.12] dark:bg-[#1D1D23] dark:text-[#F4F4F5] dark:focus:border-white/30"
+            />
+          </label>
+          <label className="block space-y-1.5">
+            <span className="text-[12px] font-medium text-[#52525B] dark:text-[#A1A1AA]">
+              Description (optionnelle)
+            </span>
+            <input
+              type="text"
+              maxLength={200}
+              value={newAgencyDesc}
+              onChange={(e) => setNewAgencyDesc(e.target.value)}
+              placeholder="Ex. Suivi budgétaire équipe Nord"
+              className="h-11 w-full rounded-lg border border-black/[0.1] bg-white px-3 text-[13.5px] text-[#111113] placeholder:text-[#A1A1AA] focus:border-[#111113]/30 focus:outline-none dark:border-white/[0.12] dark:bg-[#1D1D23] dark:text-[#F4F4F5] dark:focus:border-white/30"
+            />
+          </label>
+          <div className="flex items-center justify-end gap-2 pt-2">
+            <button
+              type="button"
+              onClick={() => setPanelMode('none')}
+              className="h-10 rounded-lg px-4 text-[13px] font-medium text-[#6E6E77] hover:text-[#111113] dark:text-[#A1A1AA] dark:hover:text-[#F4F4F5]"
+            >
+              Annuler
+            </button>
+            <button
+              type="submit"
+              disabled={creatingAgency || !newAgencyName.trim()}
+              className="nb-btn-accent inline-flex h-10 items-center gap-1.5 rounded-lg px-4 text-[13px] font-semibold disabled:opacity-50"
+            >
+              {creatingAgency ? 'Création sur Drive…' : 'Créer le dossier'}
+            </button>
+          </div>
+        </form>
+      </BottomSheetModal>
+
+      {/* Join Agency modal */}
+      <BottomSheetModal
+        open={panelMode === 'join'}
+        onClose={() => {
+          if (!joiningAgency) setPanelMode('none');
+        }}
+        title="Rejoindre une agence"
+      >
+        <form onSubmit={(e) => void handleJoinAgency(e)} className="space-y-4">
+          <label className="block space-y-1.5">
+            <span className="text-[12px] font-medium text-[#52525B] dark:text-[#A1A1AA]">
+              Lien ou identifiant du dossier Google Drive partagé
+            </span>
+            <input
+              type="text"
+              required
+              value={joinInput}
+              onChange={(e) => setJoinInput(e.target.value)}
+              placeholder="https://drive.google.com/drive/folders/..."
+              className="h-11 w-full rounded-lg border border-black/[0.1] bg-white px-3 text-[13.5px] text-[#111113] placeholder:text-[#A1A1AA] focus:border-[#111113]/30 focus:outline-none dark:border-white/[0.12] dark:bg-[#1D1D23] dark:text-[#F4F4F5] dark:focus:border-white/30"
+            />
+          </label>
+          <p className="text-[12px] leading-relaxed text-[#6E6E77] dark:text-[#A1A1AA]">
+            Le propriétaire de l’agence doit d’abord partager le dossier avec votre adresse {googleUser?.email}.
+          </p>
+          <div className="flex items-center justify-end gap-2 pt-2">
+            <button
+              type="button"
+              onClick={() => setPanelMode('none')}
+              className="h-10 rounded-lg px-4 text-[13px] font-medium text-[#6E6E77] hover:text-[#111113] dark:text-[#A1A1AA] dark:hover:text-[#F4F4F5]"
+            >
+              Annuler
+            </button>
+            <button
+              type="submit"
+              disabled={joiningAgency || !joinInput.trim()}
+              className="nb-btn-accent inline-flex h-10 items-center gap-1.5 rounded-lg px-4 text-[13px] font-semibold disabled:opacity-50"
+            >
+              {joiningAgency ? 'Vérification…' : 'Ajouter l’agence'}
+            </button>
+          </div>
+        </form>
       </BottomSheetModal>
     </div>
   );

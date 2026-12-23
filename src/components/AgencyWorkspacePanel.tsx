@@ -1,22 +1,17 @@
 import { FormEvent, ReactNode, useMemo, useState } from 'react';
 import {
   AlertCircle,
-  Calendar,
   Check,
   CheckCircle2,
+  ChevronDown,
+  ChevronUp,
   Circle,
-  Clock,
   FileSpreadsheet,
-  FolderKanban,
   HandCoins,
   Pencil,
-  PiggyBank,
   Plus,
   Receipt,
-  ShieldCheck,
   Trash2,
-  Users,
-  Wallet,
 } from 'lucide-react';
 import {
   CATEGORY_COLOR_PALETTE,
@@ -87,14 +82,10 @@ function getStatusLabel(status: AgencyProjectStatus): string {
   return 'Actif';
 }
 
-function getStatusBadgeClass(status: AgencyProjectStatus): string {
-  if (status === 'termine') {
-    return 'bg-[#E7F4ED] text-[#047857] dark:bg-[#13221C] dark:text-[#34D399]';
-  }
-  if (status === 'archive') {
-    return 'bg-[#F2F2F5] text-[#6E6E77] dark:bg-[#222228] dark:text-[#A1A1AA]';
-  }
-  return 'nb-bg-accent-soft nb-text-accent';
+function getStatusTextClass(status: AgencyProjectStatus): string {
+  if (status === 'termine') return 'text-[#059669] dark:text-[#34D399]';
+  if (status === 'archive') return 'text-[#71717A] dark:text-[#A1A1AA]';
+  return 'nb-text-accent';
 }
 
 function getPeriodLabel(period: AgencyPooledPeriod): string {
@@ -211,7 +202,7 @@ export function AgencyWorkspacePanel({
     };
   }, [projects, pooledBudgets, agencyExpenses]);
 
-  // Filters & UI toggles
+  // Filters & progressive disclosure toggles (collapsed by default for airy layout)
   const [projectFilter, setProjectFilter] = useState<'all' | AgencyProjectStatus>('all');
   const [expenseFilter, setExpenseFilter] = useState<'all' | 'project' | 'pooled' | 'general'>(
     'all'
@@ -299,7 +290,9 @@ export function AgencyWorkspacePanel({
       if (expenseFilter === 'general') return !e.projectId && !e.pooledBudgetId;
       return true;
     });
-    return [...list].sort((a, b) => b.date.localeCompare(a.date) || b.createdAt.localeCompare(a.createdAt));
+    return [...list].sort(
+      (a, b) => b.date.localeCompare(a.date) || b.createdAt.localeCompare(a.createdAt)
+    );
   }, [agencyExpenses, expenseFilter]);
 
   const isDisabled = !canWrite || authExpired;
@@ -771,18 +764,18 @@ export function AgencyWorkspacePanel({
   const renderExpenseRow = (exp: AgencyExpense) => {
     const meta = getCategoryMeta(exp.category, customCategories);
     const scopeLabel = exp.projectId
-      ? `Projet · ${projectNameMap.get(exp.projectId) || 'Projet'}`
+      ? projectNameMap.get(exp.projectId) || 'Projet'
       : exp.pooledBudgetId
-        ? `Groupé · ${poolNameMap.get(exp.pooledBudgetId) || 'Budget groupé'}`
+        ? poolNameMap.get(exp.pooledBudgetId) || 'Budget groupé'
         : 'Général';
     return (
       <li
         key={exp.id}
-        className="flex flex-col gap-2.5 py-3 first:pt-1 last:pb-1 sm:flex-row sm:items-center sm:justify-between"
+        className="flex items-center justify-between gap-4 py-3.5 first:pt-2 last:pb-0"
       >
-        <div className="flex min-w-0 items-center gap-3">
-          <div
-            className="flex h-9 w-9 shrink-0 items-center justify-center rounded-md bg-[#F2F2F5] dark:bg-[#222228]"
+        <div className="flex min-w-0 items-center gap-3.5">
+          <span
+            className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-[#F4F4F6] dark:bg-[#1E1E24]"
             style={{ color: meta.color }}
           >
             <CategoryIcon
@@ -790,29 +783,29 @@ export function AgencyWorkspacePanel({
               customCategories={customCategories}
               className="h-4 w-4"
             />
-          </div>
+          </span>
           <div className="min-w-0">
-            <p className="truncate text-[13px] font-semibold text-[#111113] dark:text-[#F4F4F5]">
+            <p className="truncate text-[13.5px] font-medium text-[#111113] dark:text-[#F4F4F5]">
               {exp.label}
             </p>
-            <p className="mt-0.5 truncate text-[11px] text-[#6E6E77] dark:text-[#A1A1AA]">
+            <p className="mt-0.5 truncate text-[12px] text-[#71717A] dark:text-[#A1A1AA]">
               {formatDateFr(exp.date)} · {scopeLabel}
               {exp.paidByEmail ? ` · ${shortActor(exp.paidByEmail)}` : ''}
             </p>
           </div>
         </div>
-        <div className="flex items-center justify-between gap-3 sm:justify-end">
-          <span className="font-mono text-[13px] font-bold tabular-nums text-[#111113] dark:text-[#F4F4F5]">
+        <div className="flex shrink-0 items-center gap-3">
+          <span className="font-mono text-[13.5px] font-semibold tabular-nums text-[#111113] dark:text-[#F4F4F5]">
             {formatCurrency(exp.amount, agencyCurrency)}
           </span>
           {canWrite && (
-            <div className="flex items-center gap-1">
+            <div className="flex items-center gap-0.5">
               <button
                 type="button"
                 disabled={authExpired}
                 onClick={() => openEditExpense(exp)}
                 aria-label={`Modifier ${exp.label}`}
-                className="flex h-8 w-8 items-center justify-center rounded bg-[#F2F2F5] text-[#52525B] transition-colors hover:bg-[#E7E7EC] hover:text-[#111113] disabled:opacity-50 dark:bg-[#222228] dark:text-[#A1A1AA] dark:hover:bg-[#2C2C34] dark:hover:text-[#F4F4F5]"
+                className="flex h-9 w-9 items-center justify-center rounded-md text-[#71717A] transition-colors hover:bg-[#F4F4F6] hover:text-[#111113] disabled:opacity-40 dark:text-[#A1A1AA] dark:hover:bg-[#222228] dark:hover:text-[#F4F4F5]"
               >
                 <Pencil className="h-3.5 w-3.5" />
               </button>
@@ -821,7 +814,7 @@ export function AgencyWorkspacePanel({
                 disabled={authExpired}
                 onClick={() => setDeleteTarget({ kind: 'expense', expense: exp })}
                 aria-label={`Supprimer ${exp.label}`}
-                className="flex h-8 w-8 items-center justify-center rounded bg-[#FEF2F2] text-[#B91C1C] transition-colors hover:bg-[#FEE2E2] disabled:opacity-50 dark:bg-[#2A1515] dark:text-[#FCA5A5] dark:hover:bg-[#3B1B1B]"
+                className="flex h-9 w-9 items-center justify-center rounded-md text-[#71717A] transition-colors hover:bg-[#FEF2F2] hover:text-[#B91C1C] disabled:opacity-40 dark:text-[#A1A1AA] dark:hover:bg-[#2A1515] dark:hover:text-[#FCA5A5]"
               >
                 <Trash2 className="h-3.5 w-3.5" />
               </button>
@@ -833,197 +826,232 @@ export function AgencyWorkspacePanel({
   };
 
   return (
-    <div className="space-y-4">
+    <div className="space-y-8">
       {/* APERÇU */}
       {activeSubTab === 'apercu' && (
         <>
-          {/* Isolation & quick actions banner */}
-          <div className="rounded-lg bg-white p-4 shadow-[0_2px_14px_-6px_rgba(17,17,19,0.06)] dark:bg-[#16161A] sm:p-5">
-            <div className="flex flex-wrap items-center justify-between gap-3">
-              <div className="flex items-start gap-2.5">
-                <span className="inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-md bg-[#E7F4ED] text-[#047857] dark:bg-[#13221C] dark:text-[#34D399]">
-                  <ShieldCheck className="h-4 w-4" />
-                </span>
-                <div>
-                  <p className="text-[13px] font-semibold text-[#111113] dark:text-[#F4F4F5]">
-                    Espace agence isolé
-                  </p>
-                  <p className="text-[11.5px] text-[#6E6E77] dark:text-[#A1A1AA]">
-                    Projets, budgets groupés et dépenses d’agence vivent uniquement dans Google Drive sans modifier vos comptes personnels.
-                  </p>
-                </div>
-              </div>
-              <div className="flex flex-wrap items-center gap-2">
-                {canWrite && (
-                  <>
-                    <button
-                      type="button"
-                      disabled={isDisabled}
-                      onClick={openCreateProject}
-                      className="nb-btn-accent inline-flex h-9 items-center gap-1.5 rounded-md px-3 text-[12px] font-semibold disabled:opacity-50"
-                    >
-                      <FolderKanban className="h-3.5 w-3.5" />
-                      <span>Nouveau projet</span>
-                    </button>
-                    <button
-                      type="button"
-                      disabled={isDisabled}
-                      onClick={openCreatePooled}
-                      className="inline-flex h-9 items-center gap-1.5 rounded-md bg-[#F2F2F5] px-3 text-[12px] font-medium text-[#111113] transition-colors hover:bg-[#E7E7EC] disabled:opacity-50 dark:bg-[#222228] dark:text-[#F4F4F5] dark:hover:bg-[#2C2C34]"
-                    >
-                      <PiggyBank className="h-3.5 w-3.5" />
-                      <span>Budget groupé</span>
-                    </button>
-                    <button
-                      type="button"
-                      disabled={isDisabled}
-                      onClick={() => openCreateExpense()}
-                      className="inline-flex h-9 items-center gap-1.5 rounded-md bg-[#F2F2F5] px-3 text-[12px] font-medium text-[#111113] transition-colors hover:bg-[#E7E7EC] disabled:opacity-50 dark:bg-[#222228] dark:text-[#F4F4F5] dark:hover:bg-[#2C2C34]"
-                    >
-                      <Receipt className="h-3.5 w-3.5" />
-                      <span>Dépense</span>
-                    </button>
-                  </>
-                )}
-                <button
-                  type="button"
-                  onClick={onExportCsv}
-                  className="inline-flex h-9 items-center gap-1.5 rounded-md bg-[#F2F2F5] px-3 text-[12px] font-medium text-[#111113] transition-colors hover:bg-[#E7E7EC] dark:bg-[#222228] dark:text-[#F4F4F5] dark:hover:bg-[#2C2C34]"
-                >
-                  <FileSpreadsheet className="h-3.5 w-3.5" />
-                  <span>Export CSV</span>
-                </button>
-              </div>
+          {/* Single flat KPI strip divided by hairlines */}
+          <div className="overflow-hidden rounded-xl border border-black/[0.06] bg-white dark:border-white/[0.07] dark:bg-[#16161A]">
+            <div className="grid grid-cols-2 divide-x divide-y divide-black/[0.06] dark:divide-white/[0.07] lg:grid-cols-4 lg:divide-y-0">
+              <button
+                type="button"
+                onClick={() => onNavigateTab('budgets')}
+                className="p-5 text-left transition-colors hover:bg-[#FAFAFC] dark:hover:bg-[#1C1C22]"
+              >
+                <p className="text-[12px] text-[#71717A] dark:text-[#A1A1AA]">Budget mensuel</p>
+                <p className="mt-2 truncate font-mono text-[19px] font-bold tracking-tight tabular-nums text-[#111113] dark:text-[#F4F4F5]">
+                  {agency.manifest.budgets?.globalMonthly !== undefined
+                    ? formatCurrency(agency.manifest.budgets.globalMonthly, agencyCurrency)
+                    : '—'}
+                </p>
+                <p className="mt-1 text-[11.5px] text-[#8E8E96]">
+                  {agency.manifest.budgets?.globalMonthly !== undefined
+                    ? 'Plafond global'
+                    : 'À définir'}
+                </p>
+              </button>
+
+              <button
+                type="button"
+                onClick={() => onNavigateTab('projets')}
+                className="p-5 text-left transition-colors hover:bg-[#FAFAFC] dark:hover:bg-[#1C1C22]"
+              >
+                <p className="text-[12px] text-[#71717A] dark:text-[#A1A1AA]">Projets actifs</p>
+                <p className="mt-2 font-mono text-[19px] font-bold tracking-tight tabular-nums text-[#111113] dark:text-[#F4F4F5]">
+                  {overviewStats.activeProjectsCount}
+                  <span className="ml-1 text-[13px] font-normal text-[#8E8E96]">
+                    / {projects.length}
+                  </span>
+                </p>
+                <p className="mt-1 truncate font-mono text-[11.5px] tabular-nums text-[#8E8E96]">
+                  {formatCurrency(overviewStats.totalProjectBudget, agencyCurrency)} prévus
+                </p>
+              </button>
+
+              <button
+                type="button"
+                onClick={() => onNavigateTab('budgets')}
+                className="p-5 text-left transition-colors hover:bg-[#FAFAFC] dark:hover:bg-[#1C1C22]"
+              >
+                <p className="text-[12px] text-[#71717A] dark:text-[#A1A1AA]">Budgets groupés</p>
+                <p className="mt-2 truncate font-mono text-[19px] font-bold tracking-tight tabular-nums text-[#111113] dark:text-[#F4F4F5]">
+                  {formatCurrency(overviewStats.totalPooledCollected, agencyCurrency)}
+                </p>
+                <p className="mt-1 truncate font-mono text-[11.5px] tabular-nums text-[#8E8E96]">
+                  sur {formatCurrency(overviewStats.totalPooledTarget, agencyCurrency)}
+                </p>
+              </button>
+
+              <button
+                type="button"
+                onClick={() => onNavigateTab('membres')}
+                className="p-5 text-left transition-colors hover:bg-[#FAFAFC] dark:hover:bg-[#1C1C22]"
+              >
+                <p className="text-[12px] text-[#71717A] dark:text-[#A1A1AA]">Dépenses agence</p>
+                <p className="mt-2 truncate font-mono text-[19px] font-bold tracking-tight tabular-nums text-[#111113] dark:text-[#F4F4F5]">
+                  {formatCurrency(overviewStats.totalAgencySpent, agencyCurrency)}
+                </p>
+                <p className="mt-1 text-[11.5px] text-[#8E8E96]">
+                  {agencyExpenses.length} entrée{agencyExpenses.length > 1 ? 's' : ''} · {members.length} membre{members.length > 1 ? 's' : ''}
+                </p>
+              </button>
             </div>
           </div>
 
-          {/* KPI Strip */}
-          <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
-            <button
-              type="button"
-              onClick={() => onNavigateTab('budgets')}
-              className="rounded-lg bg-white p-4 text-left shadow-[0_2px_14px_-6px_rgba(17,17,19,0.06)] transition-colors hover:bg-[#FAFAFC] dark:bg-[#16161A] dark:hover:bg-[#1B1B21]"
-            >
-              <div className="flex items-center justify-between gap-2 text-[#6E6E77] dark:text-[#A1A1AA]">
-                <span className="text-[11px] font-semibold uppercase tracking-[0.04em]">
-                  Budget mensuel
-                </span>
-                <Wallet className="h-4 w-4 shrink-0" />
-              </div>
-              <p className="mt-2 truncate font-mono text-[16px] font-bold tabular-nums text-[#111113] dark:text-[#F4F4F5]">
-                {agency.manifest.budgets?.globalMonthly !== undefined
-                  ? formatCurrency(agency.manifest.budgets.globalMonthly, agencyCurrency)
-                  : 'Non défini'}
-              </p>
-              <p className="mt-1 text-[11px] text-[#6E6E77] dark:text-[#A1A1AA]">
-                Plafond global agence
-              </p>
-            </button>
-
-            <button
-              type="button"
-              onClick={() => onNavigateTab('projets')}
-              className="rounded-lg bg-white p-4 text-left shadow-[0_2px_14px_-6px_rgba(17,17,19,0.06)] transition-colors hover:bg-[#FAFAFC] dark:bg-[#16161A] dark:hover:bg-[#1B1B21]"
-            >
-              <div className="flex items-center justify-between gap-2 text-[#6E6E77] dark:text-[#A1A1AA]">
-                <span className="text-[11px] font-semibold uppercase tracking-[0.04em]">
-                  Projets actifs
-                </span>
-                <FolderKanban className="h-4 w-4 shrink-0" />
-              </div>
-              <p className="mt-2 font-mono text-[16px] font-bold tabular-nums text-[#111113] dark:text-[#F4F4F5]">
-                {overviewStats.activeProjectsCount}
-                <span className="ml-1.5 text-[11.5px] font-normal text-[#6E6E77] dark:text-[#A1A1AA]">
-                  / {projects.length}
-                </span>
-              </p>
-              <p className="mt-1 truncate font-mono text-[11px] tabular-nums text-[#6E6E77] dark:text-[#A1A1AA]">
-                {formatCurrency(overviewStats.totalProjectBudget, agencyCurrency)} engagés
-              </p>
-            </button>
-
-            <button
-              type="button"
-              onClick={() => onNavigateTab('budgets')}
-              className="rounded-lg bg-white p-4 text-left shadow-[0_2px_14px_-6px_rgba(17,17,19,0.06)] transition-colors hover:bg-[#FAFAFC] dark:bg-[#16161A] dark:hover:bg-[#1B1B21]"
-            >
-              <div className="flex items-center justify-between gap-2 text-[#6E6E77] dark:text-[#A1A1AA]">
-                <span className="text-[11px] font-semibold uppercase tracking-[0.04em]">
-                  Budgets groupés
-                </span>
-                <PiggyBank className="h-4 w-4 shrink-0" />
-              </div>
-              <p className="mt-2 truncate font-mono text-[16px] font-bold tabular-nums text-[#111113] dark:text-[#F4F4F5]">
-                {formatCurrency(overviewStats.totalPooledCollected, agencyCurrency)}
-              </p>
-              <p className="mt-1 truncate font-mono text-[11px] tabular-nums text-[#6E6E77] dark:text-[#A1A1AA]">
-                Obj. {formatCurrency(overviewStats.totalPooledTarget, agencyCurrency)}
-              </p>
-            </button>
-
-            <button
-              type="button"
-              onClick={() => onNavigateTab('membres')}
-              className="rounded-lg bg-white p-4 text-left shadow-[0_2px_14px_-6px_rgba(17,17,19,0.06)] transition-colors hover:bg-[#FAFAFC] dark:bg-[#16161A] dark:hover:bg-[#1B1B21]"
-            >
-              <div className="flex items-center justify-between gap-2 text-[#6E6E77] dark:text-[#A1A1AA]">
-                <span className="text-[11px] font-semibold uppercase tracking-[0.04em]">
-                  Dépenses / Membres
-                </span>
-                <Users className="h-4 w-4 shrink-0" />
-              </div>
-              <p className="mt-2 truncate font-mono text-[16px] font-bold tabular-nums text-[#111113] dark:text-[#F4F4F5]">
-                {formatCurrency(overviewStats.totalAgencySpent, agencyCurrency)}
-              </p>
-              <p className="mt-1 text-[11px] text-[#6E6E77] dark:text-[#A1A1AA]">
-                {agencyExpenses.length} dépense{agencyExpenses.length > 1 ? 's' : ''} · {members.length} membre{members.length > 1 ? 's' : ''}
-              </p>
-            </button>
-          </div>
-
-          <div className="grid grid-cols-1 gap-4 lg:grid-cols-3">
-            {/* Shared Agency Expenses */}
-            <div className="rounded-lg bg-white p-4 shadow-[0_2px_14px_-6px_rgba(17,17,19,0.06)] dark:bg-[#16161A] sm:p-5 lg:col-span-2">
-              <div className="flex flex-wrap items-center justify-between gap-2">
-                <div>
-                  <h3 className="text-[14px] font-semibold text-[#111113] dark:text-[#F4F4F5]">
-                    Dépenses d’agence partagées ({agencyExpenses.length})
-                  </h3>
-                  <p className="text-[11.5px] text-[#6E6E77] dark:text-[#A1A1AA]">
-                    Rattachées à un projet, un budget groupé ou aux frais généraux.
-                  </p>
-                </div>
-                {canWrite && (
+          {/* Calm single action bar */}
+          <div className="flex flex-wrap items-center justify-between gap-3">
+            <p className="text-[12.5px] text-[#71717A] dark:text-[#A1A1AA]">
+              Données synchronisées sur Google Drive, séparées de votre budget personnel.
+            </p>
+            <div className="flex flex-wrap items-center gap-2">
+              {canWrite && (
+                <>
                   <button
                     type="button"
                     disabled={isDisabled}
                     onClick={() => openCreateExpense()}
-                    className="nb-btn-accent inline-flex h-8 items-center gap-1.5 rounded-md px-3 text-[11.5px] font-semibold disabled:opacity-50"
+                    className="nb-btn-accent inline-flex h-10 items-center gap-1.5 whitespace-nowrap rounded-md px-4 text-[12.5px] font-semibold disabled:opacity-50"
                   >
-                    <Plus className="h-3.5 w-3.5" />
-                    <span>Ajouter</span>
+                    <Plus className="h-4 w-4" />
+                    <span>Nouvelle dépense</span>
                   </button>
+                  <button
+                    type="button"
+                    disabled={isDisabled}
+                    onClick={openCreateProject}
+                    className="inline-flex h-10 items-center whitespace-nowrap rounded-md border border-black/[0.08] bg-white px-3.5 text-[12.5px] font-medium text-[#111113] transition-colors hover:bg-[#FAFAFC] disabled:opacity-50 dark:border-white/[0.1] dark:bg-[#16161A] dark:text-[#F4F4F5] dark:hover:bg-[#1F1F26]"
+                  >
+                    Nouveau projet
+                  </button>
+                  <button
+                    type="button"
+                    disabled={isDisabled}
+                    onClick={openCreatePooled}
+                    className="inline-flex h-10 items-center whitespace-nowrap rounded-md border border-black/[0.08] bg-white px-3.5 text-[12.5px] font-medium text-[#111113] transition-colors hover:bg-[#FAFAFC] disabled:opacity-50 dark:border-white/[0.1] dark:bg-[#16161A] dark:text-[#F4F4F5] dark:hover:bg-[#1F1F26]"
+                  >
+                    Budget groupé
+                  </button>
+                </>
+              )}
+              <button
+                type="button"
+                onClick={onExportCsv}
+                className="inline-flex h-10 items-center gap-1.5 whitespace-nowrap rounded-md px-3 text-[12.5px] font-medium text-[#52525B] transition-colors hover:bg-black/[0.04] hover:text-[#111113] dark:text-[#A1A1AA] dark:hover:bg-white/[0.06] dark:hover:text-[#F4F4F5]"
+              >
+                <FileSpreadsheet className="h-4 w-4" />
+                <span>CSV</span>
+              </button>
+            </div>
+          </div>
+
+          {/* Spacious 2-column split: Expenses & Activity */}
+          <div className="grid grid-cols-1 items-start gap-8 lg:grid-cols-3">
+            <section className="lg:col-span-2">
+              <div className="flex flex-wrap items-baseline justify-between gap-3 border-b border-black/[0.07] pb-3 dark:border-white/[0.08]">
+                <h3 className="text-[15px] font-semibold tracking-tight text-[#111113] dark:text-[#F4F4F5]">
+                  Dépenses récentes
+                </h3>
+                {agencyExpenses.length > 0 && (
+                  <div className="flex items-center gap-4 text-[12px]">
+                    {(
+                      [
+                        ['all', 'Toutes'],
+                        ['project', 'Projets'],
+                        ['pooled', 'Groupées'],
+                        ['general', 'Générales'],
+                      ] as const
+                    ).map(([val, label]) => (
+                      <button
+                        key={val}
+                        type="button"
+                        onClick={() => setExpenseFilter(val)}
+                        className={`whitespace-nowrap transition-colors ${
+                          expenseFilter === val
+                            ? 'font-semibold text-[#111113] underline decoration-2 underline-offset-8 dark:text-[#F4F4F5]'
+                            : 'text-[#71717A] hover:text-[#111113] dark:text-[#A1A1AA] dark:hover:text-[#F4F4F5]'
+                        }`}
+                      >
+                        {label}
+                      </button>
+                    ))}
+                  </div>
                 )}
               </div>
 
-              {agencyExpenses.length > 0 && (
-                <div className="mt-3 flex flex-wrap gap-1.5">
+              {filteredExpenses.length === 0 ? (
+                <div className="py-10 text-center">
+                  <Receipt className="mx-auto h-6 w-6 text-[#A1A1AA]" strokeWidth={1.6} />
+                  <p className="mt-3 text-[13.5px] font-medium text-[#111113] dark:text-[#F4F4F5]">
+                    Aucune dépense enregistrée
+                  </p>
+                  <p className="mt-1 text-[12.5px] text-[#71717A] dark:text-[#A1A1AA]">
+                    {canWrite
+                      ? 'Ajoutez une première dépense pour alimenter vos projets et budgets groupés.'
+                      : 'Les dépenses ajoutées par les éditeurs apparaîtront ici.'}
+                  </p>
+                </div>
+              ) : (
+                <ul className="divide-y divide-black/[0.06] dark:divide-white/[0.07]">
+                  {filteredExpenses.slice(0, 12).map(renderExpenseRow)}
+                </ul>
+              )}
+            </section>
+
+            <section>
+              <div className="border-b border-black/[0.07] pb-3 dark:border-white/[0.08]">
+                <h3 className="text-[15px] font-semibold tracking-tight text-[#111113] dark:text-[#F4F4F5]">
+                  Activité récente
+                </h3>
+              </div>
+              {activity.length === 0 ? (
+                <p className="py-6 text-[12.5px] text-[#71717A] dark:text-[#A1A1AA]">
+                  Les actions de l’équipe s’afficheront ici.
+                </p>
+              ) : (
+                <ul className="divide-y divide-black/[0.05] dark:divide-white/[0.06]">
+                  {activity.slice(0, 8).map((item) => (
+                    <li key={item.id} className="py-3 first:pt-3 last:pb-0">
+                      <p className="text-[12.5px] leading-snug text-[#111113] dark:text-[#F4F4F5]">
+                        {item.action}
+                      </p>
+                      <p className="mt-1 text-[11.5px] text-[#8E8E96]">
+                        {shortActor(item.actor)} · {formatDateTimeFr(item.at)}
+                      </p>
+                    </li>
+                  ))}
+                </ul>
+              )}
+            </section>
+          </div>
+        </>
+      )}
+
+      {/* PROJETS */}
+      {activeSubTab === 'projets' && (
+        <div className="space-y-6">
+          <div className="flex flex-wrap items-center justify-between gap-4 border-b border-black/[0.07] pb-4 dark:border-white/[0.08]">
+            <div className="space-y-2">
+              <h3 className="text-[16px] font-semibold tracking-tight text-[#111113] dark:text-[#F4F4F5]">
+                Projets partagés
+              </h3>
+              {projects.length > 0 && (
+                <div className="flex flex-wrap items-center gap-4 text-[12.5px]">
                   {(
                     [
-                      ['all', 'Toutes'],
-                      ['project', 'Projets'],
-                      ['pooled', 'Budgets groupés'],
-                      ['general', 'Générales'],
+                      ['all', 'Tous'],
+                      ['actif', 'Actifs'],
+                      ['termine', 'Terminés'],
+                      ['archive', 'Archivés'],
                     ] as const
                   ).map(([val, label]) => (
                     <button
                       key={val}
                       type="button"
-                      onClick={() => setExpenseFilter(val)}
-                      className={`h-7 rounded px-2.5 text-[11px] font-semibold transition-colors ${
-                        expenseFilter === val
-                          ? 'nb-btn-accent'
-                          : 'bg-[#F2F2F5] text-[#52525B] hover:bg-[#E7E7EC] dark:bg-[#222228] dark:text-[#A1A1AA] dark:hover:bg-[#2C2C34]'
+                      onClick={() => setProjectFilter(val)}
+                      className={`whitespace-nowrap transition-colors ${
+                        projectFilter === val
+                          ? 'font-semibold text-[#111113] underline decoration-2 underline-offset-8 dark:text-[#F4F4F5]'
+                          : 'text-[#71717A] hover:text-[#111113] dark:text-[#A1A1AA] dark:hover:text-[#F4F4F5]'
                       }`}
                     >
                       {label}
@@ -1031,78 +1059,13 @@ export function AgencyWorkspacePanel({
                   ))}
                 </div>
               )}
-
-              {filteredExpenses.length === 0 ? (
-                <div className="mt-4 rounded-lg bg-[#F7F7FA] px-4 py-6 text-center dark:bg-[#1D1D23]">
-                  <Receipt className="mx-auto h-6 w-6 text-[#A1A1AA]" strokeWidth={1.7} />
-                  <p className="mt-2 text-[12.5px] font-medium text-[#111113] dark:text-[#F4F4F5]">
-                    Aucune dépense d’agence enregistrée
-                  </p>
-                  <p className="mt-1 text-[11.5px] text-[#6E6E77] dark:text-[#A1A1AA]">
-                    {canWrite
-                      ? 'Enregistrez une dépense partagée pour suivre automatiquement vos projets et pots communs.'
-                      : 'Les dépenses ajoutées par les éditeurs apparaîtront ici.'}
-                  </p>
-                </div>
-              ) : (
-                <ul className="mt-3 divide-y divide-black/[0.05] dark:divide-white/[0.06]">
-                  {filteredExpenses.slice(0, 12).map(renderExpenseRow)}
-                </ul>
-              )}
-            </div>
-
-            {/* Activity journal */}
-            <div className="rounded-lg bg-white p-4 shadow-[0_2px_14px_-6px_rgba(17,17,19,0.06)] dark:bg-[#16161A] sm:p-5">
-              <div className="flex items-center gap-2">
-                <Clock className="nb-text-accent h-4 w-4" />
-                <h3 className="text-[14px] font-semibold text-[#111113] dark:text-[#F4F4F5]">
-                  Activité récente
-                </h3>
-              </div>
-              {activity.length === 0 ? (
-                <p className="mt-3 text-[12px] text-[#6E6E77] dark:text-[#A1A1AA]">
-                  Les actions de l’équipe (projets, contributions, dépenses) s’afficheront ici.
-                </p>
-              ) : (
-                <ul className="mt-3 space-y-2.5">
-                  {activity.slice(0, 10).map((item) => (
-                    <li
-                      key={item.id}
-                      className="rounded-md bg-[#F7F7FA] px-3 py-2 text-[11.5px] dark:bg-[#1D1D23]"
-                    >
-                      <p className="font-medium text-[#111113] dark:text-[#F4F4F5]">
-                        {item.action}
-                      </p>
-                      <p className="mt-0.5 text-[10.5px] text-[#6E6E77] dark:text-[#A1A1AA]">
-                        {shortActor(item.actor)} · {formatDateTimeFr(item.at)}
-                      </p>
-                    </li>
-                  ))}
-                </ul>
-              )}
-            </div>
-          </div>
-        </>
-      )}
-
-      {/* PROJETS */}
-      {activeSubTab === 'projets' && (
-        <div className="space-y-4">
-          <div className="flex flex-wrap items-center justify-between gap-3 rounded-lg bg-white p-4 shadow-[0_2px_14px_-6px_rgba(17,17,19,0.06)] dark:bg-[#16161A] sm:p-5">
-            <div>
-              <h3 className="text-[14.5px] font-semibold text-[#111113] dark:text-[#F4F4F5]">
-                Projets d’agence ({projects.length})
-              </h3>
-              <p className="mt-0.5 text-[11.5px] text-[#6E6E77] dark:text-[#A1A1AA]">
-                Suivez les budgets, tâches et dépenses dédiés à chaque projet client ou interne — séparés de vos projets personnels.
-              </p>
             </div>
             {canWrite && (
               <button
                 type="button"
                 disabled={isDisabled}
                 onClick={openCreateProject}
-                className="nb-btn-accent inline-flex h-9 items-center gap-1.5 rounded-md px-3.5 text-[12px] font-semibold disabled:opacity-50"
+                className="nb-btn-accent inline-flex h-10 items-center gap-1.5 whitespace-nowrap rounded-md px-4 text-[12.5px] font-semibold disabled:opacity-50"
               >
                 <Plus className="h-4 w-4" />
                 <span>Nouveau projet</span>
@@ -1110,57 +1073,30 @@ export function AgencyWorkspacePanel({
             )}
           </div>
 
-          {projects.length > 0 && (
-            <div className="flex flex-wrap gap-1.5">
-              {(
-                [
-                  ['all', 'Tous'],
-                  ['actif', 'Actifs'],
-                  ['termine', 'Terminés'],
-                  ['archive', 'Archivés'],
-                ] as const
-              ).map(([val, label]) => (
-                <button
-                  key={val}
-                  type="button"
-                  onClick={() => setProjectFilter(val)}
-                  className={`h-8 rounded-md px-3 text-[11.5px] font-semibold transition-colors ${
-                    projectFilter === val
-                      ? 'nb-btn-accent'
-                      : 'bg-white text-[#52525B] shadow-[0_1px_4px_rgba(0,0,0,0.04)] hover:bg-[#FAFAFC] dark:bg-[#16161A] dark:text-[#A1A1AA] dark:hover:bg-[#1F1F26]'
-                  }`}
-                >
-                  {label}
-                </button>
-              ))}
-            </div>
-          )}
-
           {filteredProjects.length === 0 ? (
-            <div className="rounded-lg bg-white px-5 py-10 text-center shadow-[0_2px_14px_-6px_rgba(17,17,19,0.06)] dark:bg-[#16161A]">
-              <FolderKanban className="mx-auto h-7 w-7 text-[#A1A1AA]" strokeWidth={1.6} />
-              <p className="mt-2.5 text-[13.5px] font-semibold text-[#111113] dark:text-[#F4F4F5]">
+            <div className="rounded-xl border border-black/[0.06] bg-white px-6 py-12 text-center dark:border-white/[0.07] dark:bg-[#16161A]">
+              <p className="text-[14px] font-semibold text-[#111113] dark:text-[#F4F4F5]">
                 {projects.length === 0
-                  ? 'Aucun projet d’agence pour le moment'
+                  ? 'Aucun projet d’agence'
                   : 'Aucun projet dans ce filtre'}
               </p>
-              <p className="mt-1 text-[12px] text-[#6E6E77] dark:text-[#A1A1AA]">
-                Créez un projet avec un plafond budgétaire, un responsable et une liste de tâches partagée.
+              <p className="mx-auto mt-1.5 max-w-sm text-[12.5px] text-[#71717A] dark:text-[#A1A1AA]">
+                Créez un projet avec un plafond, un responsable et des tâches partagées.
               </p>
               {canWrite && projects.length === 0 && (
                 <button
                   type="button"
                   disabled={isDisabled}
                   onClick={openCreateProject}
-                  className="nb-btn-accent mt-4 inline-flex h-9 items-center gap-1.5 rounded-md px-4 text-[12px] font-semibold disabled:opacity-50"
+                  className="nb-btn-accent mt-5 inline-flex h-10 items-center gap-1.5 rounded-md px-4 text-[12.5px] font-semibold disabled:opacity-50"
                 >
                   <Plus className="h-4 w-4" />
-                  <span>Créer le premier projet</span>
+                  <span>Créer un projet</span>
                 </button>
               )}
             </div>
           ) : (
-            <div className="grid grid-cols-1 gap-4 lg:grid-cols-2">
+            <div className="grid grid-cols-1 items-start gap-5 lg:grid-cols-2">
               {filteredProjects.map((project) => {
                 const spent = spentByProject.get(project.id) || 0;
                 const pct =
@@ -1170,60 +1106,42 @@ export function AgencyWorkspacePanel({
                 const isWarn = !isOver && pct >= 80;
                 const remaining = project.budgetLimit - spent;
                 const doneTasks = project.tasks.filter((t) => t.done).length;
-                const estimatedTasksTotal = project.tasks.reduce(
-                  (acc, t) => acc + (t.estimatedCost || 0),
-                  0
-                );
-                const tasksOpen = expandedTasksProjectIds[project.id] ?? true;
-                const linkedExpenses = agencyExpenses.filter((e) => e.projectId === project.id);
+                const tasksOpen = expandedTasksProjectIds[project.id] ?? false;
 
                 return (
-                  <div
+                  <article
                     key={project.id}
-                    className="flex flex-col rounded-lg bg-white p-4 shadow-[0_2px_14px_-6px_rgba(17,17,19,0.06)] dark:bg-[#16161A] sm:p-5"
+                    className="rounded-xl border border-black/[0.06] bg-white p-5 dark:border-white/[0.07] dark:bg-[#16161A] sm:p-6"
                   >
-                    <div className="flex items-start justify-between gap-2">
+                    <div className="flex items-start justify-between gap-3">
                       <div className="min-w-0">
-                        <div className="flex flex-wrap items-center gap-2">
+                        <div className="flex items-center gap-2.5">
                           <span
                             className="h-2.5 w-2.5 shrink-0 rounded-full"
                             style={{ backgroundColor: project.color }}
+                            aria-hidden="true"
                           />
-                          <h4 className="truncate text-[14.5px] font-bold text-[#111113] dark:text-[#F4F4F5]">
+                          <h4 className="truncate text-[15.5px] font-semibold tracking-tight text-[#111113] dark:text-[#F4F4F5]">
                             {project.name}
                           </h4>
-                          <span
-                            className={`rounded px-2 py-0.5 text-[10px] font-semibold ${getStatusBadgeClass(project.status)}`}
-                          >
+                        </div>
+                        <p className="mt-1 text-[12px] text-[#71717A] dark:text-[#A1A1AA]">
+                          <span className={`font-medium ${getStatusTextClass(project.status)}`}>
                             {getStatusLabel(project.status)}
                           </span>
-                        </div>
-                        {project.description && (
-                          <p className="mt-1 text-[12px] text-[#6E6E77] dark:text-[#A1A1AA]">
-                            {project.description}
-                          </p>
-                        )}
-                        <div className="mt-1.5 flex flex-wrap items-center gap-x-3 gap-y-1 text-[11px] text-[#6E6E77] dark:text-[#A1A1AA]">
-                          {project.ownerEmail && (
-                            <span>Resp. : {shortActor(project.ownerEmail)}</span>
-                          )}
-                          {project.deadline && (
-                            <span className="inline-flex items-center gap-1">
-                              <Calendar className="h-3 w-3" />
-                              Échéance {formatDateFr(project.deadline)}
-                            </span>
-                          )}
-                        </div>
+                          {project.ownerEmail ? ` · ${shortActor(project.ownerEmail)}` : ''}
+                          {project.deadline ? ` · Échéance ${formatDateFr(project.deadline)}` : ''}
+                        </p>
                       </div>
 
                       {canWrite && (
-                        <div className="flex shrink-0 items-center gap-1">
+                        <div className="flex shrink-0 items-center gap-0.5">
                           <button
                             type="button"
                             disabled={isDisabled}
                             onClick={() => openEditProject(project)}
                             aria-label={`Modifier ${project.name}`}
-                            className="flex h-8 w-8 items-center justify-center rounded bg-[#F2F2F5] text-[#52525B] hover:text-[#111113] disabled:opacity-50 dark:bg-[#222228] dark:text-[#A1A1AA] dark:hover:text-[#F4F4F5]"
+                            className="flex h-9 w-9 items-center justify-center rounded-md text-[#71717A] transition-colors hover:bg-[#F4F4F6] hover:text-[#111113] disabled:opacity-40 dark:text-[#A1A1AA] dark:hover:bg-[#222228] dark:hover:text-[#F4F4F5]"
                           >
                             <Pencil className="h-3.5 w-3.5" />
                           </button>
@@ -1232,7 +1150,7 @@ export function AgencyWorkspacePanel({
                             disabled={isDisabled}
                             onClick={() => setDeleteTarget({ kind: 'project', project })}
                             aria-label={`Supprimer ${project.name}`}
-                            className="flex h-8 w-8 items-center justify-center rounded bg-[#FEF2F2] text-[#B91C1C] hover:bg-[#FEE2E2] disabled:opacity-50 dark:bg-[#2A1515] dark:text-[#FCA5A5] dark:hover:bg-[#3B1B1B]"
+                            className="flex h-9 w-9 items-center justify-center rounded-md text-[#71717A] transition-colors hover:bg-[#FEF2F2] hover:text-[#B91C1C] disabled:opacity-40 dark:text-[#A1A1AA] dark:hover:bg-[#2A1515] dark:hover:text-[#FCA5A5]"
                           >
                             <Trash2 className="h-3.5 w-3.5" />
                           </button>
@@ -1240,35 +1158,41 @@ export function AgencyWorkspacePanel({
                       )}
                     </div>
 
-                    {/* Budget progress */}
-                    <div className="mt-3.5 rounded-md bg-[#F7F7FA] p-3 dark:bg-[#1D1D23]">
-                      <div className="flex flex-wrap items-baseline justify-between gap-2 font-mono text-[12px] tabular-nums">
-                        <span className="font-bold text-[#111113] dark:text-[#F4F4F5]">
+                    {project.description && (
+                      <p className="mt-3 text-[12.5px] leading-relaxed text-[#52525B] dark:text-[#A1A1AA]">
+                        {project.description}
+                      </p>
+                    )}
+
+                    {/* Direct budget figure + slim progress bar (zero nested box) */}
+                    <div className="mt-5">
+                      <div className="flex flex-wrap items-baseline justify-between gap-2 font-mono tabular-nums">
+                        <span className="text-[15px] font-bold text-[#111113] dark:text-[#F4F4F5]">
                           {formatCurrency(spent, agencyCurrency)}
-                          <span className="ml-1 text-[11px] font-normal text-[#6E6E77] dark:text-[#A1A1AA]">
-                            {project.budgetLimit > 0
-                              ? `/ ${formatCurrency(project.budgetLimit, agencyCurrency)}`
-                              : 'dépensés'}
-                          </span>
+                          {project.budgetLimit > 0 && (
+                            <span className="ml-1.5 text-[12px] font-normal text-[#8E8E96]">
+                              / {formatCurrency(project.budgetLimit, agencyCurrency)}
+                            </span>
+                          )}
                         </span>
                         {project.budgetLimit > 0 && (
                           <span
-                            className={`text-[11px] font-semibold ${
+                            className={`text-[12px] font-medium ${
                               isOver
                                 ? 'text-[#E11D48] dark:text-[#FB7185]'
                                 : isWarn
                                   ? 'text-[#B45309] dark:text-[#FBBF24]'
-                                  : 'text-[#059669] dark:text-[#34D399]'
+                                  : 'text-[#71717A] dark:text-[#A1A1AA]'
                             }`}
                           >
                             {remaining >= 0
-                              ? `Reste ${formatCurrency(remaining, agencyCurrency)} (${pct}%)`
+                              ? `Reste ${formatCurrency(remaining, agencyCurrency)}`
                               : `Dépassé de ${formatCurrency(Math.abs(remaining), agencyCurrency)}`}
                           </span>
                         )}
                       </div>
                       {project.budgetLimit > 0 && (
-                        <div className="mt-2 h-1.5 w-full overflow-hidden rounded-full bg-black/[0.08] dark:bg-white/[0.1]">
+                        <div className="mt-2 h-1.5 w-full overflow-hidden rounded-full bg-black/[0.06] dark:bg-white/[0.1]">
                           <div
                             className={`h-full rounded-full transition-all duration-300 ${
                               isOver
@@ -1283,51 +1207,57 @@ export function AgencyWorkspacePanel({
                       )}
                     </div>
 
-                    {/* Tasks checklist */}
-                    <div className="mt-3.5">
-                      <div className="flex items-center justify-between gap-2">
+                    {/* Footer controls: progressive disclosure for tasks */}
+                    <div className="mt-5 flex flex-wrap items-center justify-between gap-2 border-t border-black/[0.06] pt-3.5 dark:border-white/[0.07]">
+                      <button
+                        type="button"
+                        onClick={() =>
+                          setExpandedTasksProjectIds((prev) => ({
+                            ...prev,
+                            [project.id]: !tasksOpen,
+                          }))
+                        }
+                        className="inline-flex h-9 items-center gap-1.5 text-[12.5px] font-medium text-[#52525B] transition-colors hover:text-[#111113] dark:text-[#A1A1AA] dark:hover:text-[#F4F4F5]"
+                      >
+                        <span>
+                          Tâches ({doneTasks}/{project.tasks.length})
+                        </span>
+                        {tasksOpen ? (
+                          <ChevronUp className="h-3.5 w-3.5" />
+                        ) : (
+                          <ChevronDown className="h-3.5 w-3.5" />
+                        )}
+                      </button>
+
+                      {canWrite && (
                         <button
                           type="button"
-                          onClick={() =>
-                            setExpandedTasksProjectIds((prev) => ({
-                              ...prev,
-                              [project.id]: !tasksOpen,
-                            }))
-                          }
-                          className="text-[11.5px] font-semibold text-[#52525B] hover:text-[#111113] dark:text-[#A1A1AA] dark:hover:text-[#F4F4F5]"
+                          disabled={isDisabled}
+                          onClick={() => openCreateExpense({ projectId: project.id })}
+                          className="nb-text-accent inline-flex h-9 items-center gap-1 whitespace-nowrap text-[12.5px] font-semibold hover:underline disabled:opacity-40"
                         >
-                          Tâches & jalons ({doneTasks}/{project.tasks.length})
-                          {estimatedTasksTotal > 0 && (
-                            <span className="ml-1.5 font-mono font-normal tabular-nums text-[#8E8E96]">
-                              · est. {formatCurrency(estimatedTasksTotal, agencyCurrency)}
-                            </span>
-                          )}
+                          <Plus className="h-3.5 w-3.5" />
+                          <span>Dépense</span>
                         </button>
-                        {canWrite && (
-                          <button
-                            type="button"
-                            disabled={isDisabled}
-                            onClick={() => openCreateExpense({ projectId: project.id })}
-                            className="inline-flex h-7 items-center gap-1 rounded bg-[#F2F2F5] px-2.5 text-[11px] font-semibold text-[#111113] hover:bg-[#E7E7EC] disabled:opacity-50 dark:bg-[#222228] dark:text-[#F4F4F5] dark:hover:bg-[#2C2C34]"
-                          >
-                            <Receipt className="h-3 w-3" />
-                            <span>+ Dépense</span>
-                          </button>
-                        )}
-                      </div>
+                      )}
+                    </div>
 
-                      {tasksOpen && (
-                        <div className="mt-2 space-y-1.5">
+                    {tasksOpen && (
+                      <div className="mt-3 space-y-2 border-t border-black/[0.05] pt-3 dark:border-white/[0.06]">
+                        {project.tasks.length === 0 && (
+                          <p className="text-[12px] text-[#8E8E96]">Aucune tâche ajoutée.</p>
+                        )}
+                        <ul className="divide-y divide-black/[0.05] dark:divide-white/[0.06]">
                           {project.tasks.map((task) => (
-                            <div
+                            <li
                               key={task.id}
-                              className="flex items-center justify-between gap-2 rounded bg-[#F7F7FA] px-2.5 py-1.5 text-[12px] dark:bg-[#1D1D23]"
+                              className="flex items-center justify-between gap-2 py-2 first:pt-0"
                             >
                               <button
                                 type="button"
                                 disabled={isDisabled}
                                 onClick={() => void handleToggleTask(project, task.id)}
-                                className="flex min-w-0 flex-1 items-center gap-2 text-left disabled:opacity-60"
+                                className="flex min-w-0 flex-1 items-center gap-2.5 text-left disabled:opacity-60"
                               >
                                 {task.done ? (
                                   <CheckCircle2 className="h-4 w-4 shrink-0 text-[#059669]" />
@@ -1335,7 +1265,7 @@ export function AgencyWorkspacePanel({
                                   <Circle className="h-4 w-4 shrink-0 text-[#A1A1AA]" />
                                 )}
                                 <span
-                                  className={`truncate ${
+                                  className={`truncate text-[12.5px] ${
                                     task.done
                                       ? 'text-[#8E8E96] line-through'
                                       : 'text-[#111113] dark:text-[#F4F4F5]'
@@ -1344,9 +1274,9 @@ export function AgencyWorkspacePanel({
                                   {task.title}
                                 </span>
                               </button>
-                              <div className="flex shrink-0 items-center gap-1.5">
+                              <div className="flex shrink-0 items-center gap-2">
                                 {task.estimatedCost !== undefined && task.estimatedCost > 0 && (
-                                  <span className="font-mono text-[10.5px] tabular-nums text-[#6E6E77] dark:text-[#A1A1AA]">
+                                  <span className="font-mono text-[11.5px] tabular-nums text-[#71717A] dark:text-[#A1A1AA]">
                                     {formatCurrency(task.estimatedCost, agencyCurrency)}
                                   </span>
                                 )}
@@ -1355,87 +1285,64 @@ export function AgencyWorkspacePanel({
                                     type="button"
                                     disabled={isDisabled}
                                     onClick={() => void handleDeleteTask(project, task.id)}
-                                    aria-label={`Supprimer la tâche ${task.title}`}
+                                    aria-label={`Supprimer ${task.title}`}
                                     className="text-[#A1A1AA] hover:text-[#B91C1C]"
                                   >
-                                    <Trash2 className="h-3 w-3" />
+                                    <Trash2 className="h-3.5 w-3.5" />
                                   </button>
                                 )}
                               </div>
-                            </div>
+                            </li>
                           ))}
+                        </ul>
 
-                          {canWrite && (
-                            <form
-                              onSubmit={(e) => {
-                                e.preventDefault();
-                                void handleAddTask(project);
-                              }}
-                              className="mt-2 flex flex-col gap-1.5 sm:flex-row"
-                            >
+                        {canWrite && (
+                          <form
+                            onSubmit={(e) => {
+                              e.preventDefault();
+                              void handleAddTask(project);
+                            }}
+                            className="flex flex-col gap-2 pt-2 sm:flex-row"
+                          >
+                            <input
+                              type="text"
+                              value={taskDraftTitle[project.id] || ''}
+                              onChange={(e) =>
+                                setTaskDraftTitle((prev) => ({
+                                  ...prev,
+                                  [project.id]: e.target.value,
+                                }))
+                              }
+                              placeholder="Ajouter une tâche…"
+                              className="h-9 min-w-0 flex-1 rounded-md bg-[#F4F4F6] px-3 text-[12.5px] text-[#111113] placeholder:text-[#8E8E96] focus:outline-none focus:ring-2 focus:ring-[#111113]/15 dark:bg-[#1F1F26] dark:text-[#F4F4F5]"
+                            />
+                            <div className="flex items-center gap-2">
                               <input
                                 type="text"
-                                value={taskDraftTitle[project.id] || ''}
+                                inputMode="decimal"
+                                value={taskDraftCost[project.id] || ''}
                                 onChange={(e) =>
-                                  setTaskDraftTitle((prev) => ({
+                                  setTaskDraftCost((prev) => ({
                                     ...prev,
                                     [project.id]: e.target.value,
                                   }))
                                 }
-                                placeholder="Nouvelle tâche…"
-                                className="h-8 min-w-0 flex-1 rounded bg-[#F2F2F5] px-2.5 text-[11.5px] text-[#111113] placeholder:text-[#8E8E96] focus:outline-none focus:ring-2 focus:ring-[#111113]/15 dark:bg-[#222228] dark:text-[#F4F4F5]"
+                                placeholder="Coût est."
+                                className="h-9 w-24 rounded-md bg-[#F4F4F6] px-2.5 font-mono text-[12px] tabular-nums text-[#111113] placeholder:font-sans placeholder:text-[#8E8E96] focus:outline-none focus:ring-2 focus:ring-[#111113]/15 dark:bg-[#1F1F26] dark:text-[#F4F4F5]"
                               />
-                              <div className="flex items-center gap-1.5">
-                                <input
-                                  type="text"
-                                  inputMode="decimal"
-                                  value={taskDraftCost[project.id] || ''}
-                                  onChange={(e) =>
-                                    setTaskDraftCost((prev) => ({
-                                      ...prev,
-                                      [project.id]: e.target.value,
-                                    }))
-                                  }
-                                  placeholder="Coût est."
-                                  className="h-8 w-24 rounded bg-[#F2F2F5] px-2 font-mono text-[11.5px] tabular-nums text-[#111113] placeholder:text-[#8E8E96] focus:outline-none focus:ring-2 focus:ring-[#111113]/15 dark:bg-[#222228] dark:text-[#F4F4F5]"
-                                />
-                                <button
-                                  type="submit"
-                                  disabled={isDisabled || !(taskDraftTitle[project.id] || '').trim()}
-                                  className="nb-btn-accent inline-flex h-8 shrink-0 items-center justify-center rounded px-2.5 text-[11.5px] font-semibold disabled:opacity-40"
-                                >
-                                  <Plus className="h-3.5 w-3.5" />
-                                </button>
-                              </div>
-                            </form>
-                          )}
-                        </div>
-                      )}
-                    </div>
-
-                    {linkedExpenses.length > 0 && (
-                      <div className="mt-3.5 border-t border-black/[0.05] pt-2.5 dark:border-white/[0.06]">
-                        <p className="text-[10.5px] font-semibold uppercase tracking-[0.04em] text-[#8E8E96]">
-                          Dépenses liées ({linkedExpenses.length})
-                        </p>
-                        <ul className="mt-1 space-y-1">
-                          {linkedExpenses.slice(0, 3).map((exp) => (
-                            <li
-                              key={exp.id}
-                              className="flex items-center justify-between gap-2 text-[11.5px]"
-                            >
-                              <span className="truncate text-[#52525B] dark:text-[#A1A1AA]">
-                                {exp.label}
-                              </span>
-                              <span className="shrink-0 font-mono font-semibold tabular-nums text-[#111113] dark:text-[#F4F4F5]">
-                                {formatCurrency(exp.amount, agencyCurrency)}
-                              </span>
-                            </li>
-                          ))}
-                        </ul>
+                              <button
+                                type="submit"
+                                disabled={isDisabled || !(taskDraftTitle[project.id] || '').trim()}
+                                className="nb-btn-accent inline-flex h-9 shrink-0 items-center justify-center rounded-md px-3 text-[12px] font-semibold disabled:opacity-40"
+                              >
+                                Ajouter
+                              </button>
+                            </div>
+                          </form>
+                        )}
                       </div>
                     )}
-                  </div>
+                  </article>
                 );
               })}
             </div>
@@ -1445,25 +1352,18 @@ export function AgencyWorkspacePanel({
 
       {/* BUDGETS (mensuel + groupés) */}
       {activeSubTab === 'budgets' && (
-        <div className="space-y-4">
+        <div className="space-y-10">
           {monthlyBudgetNode}
 
-          {/* Pooled Budgets (Budgets groupés) */}
-          <div className="rounded-lg bg-white p-4 shadow-[0_2px_14px_-6px_rgba(17,17,19,0.06)] dark:bg-[#16161A] sm:p-5">
-            <div className="flex flex-wrap items-start justify-between gap-3">
+          {/* Chapter 2: Budgets groupés */}
+          <section className="space-y-5">
+            <div className="flex flex-wrap items-center justify-between gap-4 border-b border-black/[0.07] pb-4 dark:border-white/[0.08]">
               <div>
-                <div className="flex flex-wrap items-center gap-2">
-                  <PiggyBank className="nb-text-accent h-4 w-4 shrink-0" />
-                  <h3 className="text-[14px] font-semibold text-[#111113] dark:text-[#F4F4F5]">
-                    Budgets groupés ({pooledBudgets.length})
-                  </h3>
-                  <span className="inline-flex items-center gap-1 rounded bg-[#E7F4ED] px-2 py-0.5 text-[10.5px] font-semibold text-[#047857] dark:bg-[#13221C] dark:text-[#34D399]">
-                    <ShieldCheck className="h-3 w-3" />
-                    <span>Enveloppes communes</span>
-                  </span>
-                </div>
-                <p className="mt-0.5 text-[11.5px] text-[#6E6E77] dark:text-[#A1A1AA]">
-                  Cagnottes et enveloppes collectives partagées entre membres : suivez les cotisations versées, les dépenses et le solde disponible.
+                <h3 className="text-[16px] font-semibold tracking-tight text-[#111113] dark:text-[#F4F4F5]">
+                  Budgets groupés
+                </h3>
+                <p className="mt-0.5 text-[12.5px] text-[#71717A] dark:text-[#A1A1AA]">
+                  Cagnottes et enveloppes communes alimentées par les membres de l’agence.
                 </p>
               </div>
               {canWrite && (
@@ -1471,7 +1371,7 @@ export function AgencyWorkspacePanel({
                   type="button"
                   disabled={isDisabled}
                   onClick={openCreatePooled}
-                  className="nb-btn-accent inline-flex h-9 shrink-0 items-center gap-1.5 rounded-md px-3.5 text-[12px] font-semibold disabled:opacity-50"
+                  className="nb-btn-accent inline-flex h-10 shrink-0 items-center gap-1.5 whitespace-nowrap rounded-md px-4 text-[12.5px] font-semibold disabled:opacity-50"
                 >
                   <Plus className="h-4 w-4" />
                   <span>Nouveau budget groupé</span>
@@ -1480,17 +1380,16 @@ export function AgencyWorkspacePanel({
             </div>
 
             {pooledBudgets.length === 0 ? (
-              <div className="mt-4 rounded-lg bg-[#F7F7FA] px-4 py-7 text-center dark:bg-[#1D1D23]">
-                <PiggyBank className="mx-auto h-6 w-6 text-[#A1A1AA]" strokeWidth={1.7} />
-                <p className="mt-2 text-[12.5px] font-medium text-[#111113] dark:text-[#F4F4F5]">
-                  Aucun budget groupé créé
+              <div className="rounded-xl border border-black/[0.06] bg-white px-6 py-12 text-center dark:border-white/[0.07] dark:bg-[#16161A]">
+                <p className="text-[14px] font-semibold text-[#111113] dark:text-[#F4F4F5]">
+                  Aucun budget groupé
                 </p>
-                <p className="mt-1 text-[11.5px] text-[#6E6E77] dark:text-[#A1A1AA]">
-                  Regroupez les contributions de votre équipe pour un événement, un déplacement, du matériel ou un fonds de caisse commun.
+                <p className="mx-auto mt-1.5 max-w-sm text-[12.5px] text-[#71717A] dark:text-[#A1A1AA]">
+                  Créez une enveloppe collective pour suivre les cotisations et dépenses partagées.
                 </p>
               </div>
             ) : (
-              <div className="mt-4 grid grid-cols-1 gap-4 lg:grid-cols-2">
+              <div className="grid grid-cols-1 items-start gap-5 lg:grid-cols-2">
                 {pooledBudgets.map((pb) => {
                   const collected = pb.contributions.reduce((acc, c) => acc + c.amount, 0);
                   const spent = spentByPool.get(pb.id) || 0;
@@ -1499,56 +1398,41 @@ export function AgencyWorkspacePanel({
                     pb.targetAmount > 0 ? Math.round((collected / pb.targetAmount) * 100) : 0;
                   const spendDenom = Math.max(collected, pb.targetAmount);
                   const spendPct = spendDenom > 0 ? Math.round((spent / spendDenom) * 100) : 0;
-                  const contribExpanded = expandedContributionsIds[pb.id] ?? false;
-                  const contribList = contribExpanded
-                    ? pb.contributions
-                    : pb.contributions.slice(0, 3);
-
-                  const contribByMember = new Map<string, number>();
-                  for (const c of pb.contributions) {
-                    const key = c.memberEmail.toLowerCase();
-                    contribByMember.set(key, (contribByMember.get(key) || 0) + c.amount);
-                  }
+                  const contribOpen = expandedContributionsIds[pb.id] ?? false;
 
                   return (
-                    <div
+                    <article
                       key={pb.id}
-                      className="rounded-lg bg-[#F7F7FA] p-4 dark:bg-[#1D1D23]"
+                      className="rounded-xl border border-black/[0.06] bg-white p-5 dark:border-white/[0.07] dark:bg-[#16161A] sm:p-6"
                     >
-                      <div className="flex items-start justify-between gap-2">
+                      <div className="flex items-start justify-between gap-3">
                         <div className="min-w-0">
-                          <div className="flex flex-wrap items-center gap-2">
+                          <div className="flex items-center gap-2.5">
                             <span
                               className="h-2.5 w-2.5 shrink-0 rounded-full"
                               style={{ backgroundColor: pb.color }}
+                              aria-hidden="true"
                             />
-                            <h4 className="truncate text-[14px] font-bold text-[#111113] dark:text-[#F4F4F5]">
+                            <h4 className="truncate text-[15.5px] font-semibold tracking-tight text-[#111113] dark:text-[#F4F4F5]">
                               {pb.name}
                             </h4>
-                            <span className="rounded bg-white px-2 py-0.5 text-[10px] font-semibold text-[#52525B] dark:bg-[#16161A] dark:text-[#A1A1AA]">
-                              {getPeriodLabel(pb.period)}
-                            </span>
                           </div>
-                          {pb.description && (
-                            <p className="mt-1 text-[11.5px] text-[#6E6E77] dark:text-[#A1A1AA]">
-                              {pb.description}
-                            </p>
-                          )}
-                          {pb.deadline && (
-                            <p className="mt-1 inline-flex items-center gap-1 text-[11px] text-[#6E6E77] dark:text-[#A1A1AA]">
-                              <Calendar className="h-3 w-3" />
-                              Échéance {formatDateFr(pb.deadline)}
-                            </p>
-                          )}
+                          <p className="mt-1 text-[12px] text-[#71717A] dark:text-[#A1A1AA]">
+                            {getPeriodLabel(pb.period)}
+                            {pb.deadline ? ` · Échéance ${formatDateFr(pb.deadline)}` : ''}
+                            {pb.memberEmails.length > 0
+                              ? ` · ${pb.memberEmails.length} participant${pb.memberEmails.length > 1 ? 's' : ''}`
+                              : ''}
+                          </p>
                         </div>
                         {canWrite && (
-                          <div className="flex shrink-0 items-center gap-1">
+                          <div className="flex shrink-0 items-center gap-0.5">
                             <button
                               type="button"
                               disabled={isDisabled}
                               onClick={() => openEditPooled(pb)}
                               aria-label={`Modifier ${pb.name}`}
-                              className="flex h-8 w-8 items-center justify-center rounded bg-white text-[#52525B] hover:text-[#111113] disabled:opacity-50 dark:bg-[#16161A] dark:text-[#A1A1AA] dark:hover:text-[#F4F4F5]"
+                              className="flex h-9 w-9 items-center justify-center rounded-md text-[#71717A] transition-colors hover:bg-[#F4F4F6] hover:text-[#111113] disabled:opacity-40 dark:text-[#A1A1AA] dark:hover:bg-[#222228] dark:hover:text-[#F4F4F5]"
                             >
                               <Pencil className="h-3.5 w-3.5" />
                             </button>
@@ -1557,7 +1441,7 @@ export function AgencyWorkspacePanel({
                               disabled={isDisabled}
                               onClick={() => setDeleteTarget({ kind: 'pooled', pooled: pb })}
                               aria-label={`Supprimer ${pb.name}`}
-                              className="flex h-8 w-8 items-center justify-center rounded bg-[#FEF2F2] text-[#B91C1C] hover:bg-[#FEE2E2] disabled:opacity-50 dark:bg-[#2A1515] dark:text-[#FCA5A5] dark:hover:bg-[#3B1B1B]"
+                              className="flex h-9 w-9 items-center justify-center rounded-md text-[#71717A] transition-colors hover:bg-[#FEF2F2] hover:text-[#B91C1C] disabled:opacity-40 dark:text-[#A1A1AA] dark:hover:bg-[#2A1515] dark:hover:text-[#FCA5A5]"
                             >
                               <Trash2 className="h-3.5 w-3.5" />
                             </button>
@@ -1565,30 +1449,30 @@ export function AgencyWorkspacePanel({
                         )}
                       </div>
 
-                      {/* 3 summary metrics */}
-                      <div className="mt-3 grid grid-cols-3 gap-2">
-                        <div className="rounded-md bg-white px-2.5 py-2 dark:bg-[#16161A]">
-                          <span className="block text-[10px] font-medium text-[#8E8E96]">
-                            Collecté
-                          </span>
-                          <span className="block truncate font-mono text-[12px] font-bold tabular-nums text-[#059669] dark:text-[#34D399]">
+                      {pb.description && (
+                        <p className="mt-3 text-[12.5px] leading-relaxed text-[#52525B] dark:text-[#A1A1AA]">
+                          {pb.description}
+                        </p>
+                      )}
+
+                      {/* Unboxed 3-figure summary row */}
+                      <div className="mt-5 grid grid-cols-3 gap-4 border-y border-black/[0.06] py-3.5 dark:border-white/[0.07]">
+                        <div>
+                          <span className="block text-[11px] text-[#8E8E96]">Collecté</span>
+                          <span className="mt-0.5 block truncate font-mono text-[13.5px] font-bold tabular-nums text-[#059669] dark:text-[#34D399]">
                             {formatCurrency(collected, pb.currency)}
                           </span>
                         </div>
-                        <div className="rounded-md bg-white px-2.5 py-2 dark:bg-[#16161A]">
-                          <span className="block text-[10px] font-medium text-[#8E8E96]">
-                            Dépensé
-                          </span>
-                          <span className="block truncate font-mono text-[12px] font-bold tabular-nums text-[#111113] dark:text-[#F4F4F5]">
+                        <div>
+                          <span className="block text-[11px] text-[#8E8E96]">Dépensé</span>
+                          <span className="mt-0.5 block truncate font-mono text-[13.5px] font-bold tabular-nums text-[#111113] dark:text-[#F4F4F5]">
                             {formatCurrency(spent, pb.currency)}
                           </span>
                         </div>
-                        <div className="rounded-md bg-white px-2.5 py-2 dark:bg-[#16161A]">
-                          <span className="block text-[10px] font-medium text-[#8E8E96]">
-                            Solde
-                          </span>
+                        <div>
+                          <span className="block text-[11px] text-[#8E8E96]">Solde</span>
                           <span
-                            className={`block truncate font-mono text-[12px] font-bold tabular-nums ${
+                            className={`mt-0.5 block truncate font-mono text-[13.5px] font-bold tabular-nums ${
                               balance < 0
                                 ? 'text-[#E11D48] dark:text-[#FB7185]'
                                 : 'text-[#111113] dark:text-[#F4F4F5]'
@@ -1599,18 +1483,16 @@ export function AgencyWorkspacePanel({
                         </div>
                       </div>
 
-                      {/* Dual progress bars */}
-                      <div className="mt-3 space-y-2">
+                      {/* Slim dual bars */}
+                      <div className="mt-4 space-y-2.5">
                         <div>
-                          <div className="flex items-center justify-between text-[11px]">
-                            <span className="text-[#52525B] dark:text-[#A1A1AA]">
-                              Collecte / {formatCurrency(pb.targetAmount, pb.currency)}
-                            </span>
-                            <span className="font-mono font-semibold tabular-nums text-[#059669] dark:text-[#34D399]">
+                          <div className="flex items-center justify-between text-[11.5px] text-[#71717A] dark:text-[#A1A1AA]">
+                            <span>Collecte / {formatCurrency(pb.targetAmount, pb.currency)}</span>
+                            <span className="font-mono font-medium tabular-nums text-[#059669] dark:text-[#34D399]">
                               {collectPct}%
                             </span>
                           </div>
-                          <div className="mt-1 h-1.5 w-full overflow-hidden rounded-full bg-black/[0.08] dark:bg-white/[0.1]">
+                          <div className="mt-1.5 h-1.5 w-full overflow-hidden rounded-full bg-black/[0.06] dark:bg-white/[0.1]">
                             <div
                               className="h-full rounded-full bg-[#059669] transition-all duration-300"
                               style={{ width: `${Math.min(Math.max(collectPct, 0), 100)}%` }}
@@ -1618,21 +1500,13 @@ export function AgencyWorkspacePanel({
                           </div>
                         </div>
                         <div>
-                          <div className="flex items-center justify-between text-[11px]">
-                            <span className="text-[#52525B] dark:text-[#A1A1AA]">
-                              Consommation du pot
-                            </span>
-                            <span
-                              className={`font-mono font-semibold tabular-nums ${
-                                balance < 0
-                                  ? 'text-[#E11D48] dark:text-[#FB7185]'
-                                  : 'text-[#52525B] dark:text-[#A1A1AA]'
-                              }`}
-                            >
+                          <div className="flex items-center justify-between text-[11.5px] text-[#71717A] dark:text-[#A1A1AA]">
+                            <span>Consommation</span>
+                            <span className="font-mono font-medium tabular-nums">
                               {spendPct}%
                             </span>
                           </div>
-                          <div className="mt-1 h-1.5 w-full overflow-hidden rounded-full bg-black/[0.08] dark:bg-white/[0.1]">
+                          <div className="mt-1.5 h-1.5 w-full overflow-hidden rounded-full bg-black/[0.06] dark:bg-white/[0.1]">
                             <div
                               className={`h-full rounded-full transition-all duration-300 ${
                                 balance < 0
@@ -1647,123 +1521,104 @@ export function AgencyWorkspacePanel({
                         </div>
                       </div>
 
-                      {/* Participating members */}
-                      {pb.memberEmails.length > 0 && (
-                        <div className="mt-3 flex flex-wrap gap-1.5">
-                          {pb.memberEmails.map((email) => {
-                            const total = contribByMember.get(email.toLowerCase()) || 0;
-                            return (
-                              <span
-                                key={email}
-                                className="inline-flex items-center gap-1 rounded bg-white px-2 py-0.5 text-[10.5px] text-[#52525B] dark:bg-[#16161A] dark:text-[#A1A1AA]"
-                              >
-                                <span className="font-medium text-[#111113] dark:text-[#F4F4F5]">
-                                  {shortActor(email)}
-                                </span>
-                                {total > 0 && (
-                                  <span className="font-mono tabular-nums text-[#059669] dark:text-[#34D399]">
-                                    {formatCurrency(total, pb.currency)}
-                                  </span>
-                                )}
-                              </span>
-                            );
-                          })}
-                        </div>
-                      )}
+                      {/* Footer row */}
+                      <div className="mt-5 flex flex-wrap items-center justify-between gap-2">
+                        <button
+                          type="button"
+                          onClick={() =>
+                            setExpandedContributionsIds((prev) => ({
+                              ...prev,
+                              [pb.id]: !contribOpen,
+                            }))
+                          }
+                          className="inline-flex h-9 items-center gap-1.5 text-[12.5px] font-medium text-[#52525B] transition-colors hover:text-[#111113] dark:text-[#A1A1AA] dark:hover:text-[#F4F4F5]"
+                        >
+                          <span>Contributions ({pb.contributions.length})</span>
+                          {contribOpen ? (
+                            <ChevronUp className="h-3.5 w-3.5" />
+                          ) : (
+                            <ChevronDown className="h-3.5 w-3.5" />
+                          )}
+                        </button>
 
-                      {/* Action buttons */}
-                      {canWrite && (
-                        <div className="mt-3 flex flex-wrap gap-2">
-                          <button
-                            type="button"
-                            disabled={isDisabled}
-                            onClick={() => openAddContribution(pb)}
-                            className="nb-btn-accent inline-flex h-8 items-center gap-1.5 rounded-md px-3 text-[11.5px] font-semibold disabled:opacity-50"
-                          >
-                            <HandCoins className="h-3.5 w-3.5" />
-                            <span>Contribuer</span>
-                          </button>
-                          <button
-                            type="button"
-                            disabled={isDisabled}
-                            onClick={() => openCreateExpense({ pooledBudgetId: pb.id })}
-                            className="inline-flex h-8 items-center gap-1.5 rounded-md bg-white px-3 text-[11.5px] font-medium text-[#111113] hover:bg-[#E7E7EC] disabled:opacity-50 dark:bg-[#16161A] dark:text-[#F4F4F5] dark:hover:bg-[#2C2C34]"
-                          >
-                            <Receipt className="h-3.5 w-3.5" />
-                            <span>+ Dépense</span>
-                          </button>
-                        </div>
-                      )}
-
-                      {/* Contributions list */}
-                      {pb.contributions.length > 0 && (
-                        <div className="mt-3 border-t border-black/[0.06] pt-2.5 dark:border-white/[0.07]">
-                          <div className="flex items-center justify-between">
-                            <span className="text-[10.5px] font-semibold uppercase tracking-[0.04em] text-[#8E8E96]">
-                              Contributions ({pb.contributions.length})
-                            </span>
-                            {pb.contributions.length > 3 && (
-                              <button
-                                type="button"
-                                onClick={() =>
-                                  setExpandedContributionsIds((prev) => ({
-                                    ...prev,
-                                    [pb.id]: !contribExpanded,
-                                  }))
-                                }
-                                className="nb-text-accent text-[11px] font-semibold"
-                              >
-                                {contribExpanded ? 'Réduire' : 'Tout voir'}
-                              </button>
-                            )}
+                        {canWrite && (
+                          <div className="flex items-center gap-2">
+                            <button
+                              type="button"
+                              disabled={isDisabled}
+                              onClick={() => openCreateExpense({ pooledBudgetId: pb.id })}
+                              className="inline-flex h-9 items-center whitespace-nowrap rounded-md px-2.5 text-[12px] font-medium text-[#52525B] transition-colors hover:bg-[#F4F4F6] hover:text-[#111113] disabled:opacity-40 dark:text-[#A1A1AA] dark:hover:bg-[#222228] dark:hover:text-[#F4F4F5]"
+                            >
+                              + Dépense
+                            </button>
+                            <button
+                              type="button"
+                              disabled={isDisabled}
+                              onClick={() => openAddContribution(pb)}
+                              className="nb-btn-accent inline-flex h-9 items-center gap-1.5 whitespace-nowrap rounded-md px-3 text-[12px] font-semibold disabled:opacity-40"
+                            >
+                              <HandCoins className="h-3.5 w-3.5" />
+                              <span>Contribuer</span>
+                            </button>
                           </div>
-                          <ul className="mt-1.5 space-y-1">
-                            {contribList.map((c) => (
-                              <li
-                                key={c.id}
-                                className="flex items-center justify-between gap-2 text-[11.5px]"
-                              >
-                                <div className="min-w-0 truncate text-[#52525B] dark:text-[#A1A1AA]">
-                                  <span className="font-medium text-[#111113] dark:text-[#F4F4F5]">
-                                    {shortActor(c.memberEmail)}
-                                  </span>
-                                  {' · '}
-                                  {formatDateFr(c.date)}
-                                  {c.note ? ` · ${c.note}` : ''}
-                                </div>
-                                <div className="flex shrink-0 items-center gap-1.5">
-                                  <span className="font-mono font-semibold tabular-nums text-[#059669] dark:text-[#34D399]">
-                                    +{formatCurrency(c.amount, pb.currency)}
-                                  </span>
-                                  {canWrite && (
-                                    <button
-                                      type="button"
-                                      disabled={isDisabled}
-                                      onClick={() =>
-                                        setDeleteTarget({
-                                          kind: 'contribution',
-                                          pooled: pb,
-                                          contribution: c,
-                                        })
-                                      }
-                                      aria-label="Supprimer cette contribution"
-                                      className="text-[#A1A1AA] hover:text-[#B91C1C]"
-                                    >
-                                      <Trash2 className="h-3 w-3" />
-                                    </button>
-                                  )}
-                                </div>
-                              </li>
-                            ))}
-                          </ul>
+                        )}
+                      </div>
+
+                      {contribOpen && (
+                        <div className="mt-3 border-t border-black/[0.06] pt-3 dark:border-white/[0.07]">
+                          {pb.contributions.length === 0 ? (
+                            <p className="text-[12px] text-[#8E8E96]">
+                              Aucune contribution enregistrée.
+                            </p>
+                          ) : (
+                            <ul className="divide-y divide-black/[0.05] dark:divide-white/[0.06]">
+                              {pb.contributions.map((c) => (
+                                <li
+                                  key={c.id}
+                                  className="flex items-center justify-between gap-2 py-2 text-[12.5px] first:pt-0 last:pb-0"
+                                >
+                                  <div className="min-w-0 truncate text-[#52525B] dark:text-[#A1A1AA]">
+                                    <span className="font-medium text-[#111113] dark:text-[#F4F4F5]">
+                                      {shortActor(c.memberEmail)}
+                                    </span>
+                                    {' · '}
+                                    {formatDateFr(c.date)}
+                                    {c.note ? ` · ${c.note}` : ''}
+                                  </div>
+                                  <div className="flex shrink-0 items-center gap-2">
+                                    <span className="font-mono font-semibold tabular-nums text-[#059669] dark:text-[#34D399]">
+                                      +{formatCurrency(c.amount, pb.currency)}
+                                    </span>
+                                    {canWrite && (
+                                      <button
+                                        type="button"
+                                        disabled={isDisabled}
+                                        onClick={() =>
+                                          setDeleteTarget({
+                                            kind: 'contribution',
+                                            pooled: pb,
+                                            contribution: c,
+                                          })
+                                        }
+                                        aria-label="Supprimer cette contribution"
+                                        className="text-[#A1A1AA] hover:text-[#B91C1C]"
+                                      >
+                                        <Trash2 className="h-3.5 w-3.5" />
+                                      </button>
+                                    )}
+                                  </div>
+                                </li>
+                              ))}
+                            </ul>
+                          )}
                         </div>
                       )}
-                    </div>
+                    </article>
                   );
                 })}
               </div>
             )}
-          </div>
+          </section>
         </div>
       )}
 
@@ -1783,13 +1638,10 @@ export function AgencyWorkspacePanel({
         }}
         title={editingProject ? 'Modifier le projet d’agence' : 'Nouveau projet d’agence'}
       >
-        <form onSubmit={(e) => void handleSaveProject(e)} className="space-y-3.5">
-          <div className="flex items-start gap-2 rounded-md bg-[#E7F4ED] px-3 py-2 text-[11px] text-[#047857] dark:bg-[#13221C] dark:text-[#34D399]">
-            <ShieldCheck className="mt-0.5 h-3.5 w-3.5 shrink-0" />
-            <span>
-              Projet enregistré uniquement dans Google Drive pour cette agence (séparé de vos projets personnels).
-            </span>
-          </div>
+        <form onSubmit={(e) => void handleSaveProject(e)} className="space-y-4">
+          <p className="text-[12px] text-[#71717A] dark:text-[#A1A1AA]">
+            Enregistré uniquement dans Google Drive pour cette agence (séparé de vos projets personnels).
+          </p>
 
           <label className="block space-y-1">
             <span className="text-[11.5px] font-medium text-[#52525B] dark:text-[#A1A1AA]">
@@ -1820,7 +1672,7 @@ export function AgencyWorkspacePanel({
             />
           </label>
 
-          <div className="grid grid-cols-2 gap-2.5">
+          <div className="grid grid-cols-2 gap-3">
             <label className="block space-y-1">
               <span className="text-[11.5px] font-medium text-[#52525B] dark:text-[#A1A1AA]">
                 Plafond ({agencyCurrency})
@@ -1831,7 +1683,7 @@ export function AgencyWorkspacePanel({
                 value={pBudgetLimit}
                 onChange={(e) => setPBudgetLimit(e.target.value)}
                 placeholder="Ex. 1500"
-                className="h-10 w-full rounded-md bg-[#F2F2F5] px-3 font-mono text-[13px] tabular-nums text-[#111113] placeholder:text-[#A1A1AA] focus:outline-none focus:ring-2 focus:ring-[#111113]/20 dark:bg-[#1F1F26] dark:text-[#F4F4F5]"
+                className="h-10 w-full rounded-md bg-[#F2F2F5] px-3 font-mono text-[13px] tabular-nums text-[#111113] placeholder:font-sans placeholder:text-[#A1A1AA] focus:outline-none focus:ring-2 focus:ring-[#111113]/20 dark:bg-[#1F1F26] dark:text-[#F4F4F5]"
               />
             </label>
             <label className="block space-y-1">
@@ -1850,7 +1702,7 @@ export function AgencyWorkspacePanel({
             </label>
           </div>
 
-          <div className="grid grid-cols-2 gap-2.5">
+          <div className="grid grid-cols-2 gap-3">
             <label className="block space-y-1">
               <span className="text-[11.5px] font-medium text-[#52525B] dark:text-[#A1A1AA]">
                 Échéance
@@ -1893,7 +1745,9 @@ export function AgencyWorkspacePanel({
                   onClick={() => setPColor(hex)}
                   aria-label={`Couleur ${hex}`}
                   className={`flex h-7 w-7 items-center justify-center rounded-full transition-transform ${
-                    pColor === hex ? 'scale-110 ring-2 ring-[#111113] ring-offset-2 dark:ring-white dark:ring-offset-[#16161A]' : ''
+                    pColor === hex
+                      ? 'scale-110 ring-2 ring-[#111113] ring-offset-2 dark:ring-white dark:ring-offset-[#16161A]'
+                      : ''
                   }`}
                   style={{ backgroundColor: hex }}
                 >
@@ -1924,7 +1778,7 @@ export function AgencyWorkspacePanel({
               disabled={savingProject}
               className="nb-btn-accent h-10 rounded-md px-4 text-[12.5px] font-semibold disabled:opacity-50"
             >
-              {savingProject ? 'Enregistrement…' : editingProject ? 'Enregistrer' : 'Créer le projet'}
+              {savingProject ? 'Enregistrement…' : editingProject ? 'Enregistrer' : 'Créer'}
             </button>
           </div>
         </form>
@@ -1938,13 +1792,10 @@ export function AgencyWorkspacePanel({
         }}
         title={editingPooled ? 'Modifier le budget groupé' : 'Nouveau budget groupé'}
       >
-        <form onSubmit={(e) => void handleSavePooled(e)} className="space-y-3.5">
-          <div className="flex items-start gap-2 rounded-md bg-[#E7F4ED] px-3 py-2 text-[11px] text-[#047857] dark:bg-[#13221C] dark:text-[#34D399]">
-            <ShieldCheck className="mt-0.5 h-3.5 w-3.5 shrink-0" />
-            <span>
-              Enveloppe collective partagée uniquement via le manifeste Google Drive de l’agence.
-            </span>
-          </div>
+        <form onSubmit={(e) => void handleSavePooled(e)} className="space-y-4">
+          <p className="text-[12px] text-[#71717A] dark:text-[#A1A1AA]">
+            Enveloppe collective enregistrée uniquement dans le dossier Google Drive de l’agence.
+          </p>
 
           <label className="block space-y-1">
             <span className="text-[11.5px] font-medium text-[#52525B] dark:text-[#A1A1AA]">
@@ -1975,7 +1826,7 @@ export function AgencyWorkspacePanel({
             />
           </label>
 
-          <div className="grid grid-cols-2 gap-2.5">
+          <div className="grid grid-cols-2 gap-3">
             <label className="block space-y-1">
               <span className="text-[11.5px] font-medium text-[#52525B] dark:text-[#A1A1AA]">
                 Objectif *
@@ -1987,7 +1838,7 @@ export function AgencyWorkspacePanel({
                 value={pbTarget}
                 onChange={(e) => setPbTarget(e.target.value)}
                 placeholder="Ex. 2000"
-                className="h-10 w-full rounded-md bg-[#F2F2F5] px-3 font-mono text-[13px] tabular-nums text-[#111113] placeholder:text-[#A1A1AA] focus:outline-none focus:ring-2 focus:ring-[#111113]/20 dark:bg-[#1F1F26] dark:text-[#F4F4F5]"
+                className="h-10 w-full rounded-md bg-[#F2F2F5] px-3 font-mono text-[13px] tabular-nums text-[#111113] placeholder:font-sans placeholder:text-[#A1A1AA] focus:outline-none focus:ring-2 focus:ring-[#111113]/20 dark:bg-[#1F1F26] dark:text-[#F4F4F5]"
               />
             </label>
             <label className="block space-y-1">
@@ -2008,7 +1859,7 @@ export function AgencyWorkspacePanel({
             </label>
           </div>
 
-          <div className="grid grid-cols-2 gap-2.5">
+          <div className="grid grid-cols-2 gap-3">
             <label className="block space-y-1">
               <span className="text-[11.5px] font-medium text-[#52525B] dark:text-[#A1A1AA]">
                 Période
@@ -2075,7 +1926,9 @@ export function AgencyWorkspacePanel({
                   onClick={() => setPbColor(hex)}
                   aria-label={`Couleur ${hex}`}
                   className={`flex h-7 w-7 items-center justify-center rounded-full transition-transform ${
-                    pbColor === hex ? 'scale-110 ring-2 ring-[#111113] ring-offset-2 dark:ring-white dark:ring-offset-[#16161A]' : ''
+                    pbColor === hex
+                      ? 'scale-110 ring-2 ring-[#111113] ring-offset-2 dark:ring-white dark:ring-offset-[#16161A]'
+                      : ''
                   }`}
                   style={{ backgroundColor: hex }}
                 >
@@ -2106,7 +1959,7 @@ export function AgencyWorkspacePanel({
               disabled={savingPooled}
               className="nb-btn-accent h-10 rounded-md px-4 text-[12.5px] font-semibold disabled:opacity-50"
             >
-              {savingPooled ? 'Enregistrement…' : editingPooled ? 'Enregistrer' : 'Créer l’enveloppe'}
+              {savingPooled ? 'Enregistrement…' : editingPooled ? 'Enregistrer' : 'Créer'}
             </button>
           </div>
         </form>
@@ -2125,7 +1978,7 @@ export function AgencyWorkspacePanel({
         }
       >
         {contributionPool && (
-          <form onSubmit={(e) => void handleSaveContribution(e)} className="space-y-3.5">
+          <form onSubmit={(e) => void handleSaveContribution(e)} className="space-y-4">
             <label className="block space-y-1">
               <span className="text-[11.5px] font-medium text-[#52525B] dark:text-[#A1A1AA]">
                 Membre contributeur *
@@ -2143,7 +1996,7 @@ export function AgencyWorkspacePanel({
               </SelectField>
             </label>
 
-            <div className="grid grid-cols-2 gap-2.5">
+            <div className="grid grid-cols-2 gap-3">
               <label className="block space-y-1">
                 <span className="text-[11.5px] font-medium text-[#52525B] dark:text-[#A1A1AA]">
                   Montant ({contributionPool.currency}) *
@@ -2155,7 +2008,7 @@ export function AgencyWorkspacePanel({
                   value={cAmount}
                   onChange={(e) => setCAmount(e.target.value)}
                   placeholder="Ex. 250"
-                  className="h-10 w-full rounded-md bg-[#F2F2F5] px-3 font-mono text-[13px] tabular-nums text-[#111113] placeholder:text-[#A1A1AA] focus:outline-none focus:ring-2 focus:ring-[#111113]/20 dark:bg-[#1F1F26] dark:text-[#F4F4F5]"
+                  className="h-10 w-full rounded-md bg-[#F2F2F5] px-3 font-mono text-[13px] tabular-nums text-[#111113] placeholder:font-sans placeholder:text-[#A1A1AA] focus:outline-none focus:ring-2 focus:ring-[#111113]/20 dark:bg-[#1F1F26] dark:text-[#F4F4F5]"
                 />
               </label>
               <label className="block space-y-1">
@@ -2221,13 +2074,10 @@ export function AgencyWorkspacePanel({
         }}
         title={editingExpense ? 'Modifier la dépense d’agence' : 'Nouvelle dépense d’agence'}
       >
-        <form onSubmit={(e) => void handleSaveExpense(e)} className="space-y-3.5">
-          <div className="flex items-start gap-2 rounded-md bg-[#E7F4ED] px-3 py-2 text-[11px] text-[#047857] dark:bg-[#13221C] dark:text-[#34D399]">
-            <ShieldCheck className="mt-0.5 h-3.5 w-3.5 shrink-0" />
-            <span>
-              Enregistrée uniquement dans l’agence (n’impacte pas vos dépenses personnelles).
-            </span>
-          </div>
+        <form onSubmit={(e) => void handleSaveExpense(e)} className="space-y-4">
+          <p className="text-[12px] text-[#71717A] dark:text-[#A1A1AA]">
+            Enregistrée uniquement dans l’agence (n’impacte pas vos dépenses personnelles).
+          </p>
 
           <label className="block space-y-1">
             <span className="text-[11.5px] font-medium text-[#52525B] dark:text-[#A1A1AA]">
@@ -2244,7 +2094,7 @@ export function AgencyWorkspacePanel({
             />
           </label>
 
-          <div className="grid grid-cols-2 gap-2.5">
+          <div className="grid grid-cols-2 gap-3">
             <label className="block space-y-1">
               <span className="text-[11.5px] font-medium text-[#52525B] dark:text-[#A1A1AA]">
                 Montant ({agencyCurrency}) *
@@ -2256,7 +2106,7 @@ export function AgencyWorkspacePanel({
                 value={eAmount}
                 onChange={(e) => setEAmount(e.target.value)}
                 placeholder="Ex. 120"
-                className="h-10 w-full rounded-md bg-[#F2F2F5] px-3 font-mono text-[13px] tabular-nums text-[#111113] placeholder:text-[#A1A1AA] focus:outline-none focus:ring-2 focus:ring-[#111113]/20 dark:bg-[#1F1F26] dark:text-[#F4F4F5]"
+                className="h-10 w-full rounded-md bg-[#F2F2F5] px-3 font-mono text-[13px] tabular-nums text-[#111113] placeholder:font-sans placeholder:text-[#A1A1AA] focus:outline-none focus:ring-2 focus:ring-[#111113]/20 dark:bg-[#1F1F26] dark:text-[#F4F4F5]"
               />
             </label>
             <label className="block space-y-1">
@@ -2272,7 +2122,7 @@ export function AgencyWorkspacePanel({
             </label>
           </div>
 
-          <div className="grid grid-cols-2 gap-2.5">
+          <div className="grid grid-cols-2 gap-3">
             <label className="block space-y-1">
               <span className="text-[11.5px] font-medium text-[#52525B] dark:text-[#A1A1AA]">
                 Catégorie
@@ -2308,7 +2158,7 @@ export function AgencyWorkspacePanel({
             </label>
           </div>
 
-          <div className="grid grid-cols-2 gap-2.5">
+          <div className="grid grid-cols-2 gap-3">
             <label className="block space-y-1">
               <span className="text-[11.5px] font-medium text-[#52525B] dark:text-[#A1A1AA]">
                 Affectation
@@ -2424,7 +2274,7 @@ export function AgencyWorkspacePanel({
       >
         {deleteTarget && (
           <div className="space-y-4">
-            <p className="text-[13px] text-[#52525B] dark:text-[#A1A1AA]">
+            <p className="text-[13px] leading-relaxed text-[#52525B] dark:text-[#A1A1AA]">
               {deleteTarget.kind === 'project' &&
                 `Supprimer définitivement le projet « ${deleteTarget.project.name} » et ses tâches ? Les dépenses associées seront conservées en frais généraux.`}
               {deleteTarget.kind === 'pooled' &&
