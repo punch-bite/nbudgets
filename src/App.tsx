@@ -1399,6 +1399,28 @@ export default function App() {
           </div>
 
           <div className="flex items-center gap-1.5">
+            <div
+              title={
+                dbReady
+                  ? storageEngine === 'indexeddb'
+                    ? 'Hive Sync · IndexedDB actif (local)'
+                    : 'Hive Sync · LocalStorage actif (local)'
+                  : 'Chargement de la base locale…'
+              }
+              className={`hidden sm:inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 text-[10px] font-semibold transition-colors ${
+                dbReady
+                  ? 'bg-[#E7F4ED] text-[#047857] dark:bg-[#13221C] dark:text-[#34D399]'
+                  : 'bg-[#FEF3C7] text-[#B45309] dark:bg-[#3D2C12] dark:text-[#FBBF24]'
+              }`}
+            >
+              <span
+                className={`h-1.5 w-1.5 rounded-full ${
+                  dbReady ? 'bg-[#059669] animate-pulse' : 'bg-[#D97706]'
+                }`}
+              />
+              <span>{dbReady ? (storageEngine === 'indexeddb' ? 'IndexedDB' : 'Local') : 'Synchro…'}</span>
+            </div>
+
             <PWAInstallButton variant="icon" />
 
             <button
