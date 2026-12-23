@@ -45,6 +45,52 @@ export function initGoogleAuth(
   });
 }
 
+function mapFirebaseAuthError(err: unknown): Error {
+  const code =
+    err && typeof err === 'object' && 'code' in err
+      ? String((err as { code?: unknown }).code || '')
+      : '';
+  const host =
+    typeof window !== 'undefined' && window.location?.hostname
+      ? window.location.hostname
+      : 'ce domaine';
+
+  switch (code) {
+    case 'auth/unauthorized-domain':
+      return new Error(
+        `Le domaine « ${host} » n’est pas encore autorisé dans Firebase Authentication (Domaines autorisés). Ajoutez-le dans la console Firebase pour activer Google Drive sur Vercel.`
+      );
+    case 'auth/popup-blocked':
+      return new Error(
+        'La fenêtre de connexion Google a été bloquée par votre navigateur. Autorisez les pop-ups pour ce site puis réessayez.'
+      );
+    case 'auth/popup-closed-by-user':
+      return new Error(
+        'La fenêtre de connexion Google a été fermée avant la fin de l’autorisation.'
+      );
+    case 'auth/cancelled-popup-request':
+      return new Error('Une autre fenêtre de connexion Google est déjà ouverte.');
+    case 'auth/operation-not-allowed':
+      return new Error(
+        'La connexion Google n’est pas activée dans Firebase Authentication.'
+      );
+    case 'auth/network-request-failed':
+      return new Error(
+        'Impossible de contacter Google/Firebase. Vérifiez votre connexion ou les bloqueurs de contenu.'
+      );
+    case 'auth/api-key-not-valid':
+    case 'auth/invalid-api-key':
+      return new Error(
+        `La clé API Firebase refuse les requêtes depuis « ${host} ». Vérifiez ses restrictions HTTP referrer dans Google Cloud Console.`
+      );
+    default:
+      if (err instanceof Error && err.message) {
+        return err;
+      }
+      return new Error('La connexion Google a échoué.');
+  }
+}
+
 export async function googleSignIn(): Promise<{ user: User; accessToken: string }> {
   try {
     isSigningIn = true;
@@ -55,6 +101,8 @@ export async function googleSignIn(): Promise<{ user: User; accessToken: string 
     }
     cachedAccessToken = credential.accessToken;
     return { user: result.user, accessToken: cachedAccessToken };
+  } catch (err) {
+    throw mapFirebaseAuthError(err);
   } finally {
     isSigningIn = false;
   }

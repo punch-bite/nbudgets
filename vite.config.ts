@@ -74,7 +74,7 @@ export default defineConfig(() => {
         workbox: {
           globPatterns: ['**/*.{js,css,html,ico,png,svg,woff,woff2}'],
           cleanupOutdatedCaches: true,
-          navigateFallbackDenylist: [/^\/version\.json$/],
+          navigateFallbackDenylist: [/^\/version\.json$/, /^\/__\//],
           runtimeCaching: [
             {
               urlPattern: /\/version\.json(\?.*)?$/i,
