@@ -263,7 +263,7 @@ export function SettingsView({
     } catch (err) {
       setImportFeedback({
         type: 'error',
-        message: err instanceof Error ? err.message : 'Fichier JSON invalide.',
+        message: err instanceof Error ? err.message : 'Ce fichier de sauvegarde n’est pas valide.',
       });
     } finally {
       event.target.value = '';
@@ -809,15 +809,15 @@ export function SettingsView({
             )}
           </section>
 
-          {/* Vercel Server Updates */}
+          {/* App Updates */}
           {appUpdates && (
             <section className="nb-card-3d nb-card-enter nb-stagger-4 space-y-3 rounded-lg bg-white p-4 shadow-[0_2px_14px_-6px_rgba(17,17,19,0.06)] dark:bg-[#16161A] dark:shadow-none sm:p-5">
               <div className="flex items-baseline justify-between gap-2">
                 <h2 className="text-[13px] font-semibold tracking-tight text-[#111113] dark:text-[#F4F4F5]">
-                  Mises à jour (Vercel)
+                  Mises à jour
                 </h2>
                 <span className="font-mono text-[10.5px] text-[#8E8E96] tabular-nums dark:text-[#71717A]">
-                  v{appUpdates.localInfo.version} · {appUpdates.localInfo.buildId}
+                  v{appUpdates.localInfo.version}
                 </span>
               </div>
 
@@ -826,16 +826,16 @@ export function SettingsView({
                   <div className="min-w-0 flex-1">
                     <div className="truncate whitespace-nowrap text-[12px] font-semibold text-[#111113] dark:text-[#F4F4F5]">
                       {appUpdates.status === 'checking'
-                        ? 'Vérification sur Vercel…'
+                        ? 'Recherche de nouveautés…'
                         : appUpdates.updateAvailable
-                          ? `Nouvelle version (${appUpdates.remoteInfo ? `v${appUpdates.remoteInfo.version} · ${appUpdates.remoteInfo.buildId}` : 'prête'})`
+                          ? `Nouvelle version (${appUpdates.remoteInfo ? `v${appUpdates.remoteInfo.version}` : 'prête'})`
                           : appUpdates.status === 'up_to_date'
-                            ? 'Application à jour'
+                            ? 'Votre application est à jour'
                             : appUpdates.status === 'offline'
-                              ? 'Hors-ligne · Vérification en pause'
+                              ? 'Hors-ligne · Recherche en pause'
                               : appUpdates.status === 'unconfigured'
-                                ? 'Serveur Vercel non configuré'
-                                : 'Synchronisation locale active'}
+                                ? 'Service de mise à jour non relié'
+                                : 'Application prête'}
                     </div>
                     <div className="mt-0.5 truncate whitespace-nowrap text-[10.5px] text-[#6E6E77] tabular-nums dark:text-[#A1A1AA]">
                       {appUpdates.lastCheckedAt
@@ -845,7 +845,7 @@ export function SettingsView({
                           })}`
                         : appUpdates.effectiveServerOrigin
                           ? appUpdates.effectiveServerOrigin.replace(/^https?:\/\//, '')
-                          : 'Contrôle automatique toutes les 30 min'}
+                          : 'Vérification automatique régulière'}
                     </div>
                   </div>
 
@@ -882,10 +882,10 @@ export function SettingsView({
                   <div className="flex items-center justify-between gap-3 pt-0.5">
                     <div className="min-w-0">
                       <span className="block text-[11px] font-medium text-[#27272A] dark:text-[#E4E4E7]">
-                        Mise à jour instantanée
+                        Mise à jour automatique
                       </span>
                       <span className="block text-[10px] text-[#6E6E77] dark:text-[#A1A1AA]">
-                        Appliquer automatiquement dès publication sur Vercel
+                        Installer dès qu’une amélioration est disponible
                       </span>
                     </div>
                     <button
@@ -914,7 +914,7 @@ export function SettingsView({
                       htmlFor="settings-vercel-url"
                       className="block text-[10.5px] font-medium text-[#6E6E77] dark:text-[#A1A1AA]"
                     >
-                      URL du serveur Vercel
+                      Adresse du service de mise à jour
                     </label>
                     <div className="flex gap-1.5">
                       <input
@@ -934,7 +934,7 @@ export function SettingsView({
                         onClick={() => {
                           const ok = appUpdates.saveServerUrl(serverUrlDraft);
                           if (!ok) {
-                            setServerUrlFeedback('Entrez une adresse HTTPS valide.');
+                            setServerUrlFeedback('Entrez une adresse web sécurisée valide.');
                             return;
                           }
                           setServerUrlFeedback('Enregistré.');
@@ -962,7 +962,7 @@ export function SettingsView({
                     }}
                     className="text-[10.5px] font-medium text-[#6E6E77] underline-offset-2 hover:underline dark:text-[#A1A1AA]"
                   >
-                    Configurer une autre URL Vercel
+                    Modifier l’adresse de mise à jour
                   </button>
                 )}
               </div>
@@ -984,11 +984,11 @@ export function SettingsView({
               </div>
               <div className="min-w-0 flex-1">
                 <div className="truncate whitespace-nowrap text-[12px] font-semibold text-[#111113] dark:text-[#F4F4F5]">
-                  Stockage local sur cet appareil
+                  Données enregistrées sur cet appareil
                 </div>
                 <div className="mt-0.5 truncate whitespace-nowrap text-[11px] text-[#6E6E77] tabular-nums dark:text-[#A1A1AA]">
-                  {storageEngine === 'indexeddb' ? 'Base locale' : 'Mémoire locale'} · {expenseCount}{' '}
-                  {expenseCount > 1 ? 'entrées' : 'entrée'}
+                  {storageEngine === 'indexeddb' ? 'Espace privé de l’appareil' : 'Mémoire de l’appareil'} · {expenseCount}{' '}
+                  {expenseCount > 1 ? 'opérations' : 'opération'}
                 </div>
               </div>
             </div>
@@ -1009,7 +1009,7 @@ export function SettingsView({
                     Facture &amp; rapport annuel
                   </div>
                   <div className="truncate whitespace-nowrap text-[11px] text-[#6E6E77] dark:text-[#A1A1AA]">
-                    Factures &amp; rapports A4 PDF, HTML et CSV
+                    Factures A4 PDF, aperçus imprimables et tableur
                   </div>
                 </div>
               </button>
@@ -1041,7 +1041,7 @@ export function SettingsView({
                 className="flex min-h-[64px] flex-col items-center justify-center gap-1.5 rounded-md bg-[#F2F2F5] px-2 text-[#111113] transition-colors hover:bg-[#E7E7EC] disabled:cursor-not-allowed disabled:opacity-40 dark:bg-[#1F1F26] dark:text-[#F4F4F5] dark:hover:bg-[#272730]"
               >
                 <FileJson className="h-4 w-4 shrink-0" />
-                <span className="whitespace-nowrap text-[10.5px] font-medium">Sauv. JSON</span>
+                <span className="whitespace-nowrap text-[10.5px] font-medium">Sauvegarder</span>
               </button>
 
               <button
@@ -1050,7 +1050,7 @@ export function SettingsView({
                 className="flex min-h-[64px] flex-col items-center justify-center gap-1.5 rounded-md bg-[#F2F2F5] px-2 text-[#111113] transition-colors hover:bg-[#E7E7EC] dark:bg-[#1F1F26] dark:text-[#F4F4F5] dark:hover:bg-[#272730]"
               >
                 <Upload className="h-4 w-4 shrink-0" />
-                <span className="whitespace-nowrap text-[10.5px] font-medium">Importer</span>
+                <span className="whitespace-nowrap text-[10.5px] font-medium">Restaurer</span>
               </button>
 
               <button
@@ -1060,7 +1060,7 @@ export function SettingsView({
                 className="flex min-h-[64px] flex-col items-center justify-center gap-1.5 rounded-md bg-[#F2F2F5] px-2 text-[#111113] transition-colors hover:bg-[#E7E7EC] disabled:cursor-not-allowed disabled:opacity-40 dark:bg-[#1F1F26] dark:text-[#F4F4F5] dark:hover:bg-[#272730]"
               >
                 <Download className="h-4 w-4 shrink-0" />
-                <span className="whitespace-nowrap text-[10.5px] font-medium">Export CSV</span>
+                <span className="whitespace-nowrap text-[10.5px] font-medium">Tableur</span>
               </button>
               <input
                 ref={fileInputRef}

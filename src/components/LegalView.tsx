@@ -108,9 +108,9 @@ export function LegalView({ onBack }: LegalViewProps) {
                 Éditeur de l’application
               </h2>
               <p>
-                <strong>N Budget (Noir Budget)</strong> est une application progressive (PWA) et
-                mobile de suivi budgétaire quotidien, de projets à jalons, de rappels et de gestion
-                d’agences partagées via Google Drive.
+                <strong>N Budget (Noir Budget)</strong> est une application web et mobile de suivi
+                budgétaire quotidien, de projets à jalons, de rappels et de gestion d’agences
+                partagées via Google Drive.
               </p>
               <p className="text-[12px] text-[#6E6E77] dark:text-[#A1A1AA]">
                 Contact éditeur : ilionsdigitale@gmail.com
@@ -175,10 +175,9 @@ export function LegalView({ onBack }: LegalViewProps) {
               </h2>
               <p className="text-[12px] opacity-90">
                 Si vous connectez volontairement un compte Google dans <strong>Agences</strong>,
-                N Budget utilise uniquement les permissions Drive nécessaires (<code>drive.file</code>{' '}
-                et <code>drive.readonly</code>) pour créer ou ouvrir vos dossiers partagés. Le jeton
-                OAuth reste en mémoire vive durant la session, et vos projets ou budgets personnels
-                ne sont jamais envoyés dans une agence.
+                N Budget demande uniquement l’accès aux dossiers créés ou ouverts avec votre accord.
+                Votre autorisation reste strictement temporaire durant votre visite, et vos projets
+                ou budgets personnels ne sont jamais envoyés dans une agence.
               </p>
             </section>
 
@@ -199,9 +198,9 @@ export function LegalView({ onBack }: LegalViewProps) {
               </h2>
               <p>
                 Lorsque vous activez le verrouillage par code PIN dans les Préférences, le code
-                n’est jamais conservé en clair : seule une empreinte chiffrée (SHA-256 salée)
-                est enregistrée sur l’appareil, complétée si vous le souhaitez par la biométrie
-                native de votre appareil.
+                n’est jamais conservé en clair : seule une empreinte sécurisée irréversible est
+                enregistrée sur l’appareil, complétée si vous le souhaitez par la biométrie native
+                de votre téléphone.
               </p>
             </section>
 
@@ -210,9 +209,9 @@ export function LegalView({ onBack }: LegalViewProps) {
                 Vos droits : export, révocation et suppression
               </h2>
               <p>
-                Vous pouvez à tout moment exporter vos données (JSON, CSV, HTML ou PDF A4),
-                révoquer l’accès Google Drive depuis votre compte Google ou supprimer
-                définitivement l’ensemble de vos données locales depuis les Préférences.
+                Vous pouvez à tout moment exporter vos données (sauvegarde complète, tableur,
+                aperçu imprimable ou PDF A4), révoquer l’accès Google Drive depuis votre compte
+                Google ou supprimer définitivement l’ensemble de vos données depuis les Préférences.
               </p>
             </section>
           </>

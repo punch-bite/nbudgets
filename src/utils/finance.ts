@@ -13,6 +13,26 @@ import {
 } from '../types/expense';
 import { getTodayKey, parseDateKey, toDateKey } from './format';
 
+const BALANCE_HIDDEN_KEY = 'nbudget_balance_hidden_v1';
+export const BALANCE_VISIBILITY_EVENT = 'nbudget:balance-visibility';
+
+export function readBalanceHidden(): boolean {
+  try {
+    return window.localStorage.getItem(BALANCE_HIDDEN_KEY) === '1';
+  } catch {
+    return false;
+  }
+}
+
+export function writeBalanceHidden(hidden: boolean): void {
+  try {
+    window.localStorage.setItem(BALANCE_HIDDEN_KEY, hidden ? '1' : '0');
+  } catch {
+    // ignore storage errors
+  }
+  window.dispatchEvent(new CustomEvent(BALANCE_VISIBILITY_EVENT, { detail: hidden }));
+}
+
 export interface WalletBalanceSummary {
   wallet: WalletAccount;
   incomes: number;

@@ -54,7 +54,7 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
     res.status(503).json({
       ok: false,
       configured: false,
-      error: 'Base de données PostgreSQL non configurée.',
+      error: 'Synchronisation du profil non configurée.',
     });
     return;
   }

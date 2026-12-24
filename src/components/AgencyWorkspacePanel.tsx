@@ -939,7 +939,7 @@ export function AgencyWorkspacePanel({
                 className="inline-flex h-10 items-center gap-1.5 whitespace-nowrap rounded-md px-3 text-[12.5px] font-medium text-[#52525B] transition-colors hover:bg-black/[0.04] hover:text-[#111113] dark:text-[#A1A1AA] dark:hover:bg-white/[0.06] dark:hover:text-[#F4F4F5]"
               >
                 <FileSpreadsheet className="h-4 w-4" />
-                <span>CSV</span>
+                <span>Tableur</span>
               </button>
             </div>
           </div>

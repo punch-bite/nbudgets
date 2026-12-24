@@ -31,7 +31,7 @@ async function startServer() {
       res.status(503).json({
         ok: false,
         configured: false,
-        error: 'Base de données PostgreSQL non configurée.',
+        error: 'Synchronisation du profil non configurée.',
       });
       return;
     }
@@ -58,7 +58,7 @@ async function startServer() {
       res.status(503).json({
         ok: false,
         configured: false,
-        error: 'Base de données PostgreSQL non configurée.',
+        error: 'Synchronisation du profil non configurée.',
       });
       return;
     }

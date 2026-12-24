@@ -16,7 +16,12 @@ import {
   WalletAccount,
   isIncomeEntry,
 } from '../types/expense';
-import { computeWalletBalances } from '../utils/finance';
+import {
+  BALANCE_VISIBILITY_EVENT,
+  computeWalletBalances,
+  readBalanceHidden,
+  writeBalanceHidden,
+} from '../utils/finance';
 import {
   DAY_SHORT_FR,
   formatCurrency,
@@ -28,26 +33,6 @@ import {
 } from '../utils/format';
 import { ExpenseForm, ExpenseFormValues } from './ExpenseForm';
 import { ExpenseRow } from './ExpenseRow';
-
-const BALANCE_HIDDEN_KEY = 'nbudget_balance_hidden_v1';
-const BALANCE_VISIBILITY_EVENT = 'nbudget:balance-visibility';
-
-function readBalanceHidden(): boolean {
-  try {
-    return window.localStorage.getItem(BALANCE_HIDDEN_KEY) === '1';
-  } catch {
-    return false;
-  }
-}
-
-function writeBalanceHidden(hidden: boolean): void {
-  try {
-    window.localStorage.setItem(BALANCE_HIDDEN_KEY, hidden ? '1' : '0');
-  } catch {
-    // ignore storage errors
-  }
-  window.dispatchEvent(new CustomEvent(BALANCE_VISIBILITY_EVENT, { detail: hidden }));
-}
 
 interface HomeViewProps {
   expenses: Expense[];

@@ -155,7 +155,7 @@ export async function checkBiometricSupport(): Promise<BiometricSupportStatus> {
   if (!window.isSecureContext) {
     return {
       supported: false,
-      reason: 'La biométrie requiert une connexion sécurisée (HTTPS).',
+      reason: 'La biométrie requiert une connexion sécurisée.',
     };
   }
   if (

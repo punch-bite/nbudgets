@@ -174,7 +174,7 @@ async function signInWithGisDirect(options?: {
       ? firebaseConfig.oAuthClientId.trim()
       : '';
   if (!clientId) {
-    throw new Error('Client OAuth Google non configuré.');
+    throw new Error('Connexion Google indisponible pour le moment.');
   }
 
   const loaded = await loadGisScript();
@@ -212,7 +212,7 @@ async function signInWithGisDirect(options?: {
             finishReject(
               new Error(
                 resp.error_description ||
-                  'Impossible de récupérer le jeton d’accès Google Drive.'
+                  'Impossible d’obtenir l’autorisation Google Drive.'
               )
             );
           }
@@ -312,11 +312,11 @@ function mapFirebaseAuthError(err: unknown): Error {
   switch (code) {
     case 'auth/unauthorized-domain':
       return new Error(
-        `Le domaine « ${host} » n’est pas encore autorisé dans Firebase Authentication (Domaines autorisés). Ajoutez-le dans la console Firebase pour activer Google Drive.`
+        `La connexion Google n’est pas encore autorisée sur cette adresse (${host}).`
       );
     case 'auth/popup-blocked':
       return new Error(
-        'La fenêtre de connexion Google a été bloquée par votre navigateur. Autorisez les pop-ups pour ce site puis réessayez.'
+        'La fenêtre de connexion Google a été bloquée par votre navigateur. Autorisez les fenêtres contextuelles puis réessayez.'
       );
     case 'auth/popup-closed-by-user':
       return new Error(
@@ -326,32 +326,30 @@ function mapFirebaseAuthError(err: unknown): Error {
       return new Error('Une autre fenêtre de connexion Google est déjà ouverte.');
     case 'auth/operation-not-allowed':
       return new Error(
-        'La connexion Google n’est pas activée dans Firebase Authentication.'
+        'La connexion Google n’est pas encore activée pour cet espace.'
       );
     case 'auth/network-request-failed':
       return new Error(
-        'Impossible de contacter Google/Firebase. Vérifiez votre connexion ou les bloqueurs de contenu, puis réessayez.'
+        'Impossible de joindre les services Google pour le moment. Vérifiez votre connexion Internet puis réessayez.'
       );
     case 'auth/web-storage-unsupported':
       return new Error(
-        'Le stockage navigateur ou les cookies tiers sont bloqués. Essayez dans un onglet normal (hors navigation privée).'
+        'Les cookies ou le stockage du navigateur sont bloqués. Essayez dans un onglet normal (hors navigation privée).'
       );
     case 'auth/internal-error':
       return new Error(
-        `Erreur interne lors de l’authentification Google sur « ${host} » (auth/internal-error). Vérifiez les bloqueurs de pop-up/cookies ou réessayez.`
+        `La connexion Google n’a pas pu aboutir sur cette page. Vérifiez vos bloqueurs de contenu ou réessayez.`
       );
     case 'auth/api-key-not-valid':
     case 'auth/invalid-api-key':
       return new Error(
-        `La clé API Firebase refuse les requêtes depuis « ${host} ». Vérifiez ses restrictions HTTP referrer dans Google Cloud Console.`
+        `L’accès Google est restreint depuis cette adresse (${host}).`
       );
     default:
       if (err instanceof Error && err.message) {
-        return new Error(code ? `${err.message} (${code})` : err.message);
+        return new Error(err.message);
       }
-      return new Error(
-        code ? `La connexion Google a échoué (${code}).` : 'La connexion Google a échoué.'
-      );
+      return new Error('La connexion Google a échoué. Veuillez réessayer.');
   }
 }
 

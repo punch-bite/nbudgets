@@ -160,12 +160,12 @@ export function HistoryView({
             type="button"
             onClick={() => exportExpensesToCsv(filteredExpenses, currency, customCategories)}
             disabled={filteredExpenses.length === 0}
-            aria-label="Exporter CSV"
+            aria-label="Exporter en tableur"
             className="inline-flex h-10 shrink-0 items-center justify-center gap-1.5 whitespace-nowrap rounded-md bg-white px-3.5 text-[12px] font-semibold text-[#111113] shadow-[0_2px_10px_-4px_rgba(17,17,19,0.08)] transition-colors hover:bg-[#FAFAFC] disabled:cursor-not-allowed disabled:opacity-40 dark:bg-[#16161A] dark:text-[#F4F4F5] dark:shadow-none dark:hover:bg-[#1F1F26] sm:px-4"
           >
             <Download className="h-4 w-4 shrink-0" />
-            <span className="hidden sm:inline">Exporter CSV</span>
-            <span className="sm:hidden">CSV</span>
+            <span className="hidden sm:inline">Exporter tableur</span>
+            <span className="sm:hidden">Tableur</span>
           </button>
         </div>
       </div>

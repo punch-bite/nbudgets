@@ -389,7 +389,7 @@ export function ReportView({
               Facturation &amp; rapports
             </h1>
             <p className="nb-text-reveal-delay hidden text-[12px] text-[#6E6E77] dark:text-[#A1A1AA] sm:block">
-              Numérotation auto, historique local, PDF imprimable, HTML et CSV.
+              Numérotation auto, archives enregistrées, impression A4 PDF et export tableur.
             </p>
           </div>
         </div>
@@ -432,7 +432,7 @@ export function ReportView({
                 className="inline-flex h-10 shrink-0 items-center gap-1.5 whitespace-nowrap rounded-md bg-white px-3 text-[12px] font-semibold text-[#111113] shadow-[0_2px_10px_-4px_rgba(17,17,19,0.08)] transition-colors hover:bg-[#FAFAFC] disabled:cursor-not-allowed disabled:opacity-40 dark:bg-[#16161A] dark:text-[#F4F4F5] dark:shadow-none dark:hover:bg-[#1F1F26]"
               >
                 <Download className="h-4 w-4 shrink-0" />
-                <span>CSV</span>
+                <span>Tableur</span>
               </button>
 
               <button
@@ -441,7 +441,7 @@ export function ReportView({
                 className="inline-flex h-10 shrink-0 items-center gap-1.5 whitespace-nowrap rounded-md bg-white px-3 text-[12px] font-semibold text-[#111113] shadow-[0_2px_10px_-4px_rgba(17,17,19,0.08)] transition-colors hover:bg-[#FAFAFC] dark:bg-[#16161A] dark:text-[#F4F4F5] dark:shadow-none dark:hover:bg-[#1F1F26]"
               >
                 <FileCode2 className="h-4 w-4 shrink-0" />
-                <span>HTML</span>
+                <span>Fiche web</span>
               </button>
 
               <button

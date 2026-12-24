@@ -606,7 +606,7 @@ export function AgenciesView({
       if (!mountedRef.current) return;
       setFiles((prev) => [uploaded, ...prev]);
       setExportLabel('');
-      notify('Export JSON envoyé dans le dossier d’agence');
+      notify('Sauvegarde envoyée dans le dossier d’agence');
     } catch (err) {
       if (!mountedRef.current) return;
       handleDriveFailure(err, 'Impossible d’envoyer le fichier exporté vers Google Drive.');
@@ -1054,7 +1054,7 @@ export function AgenciesView({
   const handleExportAgencyCsv = useCallback(() => {
     if (!selectedAgency) return;
     exportAgencyReportCsv(selectedAgency, currency, customCategories);
-    notify('Bilan CSV de l’agence téléchargé');
+    notify('Bilan tableur de l’agence téléchargé');
   }, [selectedAgency, currency, customCategories, notify]);
 
   const memberStatsByEmail = useMemo(() => {
@@ -1175,7 +1175,7 @@ export function AgenciesView({
               </div>
               <div className="flex items-start gap-3 py-3">
                 <FileJson className="nb-text-accent mt-0.5 h-4 w-4 shrink-0" />
-                <span>Le jeton d’accès reste uniquement en mémoire vive pendant la session.</span>
+                <span>Votre connexion reste active le temps de votre visite, sans enregistrer vos identifiants.</span>
               </div>
             </div>
 
@@ -1712,8 +1712,8 @@ export function AgenciesView({
                         </p>
                         <p className="mt-1 text-[12.5px] text-[#6E6E77] dark:text-[#A1A1AA]">
                           {canWrite
-                            ? 'Publiez votre première sauvegarde JSON pour permettre aux membres de la synchroniser.'
-                            : 'Attendez qu’un éditeur ou le propriétaire publie un fichier JSON.'}
+                            ? 'Publiez une première sauvegarde pour la partager avec les membres de l’agence.'
+                            : 'Attendez qu’un éditeur ou le propriétaire publie une première sauvegarde.'}
                         </p>
                       </div>
                     ) : (
@@ -2453,7 +2453,7 @@ export function AgenciesView({
                 className="flex w-full items-center gap-3 rounded-lg px-2 py-2.5 text-left text-[13.5px] font-medium text-[#111113] transition-colors hover:bg-[#F7F7FA] dark:text-[#F4F4F5] dark:hover:bg-[#1F1F26]"
               >
                 <FileSpreadsheet className="h-4 w-4 shrink-0 text-[#6E6E77] dark:text-[#A1A1AA]" />
-                <span>Exporter le bilan CSV</span>
+                <span>Exporter le bilan tableur</span>
               </button>
 
               {isOwner && (

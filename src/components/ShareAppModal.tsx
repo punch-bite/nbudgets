@@ -22,7 +22,7 @@ const APP_HIGHLIGHTS = [
   { icon: FolderKanban, label: 'Projets & jalons', sub: 'Enveloppes, coûts & apports' },
   { icon: Building2, label: 'Agences Drive', sub: 'Budgets partagés en équipe' },
   { icon: Wallet, label: 'Multi-portefeuilles', sub: 'Cash, Banque, Mobile Money' },
-  { icon: FileText, label: 'Factures PDF A4', sub: 'Bilans annuels, HTML & CSV' },
+  { icon: FileText, label: 'Factures PDF A4', sub: 'Bilans annuels & tableur' },
   { icon: Lock, label: 'PIN & biométrie', sub: 'Profil & données protégées' },
 ];
 
@@ -39,7 +39,7 @@ export function ShareAppModal({ onClose }: ShareAppModalProps) {
     '• Dépenses, revenus, saisie vocale & multi-portefeuilles (Cash, Banque, Mobile Money)',
     '• Projets budgétaires avec suivi des jalons et apports',
     '• Espaces Agences partagés via Google Drive (budgets & projets collectifs)',
-    '• Factures & rapports PDF A4, exports CSV/HTML et rappels intelligents',
+    '• Factures & rapports A4 PDF, export tableur et rappels intelligents',
     '• 100 % hors-ligne en mode personnel · Code PIN & biométrie',
     '',
     `Essayer maintenant : ${shareUrl}`,

@@ -25,7 +25,13 @@ import {
   isIncomeEntry,
   resolveExpenseWalletId,
 } from '../types/expense';
-import { computeBudgetStatus, computeWalletBalances } from '../utils/finance';
+import {
+  BALANCE_VISIBILITY_EVENT,
+  computeBudgetStatus,
+  computeWalletBalances,
+  readBalanceHidden,
+  writeBalanceHidden,
+} from '../utils/finance';
 import {
   MONTH_NAMES_FR,
   formatCurrency,
@@ -37,28 +43,8 @@ import { BottomSheetModal } from './BottomSheetModal';
 import { CategoryIcon } from './CategoryIcon';
 import { NBudgetLogo } from './NBudgetLogo';
 
-const BALANCE_HIDDEN_KEY = 'nbudget_balance_hidden_v1';
-const BALANCE_VISIBILITY_EVENT = 'nbudget:balance-visibility';
-
 type WidgetSize = 'small' | 'medium' | 'large';
 type WidgetTheme = 'auto' | 'light' | 'dark';
-
-function readBalanceHidden(): boolean {
-  try {
-    return window.localStorage.getItem(BALANCE_HIDDEN_KEY) === '1';
-  } catch {
-    return false;
-  }
-}
-
-function writeBalanceHidden(hidden: boolean): void {
-  try {
-    window.localStorage.setItem(BALANCE_HIDDEN_KEY, hidden ? '1' : '0');
-  } catch {
-    // ignore storage errors
-  }
-  window.dispatchEvent(new CustomEvent(BALANCE_VISIBILITY_EVENT, { detail: hidden }));
-}
 
 function getWalletIcon(kind: WalletAccount['kind']) {
   if (kind === 'cash') return Banknote;

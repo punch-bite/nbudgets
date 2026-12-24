@@ -332,7 +332,7 @@ export function OnboardingStage({
       kicker: 'Présentation · 8 modules complets',
       title: 'Maîtrisez vos finances, projets et agences en un lieu.',
       description:
-        'N Budget (Noir Budget) réunit vos dépenses, portefeuilles, projets à jalons, espaces d’agence Google Drive, rappels et factures A4 PDF dans une PWA rapide et privée.',
+        'N Budget (Noir Budget) réunit vos dépenses, portefeuilles, projets à jalons, espaces d’agence Google Drive, rappels et factures A4 PDF dans une application rapide et privée.',
       highlights: ['Tableau & Jour', 'Finances & Projets', 'Agences Drive', 'PDF A4 & PIN'],
       visual: (tick) => (
         <div
@@ -836,7 +836,7 @@ export function OnboardingStage({
       kicker: 'Module 07 · Journal & Factures A4 PDF',
       title: 'Consultez votre historique et imprimez en A4 PDF.',
       description:
-        'Retrouvez instantanément n’importe quelle opération par filtre ou recherche. Éditez et archivez vos factures et bilans annuels avec mise en page A4 PDF, HTML et CSV.',
+        'Retrouvez instantanément n’importe quelle opération par filtre ou recherche. Éditez et archivez vos factures et bilans annuels prêts à imprimer en A4 PDF ou exporter en tableur.',
       highlights: ['Historique filtrable', 'Numérotation auto', 'Impression A4 PDF'],
       visual: (tick) => (
         <div key={`reports-${tick}`} className="mx-auto w-full max-w-[320px]">
@@ -902,8 +902,8 @@ export function OnboardingStage({
       kicker: 'Module 08 · Sécurité, Profil & Partage',
       title: 'Vos chiffres restent privés sur votre appareil.',
       description:
-        'Protégez l’ouverture par code PIN SHA-256 ou biométrie, renseignez votre profil local pour vos factures et partagez librement N Budget.',
-      highlights: ['Code PIN & biométrie', 'Profil local', 'Installable (PWA)'],
+        'Protégez l’ouverture par code PIN ou biométrie, renseignez votre profil pour vos factures et partagez librement N Budget.',
+      highlights: ['Code PIN & biométrie', 'Profil personnel', 'Installable sur mobile'],
       visual: (tick) => (
         <div
           key={`security-${tick}`}
@@ -935,7 +935,7 @@ export function OnboardingStage({
 
           <div className="nb-slide-row-2 flex items-center gap-2 text-[11px] font-medium text-[#6E6E77] dark:text-[#A1A1AA]">
             <Lock className="nb-text-accent h-3.5 w-3.5" />
-            <span>PIN SHA-256 &amp; biométrie · Données locales chiffrables</span>
+            <span>Code PIN &amp; biométrie · Vos données restent sur cet appareil</span>
           </div>
         </div>
       ),

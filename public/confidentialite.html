@@ -197,8 +197,8 @@
           <p>
             Toutes vos données personnelles (dépenses, revenus, budgets prévisionnels, projets
             personnels, rappels, portefeuilles, préférences et devise) sont enregistrées
-            <strong>exclusivement en local sur votre appareil</strong> (IndexedDB et stockage local
-            du navigateur).
+            <strong>exclusivement en local sur votre appareil</strong> (directement dans la mémoire
+            privée de votre appareil).
           </p>
           <p>
             N Budget ne dispose d’aucun serveur applicatif collectant vos opérations financières
@@ -223,18 +223,17 @@
             <li>
               <strong>Données traitées :</strong> adresse e-mail, nom d’affichage et photo de profil
               Google (pour afficher votre identité et gérer les membres de l’agence), ainsi que les
-              dossiers d’agence, le fichier de configuration <code>agency-manifest.json</code>
-              (budgets d’agence, projets, jalons, budgets groupés, journal d’activité) et les
-              exports JSON choisis par les membres.
+              dossiers et données de l’espace partagé (budgets d’agence, projets, jalons, budgets
+              groupés, journal d’activité) et les sauvegardes partagées par les membres.
             </li>
             <li>
               <strong>Isolation :</strong> vos projets, budgets prévisionnels et objectifs
               personnels ne sont jamais inclus dans les fichiers partagés d’agence.
             </li>
             <li>
-              <strong>Conservation du jeton :</strong> le jeton d’accès Google OAuth reste
-              uniquement en mémoire vive pendant votre session active et n’est jamais stocké dans
-              <code>localStorage</code>, <code>sessionStorage</code> ni envoyé à un serveur tiers.
+              <strong>Protection de la session :</strong> votre autorisation Google reste active
+              uniquement le temps de votre session en cours et n’est jamais enregistrée durablement
+              sur l’appareil ni transmise à un serveur tiers.
             </li>
           </ul>
           <div class="callout">
@@ -263,8 +262,8 @@
           <h2>5. Sécurité locale (code PIN et biométrie)</h2>
           <p>
             Lorsque vous activez le verrouillage par code PIN, le code n’est jamais conservé en
-            clair : seule une empreinte chiffrée (SHA-256 salée) est stockée sur votre appareil. La
-            biométrie éventuelle repose sur les mécanismes natifs (WebAuthn) de votre appareil.
+            clair : seule une empreinte sécurisée est enregistrée sur votre appareil. La
+            biométrie éventuelle repose sur les mécanismes natifs de votre appareil.
           </p>
         </section>
 
@@ -273,7 +272,7 @@
           <ul>
             <li>
               <strong>Export et suppression locale :</strong> vous pouvez à tout moment exporter vos
-              données (JSON, CSV, HTML, PDF) ou effacer l’intégralité des données locales depuis les
+              données (sauvegarde complète, tableur, fiche web, PDF) ou effacer l’intégralité des données locales depuis les
               Préférences de l’application.
             </li>
             <li>
