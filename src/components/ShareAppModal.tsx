@@ -1,8 +1,10 @@
 import { useCallback, useEffect, useState } from 'react';
 import {
+  Building2,
   Check,
   Copy,
   FileText,
+  FolderKanban,
   Lock,
   Share2,
   Smartphone,
@@ -16,10 +18,12 @@ interface ShareAppModalProps {
 }
 
 const APP_HIGHLIGHTS = [
-  { icon: WifiOff, label: '100 % hors-ligne', sub: 'Fonctionne sans connexion' },
-  { icon: Lock, label: 'Confidentialité totale', sub: 'Données locales + code PIN' },
+  { icon: WifiOff, label: '100 % hors-ligne', sub: 'Finances locales sur appareil' },
+  { icon: FolderKanban, label: 'Projets & jalons', sub: 'Enveloppes, coûts & apports' },
+  { icon: Building2, label: 'Agences Drive', sub: 'Budgets partagés en équipe' },
   { icon: Wallet, label: 'Multi-portefeuilles', sub: 'Cash, Banque, Mobile Money' },
-  { icon: FileText, label: 'Rapports PDF', sub: 'Bilans annuels & factures' },
+  { icon: FileText, label: 'Factures PDF A4', sub: 'Bilans annuels, HTML & CSV' },
+  { icon: Lock, label: 'PIN & biométrie', sub: 'Profil & données protégées' },
 ];
 
 export function ShareAppModal({ onClose }: ShareAppModalProps) {
@@ -27,15 +31,16 @@ export function ShareAppModal({ onClose }: ShareAppModalProps) {
   const shareUrl =
     typeof window !== 'undefined' && window.location?.origin
       ? window.location.origin
-      : 'https://nbudget.app';
+      : 'https://nbudgets.vercel.app';
 
   const shareMessage = [
-    'Découvre N Budget (Noir Budget) : une application simple et rapide pour suivre tes dépenses, revenus, portefeuilles (Cash, Banque, Mobile Money) et objectifs d’épargne.',
+    'Découvre N Budget (Noir Budget) : l’application complète pour gérer tes finances personnelles et tes projets d’équipe, sans friction.',
     '',
-    '• 100 % hors-ligne et sans compte obligatoire',
-    '• Sécurisée par code PIN local',
-    '• Rapports annuels PDF & rappels intelligents',
-    '• Installable sur Android, iOS et ordinateur',
+    '• Dépenses, revenus, saisie vocale & multi-portefeuilles (Cash, Banque, Mobile Money)',
+    '• Projets budgétaires avec suivi des jalons et apports',
+    '• Espaces Agences partagés via Google Drive (budgets & projets collectifs)',
+    '• Factures & rapports PDF A4, exports CSV/HTML et rappels intelligents',
+    '• 100 % hors-ligne en mode personnel · Code PIN & biométrie',
     '',
     `Essayer maintenant : ${shareUrl}`,
   ].join('\n');
@@ -70,7 +75,7 @@ export function ShareAppModal({ onClose }: ShareAppModalProps) {
     if (typeof navigator !== 'undefined' && typeof navigator.share === 'function') {
       try {
         await navigator.share({
-          title: 'N Budget — Gestion de budget quotidienne',
+          title: 'N Budget — Finances perso, projets & agences',
           text: shareMessage,
           url: shareUrl,
         });
@@ -99,8 +104,8 @@ export function ShareAppModal({ onClose }: ShareAppModalProps) {
         </div>
 
         <p className="mt-4 text-[13.5px] leading-relaxed text-white/80">
-          Aidez vos proches, collègues ou clients à reprendre le contrôle de leur budget au quotidien
-          avec une application claire, privée et installable sur téléphone.
+          Aidez vos proches, collègues ou clients à piloter leur budget quotidien, leurs projets à
+          jalons et leurs agences partagées dans une app claire, privée et installable sur mobile.
         </p>
 
         <div className="mt-4 grid grid-cols-2 gap-2">

@@ -108,9 +108,9 @@ export function LegalView({ onBack }: LegalViewProps) {
                 Éditeur de l’application
               </h2>
               <p>
-                <strong>N Budget (Noir Budget)</strong> est une application progressive de suivi
-                budgétaire quotidien et de gestion des rappels, conçue pour fonctionner
-                localement et hors ligne sur mobile (Android et iOS) et ordinateur.
+                <strong>N Budget (Noir Budget)</strong> est une application progressive (PWA) et
+                mobile de suivi budgétaire quotidien, de projets à jalons, de rappels et de gestion
+                d’agences partagées via Google Drive.
               </p>
               <p className="text-[12px] text-[#6E6E77] dark:text-[#A1A1AA]">
                 Contact éditeur : ilionsdigitale@gmail.com
@@ -119,13 +119,13 @@ export function LegalView({ onBack }: LegalViewProps) {
 
             <section className="space-y-1.5 rounded-md bg-[#F5F5F8] p-4 dark:bg-[#1E1E24]">
               <h2 className="text-[13.5px] font-semibold tracking-tight text-[#111113] dark:text-[#F4F4F5]">
-                Fonctionnement local sans serveur distant
+                Architecture locale &amp; services optionnels
               </h2>
               <p className="text-[12px]">
-                Dans sa version actuelle, N Budget ne requiert aucune création de compte en
-                ligne et n’envoie vos opérations financières vers aucun serveur externe.
-                L’application conserve vos dépenses, rappels et préférences directement dans la
-                mémoire locale de votre navigateur.
+                Votre comptabilité personnelle (dépenses, revenus, portefeuilles, budgets, projets et
+                rappels) fonctionne localement et hors ligne dans la mémoire de votre appareil. La
+                connexion Google Drive pour le module <strong>Agences</strong> et la saisie du profil
+                utilisateur restent strictement optionnelles.
               </p>
             </section>
 
@@ -146,10 +146,10 @@ export function LegalView({ onBack }: LegalViewProps) {
                 Responsabilité
               </h2>
               <p>
-                Les tableaux de bord, totaux, rapports et factures récapitulatives générés par
+                Les tableaux de bord, totaux, rapports et factures récapitulatives A4 générés par
                 N Budget sont fournis à titre indicatif pour faciliter votre organisation
-                personnelle ou courante. Ils ne constituent pas un conseil fiscal, juridique ou
-                comptable certifié.
+                personnelle ou celle de votre agence. Ils ne constituent pas un conseil fiscal,
+                juridique ou comptable certifié.
               </p>
             </section>
           </>
@@ -159,48 +159,60 @@ export function LegalView({ onBack }: LegalViewProps) {
           <>
             <section className="space-y-1.5">
               <h2 className="text-[13.5px] font-semibold tracking-tight text-[#111113] dark:text-[#F4F4F5]">
-                Vos données restent chez vous
+                Vos finances personnelles restent chez vous
               </h2>
               <p>
-                Toutes les informations saisies (montants, libellés, notes, rappels, devise,
-                coordonnées facultatives de rapport) sont enregistrées uniquement sur votre
-                appareil. Nous ne vendons, ne partageons et n’analysons aucune donnée
-                personnelle.
+                Toutes les informations saisies pour votre suivi personnel (montants, libellés,
+                notes, projets, jalons, rappels, devise, coordonnées facultatives de rapport) sont
+                enregistrées localement sur votre appareil. Nous ne vendons, ne partageons et
+                n’analysons aucune donnée financière.
               </p>
             </section>
 
             <section className="space-y-1.5 rounded-md bg-[#E7F4ED] p-4 text-[#0D2E1E] dark:bg-[#13221C] dark:text-[#ECFDF5]">
               <h2 className="text-[13.5px] font-semibold tracking-tight">
-                Aucun traceur ni publicité
+                Module Agences &amp; Google Drive (optionnel)
               </h2>
               <p className="text-[12px] opacity-90">
-                N Budget n’utilise ni cookies publicitaires, ni suivi marketing, ni mesure
-                d’audience tierce. Seules les polices d’écriture peuvent être chargées depuis
-                Google Fonts lors de la première ouverture, puis mises en cache localement.
+                Si vous connectez volontairement un compte Google dans <strong>Agences</strong>,
+                N Budget utilise uniquement les permissions Drive nécessaires (<code>drive.file</code>{' '}
+                et <code>drive.readonly</code>) pour créer ou ouvrir vos dossiers partagés. Le jeton
+                OAuth reste en mémoire vive durant la session, et vos projets ou budgets personnels
+                ne sont jamais envoyés dans une agence.
               </p>
             </section>
 
             <section className="space-y-1.5">
               <h2 className="text-[13.5px] font-semibold tracking-tight text-[#111113] dark:text-[#F4F4F5]">
-                Sécurité par code PIN local
+                Profil utilisateur &amp; aucun traceur publicitaire
+              </h2>
+              <p>
+                Votre nom et votre adresse e-mail de profil sont enregistrés localement (et
+                synchronisés uniquement si un serveur applicatif est configuré). N Budget n’utilise
+                aucun cookie publicitaire ni outil de pistage marketing.
+              </p>
+            </section>
+
+            <section className="space-y-1.5">
+              <h2 className="text-[13.5px] font-semibold tracking-tight text-[#111113] dark:text-[#F4F4F5]">
+                Sécurité par code PIN et biométrie locale
               </h2>
               <p>
                 Lorsque vous activez le verrouillage par code PIN dans les Préférences, le code
                 n’est jamais conservé en clair : seule une empreinte chiffrée (SHA-256 salée)
-                est enregistrée sur l’appareil, avec une pause temporaire après 5 essais
-                erronés.
+                est enregistrée sur l’appareil, complétée si vous le souhaitez par la biométrie
+                native de votre appareil.
               </p>
             </section>
 
             <section className="space-y-1.5">
               <h2 className="text-[13.5px] font-semibold tracking-tight text-[#111113] dark:text-[#F4F4F5]">
-                Vos droits : export et suppression
+                Vos droits : export, révocation et suppression
               </h2>
               <p>
-                Vous pouvez à tout moment exporter vos données (JSON, CSV, HTML ou PDF) ou
-                supprimer définitivement l’ensemble de vos dépenses depuis les Préférences.
-                Pensez à effectuer une sauvegarde régulière avant de réinitialiser votre
-                navigateur ou de changer de téléphone.
+                Vous pouvez à tout moment exporter vos données (JSON, CSV, HTML ou PDF A4),
+                révoquer l’accès Google Drive depuis votre compte Google ou supprimer
+                définitivement l’ensemble de vos données locales depuis les Préférences.
               </p>
             </section>
           </>
@@ -213,21 +225,21 @@ export function LegalView({ onBack }: LegalViewProps) {
                 Objet du service
               </h2>
               <p>
-                N Budget permet d’enregistrer des dépenses quotidiennes, de programmer des
-                rappels locaux et d’éditer des rapports récapitulatifs (mensuels, trimestriels,
-                annuels ou sur période libre) depuis un navigateur compatible.
+                N Budget permet de suivre vos dépenses et revenus quotidiens, piloter des projets à
+                jalons, collaborer sur des agences partagées via Google Drive, programmer des
+                rappels locaux et éditer des factures ou rapports PDF au format A4.
               </p>
             </section>
 
             <section className="space-y-1.5">
               <h2 className="text-[13.5px] font-semibold tracking-tight text-[#111113] dark:text-[#F4F4F5]">
-                Sauvegardes et intégrité
+                Sauvegardes, Google Drive et intégrité
               </h2>
               <p>
-                Les données étant hébergées localement dans votre navigateur (stockage local),
-                l’effacement des données du site ou la désinstallation du navigateur peut
-                entraîner leur perte définitive. L’utilisateur demeure responsable de ses
-                sauvegardes externes.
+                Les données personnelles étant hébergées localement dans votre navigateur,
+                l’effacement des données du site ou la désinstallation peut entraîner leur perte :
+                l’utilisateur demeure responsable de ses sauvegardes externes. Les dossiers d’agence
+                restent soumis aux conditions de Google Drive.
               </p>
             </section>
 
@@ -245,12 +257,12 @@ export function LegalView({ onBack }: LegalViewProps) {
 
             <section className="space-y-1.5">
               <h2 className="text-[13.5px] font-semibold tracking-tight text-[#111113] dark:text-[#F4F4F5]">
-                Évolutions futures
+                Évolutions du service
               </h2>
               <p>
-                Une synchronisation en ligne optionnelle pourra être proposée dans une version
-                ultérieure. Si vous choisissez de l’activer plus tard, ces conditions et la
-                politique de confidentialité seront mises à jour en conséquence.
+                Des modules collaboratifs ou options de synchronisation supplémentaires peuvent être
+                ajoutés progressivement. En cas de changement substantiel, ces conditions et la
+                politique de confidentialité seront actualisées en conséquence.
               </p>
             </section>
           </>

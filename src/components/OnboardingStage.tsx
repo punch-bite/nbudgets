@@ -7,18 +7,25 @@ import {
   Banknote,
   BarChart3,
   Bell,
+  Building2,
   Check,
+  CheckCircle2,
   CreditCard,
   FileText,
+  Fingerprint,
+  FolderKanban,
   History,
   Lock,
+  Mic,
   PiggyBank,
   Repeat,
   ShieldCheck,
   Smartphone,
+  Users,
   Wallet,
 } from 'lucide-react';
 import {
+  BudgetProject,
   BudgetSettings,
   CurrencyCode,
   CustomCategory,
@@ -50,6 +57,7 @@ interface OnboardingStageProps {
   savingsGoal?: SavingsGoalSettings;
   reminders?: ReminderTask[];
   invoices?: SavedInvoiceRecord[];
+  projects?: BudgetProject[];
   customCategories?: CustomCategory[];
   currency?: CurrencyCode;
 }
@@ -63,7 +71,7 @@ interface SlideDefinition {
   visual: (activeKey: number) => ReactNode;
 }
 
-const SLIDE_COUNT = 7;
+const SLIDE_COUNT = 9;
 
 export function OnboardingStage({
   onComplete,
@@ -73,6 +81,7 @@ export function OnboardingStage({
   savingsGoal = { updatedAt: 0 },
   reminders = [],
   invoices = [],
+  projects = [],
   customCategories = [],
   currency = 'EUR',
 }: OnboardingStageProps) {
@@ -197,6 +206,23 @@ export function OnboardingStage({
     const activeReminders = reminders.filter((r) => r.enabled).slice(0, 2);
     const latestInvoice = invoices[0] || null;
 
+    // Projects & jalons live summary
+    const activeProjects = projects.filter((p) => p.status === 'actif');
+    const featuredProject = activeProjects[0] || projects[0] || null;
+    const featuredProjectSpent = featuredProject
+      ? expenses
+          .filter((e) => e.projectId === featuredProject.id && !isIncomeEntry(e))
+          .reduce((sum, e) => sum + e.amount, 0)
+      : 0;
+    const featuredProjectPct =
+      featuredProject && featuredProject.budgetLimit > 0
+        ? Math.min(100, Math.round((featuredProjectSpent / featuredProject.budgetLimit) * 100))
+        : 0;
+    const featuredTasksTotal = featuredProject ? featuredProject.tasks.length : 0;
+    const featuredTasksDone = featuredProject
+      ? featuredProject.tasks.filter((t) => t.done).length
+      : 0;
+
     return {
       year: curY,
       monthLabel: MONTH_NAMES_FR[curM],
@@ -218,8 +244,14 @@ export function OnboardingStage({
       topCategories,
       activeReminders,
       latestInvoice,
+      activeProjectsCount: activeProjects.length,
+      featuredProject,
+      featuredProjectSpent,
+      featuredProjectPct,
+      featuredTasksTotal,
+      featuredTasksDone,
     };
-  }, [expenses, wallets, budgets, savingsGoal, reminders, invoices, customCategories]);
+  }, [expenses, wallets, budgets, savingsGoal, reminders, invoices, projects, customCategories]);
 
   const finishStage = useCallback(() => {
     if (exiting) return;
@@ -297,11 +329,11 @@ export function OnboardingStage({
   const slides: SlideDefinition[] = [
     {
       id: 'welcome',
-      kicker: 'Présentation · 6 modules locaux',
-      title: 'Maîtrisez votre budget, sans cloud ni compte.',
+      kicker: 'Présentation · 8 modules complets',
+      title: 'Maîtrisez vos finances, projets et agences en un lieu.',
       description:
-        'N Budget (Noir Budget) réunit vos dépenses, revenus, portefeuilles, rappels et rapports annuels dans une application rapide qui reste sur votre appareil.',
-      highlights: ['Tableau', 'Jour', 'Portefeuilles', 'Rappels', 'Journal', 'Rapports'],
+        'N Budget (Noir Budget) réunit vos dépenses, portefeuilles, projets à jalons, espaces d’agence Google Drive, rappels et factures A4 PDF dans une PWA rapide et privée.',
+      highlights: ['Tableau & Jour', 'Finances & Projets', 'Agences Drive', 'PDF A4 & PIN'],
       visual: (tick) => (
         <div
           key={`welcome-${tick}`}
@@ -327,20 +359,26 @@ export function OnboardingStage({
               <span className="ml-1.5 font-medium text-[#6E6E77] dark:text-[#A1A1AA]">Budget</span>
             </div>
             <div className="nb-slide-copy-3 mt-1.5 text-[11px] font-medium text-[#6E6E77] dark:text-[#A1A1AA]">
-              Noir Budget · Hors-ligne
+              Noir Budget · Perso &amp; Agences
             </div>
           </div>
 
           <div className="nb-text-accent nb-slide-row-1 pointer-events-none absolute left-3 top-4 hidden h-10 w-10 items-center justify-center rounded-md bg-white shadow-[0_8px_20px_-8px_rgba(17,17,19,0.12)] dark:bg-[#18181D] sm:flex">
             <BarChart3 className="h-4 w-4" strokeWidth={2} />
           </div>
-          <div className="nb-slide-row-2 pointer-events-none absolute right-4 top-8 hidden h-10 w-10 items-center justify-center rounded-md bg-white text-[#2563EB] shadow-[0_8px_20px_-8px_rgba(17,17,19,0.12)] dark:bg-[#18181D] dark:text-[#60A5FA] sm:flex">
+          <div className="nb-slide-row-2 pointer-events-none absolute right-4 top-5 hidden h-10 w-10 items-center justify-center rounded-md bg-white text-[#2563EB] shadow-[0_8px_20px_-8px_rgba(17,17,19,0.12)] dark:bg-[#18181D] dark:text-[#60A5FA] sm:flex">
             <Wallet className="h-4 w-4" strokeWidth={2} />
           </div>
-          <div className="nb-slide-row-2 pointer-events-none absolute bottom-6 left-8 hidden h-10 w-10 items-center justify-center rounded-md bg-white text-[#D97706] shadow-[0_8px_20px_-8px_rgba(17,17,19,0.12)] dark:bg-[#18181D] dark:text-[#FBBF24] sm:flex">
+          <div className="nb-slide-row-2 pointer-events-none absolute left-0 top-1/2 hidden h-10 w-10 -translate-y-1/2 items-center justify-center rounded-md bg-white text-[#7C3AED] shadow-[0_8px_20px_-8px_rgba(17,17,19,0.12)] dark:bg-[#18181D] dark:text-[#A78BFA] sm:flex">
+            <FolderKanban className="h-4 w-4" strokeWidth={2} />
+          </div>
+          <div className="nb-slide-row-3 pointer-events-none absolute right-0 top-1/2 hidden h-10 w-10 -translate-y-1/2 items-center justify-center rounded-md bg-white text-[#059669] shadow-[0_8px_20px_-8px_rgba(17,17,19,0.12)] dark:bg-[#18181D] dark:text-[#34D399] sm:flex">
+            <Building2 className="h-4 w-4" strokeWidth={2} />
+          </div>
+          <div className="nb-slide-row-2 pointer-events-none absolute bottom-5 left-7 hidden h-10 w-10 items-center justify-center rounded-md bg-white text-[#D97706] shadow-[0_8px_20px_-8px_rgba(17,17,19,0.12)] dark:bg-[#18181D] dark:text-[#FBBF24] sm:flex">
             <Bell className="h-4 w-4" strokeWidth={2} />
           </div>
-          <div className="nb-slide-row-3 pointer-events-none absolute bottom-4 right-8 hidden h-10 w-10 items-center justify-center rounded-md bg-white text-[#111113] shadow-[0_8px_20px_-8px_rgba(17,17,19,0.12)] dark:bg-[#18181D] dark:text-[#F4F4F5] sm:flex">
+          <div className="nb-slide-row-3 pointer-events-none absolute bottom-4 right-7 hidden h-10 w-10 items-center justify-center rounded-md bg-white text-[#111113] shadow-[0_8px_20px_-8px_rgba(17,17,19,0.12)] dark:bg-[#18181D] dark:text-[#F4F4F5] sm:flex">
             <FileText className="h-4 w-4" strokeWidth={2} />
           </div>
         </div>
@@ -429,11 +467,11 @@ export function OnboardingStage({
     },
     {
       id: 'daily',
-      kicker: 'Module 02 · Jour & Récurrences',
+      kicker: 'Module 02 · Jour, Voix & Récurrences',
       title: 'Enregistrez chaque opération en quelques secondes.',
       description:
-        'Notez vos dépenses et revenus au quotidien, créez vos propres catégories avec icônes et couleurs, et automatisez les échéances régulières.',
-      highlights: ['Dépenses & revenus', 'Catégories sur mesure', 'Récurrences auto'],
+        'Notez vos dépenses et revenus au clavier ou à la voix, organisez vos catégories sur mesure et automatisez les échéances régulières.',
+      highlights: ['Dépenses & revenus', 'Saisie vocale', 'Récurrences auto'],
       visual: (tick) => (
         <div key={`daily-${tick}`} className="mx-auto w-full max-w-[360px] space-y-2.5">
           {live.latestEntries.length > 0 ? (
@@ -493,16 +531,16 @@ export function OnboardingStage({
           <div className="nb-slide-row-3 flex items-center justify-between rounded-lg bg-[#111113] p-4 text-white dark:bg-[#202028]">
             <div className="flex items-center gap-3">
               <span className="nb-text-accent-bright flex h-9 w-9 items-center justify-center rounded-md bg-white/10">
-                <Repeat className="nb-slide-spin-slow h-4 w-4" strokeWidth={2} />
+                <Mic className="h-4 w-4" strokeWidth={2} />
               </span>
               <div>
-                <div className="text-[12px] font-semibold">Opérations récurrentes</div>
+                <div className="text-[12px] font-semibold">Saisie vocale &amp; récurrences</div>
                 <div className="text-[10.5px] text-white/60">
-                  Ajoutées automatiquement à chaque échéance
+                  Dictez une dépense ou automatisez vos échéances
                 </div>
               </div>
             </div>
-            <Check className="nb-text-accent-bright h-4 w-4 shrink-0" strokeWidth={2.4} />
+            <Repeat className="nb-slide-spin-slow nb-text-accent-bright h-4 w-4 shrink-0" strokeWidth={2} />
           </div>
         </div>
       ),
@@ -587,8 +625,157 @@ export function OnboardingStage({
       ),
     },
     {
+      id: 'projects',
+      kicker: 'Module 04 · Projets & Jalons',
+      title: 'Pilotez chaque projet avec son budget et ses jalons.',
+      description:
+        'Créez une enveloppe dédiée pour vos travaux, lancements ou achats importants, cochez vos jalons d’exécution et imputez chaque dépense directement au projet.',
+      highlights: ['Enveloppe dédiée', 'Jalons & coûts', 'Suivi temps réel'],
+      visual: (tick) => (
+        <div key={`projects-${tick}`} className="mx-auto w-full max-w-[360px] space-y-3">
+          <div className="nb-slide-stage-card rounded-lg bg-white p-5 shadow-[0_16px_36px_-16px_rgba(17,17,19,0.14)] dark:bg-[#17171C] dark:shadow-none">
+            <div className="flex items-start justify-between gap-3">
+              <div className="flex min-w-0 items-center gap-2.5">
+                <span
+                  className="flex h-9 w-9 shrink-0 items-center justify-center rounded-md text-white"
+                  style={{ backgroundColor: live.featuredProject?.color || 'var(--nb-accent)' }}
+                >
+                  <FolderKanban className="h-4 w-4" strokeWidth={2} />
+                </span>
+                <div className="min-w-0">
+                  <div className="truncate text-[12.5px] font-semibold text-[#111113] dark:text-[#F4F4F5]">
+                    {live.featuredProject ? live.featuredProject.name : 'Projet budgétaire'}
+                  </div>
+                  <div className="text-[10.5px] text-[#6E6E77] dark:text-[#A1A1AA]">
+                    {live.featuredProject
+                      ? `${live.activeProjectsCount} projet${live.activeProjectsCount > 1 ? 's' : ''} actif${live.activeProjectsCount > 1 ? 's' : ''}`
+                      : 'Enveloppe & jalons d’étapes'}
+                  </div>
+                </div>
+              </div>
+              <span className="nb-text-accent shrink-0 font-mono text-[12px] font-bold tabular-nums">
+                {live.featuredProject ? `${live.featuredProjectPct}%` : 'Actif'}
+              </span>
+            </div>
+
+            <div className="mt-4 flex items-baseline gap-2">
+              <span className="font-mono text-[17px] font-bold text-[#111113] tabular-nums dark:text-[#F4F4F5]">
+                {live.featuredProject
+                  ? formatCurrency(live.featuredProjectSpent, currency, true)
+                  : formatCurrency(0, currency)}
+              </span>
+              {live.featuredProject && live.featuredProject.budgetLimit > 0 && (
+                <span className="font-mono text-[11px] text-[#8E8E96] tabular-nums">
+                  / {formatCurrency(live.featuredProject.budgetLimit, currency, true)}
+                </span>
+              )}
+            </div>
+
+            <div className="mt-3 h-2 w-full overflow-hidden rounded-full bg-[#EFEFF3] dark:bg-[#24242D]">
+              <div
+                className="nb-fill-accent nb-slide-bar-fill h-full rounded-full"
+                style={{
+                  width: `${live.featuredProject ? Math.max(live.featuredProjectPct, 6) : 38}%`,
+                }}
+              />
+            </div>
+          </div>
+
+          <div className="nb-slide-row-2 rounded-lg bg-[#111113] p-4 text-white dark:bg-[#202028]">
+            <div className="flex items-center justify-between gap-2 text-[11px]">
+              <span className="font-semibold">Jalons du projet</span>
+              <span className="nb-text-accent-bright font-mono font-semibold tabular-nums">
+                {live.featuredTasksTotal > 0
+                  ? `${live.featuredTasksDone}/${live.featuredTasksTotal}`
+                  : 'Étapes & coûts'}
+              </span>
+            </div>
+            <div className="mt-2.5 space-y-1.5 text-[11px] text-white/75">
+              {live.featuredProject && live.featuredProject.tasks.length > 0 ? (
+                live.featuredProject.tasks.slice(0, 2).map((task) => (
+                  <div key={task.id} className="flex items-center justify-between gap-2">
+                    <span className="flex min-w-0 items-center gap-2 truncate">
+                      <CheckCircle2
+                        className={`h-3.5 w-3.5 shrink-0 ${task.done ? 'nb-text-accent-bright' : 'text-white/35'}`}
+                      />
+                      <span className={task.done ? 'truncate line-through opacity-70' : 'truncate'}>
+                        {task.title}
+                      </span>
+                    </span>
+                    {typeof task.estimatedCost === 'number' && task.estimatedCost > 0 && (
+                      <span className="shrink-0 font-mono text-[10.5px] text-white/60 tabular-nums">
+                        {formatCurrency(task.estimatedCost, currency, true)}
+                      </span>
+                    )}
+                  </div>
+                ))
+              ) : (
+                <div className="flex items-center gap-2 text-white/70">
+                  <CheckCircle2 className="nb-text-accent-bright h-3.5 w-3.5 shrink-0" />
+                  <span className="truncate">Ajoutez vos jalons et imputez vos dépenses en 1 clic</span>
+                </div>
+              )}
+            </div>
+          </div>
+        </div>
+      ),
+    },
+    {
+      id: 'agencies',
+      kicker: 'Module 05 · Agences & Budgets partagés',
+      title: 'Collaborez en équipe via Google Drive, isolé du perso.',
+      description:
+        'Créez une agence de travail dans un dossier dédié Google Drive, suivez une caisse commune et des projets partagés, et invitez vos membres par e-mail sans jamais toucher à vos finances personnelles.',
+      highlights: ['Google Drive dédié', 'Projets & caisse', 'Isolé du personnel'],
+      visual: (tick) => (
+        <div key={`agencies-${tick}`} className="mx-auto w-full max-w-[360px] space-y-3">
+          <div className="nb-slide-stage-card rounded-lg bg-[linear-gradient(145deg,#1C1C21_0%,#101013_100%)] p-5 text-white shadow-[0_20px_44px_-18px_rgba(17,17,19,0.48)]">
+            <div className="flex items-center justify-between gap-2">
+              <div className="flex items-center gap-2.5">
+                <span className="nb-text-accent-bright flex h-9 w-9 items-center justify-center rounded-md bg-white/10">
+                  <Building2 className="h-4 w-4" strokeWidth={2} />
+                </span>
+                <div>
+                  <div className="text-[12.5px] font-semibold">Espace Agence · Drive</div>
+                  <div className="text-[10.5px] text-white/55">Caisse commune &amp; projets</div>
+                </div>
+              </div>
+              <span className="nb-text-accent-bright font-mono text-[10.5px] font-semibold">
+                Isolé
+              </span>
+            </div>
+
+            <div className="mt-4 flex items-center justify-between text-[11px] text-white/75">
+              <span>Budget alloué &amp; mouvements</span>
+              <span className="font-mono font-semibold text-white">Sync. manuelle</span>
+            </div>
+            <div className="mt-2 h-1.5 w-full overflow-hidden rounded-full bg-white/10">
+              <div className="nb-fill-accent-bright nb-slide-bar-fill h-full w-[68%] rounded-full" />
+            </div>
+          </div>
+
+          <div className="nb-slide-row-2 flex items-center justify-between gap-3 rounded-lg bg-white p-4 shadow-[0_10px_28px_-14px_rgba(17,17,19,0.1)] dark:bg-[#17171C] dark:shadow-none">
+            <div className="flex min-w-0 items-center gap-3">
+              <span className="nb-bg-accent-soft nb-text-accent flex h-9 w-9 shrink-0 items-center justify-center rounded-md">
+                <Users className="h-4 w-4" strokeWidth={2} />
+              </span>
+              <div className="min-w-0">
+                <div className="truncate text-[12px] font-semibold text-[#111113] dark:text-[#F4F4F5]">
+                  Accès par e-mail Google Drive
+                </div>
+                <div className="truncate text-[10.5px] text-[#6E6E77] dark:text-[#A1A1AA]">
+                  Budgets perso strictement séparés
+                </div>
+              </div>
+            </div>
+            <Check className="nb-text-accent h-4 w-4 shrink-0" strokeWidth={2.4} />
+          </div>
+        </div>
+      ),
+    },
+    {
       id: 'reminders',
-      kicker: 'Module 04 · Rappels & Alarmes',
+      kicker: 'Module 06 · Rappels & Alarmes',
       title: 'Ne ratez plus vos dépenses habituelles.',
       description:
         'Programmez vos rappels quotidiens comme une alarme : repas, transport, factures ou achats. Lorsqu’un rappel sonne, enregistrez la dépense en un seul geste.',
@@ -646,11 +833,11 @@ export function OnboardingStage({
     },
     {
       id: 'reports',
-      kicker: 'Module 05 · Journal & Facturation',
-      title: 'Consultez votre historique et éditez vos rapports.',
+      kicker: 'Module 07 · Journal & Factures A4 PDF',
+      title: 'Consultez votre historique et imprimez en A4 PDF.',
       description:
-        'Retrouvez instantanément n’importe quelle opération par filtre ou recherche. Générez et archivez vos factures et bilans annuels numérotés, prêts à imprimer en PDF ou exporter en CSV.',
-      highlights: ['Historique filtrable', 'Numérotation auto', 'Export PDF & CSV'],
+        'Retrouvez instantanément n’importe quelle opération par filtre ou recherche. Éditez et archivez vos factures et bilans annuels avec mise en page A4 PDF, HTML et CSV.',
+      highlights: ['Historique filtrable', 'Numérotation auto', 'Impression A4 PDF'],
       visual: (tick) => (
         <div key={`reports-${tick}`} className="mx-auto w-full max-w-[320px]">
           <div className="nb-slide-stage-card nb-slide-float rounded-lg bg-white p-5 shadow-[0_22px_48px_-18px_rgba(17,17,19,0.18)] dark:bg-[#17171C] dark:shadow-[0_22px_48px_-18px_rgba(0,0,0,0.65)]">
@@ -662,7 +849,7 @@ export function OnboardingStage({
                     {live.latestInvoice ? 'Dernière archive' : `Bilan ${live.year}`}
                   </div>
                   <div className="font-mono text-[10.5px] text-[#6E6E77] tabular-nums dark:text-[#A1A1AA]">
-                    {live.latestInvoice ? live.latestInvoice.ref : 'Numérotation auto'}
+                    {live.latestInvoice ? live.latestInvoice.ref : 'Format A4 · Numérotation auto'}
                   </div>
                 </div>
               </div>
@@ -712,11 +899,11 @@ export function OnboardingStage({
     },
     {
       id: 'security',
-      kicker: 'Module 06 · Sécurité & Partage',
+      kicker: 'Module 08 · Sécurité, Profil & Partage',
       title: 'Vos chiffres restent privés sur votre appareil.',
       description:
-        'Protégez l’ouverture avec un code PIN local, choisissez votre couleur de thème et partagez librement N Budget avec vos proches ou collègues.',
-      highlights: ['Code PIN local', '100 % hors-ligne', 'Installable (PWA)'],
+        'Protégez l’ouverture par code PIN SHA-256 ou biométrie, renseignez votre profil local pour vos factures et partagez librement N Budget.',
+      highlights: ['Code PIN & biométrie', 'Profil local', 'Installable (PWA)'],
       visual: (tick) => (
         <div
           key={`security-${tick}`}
@@ -741,11 +928,14 @@ export function OnboardingStage({
                 <span className="nb-fill-accent h-2.5 w-2.5 rounded-full" />
               </span>
             ))}
+            <span className="nb-bg-accent-soft nb-text-accent flex h-11 w-11 items-center justify-center rounded-md">
+              <Fingerprint className="h-5 w-5" strokeWidth={2} />
+            </span>
           </div>
 
           <div className="nb-slide-row-2 flex items-center gap-2 text-[11px] font-medium text-[#6E6E77] dark:text-[#A1A1AA]">
             <Lock className="nb-text-accent h-3.5 w-3.5" />
-            <span>Empreinte SHA-256 locale · Aucun serveur externe</span>
+            <span>PIN SHA-256 &amp; biométrie · Données locales chiffrables</span>
           </div>
         </div>
       ),

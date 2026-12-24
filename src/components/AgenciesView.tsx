@@ -25,7 +25,6 @@ import {
   UserMinus,
   UserPlus,
 } from 'lucide-react';
-import { User } from 'firebase/auth';
 import {
   CURRENCIES,
   CURRENCY_MAP,
@@ -43,6 +42,7 @@ import {
 import { formatCurrency, MONTH_NAMES_FR, parseAmountInput } from '../utils/format';
 import { buildLocalBackupPayload, parseBackupJson } from '../utils/hiveDb';
 import {
+  GoogleAuthUser,
   clearCachedAccessToken,
   googleSignIn,
   googleSignOut,
@@ -222,7 +222,7 @@ export function AgenciesView({
   onBack,
   onNotify,
 }: AgenciesViewProps) {
-  const [googleUser, setGoogleUser] = useState<User | null>(null);
+  const [googleUser, setGoogleUser] = useState<GoogleAuthUser | null>(null);
   const [accessToken, setAccessToken] = useState<string | null>(null);
   const [isCheckingAuth, setIsCheckingAuth] = useState(true);
   const [needsAuth, setNeedsAuth] = useState(true);

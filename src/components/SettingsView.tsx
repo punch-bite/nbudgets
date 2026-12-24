@@ -1009,7 +1009,7 @@ export function SettingsView({
                     Facture &amp; rapport annuel
                   </div>
                   <div className="truncate whitespace-nowrap text-[11px] text-[#6E6E77] dark:text-[#A1A1AA]">
-                    PDF imprimable, HTML et CSV
+                    Factures &amp; rapports A4 PDF, HTML et CSV
                   </div>
                 </div>
               </button>

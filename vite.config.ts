@@ -42,7 +42,7 @@ export default defineConfig(() => {
           name: 'N Budget',
           short_name: 'N Budget',
           description:
-            'Noir Budget : suivez vos dépenses quotidiennes et rappels hors ligne.',
+            'Noir Budget : dépenses, portefeuilles, projets à jalons, agences Google Drive, rappels et rapports A4 PDF.',
           lang: 'fr',
           theme_color: '#111113',
           background_color: '#111113',

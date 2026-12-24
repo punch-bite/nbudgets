@@ -1256,6 +1256,7 @@ export default function App() {
           savingsGoal={savingsGoal}
           reminders={reminders}
           invoices={invoices}
+          projects={projects}
           customCategories={customCategories}
           currency={currency}
         />
@@ -2081,7 +2082,7 @@ export default function App() {
                   {
                     id: 'projets' as ActiveTab,
                     label: 'Projets budgétaires',
-                    subtitle: 'Suivi d’enveloppes et objectifs dédiés',
+                    subtitle: 'Enveloppes dédiées, jalons et budget suivi',
                     icon: FolderKanban,
                     badge:
                       projects.filter((p) => p.status === 'actif').length > 0
@@ -2091,13 +2092,13 @@ export default function App() {
                   {
                     id: 'agences' as ActiveTab,
                     label: 'Agences (Google Drive)',
-                    subtitle: 'Exports partagés et accès par équipe',
+                    subtitle: 'Budgets & projets d’équipe via Google Drive',
                     icon: Building2,
                   },
                   {
                     id: 'rapports' as ActiveTab,
                     label: 'Facture & rapport',
-                    subtitle: 'Reçus PDF, synthèses et exports',
+                    subtitle: 'Factures A4 PDF, bilans HTML et exports CSV',
                     icon: FileText,
                   },
                 ] as {

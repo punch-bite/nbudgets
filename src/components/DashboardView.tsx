@@ -1400,7 +1400,7 @@ export function DashboardView({
               Recommander N Budget
             </h2>
             <p className="mt-0.5 text-[11.5px] text-[#52525B] dark:text-[#A1A1AA]">
-              100 % hors-ligne · Gratuit · Sans compte — partagez-le avec vos proches.
+              Budgets, projets à jalons, agences Google Drive et rapports PDF A4 — 100 % privé, partagez-le avec vos proches.
             </p>
           </div>
           <div className="flex shrink-0 items-center gap-2">
