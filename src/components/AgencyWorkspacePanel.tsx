@@ -1302,7 +1302,7 @@ export function AgencyWorkspacePanel({
                               e.preventDefault();
                               void handleAddTask(project);
                             }}
-                            className="flex flex-col gap-2 pt-2 sm:flex-row"
+                            className="flex flex-col gap-2 pt-2 sm:flex-row sm:items-center"
                           >
                             <input
                               type="text"
@@ -1314,9 +1314,9 @@ export function AgencyWorkspacePanel({
                                 }))
                               }
                               placeholder="Ajouter une tâche…"
-                              className="h-9 min-w-0 flex-1 rounded-md bg-[#F4F4F6] px-3 text-[12.5px] text-[#111113] placeholder:text-[#8E8E96] focus:outline-none focus:ring-2 focus:ring-[#111113]/15 dark:bg-[#1F1F26] dark:text-[#F4F4F5]"
+                              className="h-10 w-full rounded-md bg-[#F4F4F6] px-3 text-[12.5px] text-[#111113] placeholder:text-[#8E8E96] focus:outline-none focus:ring-2 focus:ring-[#111113]/15 dark:bg-[#1F1F26] dark:text-[#F4F4F5] sm:min-w-0 sm:flex-1"
                             />
-                            <div className="flex items-center gap-2">
+                            <div className="flex items-center gap-2 sm:shrink-0">
                               <input
                                 type="text"
                                 inputMode="decimal"
@@ -1328,12 +1328,12 @@ export function AgencyWorkspacePanel({
                                   }))
                                 }
                                 placeholder="Coût est."
-                                className="h-9 w-24 rounded-md bg-[#F4F4F6] px-2.5 font-mono text-[12px] tabular-nums text-[#111113] placeholder:font-sans placeholder:text-[#8E8E96] focus:outline-none focus:ring-2 focus:ring-[#111113]/15 dark:bg-[#1F1F26] dark:text-[#F4F4F5]"
+                                className="h-10 min-w-0 flex-1 rounded-md bg-[#F4F4F6] px-2.5 font-mono text-[12px] tabular-nums text-[#111113] placeholder:font-sans placeholder:text-[#8E8E96] focus:outline-none focus:ring-2 focus:ring-[#111113]/15 dark:bg-[#1F1F26] dark:text-[#F4F4F5] sm:w-28 sm:flex-none"
                               />
                               <button
                                 type="submit"
                                 disabled={isDisabled || !(taskDraftTitle[project.id] || '').trim()}
-                                className="nb-btn-accent inline-flex h-9 shrink-0 items-center justify-center rounded-md px-3 text-[12px] font-semibold disabled:opacity-40"
+                                className="nb-btn-accent inline-flex h-10 shrink-0 items-center justify-center rounded-md px-3.5 text-[12px] font-semibold disabled:opacity-40"
                               >
                                 Ajouter
                               </button>

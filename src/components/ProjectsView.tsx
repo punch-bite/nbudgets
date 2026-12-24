@@ -1,4 +1,4 @@
-import { FormEvent, useMemo, useState } from 'react';
+import { FormEvent, useEffect, useMemo, useRef, useState } from 'react';
 import {
   Archive,
   ArrowDownLeft,
@@ -14,6 +14,7 @@ import {
   RotateCcw,
   Trash2,
   Wallet,
+  X,
 } from 'lucide-react';
 import {
   BudgetProject,
@@ -134,6 +135,13 @@ export function ProjectsView({
   const [showTaskForm, setShowTaskForm] = useState(false);
   const [taskTitle, setTaskTitle] = useState('');
   const [taskCostRaw, setTaskCostRaw] = useState('');
+  const taskInputRef = useRef<HTMLInputElement | null>(null);
+
+  useEffect(() => {
+    setTaskTitle('');
+    setTaskCostRaw('');
+    setShowTaskForm(false);
+  }, [selectedProjectId]);
 
   // Manage sheet (status / archive / delete)
   const [manageProject, setManageProject] = useState<BudgetProject | null>(null);
@@ -362,7 +370,7 @@ export function ProjectsView({
         </button>
 
         {/* Single flat detail surface */}
-        <section className="nb-card-3d overflow-hidden rounded-xl border border-black/[0.06] bg-white dark:border-white/[0.07] dark:bg-[#16161A]">
+        <section className="overflow-hidden rounded-xl border border-black/[0.06] bg-white dark:border-white/[0.07] dark:bg-[#16161A]">
           {/* Header */}
           <div className="p-5 sm:p-6">
             <div className="flex items-start justify-between gap-3">
@@ -590,7 +598,10 @@ export function ProjectsView({
                     {!isTaskFormVisible && (
                       <button
                         type="button"
-                        onClick={() => setShowTaskForm(true)}
+                        onClick={() => {
+                          setShowTaskForm(true);
+                          window.setTimeout(() => taskInputRef.current?.focus(), 40);
+                        }}
                         className="nb-text-accent inline-flex items-center gap-1 font-semibold hover:opacity-80"
                       >
                         <Plus className="h-3.5 w-3.5" />
@@ -683,40 +694,57 @@ export function ProjectsView({
                     project.tasks.length > 0
                       ? 'mt-4 border-t border-black/[0.06] pt-4 dark:border-white/[0.07]'
                       : ''
-                  } flex flex-col gap-2.5 sm:flex-row`}
+                  } flex flex-col gap-2.5 md:flex-row md:items-center`}
                 >
                   <input
+                    ref={taskInputRef}
                     type="text"
                     maxLength={80}
                     value={taskTitle}
                     onChange={(e) => setTaskTitle(e.target.value)}
                     placeholder="Nouveau poste ou jalon (ex. Billets, Matériaux…)"
                     aria-label="Intitulé du poste"
-                    className="h-10 min-w-0 flex-1 rounded-lg border border-black/[0.09] bg-[#FAFAFC] px-3 text-[13px] text-[#111113] placeholder:text-[#A1A1AA] focus:border-[#111113]/30 focus:outline-none dark:border-white/[0.1] dark:bg-[#1D1D23] dark:text-[#F4F4F5] dark:focus:border-white/30"
+                    className="h-11 w-full rounded-lg border border-black/[0.09] bg-[#FAFAFC] px-3.5 text-[13px] text-[#111113] placeholder:text-[#A1A1AA] focus:border-[#111113]/30 focus:outline-none dark:border-white/[0.1] dark:bg-[#1D1D23] dark:text-[#F4F4F5] dark:focus:border-white/30 md:min-w-0 md:flex-1"
                   />
-                  <div className="flex gap-2">
-                    <div className="relative flex-1 sm:w-28 sm:flex-none">
+                  <div className="flex w-full items-center gap-2 md:w-auto md:shrink-0">
+                    <div className="relative min-w-0 flex-1 md:w-36 md:flex-none">
                       <input
                         type="text"
                         inputMode="decimal"
                         value={taskCostRaw}
                         onChange={(e) => setTaskCostRaw(e.target.value.replace(/[^0-9.,]/g, ''))}
-                        placeholder="Estimé"
+                        placeholder="Coût estimé"
                         aria-label="Coût estimé"
-                        className="h-10 w-full rounded-lg border border-black/[0.09] bg-[#FAFAFC] pl-3 pr-9 font-mono text-[13px] text-[#111113] tabular-nums placeholder:font-sans placeholder:text-[#A1A1AA] focus:border-[#111113]/30 focus:outline-none dark:border-white/[0.1] dark:bg-[#1D1D23] dark:text-[#F4F4F5] dark:focus:border-white/30"
+                        className={`h-11 w-full rounded-lg border border-black/[0.09] bg-[#FAFAFC] pl-3.5 font-mono text-[13px] text-[#111113] tabular-nums placeholder:font-sans placeholder:text-[#A1A1AA] focus:border-[#111113]/30 focus:outline-none dark:border-white/[0.1] dark:bg-[#1D1D23] dark:text-[#F4F4F5] dark:focus:border-white/30 ${
+                          currencyMeta.symbol.length >= 3 ? 'pr-14' : 'pr-9'
+                        }`}
                       />
-                      <span className="pointer-events-none absolute right-2.5 top-1/2 -translate-y-1/2 text-[11px] font-medium text-[#8E8E96]">
+                      <span className="pointer-events-none absolute right-3 top-1/2 -translate-y-1/2 text-[11px] font-medium text-[#8E8E96]">
                         {currencyMeta.symbol}
                       </span>
                     </div>
                     <button
                       type="submit"
                       disabled={!taskTitle.trim()}
-                      className="inline-flex h-10 shrink-0 items-center justify-center gap-1 whitespace-nowrap rounded-lg bg-[#111113] px-3.5 text-[12.5px] font-semibold text-white transition-colors hover:bg-[#27272A] disabled:cursor-not-allowed disabled:opacity-40 dark:bg-[#F4F4F5] dark:text-[#0C0C0E] dark:hover:bg-white"
+                      className="inline-flex h-11 shrink-0 items-center justify-center gap-1.5 whitespace-nowrap rounded-lg bg-[#111113] px-4 text-[12.5px] font-semibold text-white transition-colors hover:bg-[#27272A] disabled:cursor-not-allowed disabled:opacity-40 dark:bg-[#F4F4F5] dark:text-[#0C0C0E] dark:hover:bg-white"
                     >
                       <Plus className="h-4 w-4" />
                       <span>Ajouter</span>
                     </button>
+                    {project.tasks.length > 0 && (
+                      <button
+                        type="button"
+                        onClick={() => {
+                          setShowTaskForm(false);
+                          setTaskTitle('');
+                          setTaskCostRaw('');
+                        }}
+                        aria-label="Fermer l’ajout de jalon"
+                        className="flex h-11 w-11 shrink-0 items-center justify-center rounded-lg border border-black/[0.08] text-[#6E6E77] transition-colors hover:bg-[#FAFAFC] hover:text-[#111113] dark:border-white/[0.1] dark:text-[#A1A1AA] dark:hover:bg-[#1F1F26] dark:hover:text-[#F4F4F5]"
+                      >
+                        <X className="h-4 w-4" />
+                      </button>
+                    )}
                   </div>
                 </form>
               )}

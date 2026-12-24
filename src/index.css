@@ -1006,6 +1006,13 @@ html.dark[data-accent="mono"] {
   transform: perspective(1100px) translate3d(0, 0, 0) scale(0.988);
 }
 
+.nb-card-3d:has(input:focus, select:focus, textarea:focus, input:active, select:active, textarea:active),
+.nb-card-3d:has(input:focus, select:focus, textarea:focus, input:active, select:active, textarea:active):hover,
+.nb-card-3d:has(input:focus, select:focus, textarea:focus, input:active, select:active, textarea:active):active {
+  transform: none !important;
+  will-change: auto !important;
+}
+
 .nb-nav-item {
   transition:
     transform 180ms cubic-bezier(0.22, 1, 0.36, 1),

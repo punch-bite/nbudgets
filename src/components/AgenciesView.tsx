@@ -14,6 +14,7 @@ import {
   FolderPlus,
   Link2,
   LogOut,
+  Mail,
   Pencil,
   RefreshCw,
   Settings2,
@@ -139,6 +140,37 @@ function getRoleLabel(role: AgencyMemberRole): string {
   return 'Lecteur';
 }
 
+function buildInviteMessage(agency: AgencyDriveFolder, role: 'writer' | 'reader'): string {
+  const folderUrl =
+    agency.webViewLink || `https://drive.google.com/drive/folders/${agency.folderId}`;
+  const appUrl =
+    typeof window !== 'undefined' && window.location?.origin ? window.location.origin : '';
+  const roleText = role === 'writer' ? 'Éditeur (lecture et modifications)' : 'Lecteur (consultation)';
+  return [
+    `Bonjour,`,
+    ``,
+    `Vous êtes invité(e) à rejoindre l’agence « ${agency.manifest.name} » sur N Budget en tant que ${roleText}.`,
+    ``,
+    `1. Connectez-vous avec votre compte Google dans N Budget${appUrl ? ` (${appUrl})` : ''} → onglet Agences.`,
+    `2. Cliquez sur « Rejoindre par lien / ID » et collez le lien ou l’identifiant ci-dessous :`,
+    `Lien Google Drive : ${folderUrl}`,
+    `Identifiant dossier : ${agency.folderId}`,
+    agency.manifest.code ? `Code d’agence : ${agency.manifest.code}` : '',
+  ]
+    .filter((line) => line !== undefined)
+    .join('\n');
+}
+
+function buildInviteMailtoUrl(
+  email: string,
+  agency: AgencyDriveFolder,
+  role: 'writer' | 'reader'
+): string {
+  const subject = `[N Budget] Invitation à l’agence « ${agency.manifest.name} »`;
+  const body = buildInviteMessage(agency, role);
+  return `mailto:${encodeURIComponent(email.trim())}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
+}
+
 function GoogleSignInButton({
   onClick,
   disabled,
@@ -223,6 +255,13 @@ export function AgenciesView({
   const [inviteEmail, setInviteEmail] = useState('');
   const [inviteRole, setInviteRole] = useState<'writer' | 'reader'>('writer');
   const [inviting, setInviting] = useState(false);
+  const [inviteError, setInviteError] = useState<string | null>(null);
+  const [lastInvited, setLastInvited] = useState<{
+    email: string;
+    role: 'writer' | 'reader';
+    emailSent: boolean;
+    alreadyMember: boolean;
+  } | null>(null);
 
   // Confirmation & Import Preview modals
   const [confirmAction, setConfirmAction] = useState<ConfirmAction | null>(null);
@@ -579,26 +618,54 @@ export function AgenciesView({
   const handleInviteMember = async (e: FormEvent) => {
     e.preventDefault();
     if (!accessToken || !selectedAgency) return;
-    if (!inviteEmail.trim()) return;
+    const trimmedEmail = inviteEmail.trim().toLowerCase();
+    if (!trimmedEmail) return;
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(trimmedEmail)) {
+      setInviteError('Indiquez une adresse e-mail valide (ex. collaborateur@gmail.com).');
+      return;
+    }
+
     setInviting(true);
+    setInviteError(null);
+    setLastInvited(null);
     setDriveError(null);
     try {
-      const updated = await inviteAgencyMember(
+      const result = await inviteAgencyMember(
         accessToken,
         selectedAgency,
-        inviteEmail,
+        trimmedEmail,
         inviteRole
       );
       if (!mountedRef.current) return;
       setAgencies((prev) =>
-        prev.map((a) => (a.folderId === updated.folderId ? updated : a))
+        prev.map((a) => (a.folderId === result.agency.folderId ? result.agency : a))
       );
       setInviteEmail('');
-      await loadAgencyDetails(accessToken, updated.folderId);
-      notify('Membre invité avec accès Google Drive');
+      setLastInvited({
+        email: trimmedEmail,
+        role: inviteRole,
+        emailSent: result.emailSent,
+        alreadyMember: result.alreadyMember,
+      });
+      await loadAgencyDetails(accessToken, result.agency.folderId);
+      notify(
+        result.alreadyMember
+          ? 'Rôle du membre mis à jour'
+          : result.emailSent
+            ? 'Invitation Google Drive envoyée'
+            : 'Accès Drive accordé — envoyez le récapitulatif par e-mail'
+      );
     } catch (err) {
       if (!mountedRef.current) return;
-      handleDriveFailure(err, 'Impossible d’inviter ce membre sur le dossier Drive.');
+      if (isAuthExpiredError(err)) {
+        handleExpiredToken();
+        return;
+      }
+      const message =
+        err instanceof Error && err.message
+          ? err.message
+          : 'Impossible d’inviter ce membre sur le dossier Google Drive.';
+      setInviteError(message);
     } finally {
       if (mountedRef.current) setInviting(false);
     }
@@ -745,11 +812,13 @@ export function AgenciesView({
     }
   };
 
-  // Reset budget comparison source when changing agency
+  // Reset budget comparison source & invite banner when changing agency
   useEffect(() => {
     setBudgetSource('local');
     setDriveSourceExpenses(null);
     setDriveSourceLabel('');
+    setInviteError(null);
+    setLastInvited(null);
   }, [selectedFolderId]);
 
   const allCategories = useMemo(() => getAllCategories(customCategories), [customCategories]);
@@ -1734,42 +1803,118 @@ export function AgenciesView({
                     </div>
 
                     {isOwner && (
-                      <form
-                        onSubmit={(e) => void handleInviteMember(e)}
-                        className="mt-5 flex flex-col gap-2.5 border-y border-black/[0.06] py-4 dark:border-white/[0.07] sm:flex-row"
-                      >
-                        <input
-                          type="email"
-                          required
-                          value={inviteEmail}
-                          onChange={(e) => setInviteEmail(e.target.value)}
-                          placeholder="adresse@gmail.com"
-                          className="h-10 min-w-0 flex-1 rounded-lg border border-black/[0.08] bg-[#FAFAFC] px-3 text-[13px] text-[#111113] placeholder:text-[#A1A1AA] focus:border-[#111113]/30 focus:outline-none dark:border-white/[0.09] dark:bg-[#1D1D23] dark:text-[#F4F4F5] dark:focus:border-white/30"
-                        />
-                        <div className="flex items-center gap-2 sm:shrink-0">
-                          <div className="w-40">
-                            <SelectField
-                              compact
-                              value={inviteRole}
-                              onChange={(e) =>
-                                setInviteRole(e.target.value === 'reader' ? 'reader' : 'writer')
-                              }
-                              aria-label="Rôle du membre"
+                      <div className="mt-5 border-y border-black/[0.06] py-4 dark:border-white/[0.07]">
+                        <form
+                          onSubmit={(e) => void handleInviteMember(e)}
+                          className="flex flex-col gap-2.5 sm:flex-row sm:items-center"
+                        >
+                          <input
+                            type="email"
+                            inputMode="email"
+                            autoComplete="email"
+                            required
+                            value={inviteEmail}
+                            onChange={(e) => {
+                              setInviteEmail(e.target.value);
+                              if (inviteError) setInviteError(null);
+                            }}
+                            placeholder="adresse@gmail.com"
+                            aria-label="Adresse e-mail du collaborateur"
+                            className="h-11 w-full rounded-lg border border-black/[0.08] bg-[#FAFAFC] px-3.5 text-[13px] text-[#111113] placeholder:text-[#A1A1AA] focus:border-[#111113]/30 focus:outline-none dark:border-white/[0.09] dark:bg-[#1D1D23] dark:text-[#F4F4F5] dark:focus:border-white/30 sm:min-w-0 sm:flex-1"
+                          />
+                          <div className="flex items-center gap-2 sm:shrink-0">
+                            <div className="min-w-0 flex-1 sm:w-40 sm:flex-none">
+                              <SelectField
+                                value={inviteRole}
+                                onChange={(e) =>
+                                  setInviteRole(e.target.value === 'reader' ? 'reader' : 'writer')
+                                }
+                                aria-label="Rôle du membre"
+                              >
+                                <option value="writer">Éditeur</option>
+                                <option value="reader">Lecteur</option>
+                              </SelectField>
+                            </div>
+                            <button
+                              type="submit"
+                              disabled={inviting || !inviteEmail.trim() || authExpired}
+                              className="nb-btn-accent inline-flex h-11 shrink-0 items-center gap-1.5 whitespace-nowrap rounded-lg px-4 text-[13px] font-semibold disabled:opacity-50"
                             >
-                              <option value="writer">Éditeur</option>
-                              <option value="reader">Lecteur</option>
-                            </SelectField>
+                              <UserPlus className="h-4 w-4" />
+                              <span>{inviting ? 'Envoi…' : 'Inviter'}</span>
+                            </button>
                           </div>
-                          <button
-                            type="submit"
-                            disabled={inviting || !inviteEmail.trim() || authExpired}
-                            className="nb-btn-accent inline-flex h-10 shrink-0 items-center gap-1.5 whitespace-nowrap rounded-lg px-4 text-[13px] font-semibold disabled:opacity-50"
+                        </form>
+
+                        {inviteError && (
+                          <div
+                            role="alert"
+                            className="mt-3 flex items-start justify-between gap-2 rounded-lg border border-[#EF4444]/20 bg-[#FEF2F2] px-3.5 py-2.5 text-[12px] text-[#B91C1C] dark:bg-[#2A1515] dark:text-[#FCA5A5]"
                           >
-                            <UserPlus className="h-4 w-4" />
-                            <span>{inviting ? '…' : 'Inviter'}</span>
-                          </button>
-                        </div>
-                      </form>
+                            <div className="flex items-start gap-2">
+                              <AlertCircle className="mt-0.5 h-3.5 w-3.5 shrink-0" />
+                              <span>{inviteError}</span>
+                            </div>
+                            <button
+                              type="button"
+                              onClick={() => setInviteError(null)}
+                              className="shrink-0 font-semibold underline"
+                            >
+                              Fermer
+                            </button>
+                          </div>
+                        )}
+
+                        {lastInvited && selectedAgency && (
+                          <div className="mt-3 flex flex-col gap-3 rounded-lg border border-[#059669]/20 bg-[#E7F4ED]/65 px-3.5 py-3 text-[12px] text-[#0D2E1E] dark:border-[#34D399]/20 dark:bg-[#13221C] dark:text-[#D1FAE5] sm:flex-row sm:items-center sm:justify-between">
+                            <div className="min-w-0">
+                              <p className="font-semibold">
+                                {lastInvited.alreadyMember
+                                  ? `Accès mis à jour pour ${lastInvited.email}`
+                                  : lastInvited.emailSent
+                                    ? `Invitation envoyée à ${lastInvited.email}`
+                                    : `Accès Drive activé pour ${lastInvited.email}`}
+                              </p>
+                              <p className="mt-0.5 text-[11.5px] opacity-85">
+                                {lastInvited.emailSent
+                                  ? 'Notification Google Drive transmise. Vous pouvez aussi envoyer le lien et le code directement par e-mail.'
+                                  : 'Envoyez le message ci-contre pour lui transmettre le lien du dossier et le code d’agence.'}
+                              </p>
+                            </div>
+                            <div className="flex shrink-0 flex-wrap items-center gap-2">
+                              <a
+                                href={buildInviteMailtoUrl(
+                                  lastInvited.email,
+                                  selectedAgency,
+                                  lastInvited.role
+                                )}
+                                className="inline-flex h-9 items-center gap-1.5 whitespace-nowrap rounded-md bg-[#111113] px-3 text-[12px] font-semibold text-white transition-colors hover:bg-[#27272A] dark:bg-[#F4F4F5] dark:text-[#0C0C0E] dark:hover:bg-white"
+                              >
+                                <Mail className="h-3.5 w-3.5" />
+                                <span>Envoyer l’e-mail</span>
+                              </a>
+                              <button
+                                type="button"
+                                onClick={() =>
+                                  void copyText(
+                                    buildInviteMessage(selectedAgency, lastInvited.role),
+                                    `invite-${lastInvited.email}`,
+                                    'Message d’invitation'
+                                  )
+                                }
+                                className="inline-flex h-9 items-center gap-1.5 whitespace-nowrap rounded-md border border-black/[0.12] bg-white px-3 text-[12px] font-medium text-[#111113] transition-colors hover:bg-[#FAFAFC] dark:border-white/[0.14] dark:bg-[#1D1D23] dark:text-[#F4F4F5]"
+                              >
+                                {copiedKey === `invite-${lastInvited.email}` ? (
+                                  <Check className="h-3.5 w-3.5 text-[#059669]" />
+                                ) : (
+                                  <Copy className="h-3.5 w-3.5" />
+                                )}
+                                <span>Copier</span>
+                              </button>
+                            </div>
+                          </div>
+                        )}
+                      </div>
                     )}
 
                     <ul className="mt-2 divide-y divide-black/[0.05] dark:divide-white/[0.06]">
@@ -1802,16 +1947,30 @@ export function AgenciesView({
                               </p>
                             </div>
 
-                            {isOwner && member.role !== 'owner' && (
-                              <button
-                                type="button"
-                                onClick={() => setConfirmAction({ kind: 'removeMember', member })}
-                                disabled={authExpired}
-                                aria-label={`Retirer ${member.email}`}
-                                className="flex h-8 w-8 shrink-0 items-center justify-center rounded-md text-[#B91C1C] transition-colors hover:bg-[#FEF2F2] disabled:opacity-50 dark:text-[#FCA5A5] dark:hover:bg-[#2A1515]"
-                              >
-                                <UserMinus className="h-4 w-4" />
-                              </button>
+                            {isOwner && member.role !== 'owner' && selectedAgency && (
+                              <div className="flex shrink-0 items-center gap-1">
+                                <a
+                                  href={buildInviteMailtoUrl(
+                                    member.email,
+                                    selectedAgency,
+                                    member.role === 'reader' ? 'reader' : 'writer'
+                                  )}
+                                  aria-label={`Envoyer un e-mail d’invitation à ${member.email}`}
+                                  title="Envoyer un e-mail d’invitation"
+                                  className="flex h-8 w-8 shrink-0 items-center justify-center rounded-md text-[#52525B] transition-colors hover:bg-[#F2F2F5] hover:text-[#111113] dark:text-[#A1A1AA] dark:hover:bg-[#1F1F26] dark:hover:text-[#F4F4F5]"
+                                >
+                                  <Mail className="h-4 w-4" />
+                                </a>
+                                <button
+                                  type="button"
+                                  onClick={() => setConfirmAction({ kind: 'removeMember', member })}
+                                  disabled={authExpired}
+                                  aria-label={`Retirer ${member.email}`}
+                                  className="flex h-8 w-8 shrink-0 items-center justify-center rounded-md text-[#B91C1C] transition-colors hover:bg-[#FEF2F2] disabled:opacity-50 dark:text-[#FCA5A5] dark:hover:bg-[#2A1515]"
+                                >
+                                  <UserMinus className="h-4 w-4" />
+                                </button>
+                              </div>
                             )}
                           </li>
                         );

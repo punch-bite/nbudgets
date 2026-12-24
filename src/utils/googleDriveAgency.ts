@@ -934,31 +934,120 @@ export async function listFolderPermissions(
   return data.permissions || [];
 }
 
+export interface InviteAgencyMemberResult {
+  agency: AgencyDriveFolder;
+  emailSent: boolean;
+  alreadyMember: boolean;
+}
+
 export async function inviteAgencyMember(
   token: string,
   agency: AgencyDriveFolder,
   email: string,
   role: 'writer' | 'reader'
-): Promise<AgencyDriveFolder> {
+): Promise<InviteAgencyMemberResult> {
   const cleanEmail = normalizeEmail(email);
   if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(cleanEmail)) {
-    throw new DriveApiError('Adresse e-mail Google invalide.', 400);
+    throw new DriveApiError('Adresse e-mail invalide.', 400);
   }
 
-  const permRes = await driveFetch(
-    `${DRIVE_API_BASE}/files/${encodeURIComponent(agency.folderId)}/permissions?sendNotificationEmail=true&fields=id,role,emailAddress&supportsAllDrives=true`,
-    token,
-    {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({
-        type: 'user',
-        role,
-        emailAddress: cleanEmail,
-      }),
-    }
+  if (
+    agency.manifest.ownerEmail &&
+    normalizeEmail(agency.manifest.ownerEmail) === cleanEmail
+  ) {
+    throw new DriveApiError('Cette adresse correspond déjà au propriétaire de l’agence.', 400);
+  }
+
+  // Check existing Drive permissions so re-inviting updates role instead of failing/duplicating
+  const existingPerms = await listFolderPermissions(token, agency.folderId).catch((err) => {
+    if (isAuthExpiredError(err)) throw err;
+    return [] as DrivePermissionEntry[];
+  });
+  const matchingPerm = existingPerms.find(
+    (p) => p.type === 'user' && p.emailAddress && normalizeEmail(p.emailAddress) === cleanEmail
   );
-  const perm = (await permRes.json()) as { id: string };
+
+  let permId = matchingPerm?.id || '';
+  let emailSent = false;
+  let alreadyMember = Boolean(matchingPerm);
+
+  if (matchingPerm) {
+    if (matchingPerm.role === 'owner') {
+      throw new DriveApiError('Cette adresse est déjà propriétaire du dossier Google Drive.', 400);
+    }
+    if (matchingPerm.role !== role) {
+      await driveFetch(
+        `${DRIVE_API_BASE}/files/${encodeURIComponent(agency.folderId)}/permissions/${encodeURIComponent(matchingPerm.id)}?supportsAllDrives=true`,
+        token,
+        {
+          method: 'PATCH',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ role }),
+        }
+      );
+    }
+  } else {
+    const emailMsg = agency.manifest.code
+      ? `Vous êtes invité(e) à rejoindre l’agence « ${agency.manifest.name} » sur N Budget (code : ${agency.manifest.code}).`
+      : `Vous êtes invité(e) à rejoindre l’agence « ${agency.manifest.name} » sur N Budget.`;
+
+    try {
+      const permRes = await driveFetch(
+        `${DRIVE_API_BASE}/files/${encodeURIComponent(agency.folderId)}/permissions?sendNotificationEmail=true&emailMessage=${encodeURIComponent(emailMsg)}&fields=id,role,emailAddress&supportsAllDrives=true`,
+        token,
+        {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            type: 'user',
+            role,
+            emailAddress: cleanEmail,
+          }),
+        }
+      );
+      const perm = (await permRes.json()) as { id: string };
+      permId = perm.id;
+      emailSent = true;
+    } catch (err) {
+      if (isAuthExpiredError(err)) throw err;
+      const status = (err as { status?: number })?.status;
+      if (status === 403) {
+        throw new DriveApiError(
+          'Seul le propriétaire du dossier Google Drive peut inviter des membres.',
+          403
+        );
+      }
+      if (status === 400) {
+        // Retry once without notification email (required by Drive for some Workspace/alias configurations)
+        try {
+          const fallbackRes = await driveFetch(
+            `${DRIVE_API_BASE}/files/${encodeURIComponent(agency.folderId)}/permissions?sendNotificationEmail=false&fields=id,role,emailAddress&supportsAllDrives=true`,
+            token,
+            {
+              method: 'POST',
+              headers: { 'Content-Type': 'application/json' },
+              body: JSON.stringify({
+                type: 'user',
+                role,
+                emailAddress: cleanEmail,
+              }),
+            }
+          );
+          const perm = (await fallbackRes.json()) as { id: string };
+          permId = perm.id;
+          emailSent = false;
+        } catch (fallbackErr) {
+          if (isAuthExpiredError(fallbackErr)) throw fallbackErr;
+          throw new DriveApiError(
+            `Google Drive refuse le partage avec « ${cleanEmail} » : vérifiez que cette adresse correspond bien à un compte Google (Gmail ou Google Workspace).`,
+            400
+          );
+        }
+      } else {
+        throw err;
+      }
+    }
+  }
 
   const existing = agency.manifest.members.filter(
     (m) => normalizeEmail(m.email) !== cleanEmail
@@ -971,12 +1060,17 @@ export async function inviteAgencyMember(
         email: cleanEmail,
         role,
         addedAt: new Date().toISOString(),
-        permissionId: perm.id,
+        permissionId: permId || undefined,
       },
     ],
   };
 
-  return saveManifest(token, agency, nextManifest);
+  const updatedAgency = await saveManifest(token, agency, nextManifest);
+  return {
+    agency: updatedAgency,
+    emailSent,
+    alreadyMember,
+  };
 }
 
 export async function removeAgencyMember(
