@@ -4,6 +4,7 @@
 export interface AppBuildInfo {
   name: string;
   version: string;
+  versionCode?: number;
   buildId: string;
   builtAt: string;
   channel: 'vercel' | 'local';

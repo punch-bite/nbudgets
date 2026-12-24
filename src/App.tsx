@@ -151,7 +151,34 @@ import {
 } from './utils/security';
 import { isGoogleAuthInProgress } from './utils/googleAuth';
 import { fetchUserProfileRemote, syncUserProfileRemote } from './utils/profileSync';
+import { ANDROID_APP_IDENTITY } from './utils/androidAppSpec';
 import { useAppUpdates } from './hooks/useAppUpdates';
+
+const SHORTCUT_TABS: readonly ActiveTab[] = [
+  'tableau',
+  'ajouter',
+  'historique',
+  'finances',
+  'projets',
+  'agences',
+  'rapports',
+  'rappels',
+  'parametres',
+  'legal',
+];
+
+function readInitialShortcutTab(): ActiveTab {
+  if (typeof window === 'undefined') return 'tableau';
+  try {
+    const param = new URLSearchParams(window.location.search).get('tab');
+    if (param && (SHORTCUT_TABS as readonly string[]).includes(param)) {
+      return param as ActiveTab;
+    }
+  } catch {
+    // ignore invalid URL search params
+  }
+  return 'tableau';
+}
 
 const ONBOARDING_SEEN_KEY = 'nbudget_onboarding_seen_v1';
 
@@ -214,7 +241,7 @@ export default function App() {
   });
   const [splashKey, setSplashKey] = useState(0);
 
-  const [activeTab, setActiveTab] = useState<ActiveTab>('tableau');
+  const [activeTab, setActiveTab] = useState<ActiveTab>(() => readInitialShortcutTab());
   const [financesInitialTab, setFinancesInitialTab] = useState<FinancesSubTab>('portefeuilles');
   const [addPrefillWalletId, setAddPrefillWalletId] = useState<string | undefined>(undefined);
   const [selectedDate, setSelectedDate] = useState<string>(() => getTodayKey());
@@ -1298,10 +1325,15 @@ export default function App() {
       <aside className="no-print hidden lg:sticky lg:top-0 lg:flex lg:h-dvh lg:w-60 lg:shrink-0 lg:flex-col lg:bg-white/90 lg:backdrop-blur-md dark:lg:bg-[#141418]">
         <div className="flex h-16 items-center gap-2.5 px-5">
           <NBudgetLogo size={28} />
-          <span className="whitespace-nowrap text-[14px] font-bold tracking-[-0.03em] text-[#111113] dark:text-[#F4F4F5]">
-            <span>N</span>
-            <span className="ml-1 font-medium text-[#6E6E77] dark:text-[#A1A1AA]">Budget</span>
-          </span>
+          <div className="min-w-0 leading-tight">
+            <div className="whitespace-nowrap text-[14px] font-bold tracking-[-0.03em] text-[#111113] dark:text-[#F4F4F5]">
+              <span>N</span>
+              <span className="ml-1 font-medium text-[#6E6E77] dark:text-[#A1A1AA]">Budget</span>
+            </div>
+            <div className="text-[10px] font-medium text-[#8E8E96] tabular-nums dark:text-[#71717A]">
+              Version {ANDROID_APP_IDENTITY.version}
+            </div>
+          </div>
         </div>
 
         <nav className="flex-1 space-y-1 px-3 py-2" aria-label="Navigation principale">
@@ -1516,10 +1548,15 @@ export default function App() {
           <div className="flex h-[54px] items-center justify-between px-4 sm:px-5">
           <div className="flex items-center gap-2">
             <NBudgetLogo size={26} />
-            <span className="whitespace-nowrap text-[13.5px] font-bold tracking-[-0.03em] text-[#111113] dark:text-[#F4F4F5]">
-              <span>N</span>
-              <span className="ml-1 font-medium text-[#6E6E77] dark:text-[#A1A1AA]">Budget</span>
-            </span>
+            <div className="min-w-0 leading-none">
+              <div className="whitespace-nowrap text-[13.5px] font-bold tracking-[-0.03em] text-[#111113] dark:text-[#F4F4F5]">
+                <span>N</span>
+                <span className="ml-1 font-medium text-[#6E6E77] dark:text-[#A1A1AA]">Budget</span>
+              </div>
+              <div className="mt-0.5 text-[9.5px] font-medium text-[#8E8E96] tabular-nums dark:text-[#71717A]">
+                Version {ANDROID_APP_IDENTITY.version}
+              </div>
+            </div>
           </div>
 
           <div className="flex items-center gap-1.5">

@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react';
+import { ANDROID_APP_IDENTITY } from '../utils/androidAppSpec';
 import { NBudgetLogo } from './NBudgetLogo';
 
 interface SplashScreenProps {
@@ -82,7 +83,17 @@ export function SplashScreen({ onFinish }: SplashScreenProps) {
           <span className="ml-2 font-medium text-[#6E6E77] dark:text-[#A1A1AA]">Budget</span>
         </h1>
 
-        <p className="cb-anim-subtitle mt-3 whitespace-nowrap text-[12px] text-[#6E6E77] dark:text-[#A1A1AA] sm:text-[13.5px]">
+        <div className="cb-anim-subtitle mt-2 flex items-center gap-1.5 whitespace-nowrap text-[11px] font-semibold tracking-[0.01em] text-[#047857] tabular-nums dark:text-[#34D399] sm:text-[12px]">
+          <span>Version {ANDROID_APP_IDENTITY.version}</span>
+          <span aria-hidden="true" className="text-[#A1A1AA] dark:text-[#71717A]">
+            ·
+          </span>
+          <span className="text-[#6E6E77] dark:text-[#A1A1AA]">
+            Build {ANDROID_APP_IDENTITY.versionCode}
+          </span>
+        </div>
+
+        <p className="cb-anim-subtitle mt-2.5 whitespace-nowrap text-[12px] text-[#6E6E77] dark:text-[#A1A1AA] sm:text-[13.5px]">
           Noir Budget · Votre budget, en toute simplicité
         </p>
 
@@ -97,10 +108,13 @@ export function SplashScreen({ onFinish }: SplashScreenProps) {
         </div>
       </div>
 
-      {/* Bottom minimalist progress line */}
-      <div className="flex w-full max-w-[160px] flex-col items-center gap-3 pb-2">
-        <div className="h-[2px] w-full overflow-hidden rounded-full bg-[#E4E4E7] dark:bg-[#26262D]">
+      {/* Bottom minimalist progress line & Android app info */}
+      <div className="flex w-full max-w-[220px] flex-col items-center gap-2.5 pb-2">
+        <div className="h-[2px] w-full max-w-[160px] overflow-hidden rounded-full bg-[#E4E4E7] dark:bg-[#26262D]">
           <div className="cb-anim-progress h-full w-full rounded-full bg-[#111113] dark:bg-[#F4F4F5]" />
+        </div>
+        <div className="whitespace-nowrap text-[10px] font-medium text-[#8E8E96] tabular-nums dark:text-[#71717A]">
+          {ANDROID_APP_IDENTITY.publisher} · Hors ligne &amp; chiffré
         </div>
       </div>
     </div>

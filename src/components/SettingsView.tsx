@@ -17,6 +17,7 @@ import {
   Scale,
   Share2,
   ShieldCheck,
+  Smartphone,
   Sun,
   Trash2,
   Upload,
@@ -49,6 +50,10 @@ import {
   savePinLock,
   verifyPin,
 } from '../utils/security';
+import { ANDROID_APP_IDENTITY } from '../utils/androidAppSpec';
+import { AndroidAppInfoPanel } from './AndroidAppInfoPanel';
+import { BottomSheetModal } from './BottomSheetModal';
+import { NBudgetLogo } from './NBudgetLogo';
 import { PWAInstallButton } from './PWAInstallButton';
 import { SelectField } from './SelectField';
 
@@ -134,6 +139,8 @@ export function SettingsView({
     type: 'success' | 'error';
     message: string;
   } | null>(null);
+  const [androidInfoOpen, setAndroidInfoOpen] = useState(false);
+  const [androidFeedback, setAndroidFeedback] = useState('');
   const fileInputRef = useRef<HTMLInputElement | null>(null);
 
   useEffect(() => {
@@ -995,6 +1002,26 @@ export function SettingsView({
 
             <PWAInstallButton variant="card" />
 
+            <button
+              type="button"
+              onClick={() => {
+                setAndroidFeedback('');
+                setAndroidInfoOpen(true);
+              }}
+              className="flex min-h-[58px] w-full items-center gap-3 rounded-md bg-[#F2F2F5] p-3 text-left transition-colors hover:bg-[#E7E7EC] dark:bg-[#1F1F26] dark:hover:bg-[#272730]"
+            >
+              <NBudgetLogo size={36} className="shrink-0" />
+              <div className="min-w-0 flex-1">
+                <div className="truncate whitespace-nowrap text-[12px] font-semibold text-[#111113] dark:text-[#F4F4F5]">
+                  {ANDROID_APP_IDENTITY.name} · Fiche Android
+                </div>
+                <div className="mt-0.5 truncate whitespace-nowrap text-[11px] text-[#6E6E77] tabular-nums dark:text-[#A1A1AA]">
+                  Version {ANDROID_APP_IDENTITY.version} (Build {ANDROID_APP_IDENTITY.versionCode}) · Autorisations &amp; capacités
+                </div>
+              </div>
+              <Smartphone className="h-4 w-4 shrink-0 text-[#6E6E77] dark:text-[#A1A1AA]" />
+            </button>
+
             {onOpenReport && (
               <button
                 type="button"
@@ -1195,6 +1222,24 @@ export function SettingsView({
           </section>
         </div>
       </div>
+
+      <BottomSheetModal
+        open={androidInfoOpen}
+        onClose={() => setAndroidInfoOpen(false)}
+        title="Informations sur l’application"
+      >
+        <div className="space-y-3">
+          {androidFeedback && (
+            <div
+              role="status"
+              className="rounded-md bg-[#E7F4ED] px-3 py-2 text-[11.5px] font-medium text-[#047857] dark:bg-[#13221C] dark:text-[#6EE7B7]"
+            >
+              {androidFeedback}
+            </div>
+          )}
+          <AndroidAppInfoPanel onPermissionFeedback={(msg) => setAndroidFeedback(msg)} />
+        </div>
+      </BottomSheetModal>
     </div>
   );
 }

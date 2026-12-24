@@ -6,6 +6,7 @@ import {
   getRemainingLockoutSeconds,
   verifyPin,
 } from '../utils/security';
+import { ANDROID_APP_IDENTITY } from '../utils/androidAppSpec';
 import { NBudgetLogo } from './NBudgetLogo';
 
 interface LockScreenProps {
@@ -145,7 +146,15 @@ export function LockScreen({ config, biometricConfig, onUnlock, onResetApp }: Lo
       aria-label="Déverrouiller N Budget"
     >
       <div className="flex w-full max-w-[310px] flex-col items-center text-center">
-        <NBudgetLogo size={52} className="mb-5 shadow-[0_12px_28px_-10px_rgba(17,17,19,0.4)]" />
+        <NBudgetLogo size={52} className="mb-3 shadow-[0_12px_28px_-10px_rgba(17,17,19,0.4)]" />
+        <div className="mb-3 flex flex-col items-center leading-tight">
+          <span className="text-[14px] font-bold tracking-[-0.02em] text-[#111113] dark:text-[#F4F4F5]">
+            {ANDROID_APP_IDENTITY.name}
+          </span>
+          <span className="mt-0.5 text-[10.5px] font-medium text-[#8E8E96] tabular-nums dark:text-[#71717A]">
+            Version {ANDROID_APP_IDENTITY.version}
+          </span>
+        </div>
 
         {!showResetFlow ? (
           <>

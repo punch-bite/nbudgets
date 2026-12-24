@@ -2,6 +2,15 @@
 <resources>
     <string name="app_name">N Budget</string>
     <string name="title_activity_main">N Budget</string>
+    <string name="app_short_name">N Budget</string>
     <string name="package_name">com.nbudget.app</string>
     <string name="custom_url_scheme">com.nbudget.app</string>
+    <string name="app_publisher">Ilions Digitale</string>
+    <string name="app_category">Finance et Productivité</string>
+    <string name="app_description">Noir Budget : suivez vos dépenses, portefeuilles (Espèces, Banque, Mobile Money), projets à jalons, agences Google Drive, rappels locaux et factures A4 PDF. Stockage privé sur votre appareil avec verrouillage PIN et biométrie.</string>
+    <string name="perm_notifications_desc">Permet d’afficher vos rappels d’échéances et alertes de budget directement sur votre appareil.</string>
+    <string name="perm_alarms_desc">Assure le déclenchement ponctuel de vos rappels programmés, même après redémarrage.</string>
+    <string name="perm_microphone_desc">Optionnel : utilisé uniquement lorsque vous lancez la saisie vocale d’une dépense ou d’un revenu.</string>
+    <string name="perm_biometric_desc">Optionnel : permet de déverrouiller vos finances avec l’empreinte digitale ou la reconnaissance faciale de votre téléphone.</string>
+    <string name="perm_network_desc">Utilisé uniquement pour synchroniser volontairement vos espaces Agences sur Google Drive ou vérifier les mises à jour.</string>
 </resources>

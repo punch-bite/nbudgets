@@ -16,6 +16,7 @@ export default defineConfig(() => {
   const appBuildInfo = {
     name: 'N Budget',
     version: pkg.version || '1.0.0',
+    versionCode: Number(process.env.ANDROID_VERSION_CODE || 1) || 1,
     buildId,
     builtAt,
     channel: process.env.VERCEL ? 'vercel' : 'local',
@@ -36,20 +37,36 @@ export default defineConfig(() => {
           'pwa-192x192.png',
           'pwa-512x512.png',
           'pwa-maskable-512x512.png',
+          'screenshots/android-mobile.png',
+          'screenshots/android-tablet.png',
         ],
         manifest: {
           id: '/',
           name: 'N Budget',
           short_name: 'N Budget',
           description:
-            'Noir Budget : dépenses, portefeuilles, projets à jalons, agences Google Drive, rappels et rapports A4 PDF.',
+            'Noir Budget : suivez vos dépenses, portefeuilles (Espèces, Banque, Mobile Money), projets à jalons, agences Google Drive, rappels et factures A4 PDF. Stockage privé sur votre appareil avec verrouillage PIN et biométrie.',
           lang: 'fr',
+          dir: 'ltr',
+          categories: ['finance', 'productivity', 'business'],
           theme_color: '#111113',
           background_color: '#111113',
           display: 'standalone',
+          display_override: ['standalone', 'minimal-ui'],
           orientation: 'any',
           start_url: '/',
           scope: '/',
+          launch_handler: {
+            client_mode: 'focus-existing',
+          },
+          prefer_related_applications: false,
+          related_applications: [
+            {
+              platform: 'play',
+              url: 'https://play.google.com/store/apps/details?id=com.nbudget.app',
+              id: 'com.nbudget.app',
+            },
+          ],
           icons: [
             {
               src: 'pwa-192x192.png',
@@ -70,9 +87,56 @@ export default defineConfig(() => {
               purpose: 'maskable',
             },
           ],
+          screenshots: [
+            {
+              src: 'screenshots/android-mobile.png',
+              sizes: '540x960',
+              type: 'image/png',
+              form_factor: 'narrow',
+              label: 'Tableau de bord mobile, portefeuilles, projets à jalons et agences',
+            },
+            {
+              src: 'screenshots/android-tablet.png',
+              sizes: '1280x720',
+              type: 'image/png',
+              form_factor: 'wide',
+              label: 'Vue grand écran avec suivi des projets, rappels et factures A4 PDF',
+            },
+          ],
+          shortcuts: [
+            {
+              name: 'Nouvelle opération',
+              short_name: 'Ajouter',
+              description: 'Enregistrer rapidement une dépense ou un revenu',
+              url: '/?tab=ajouter',
+              icons: [{ src: 'pwa-192x192.png', sizes: '192x192', type: 'image/png' }],
+            },
+            {
+              name: 'Portefeuilles & budgets',
+              short_name: 'Finances',
+              description: 'Consulter vos soldes Espèces, Banque et Mobile Money',
+              url: '/?tab=finances',
+              icons: [{ src: 'pwa-192x192.png', sizes: '192x192', type: 'image/png' }],
+            },
+            {
+              name: 'Projets à jalons',
+              short_name: 'Projets',
+              description: 'Suivre l’avancement et les jalons de vos projets',
+              url: '/?tab=projets',
+              icons: [{ src: 'pwa-192x192.png', sizes: '192x192', type: 'image/png' }],
+            },
+            {
+              name: 'Agences d’équipe',
+              short_name: 'Agences',
+              description: 'Ouvrir vos dossiers partagés sur Google Drive',
+              url: '/?tab=agences',
+              icons: [{ src: 'pwa-192x192.png', sizes: '192x192', type: 'image/png' }],
+            },
+          ],
         },
         workbox: {
           globPatterns: ['**/*.{js,css,html,ico,png,svg,woff,woff2}'],
+          maximumFileSizeToCacheInBytes: 5 * 1024 * 1024,
           cleanupOutdatedCaches: true,
           navigateFallbackDenylist: [
             /^\/api\//,

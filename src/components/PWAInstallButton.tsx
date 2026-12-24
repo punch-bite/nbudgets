@@ -5,9 +5,12 @@ import {
   MoreVertical,
   PlusSquare,
   Share,
+  ShieldCheck,
   Smartphone,
 } from 'lucide-react';
 import { usePWAInstall } from '../hooks/usePWAInstall';
+import { ANDROID_APP_IDENTITY } from '../utils/androidAppSpec';
+import { AndroidAppInfoPanel } from './AndroidAppInfoPanel';
 import { BottomSheetModal } from './BottomSheetModal';
 import { NBudgetLogo } from './NBudgetLogo';
 
@@ -22,6 +25,7 @@ export function PWAInstallButton({
 }: PWAInstallButtonProps) {
   const { canPromptInstall, isInstalled, isIOS, promptInstall } = usePWAInstall();
   const [guideOpen, setGuideOpen] = useState(false);
+  const [modalTab, setModalTab] = useState<'install' | 'android'>('install');
   const promptingRef = useRef(false);
 
   const handleAction = async () => {
@@ -31,10 +35,12 @@ export function PWAInstallButton({
       if (canPromptInstall) {
         const result = await promptInstall();
         if (result === 'unavailable') {
+          setModalTab('install');
           setGuideOpen(true);
         }
         return;
       }
+      setModalTab('install');
       setGuideOpen(true);
     } finally {
       promptingRef.current = false;
@@ -54,8 +60,8 @@ export function PWAInstallButton({
           <div className="truncate whitespace-nowrap text-[12px] font-semibold text-[#111113] dark:text-[#F4F4F5]">
             Application installée
           </div>
-          <div className="truncate whitespace-nowrap text-[11px] text-[#6E6E77] dark:text-[#A1A1AA]">
-            Accessible depuis votre écran d’accueil
+          <div className="truncate whitespace-nowrap text-[11px] text-[#6E6E77] tabular-nums dark:text-[#A1A1AA]">
+            Version {ANDROID_APP_IDENTITY.version} · Écran d’accueil
           </div>
         </div>
       </div>
@@ -100,8 +106,8 @@ export function PWAInstallButton({
             <div className="truncate whitespace-nowrap text-[12px] font-semibold text-[#111113] dark:text-[#F4F4F5]">
               Installer N Budget
             </div>
-            <div className="truncate whitespace-nowrap text-[11px] text-[#6E6E77] dark:text-[#A1A1AA]">
-              {isIOS ? 'iPhone / iPad · Safari' : 'Android & ordinateur'}
+            <div className="truncate whitespace-nowrap text-[11px] text-[#6E6E77] tabular-nums dark:text-[#A1A1AA]">
+              Version {ANDROID_APP_IDENTITY.version} · {isIOS ? 'iPhone / iPad' : 'Android & mobile'}
             </div>
           </div>
           <button
@@ -121,64 +127,106 @@ export function PWAInstallButton({
         title="Installer N Budget"
       >
         <div className="space-y-4">
-          <div className="flex items-center gap-3 rounded-md bg-[#F2F2F5] p-3.5 dark:bg-[#1F1F26]">
-            <NBudgetLogo size={40} />
+          {/* Android Store-like App Identity Header */}
+          <div className="flex items-center gap-3.5 rounded-md bg-[#F2F2F5] p-3.5 dark:bg-[#1F1F26]">
+            <NBudgetLogo size={46} />
             <div className="min-w-0 flex-1">
-              <div className="text-[12.5px] font-semibold text-[#111113] dark:text-[#F4F4F5]">
-                N Budget hors ligne
+              <div className="text-[14px] font-bold tracking-[-0.02em] text-[#111113] dark:text-[#F4F4F5]">
+                {ANDROID_APP_IDENTITY.name}
               </div>
-              <div className="mt-0.5 text-[11px] text-[#6E6E77] dark:text-[#A1A1AA]">
-                Accès rapide depuis l’écran d’accueil, même sans réseau.
+              <div className="mt-0.5 text-[11px] font-semibold text-[#047857] tabular-nums dark:text-[#34D399]">
+                Version {ANDROID_APP_IDENTITY.version} · Build {ANDROID_APP_IDENTITY.versionCode}
+              </div>
+              <div className="mt-0.5 truncate text-[10.5px] text-[#6E6E77] dark:text-[#A1A1AA]">
+                {ANDROID_APP_IDENTITY.publisher} · {ANDROID_APP_IDENTITY.category}
               </div>
             </div>
           </div>
 
-          {isIOS ? (
-            <div className="space-y-2">
-              <div className="flex items-start gap-3 rounded-md bg-[#F2F2F5] p-3 dark:bg-[#1F1F26]">
-                <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded bg-white text-[#111113] dark:bg-[#2A2A32] dark:text-[#F4F4F5]">
-                  <Share className="h-3.5 w-3.5" />
-                </span>
-                <div className="text-[12px] leading-snug text-[#27272A] dark:text-[#E4E4E7]">
-                  <strong className="font-semibold">1.</strong> Touchez le bouton{' '}
-                  <span className="font-semibold">Partager</span> dans la barre Safari.
+          {/* Tabs: Installation vs Fiche Android */}
+          <div className="grid grid-cols-2 gap-1 rounded-md bg-[#F2F2F5] p-1 dark:bg-[#1F1F26]">
+            <button
+              type="button"
+              onClick={() => setModalTab('install')}
+              className={`flex h-9 items-center justify-center gap-1.5 rounded text-[11.5px] font-semibold transition-colors ${
+                modalTab === 'install'
+                  ? 'bg-white text-[#111113] shadow-sm dark:bg-[#2A2A34] dark:text-[#F4F4F5]'
+                  : 'text-[#6E6E77] hover:text-[#111113] dark:text-[#A1A1AA] dark:hover:text-[#F4F4F5]'
+              }`}
+            >
+              <Download className="h-3.5 w-3.5" />
+              <span>Installation</span>
+            </button>
+            <button
+              type="button"
+              onClick={() => setModalTab('android')}
+              className={`flex h-9 items-center justify-center gap-1.5 rounded text-[11.5px] font-semibold transition-colors ${
+                modalTab === 'android'
+                  ? 'bg-white text-[#111113] shadow-sm dark:bg-[#2A2A34] dark:text-[#F4F4F5]'
+                  : 'text-[#6E6E77] hover:text-[#111113] dark:text-[#A1A1AA] dark:hover:text-[#F4F4F5]'
+              }`}
+            >
+              <ShieldCheck className="h-3.5 w-3.5" />
+              <span>Autorisations &amp; fiche</span>
+            </button>
+          </div>
+
+          {modalTab === 'install' ? (
+            <>
+              <p className="text-[11.5px] leading-relaxed text-[#52525B] dark:text-[#A1A1AA]">
+                {ANDROID_APP_IDENTITY.description}
+              </p>
+
+              {isIOS ? (
+                <div className="space-y-2">
+                  <div className="flex items-start gap-3 rounded-md bg-[#F2F2F5] p-3 dark:bg-[#1F1F26]">
+                    <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded bg-white text-[#111113] dark:bg-[#2A2A32] dark:text-[#F4F4F5]">
+                      <Share className="h-3.5 w-3.5" />
+                    </span>
+                    <div className="text-[12px] leading-snug text-[#27272A] dark:text-[#E4E4E7]">
+                      <strong className="font-semibold">1.</strong> Touchez le bouton{' '}
+                      <span className="font-semibold">Partager</span> dans la barre Safari.
+                    </div>
+                  </div>
+                  <div className="flex items-start gap-3 rounded-md bg-[#F2F2F5] p-3 dark:bg-[#1F1F26]">
+                    <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded bg-white text-[#111113] dark:bg-[#2A2A32] dark:text-[#F4F4F5]">
+                      <PlusSquare className="h-3.5 w-3.5" />
+                    </span>
+                    <div className="text-[12px] leading-snug text-[#27272A] dark:text-[#E4E4E7]">
+                      <strong className="font-semibold">2.</strong> Sélectionnez{' '}
+                      <span className="font-semibold">Sur l’écran d’accueil</span>, puis touchez{' '}
+                      <span className="font-semibold">Ajouter</span>.
+                    </div>
+                  </div>
                 </div>
-              </div>
-              <div className="flex items-start gap-3 rounded-md bg-[#F2F2F5] p-3 dark:bg-[#1F1F26]">
-                <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded bg-white text-[#111113] dark:bg-[#2A2A32] dark:text-[#F4F4F5]">
-                  <PlusSquare className="h-3.5 w-3.5" />
-                </span>
-                <div className="text-[12px] leading-snug text-[#27272A] dark:text-[#E4E4E7]">
-                  <strong className="font-semibold">2.</strong> Sélectionnez{' '}
-                  <span className="font-semibold">Sur l’écran d’accueil</span>, puis touchez{' '}
-                  <span className="font-semibold">Ajouter</span>.
+              ) : (
+                <div className="space-y-2">
+                  <div className="flex items-start gap-3 rounded-md bg-[#F2F2F5] p-3 dark:bg-[#1F1F26]">
+                    <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded bg-white text-[#111113] dark:bg-[#2A2A32] dark:text-[#F4F4F5]">
+                      <MoreVertical className="h-3.5 w-3.5" />
+                    </span>
+                    <div className="text-[12px] leading-snug text-[#27272A] dark:text-[#E4E4E7]">
+                      <strong className="font-semibold">Android :</strong> ouvrez le menu du
+                      navigateur puis touchez{' '}
+                      <span className="font-semibold">Installer l’application</span> ou{' '}
+                      <span className="font-semibold">Ajouter à l’écran d’accueil</span>.
+                    </div>
+                  </div>
+                  <div className="flex items-start gap-3 rounded-md bg-[#F2F2F5] p-3 dark:bg-[#1F1F26]">
+                    <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded bg-white text-[#111113] dark:bg-[#2A2A32] dark:text-[#F4F4F5]">
+                      <Share className="h-3.5 w-3.5" />
+                    </span>
+                    <div className="text-[12px] leading-snug text-[#27272A] dark:text-[#E4E4E7]">
+                      <strong className="font-semibold">iPhone / iPad :</strong> dans Safari,
+                      touchez <span className="font-semibold">Partager</span> puis{' '}
+                      <span className="font-semibold">Sur l’écran d’accueil</span>.
+                    </div>
+                  </div>
                 </div>
-              </div>
-            </div>
+              )}
+            </>
           ) : (
-            <div className="space-y-2">
-              <div className="flex items-start gap-3 rounded-md bg-[#F2F2F5] p-3 dark:bg-[#1F1F26]">
-                <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded bg-white text-[#111113] dark:bg-[#2A2A32] dark:text-[#F4F4F5]">
-                  <MoreVertical className="h-3.5 w-3.5" />
-                </span>
-                <div className="text-[12px] leading-snug text-[#27272A] dark:text-[#E4E4E7]">
-                  <strong className="font-semibold">Android / Chrome :</strong> ouvrez le menu du
-                  navigateur puis touchez{' '}
-                  <span className="font-semibold">Installer l’application</span> ou{' '}
-                  <span className="font-semibold">Ajouter à l’écran d’accueil</span>.
-                </div>
-              </div>
-              <div className="flex items-start gap-3 rounded-md bg-[#F2F2F5] p-3 dark:bg-[#1F1F26]">
-                <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded bg-white text-[#111113] dark:bg-[#2A2A32] dark:text-[#F4F4F5]">
-                  <Share className="h-3.5 w-3.5" />
-                </span>
-                <div className="text-[12px] leading-snug text-[#27272A] dark:text-[#E4E4E7]">
-                  <strong className="font-semibold">iPhone / iPad :</strong> dans Safari, touchez{' '}
-                  <span className="font-semibold">Partager</span> puis{' '}
-                  <span className="font-semibold">Sur l’écran d’accueil</span>.
-                </div>
-              </div>
-            </div>
+            <AndroidAppInfoPanel compact />
           )}
 
           <button

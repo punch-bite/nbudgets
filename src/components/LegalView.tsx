@@ -5,11 +5,14 @@ import {
   Lock,
   Scale,
   ShieldCheck,
+  Smartphone,
 } from 'lucide-react';
+import { ANDROID_APP_IDENTITY } from '../utils/androidAppSpec';
+import { AndroidAppInfoPanel } from './AndroidAppInfoPanel';
 import { NBudgetLogo } from './NBudgetLogo';
 import { Tilt3DCard } from './Tilt3DCard';
 
-type LegalTab = 'mentions' | 'confidentialite' | 'conditions';
+type LegalTab = 'mentions' | 'confidentialite' | 'conditions' | 'android';
 
 interface LegalViewProps {
   onBack: () => void;
@@ -22,6 +25,7 @@ export function LegalView({ onBack }: LegalViewProps) {
     { id: 'mentions', label: 'Mentions', icon: Scale },
     { id: 'confidentialite', label: 'Confidentialité', icon: ShieldCheck },
     { id: 'conditions', label: 'Conditions', icon: FileCheck2 },
+    { id: 'android', label: 'Fiche Android', icon: Smartphone },
   ];
 
   return (
@@ -55,8 +59,11 @@ export function LegalView({ onBack }: LegalViewProps) {
               <div className="text-[15.5px] font-bold tracking-[-0.03em]">
                 N <span className="font-medium text-white/60">Budget</span>
               </div>
-              <div className="text-[11px] text-white/60">
-                Noir Budget · Édition locale hors ligne
+              <div className="mt-0.5 text-[11px] font-semibold text-[#34D399] tabular-nums">
+                Version {ANDROID_APP_IDENTITY.version} (Build {ANDROID_APP_IDENTITY.versionCode})
+              </div>
+              <div className="mt-0.5 text-[11px] text-white/60">
+                Noir Budget · Édition mobile hors ligne
               </div>
             </div>
           </div>
@@ -71,7 +78,7 @@ export function LegalView({ onBack }: LegalViewProps) {
       <div
         role="tablist"
         aria-label="Sections légales"
-        className="nb-card-enter nb-stagger-2 grid grid-cols-3 gap-1 rounded-md bg-white/80 p-1 shadow-[0_1px_8px_-4px_rgba(17,17,19,0.06)] dark:bg-[#16161A] dark:shadow-none sm:inline-flex"
+        className="nb-card-enter nb-stagger-2 grid grid-cols-2 gap-1 rounded-md bg-white/80 p-1 shadow-[0_1px_8px_-4px_rgba(17,17,19,0.06)] dark:bg-[#16161A] dark:shadow-none sm:inline-flex"
       >
         {tabs.map((item) => {
           const Icon = item.icon;
@@ -267,8 +274,11 @@ export function LegalView({ onBack }: LegalViewProps) {
           </>
         )}
 
-        <div className="pt-3 text-[11px] text-[#8E8E96] dark:text-[#71717A]">
-          Dernière mise à jour : décembre 2026 · N Budget (Noir Budget)
+        {tab === 'android' && <AndroidAppInfoPanel />}
+
+        <div className="pt-3 text-[11px] text-[#8E8E96] tabular-nums dark:text-[#71717A]">
+          Dernière mise à jour : décembre 2026 · N Budget · Version {ANDROID_APP_IDENTITY.version} (Build{' '}
+          {ANDROID_APP_IDENTITY.versionCode})
         </div>
       </article>
     </div>

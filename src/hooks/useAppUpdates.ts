@@ -27,6 +27,7 @@ export const LOCAL_BUILD_INFO: AppBuildInfo =
     : {
         name: 'N Budget',
         version: '1.0.0',
+        versionCode: 1,
         buildId: 'dev',
         builtAt: new Date().toISOString(),
         channel: 'local',

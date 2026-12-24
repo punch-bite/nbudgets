@@ -7,6 +7,7 @@ import {
   enrollBiometric,
 } from '../utils/biometric';
 import { PinLockConfig, isValidPinFormat, savePinLock } from '../utils/security';
+import { ANDROID_APP_IDENTITY } from '../utils/androidAppSpec';
 import { NBudgetLogo } from './NBudgetLogo';
 
 interface SecuritySetupScreenProps {
@@ -169,8 +170,16 @@ export function SecuritySetupScreen({
       <div className="flex w-full max-w-[340px] flex-col items-center text-center">
         <NBudgetLogo
           size={48}
-          className="mb-4 shadow-[0_12px_28px_-10px_rgba(17,17,19,0.4)]"
+          className="mb-3 shadow-[0_12px_28px_-10px_rgba(17,17,19,0.4)]"
         />
+        <div className="mb-2.5 flex flex-col items-center leading-tight">
+          <span className="text-[13.5px] font-bold tracking-[-0.02em] text-[#111113] dark:text-[#F4F4F5]">
+            {ANDROID_APP_IDENTITY.name}
+          </span>
+          <span className="mt-0.5 text-[10.5px] font-medium text-[#8E8E96] tabular-nums dark:text-[#71717A]">
+            Version {ANDROID_APP_IDENTITY.version}
+          </span>
+        </div>
 
         <div className="inline-flex items-center gap-1.5 text-[11px] font-medium text-[#6E6E77] dark:text-[#A1A1AA]">
           <ShieldCheck className="nb-text-accent h-3.5 w-3.5 shrink-0" />
