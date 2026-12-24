@@ -49,6 +49,7 @@ export interface ReportDataPayload {
   currency: CurrencyCode;
   expenses: Expense[];
   totalAmount: number;
+  incomeTotal?: number;
   averageLabel: string;
   averageAmount: number;
   topCategoryLabel: string;
@@ -90,6 +91,7 @@ export function downloadReportHtml(payload: ReportDataPayload): void {
     currency,
     expenses,
     totalAmount,
+    incomeTotal = 0,
     averageLabel,
     averageAmount,
     topCategoryLabel,
@@ -104,31 +106,39 @@ export function downloadReportHtml(payload: ReportDataPayload): void {
   const monthlySection =
     monthlyRows.length > 0
       ? `
-      <section class="block">
+      <section class="block block-avoid">
         <h2>Ventilation mensuelle</h2>
-        <table>
-          <thead>
-            <tr>
-              <th>Mois</th>
-              <th class="num">Opér.</th>
-              <th class="num">Part</th>
-              <th class="num">Montant</th>
-            </tr>
-          </thead>
-          <tbody>
-            ${monthlyRows
-              .map(
-                (r) => `
+        <div class="table-wrap">
+          <table>
+            <thead>
               <tr>
-                <td>${escapeHtml(r.label)}</td>
-                <td class="num muted">${r.count}</td>
-                <td class="num muted">${r.share.toFixed(1).replace('.', ',')}%</td>
-                <td class="num mono strong">${escapeHtml(formatCurrency(r.amount, currency))}</td>
-              </tr>`
-              )
-              .join('')}
-          </tbody>
-        </table>
+                <th>Mois</th>
+                <th style="width:130px;">Proportion</th>
+                <th class="num">Opér.</th>
+                <th class="num">Part</th>
+                <th class="num">Montant</th>
+              </tr>
+            </thead>
+            <tbody>
+              ${monthlyRows
+                .map(
+                  (r) => `
+                <tr>
+                  <td class="strong">${escapeHtml(r.label)}</td>
+                  <td>
+                    <div class="bar-track">
+                      <div class="bar-fill" style="width:${Math.min(100, r.share).toFixed(1)}%;"></div>
+                    </div>
+                  </td>
+                  <td class="num mono muted">${r.count}</td>
+                  <td class="num mono muted">${r.share.toFixed(1).replace('.', ',')}%</td>
+                  <td class="num mono strong nowrap">${escapeHtml(formatCurrency(r.amount, currency))}</td>
+                </tr>`
+                )
+                .join('')}
+            </tbody>
+          </table>
+        </div>
       </section>`
       : '';
 
@@ -137,35 +147,37 @@ export function downloadReportHtml(payload: ReportDataPayload): void {
       ? `
       <section class="block">
         <h2>Détail des opérations (${expenses.length})</h2>
-        <table>
-          <thead>
-            <tr>
-              <th>Date</th>
-              <th>Libellé</th>
-              <th>Catégorie</th>
-              <th>Paiement</th>
-              <th class="num">Montant</th>
-            </tr>
-          </thead>
-          <tbody>
-            ${expenses
-              .map(
-                (item) => `
+        <div class="table-wrap">
+          <table>
+            <thead>
               <tr>
-                <td class="mono muted nowrap">${escapeHtml(formatDateCompact(item.date))}</td>
-                <td>${escapeHtml(item.label)}${item.note ? `<div class="note">${escapeHtml(item.note)}</div>` : ''}</td>
-                <td class="muted">${escapeHtml(getCategoryMeta(item.category, customCategories).shortLabel)}</td>
-                <td class="muted">${escapeHtml(PAYMENT_METHOD_MAP[item.paymentMethod]?.label || item.paymentMethod)}</td>
-                <td class="num mono strong nowrap">${escapeHtml(formatCurrency(item.amount, currency))}</td>
-              </tr>`
-              )
-              .join('')}
-            <tr class="total-row">
-              <td colspan="4">Total général</td>
-              <td class="num mono nowrap">${escapeHtml(formatCurrency(totalAmount, currency))}</td>
-            </tr>
-          </tbody>
-        </table>
+                <th style="width:13%;">Date</th>
+                <th style="width:40%;">Libellé</th>
+                <th style="width:17%;">Catégorie</th>
+                <th style="width:14%;">Paiement</th>
+                <th class="num" style="width:16%;">Montant</th>
+              </tr>
+            </thead>
+            <tbody>
+              ${expenses
+                .map(
+                  (item) => `
+                <tr>
+                  <td class="mono muted nowrap">${escapeHtml(formatDateCompact(item.date))}</td>
+                  <td class="wrap-cell"><span class="strong">${escapeHtml(item.label)}</span>${item.note ? `<div class="note">${escapeHtml(item.note)}</div>` : ''}</td>
+                  <td class="muted nowrap">${escapeHtml(getCategoryMeta(item.category, customCategories).shortLabel)}</td>
+                  <td class="muted nowrap">${escapeHtml(PAYMENT_METHOD_MAP[item.paymentMethod]?.label || item.paymentMethod)}</td>
+                  <td class="num mono strong nowrap">${escapeHtml(formatCurrency(item.amount, currency))}</td>
+                </tr>`
+                )
+                .join('')}
+              <tr class="total-row">
+                <td colspan="4">Total général (${escapeHtml(periodLabel)})</td>
+                <td class="num mono nowrap">${escapeHtml(formatCurrency(totalAmount, currency))}</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
       </section>`
       : '';
 
@@ -185,6 +197,8 @@ export function downloadReportHtml(payload: ReportDataPayload): void {
       color: #111113;
       background: #F2F2F5;
       line-height: 1.45;
+      font-variant-numeric: tabular-nums;
+      -webkit-font-smoothing: antialiased;
     }
     .sheet {
       max-width: 820px;
@@ -199,85 +213,192 @@ export function downloadReportHtml(payload: ReportDataPayload): void {
       justify-content: space-between;
       align-items: flex-start;
       gap: 20px;
-      padding-bottom: 22px;
+      padding-bottom: 18px;
       border-bottom: 1px solid #ECECF1;
     }
     .brand { display: flex; align-items: center; gap: 12px; }
-    .brand-name { font-size: 20px; font-weight: 700; letter-spacing: -0.03em; }
+    .brand-name { font-size: 19px; font-weight: 700; letter-spacing: -0.03em; }
     .brand-name span { color: #6E6E77; font-weight: 500; }
-    .brand-sub { font-size: 12px; color: #6E6E77; margin-top: 2px; }
+    .brand-sub { font-size: 11.5px; color: #6E6E77; margin-top: 2px; }
     .doc-meta { text-align: right; }
-    .doc-title { font-size: 18px; font-weight: 700; letter-spacing: -0.02em; }
-    .doc-period { font-size: 13px; color: #059669; font-weight: 600; margin-top: 2px; }
-    .doc-ref { font-family: ui-monospace, Menlo, monospace; font-size: 12px; color: #6E6E77; margin-top: 6px; }
+    .doc-title { font-size: 16.5px; font-weight: 700; letter-spacing: -0.02em; }
+    .doc-period { font-size: 12.5px; color: #059669; font-weight: 600; margin-top: 2px; }
+    .doc-ref { font-family: "IBM Plex Mono", ui-monospace, Menlo, monospace; font-size: 11px; color: #6E6E77; margin-top: 5px; }
     .owner-band {
-      margin-top: 18px;
-      padding: 14px 16px;
+      margin-top: 16px;
+      padding: 12px 14px;
       background: #F7F7FA;
+      border: 1px solid #ECECF2;
       border-radius: 6px;
       display: flex;
       justify-content: space-between;
+      align-items: center;
       gap: 16px;
-      font-size: 13px;
+      font-size: 12px;
+      break-inside: avoid;
+      page-break-inside: avoid;
     }
     .kpis {
       display: grid;
       grid-template-columns: repeat(4, 1fr);
       gap: 10px;
-      margin-top: 20px;
+      margin-top: 18px;
+      break-inside: avoid;
+      page-break-inside: avoid;
     }
     .kpi {
       background: #F7F7FA;
+      border: 1px solid #E5E5ED;
       border-radius: 6px;
-      padding: 14px;
+      padding: 13px;
     }
-    .kpi.dark { background: #111113; color: #FFFFFF; }
-    .kpi-label { font-size: 11px; color: #6E6E77; font-weight: 600; text-transform: uppercase; letter-spacing: 0.04em; }
-    .kpi.dark .kpi-label { color: rgba(255,255,255,0.62); }
-    .kpi-value { margin-top: 6px; font-family: ui-monospace, Menlo, monospace; font-size: 16px; font-weight: 700; }
-    .kpi-sub { margin-top: 2px; font-size: 11px; color: #6E6E77; }
+    .kpi.dark { background: #111113; color: #FFFFFF; border-color: #111113; }
+    .kpi.green { background: #E7F4ED; border-color: #CFE6D9; }
+    .kpi.amber { background: #F6EFE6; border-color: #E7DAC8; }
+    .kpi-label { font-size: 10px; color: #6E6E77; font-weight: 600; text-transform: uppercase; letter-spacing: 0.04em; }
+    .kpi.dark .kpi-label { color: rgba(255,255,255,0.64); }
+    .kpi.green .kpi-label { color: #1E563B; }
+    .kpi.amber .kpi-label { color: #6E491E; }
+    .kpi-value { margin-top: 5px; font-family: "IBM Plex Mono", ui-monospace, Menlo, monospace; font-size: 15.5px; font-weight: 700; }
+    .kpi.green .kpi-value { color: #0D2E1E; }
+    .kpi.amber .kpi-value { color: #2F1E0A; font-family: inherit; font-size: 13.5px; }
+    .kpi-sub { margin-top: 2px; font-size: 10.5px; color: #6E6E77; }
     .kpi.dark .kpi-sub { color: rgba(255,255,255,0.58); }
-    .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 18px; margin-top: 24px; }
-    .block { margin-top: 24px; break-inside: avoid; }
-    h2 { font-size: 13px; font-weight: 700; margin: 0 0 10px; letter-spacing: -0.01em; color: #111113; }
-    table { width: 100%; border-collapse: collapse; font-size: 12.5px; }
+    .kpi.green .kpi-sub { color: #1E563B; opacity: 0.85; }
+    .kpi.amber .kpi-sub { color: #6E491E; }
+    .grid-2 {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 16px;
+      margin-top: 22px;
+      break-inside: avoid;
+      page-break-inside: avoid;
+    }
+    .block { margin-top: 22px; }
+    .block-avoid { break-inside: avoid; page-break-inside: avoid; }
+    h2 {
+      font-size: 12.5px;
+      font-weight: 700;
+      margin: 0 0 8px;
+      letter-spacing: -0.01em;
+      color: #111113;
+      break-after: avoid;
+      page-break-after: avoid;
+    }
+    .table-wrap {
+      border: 1px solid #ECECF2;
+      border-radius: 6px;
+      background: #FFFFFF;
+    }
+    table { width: 100%; border-collapse: collapse; font-size: 11.5px; }
+    thead { display: table-header-group; }
+    tr { break-inside: avoid; page-break-inside: avoid; }
     th {
       text-align: left;
       padding: 8px 10px;
-      background: #F7F7FA;
+      background: #F2F2F5;
       color: #6E6E77;
-      font-size: 11px;
+      font-size: 10.5px;
       font-weight: 600;
+      border-bottom: 1px solid #DCDCE4;
     }
-    td { padding: 8px 10px; border-bottom: 1px solid #F1F1F4; vertical-align: top; }
+    td { padding: 7.5px 10px; border-bottom: 1px solid #F0F0F5; vertical-align: top; }
+    tbody tr:nth-child(odd) td { background: #FAFAFC; }
+    tbody tr:nth-child(even) td { background: #FFFFFF; }
     tr.total-row td {
-      background: #111113;
-      color: #FFFFFF;
+      background: #111113 !important;
+      color: #FFFFFF !important;
       font-weight: 700;
       border-bottom: none;
+      padding: 9.5px 10px;
+    }
+    .bar-track {
+      width: 100%;
+      height: 6px;
+      border-radius: 999px;
+      background: #E5E5EB;
+      overflow: hidden;
+      margin-top: 5px;
+    }
+    .bar-fill {
+      height: 100%;
+      border-radius: 999px;
+      background: #111113;
+    }
+    .cat-dot {
+      display: inline-block;
+      width: 7px;
+      height: 7px;
+      border-radius: 999px;
+      margin-right: 6px;
+      vertical-align: middle;
     }
     .num { text-align: right; }
     .mono { font-family: "IBM Plex Mono", ui-monospace, Menlo, monospace; font-variant-numeric: tabular-nums; }
     .strong { font-weight: 600; }
     .muted { color: #6E6E77; }
     .nowrap { white-space: nowrap; }
-    .note { font-size: 11px; color: #8E8E96; margin-top: 2px; }
+    .wrap-cell { word-break: break-word; }
+    .note { font-size: 10.5px; color: #6E6E77; margin-top: 2px; }
     .footer {
-      margin-top: 28px;
-      padding-top: 16px;
-      border-top: 1px solid #ECECF1;
+      margin-top: 24px;
+      padding: 12px 14px;
+      background: #F7F7FA;
+      border: 1px solid #ECECF2;
+      border-radius: 6px;
       display: flex;
       justify-content: space-between;
-      align-items: flex-end;
+      align-items: center;
       gap: 16px;
-      font-size: 11.5px;
+      font-size: 10.5px;
       color: #6E6E77;
+      break-inside: avoid;
+      page-break-inside: avoid;
     }
     @media print {
-      body { background: #FFFFFF; padding: 0; }
-      .sheet { box-shadow: none; padding: 0; max-width: none; }
+      @page {
+        size: A4 portrait;
+        margin: 12mm 13mm 14mm 13mm;
+
+        @bottom-left {
+          content: "N Budget · Noir Budget";
+          font-family: "DM Sans", -apple-system, BlinkMacSystemFont, sans-serif;
+          font-size: 7.5pt;
+          color: #6E6E77;
+        }
+
+        @bottom-right {
+          content: "Page " counter(page) " / " counter(pages);
+          font-family: "IBM Plex Mono", ui-monospace, monospace;
+          font-size: 7.5pt;
+          color: #6E6E77;
+        }
+      }
+
+      *, *::before, *::after {
+        -webkit-print-color-adjust: exact !important;
+        print-color-adjust: exact !important;
+      }
+
+      body {
+        background: #FFFFFF;
+        padding: 0;
+        font-size: 9.5pt;
+        line-height: 1.42;
+      }
+      .sheet {
+        box-shadow: none;
+        padding: 0;
+        max-width: none;
+        border-radius: 0;
+      }
+      .kpis { grid-template-columns: repeat(4, 1fr) !important; gap: 3mm !important; }
+      .grid-2 { grid-template-columns: 1fr 1fr !important; gap: 5mm !important; }
+      .header { flex-direction: row !important; }
+      .doc-meta { text-align: right !important; }
+      p, td, th { orphans: 3; widows: 3; }
     }
-    @media (max-width: 640px) {
+    @media screen and (max-width: 640px) {
       .sheet { padding: 20px; }
       .header { flex-direction: column; }
       .doc-meta { text-align: left; }
@@ -290,7 +411,7 @@ export function downloadReportHtml(payload: ReportDataPayload): void {
   <div class="sheet">
     <header class="header">
       <div class="brand">
-        <svg width="42" height="42" viewBox="0 0 48 48" xmlns="http://www.w3.org/2000/svg">
+        <svg width="40" height="40" viewBox="0 0 48 48" xmlns="http://www.w3.org/2000/svg">
           <rect width="48" height="48" rx="8" fill="#111113"/>
           <path d="M9 9H16.2V39H9V9Z" fill="#fff" fill-opacity=".42"/>
           <path d="M31.8 13.2L39 20.4V39H31.8V13.2Z" fill="#fff" fill-opacity=".42"/>
@@ -305,7 +426,7 @@ export function downloadReportHtml(payload: ReportDataPayload): void {
       <div class="doc-meta">
         <div class="doc-title">${escapeHtml(title)}</div>
         <div class="doc-period">${escapeHtml(periodLabel)}</div>
-        <div class="doc-ref">Réf. ${escapeHtml(invoiceRef)} · Émis le ${escapeHtml(issueDate)}</div>
+        <div class="doc-ref">Réf. ${escapeHtml(invoiceRef)} · Émis le ${escapeHtml(issueDate)} · ${escapeHtml(currency)}</div>
       </div>
     </header>
 
@@ -313,13 +434,17 @@ export function downloadReportHtml(payload: ReportDataPayload): void {
       ownerName || ownerContact
         ? `<div class="owner-band">
             <div>
-              <div style="font-size:11px;color:#6E6E77;font-weight:600;text-transform:uppercase;">Titulaire</div>
+              <div style="font-size:10px;color:#6E6E77;font-weight:600;text-transform:uppercase;letter-spacing:0.04em;">Titulaire</div>
               <div style="font-weight:600;margin-top:2px;">${escapeHtml(ownerName || '—')}</div>
             </div>
-            <div style="text-align:right;">
-              <div style="font-size:11px;color:#6E6E77;font-weight:600;text-transform:uppercase;">Contact / Adresse</div>
-              <div style="margin-top:2px;">${escapeHtml(ownerContact || '—')}</div>
-            </div>
+            ${
+              ownerContact
+                ? `<div style="text-align:right;">
+                    <div style="font-size:10px;color:#6E6E77;font-weight:600;text-transform:uppercase;letter-spacing:0.04em;">Contact / Adresse</div>
+                    <div style="margin-top:2px;">${escapeHtml(ownerContact)}</div>
+                  </div>`
+                : ''
+            }
           </div>`
         : ''
     }
@@ -330,19 +455,25 @@ export function downloadReportHtml(payload: ReportDataPayload): void {
         <div class="kpi-value">${escapeHtml(formatCurrency(totalAmount, currency))}</div>
         <div class="kpi-sub">${escapeHtml(periodLabel)}</div>
       </div>
-      <div class="kpi">
-        <div class="kpi-label">Opérations</div>
-        <div class="kpi-value">${expenses.length}</div>
-        <div class="kpi-sub">enregistrées</div>
+      <div class="kpi green">
+        <div class="kpi-label">${incomeTotal > 0 ? 'Revenus' : 'Opérations'}</div>
+        <div class="kpi-value">${
+          incomeTotal > 0 ? `+${escapeHtml(formatCurrency(incomeTotal, currency))}` : expenses.length
+        }</div>
+        <div class="kpi-sub">${
+          incomeTotal > 0
+            ? `Solde : ${escapeHtml(formatCurrency(incomeTotal - totalAmount, currency, true))}`
+            : 'enregistrées'
+        }</div>
       </div>
       <div class="kpi">
         <div class="kpi-label">${escapeHtml(averageLabel)}</div>
         <div class="kpi-value">${escapeHtml(formatCurrency(averageAmount, currency))}</div>
-        <div class="kpi-sub">estimation</div>
+        <div class="kpi-sub">moyenne période</div>
       </div>
-      <div class="kpi">
+      <div class="kpi amber">
         <div class="kpi-label">Poste principal</div>
-        <div class="kpi-value" style="font-family:inherit;font-size:14px;">${escapeHtml(topCategoryLabel)}</div>
+        <div class="kpi-value">${escapeHtml(topCategoryLabel)}</div>
         <div class="kpi-sub mono">${escapeHtml(formatCurrency(topCategoryAmount, currency))}</div>
       </div>
     </div>
@@ -352,47 +483,51 @@ export function downloadReportHtml(payload: ReportDataPayload): void {
     <div class="grid-2">
       <section>
         <h2>Par catégorie</h2>
-        <table>
-          <thead><tr><th>Catégorie</th><th class="num">Part</th><th class="num">Montant</th></tr></thead>
-          <tbody>
-            ${categoryRows
-              .map(
-                (r) => `
-              <tr>
-                <td>${escapeHtml(r.label)}</td>
-                <td class="num muted">${r.share.toFixed(1).replace('.', ',')}%</td>
-                <td class="num mono strong nowrap">${escapeHtml(formatCurrency(r.amount, currency))}</td>
-              </tr>`
-              )
-              .join('')}
-          </tbody>
-        </table>
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>Catégorie</th><th class="num">Part</th><th class="num">Montant</th></tr></thead>
+            <tbody>
+              ${categoryRows
+                .map(
+                  (r) => `
+                <tr>
+                  <td><span class="cat-dot" style="background:${escapeHtml(r.color)};"></span>${escapeHtml(r.label)}</td>
+                  <td class="num mono muted nowrap">${r.share.toFixed(1).replace('.', ',')}%</td>
+                  <td class="num mono strong nowrap">${escapeHtml(formatCurrency(r.amount, currency))}</td>
+                </tr>`
+                )
+                .join('')}
+            </tbody>
+          </table>
+        </div>
       </section>
       <section>
-        <h2>Par paiement</h2>
-        <table>
-          <thead><tr><th>Mode</th><th class="num">Part</th><th class="num">Montant</th></tr></thead>
-          <tbody>
-            ${paymentRows
-              .map(
-                (r) => `
-              <tr>
-                <td>${escapeHtml(r.label)}</td>
-                <td class="num muted">${r.share.toFixed(1).replace('.', ',')}%</td>
-                <td class="num mono strong nowrap">${escapeHtml(formatCurrency(r.amount, currency))}</td>
-              </tr>`
-              )
-              .join('')}
-          </tbody>
-        </table>
+        <h2>Par mode de paiement</h2>
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>Mode</th><th class="num">Part</th><th class="num">Montant</th></tr></thead>
+            <tbody>
+              ${paymentRows
+                .map(
+                  (r) => `
+                <tr>
+                  <td>${escapeHtml(r.label)}</td>
+                  <td class="num mono muted nowrap">${r.share.toFixed(1).replace('.', ',')}%</td>
+                  <td class="num mono strong nowrap">${escapeHtml(formatCurrency(r.amount, currency))}</td>
+                </tr>`
+                )
+                .join('')}
+            </tbody>
+          </table>
+        </div>
       </section>
     </div>
 
     ${detailSection}
 
     <footer class="footer">
-      <div>${escapeHtml(footerNote || 'Relevé récapitulatif généré localement sur votre appareil, sans cloud.')}</div>
-      <div class="mono nowrap">N Budget · ${escapeHtml(getTodayKey())}</div>
+      <div>${escapeHtml(footerNote || 'Document généré localement hors ligne par N Budget — Noir Budget.')}</div>
+      <div class="mono nowrap">${escapeHtml(invoiceRef)} · ${escapeHtml(issueDate)}</div>
     </footer>
   </div>
 </body>

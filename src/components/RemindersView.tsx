@@ -9,6 +9,7 @@ import {
   Receipt,
   Volume2,
 } from 'lucide-react';
+import { Tilt3DCard } from './Tilt3DCard';
 import {
   CurrencyCode,
   CustomCategory,
@@ -107,10 +108,10 @@ export function RemindersView({
       {/* Header */}
       <div className="flex items-center justify-between gap-3 px-0.5">
         <div className="min-w-0">
-          <h1 className="truncate whitespace-nowrap text-[19px] font-bold tracking-[-0.03em] text-[#111113] dark:text-[#F4F4F5] sm:text-[22px]">
+          <h1 className="nb-text-reveal truncate whitespace-nowrap text-[19px] font-bold tracking-[-0.03em] text-[#111113] dark:text-[#F4F4F5] sm:text-[22px]">
             Rappels
           </h1>
-          <p className="mt-0.5 hidden whitespace-nowrap text-[12px] text-[#6E6E77] dark:text-[#A1A1AA] sm:block">
+          <p className="nb-text-reveal-delay mt-0.5 hidden whitespace-nowrap text-[12px] text-[#6E6E77] dark:text-[#A1A1AA] sm:block">
             Alarmes locales pour vos repas, transports et factures.
           </p>
         </div>
@@ -121,7 +122,7 @@ export function RemindersView({
             onClick={playAlarmChime}
             aria-label="Tester la sonnerie"
             title="Tester la sonnerie"
-            className="flex h-10 w-10 items-center justify-center rounded-md bg-white text-[#3F3F46] shadow-[0_2px_10px_-4px_rgba(17,17,19,0.08)] transition-colors hover:bg-[#FAFAFC] dark:bg-[#16161A] dark:text-[#E4E4E7] dark:shadow-none dark:hover:bg-[#1F1F26]"
+            className="nb-nav-item flex h-10 w-10 items-center justify-center rounded-md bg-white text-[#3F3F46] shadow-[0_2px_10px_-4px_rgba(17,17,19,0.08)] transition-colors hover:bg-[#FAFAFC] dark:bg-[#16161A] dark:text-[#E4E4E7] dark:shadow-none dark:hover:bg-[#1F1F26]"
           >
             <Volume2 className="h-4 w-4" strokeWidth={1.9} />
           </button>
@@ -129,7 +130,7 @@ export function RemindersView({
           <button
             type="button"
             onClick={onNewReminder}
-            className="nb-btn-accent inline-flex h-10 items-center gap-1.5 whitespace-nowrap rounded-md px-4 text-[12px] font-semibold transition-all active:scale-[0.985]"
+            className="nb-btn-accent nb-nav-item inline-flex h-10 items-center gap-1.5 whitespace-nowrap rounded-md px-4 text-[12px] font-semibold transition-all active:scale-[0.985]"
           >
             <Plus className="h-4 w-4 shrink-0" strokeWidth={2.2} />
             <span>Nouveau</span>
@@ -138,7 +139,8 @@ export function RemindersView({
       </div>
 
       {/* Borderless Obsidian Summary Strip */}
-      <section className="overflow-hidden rounded-lg bg-[linear-gradient(145deg,#1C1C21_0%,#101013_100%)] text-white shadow-[0_18px_40px_-20px_rgba(17,17,19,0.45)] dark:bg-[linear-gradient(145deg,#1F1F27_0%,#15151A_100%)] dark:shadow-none">
+      <Tilt3DCard maxTilt={3.5} className="nb-card-enter nb-stagger-1 rounded-lg">
+        <section className="overflow-hidden rounded-lg bg-[linear-gradient(145deg,#1C1C21_0%,#101013_100%)] text-white shadow-[0_18px_40px_-20px_rgba(17,17,19,0.45)] dark:bg-[linear-gradient(145deg,#1F1F27_0%,#15151A_100%)] dark:shadow-none">
         <div className="flex flex-col gap-4 px-5 py-5 sm:flex-row sm:items-center sm:justify-between sm:px-6">
           <div className="min-w-0">
             <div className="flex items-center gap-2 text-[11px] font-medium text-white/55">
@@ -201,10 +203,11 @@ export function RemindersView({
           />
         </div>
       </section>
+      </Tilt3DCard>
 
       {/* Filter Segmented Control */}
       <div
-        className="grid grid-cols-4 rounded-md bg-white/75 p-1 shadow-[0_1px_8px_-4px_rgba(17,17,19,0.06)] dark:bg-[#16161A] dark:shadow-none sm:inline-flex"
+        className="nb-card-enter nb-stagger-2 grid grid-cols-4 rounded-md bg-white/75 p-1 shadow-[0_1px_8px_-4px_rgba(17,17,19,0.06)] dark:bg-[#16161A] dark:shadow-none sm:inline-flex"
         role="tablist"
         aria-label="Filtrer les rappels"
       >
@@ -253,7 +256,10 @@ export function RemindersView({
           </button>
         </div>
       ) : (
-        <section className="overflow-hidden rounded-lg bg-white py-1.5 shadow-[0_2px_14px_-6px_rgba(17,17,19,0.06)] dark:bg-[#16161A] dark:shadow-none">
+        <section
+          key={filter}
+          className="nb-subtab-enter overflow-hidden rounded-lg bg-white py-1.5 shadow-[0_2px_14px_-6px_rgba(17,17,19,0.06)] dark:bg-[#16161A] dark:shadow-none"
+        >
           {filteredReminders.map((reminder) => {
             const cat = getCategoryMeta(reminder.category, customCategories);
             const done = isReminderCompletedToday(reminder, todayKey);
@@ -262,7 +268,7 @@ export function RemindersView({
             return (
               <div
                 key={reminder.id}
-                className={`flex items-center gap-2.5 px-3 py-3 transition-colors hover:bg-[#F7F7FA] dark:hover:bg-[#1C1C23] sm:gap-3.5 sm:px-5 sm:py-3.5 ${
+                className={`nb-row-enter flex items-center gap-2.5 px-3 py-3 transition-colors hover:bg-[#F7F7FA] dark:hover:bg-[#1C1C23] sm:gap-3.5 sm:px-5 sm:py-3.5 ${
                   !reminder.enabled ? 'opacity-55' : ''
                 }`}
               >

@@ -38,6 +38,7 @@ import {
   ReportPaymentRow,
   buildMonthlyBreakdown,
   downloadReportHtml,
+  slugifyFilename,
 } from '../utils/reportExport';
 import { NBudgetLogo } from './NBudgetLogo';
 import { SelectField } from './SelectField';
@@ -333,6 +334,7 @@ export function ReportView({
       currency,
       expenses: report.expenses,
       totalAmount: report.totalAmount,
+      incomeTotal: report.incomeTotal,
       averageLabel: report.averageLabel,
       averageAmount: report.averageAmount,
       topCategoryLabel: report.topCategoryLabel,
@@ -346,7 +348,22 @@ export function ReportView({
   };
 
   const handlePrint = () => {
+    const activeRef = invoiceRef.trim() || getNextInvoiceRef(invoices, selectedYear);
+    const prevTitle = document.title;
+    const cleanRef = slugifyFilename(activeRef) || 'rapport';
+    const cleanPeriod = slugifyFilename(report.periodLabel) || todayKey;
+    document.title = `N-Budget-${cleanRef}-${cleanPeriod}`;
+
+    let restored = false;
+    const restoreTitle = () => {
+      if (restored) return;
+      restored = true;
+      document.title = prevTitle;
+    };
+
+    window.addEventListener('afterprint', restoreTitle, { once: true });
     window.print();
+    window.setTimeout(restoreTitle, 1500);
   };
 
   const handleYearChange = (y: number) => {
@@ -368,10 +385,10 @@ export function ReportView({
             <ArrowLeft className="h-4 w-4" />
           </button>
           <div className="min-w-0">
-            <h1 className="truncate whitespace-nowrap text-[18px] font-bold tracking-[-0.03em] text-[#111113] dark:text-[#F4F4F5] sm:text-[21px]">
+            <h1 className="nb-text-reveal truncate whitespace-nowrap text-[18px] font-bold tracking-[-0.03em] text-[#111113] dark:text-[#F4F4F5] sm:text-[21px]">
               Facturation &amp; rapports
             </h1>
-            <p className="hidden text-[12px] text-[#6E6E77] dark:text-[#A1A1AA] sm:block">
+            <p className="nb-text-reveal-delay hidden text-[12px] text-[#6E6E77] dark:text-[#A1A1AA] sm:block">
               Numérotation auto, historique local, PDF imprimable, HTML et CSV.
             </p>
           </div>
@@ -779,7 +796,7 @@ export function ReportView({
 
           {/* Printable Editorial A4 Preview */}
           <article className="print-only-full mx-auto w-full rounded-lg bg-white p-5 text-[#111113] shadow-[0_6px_30px_-14px_rgba(17,17,19,0.14)] sm:p-8 lg:p-10">
-            <header className="flex flex-col justify-between gap-4 pb-6 sm:flex-row sm:items-start">
+            <header className="print-header-row mb-5 flex flex-col justify-between gap-4 border-b border-[#ECECF1] pb-5 sm:flex-row sm:items-start">
               <div className="flex items-center gap-3">
                 <NBudgetLogo size={40} />
                 <div>
@@ -792,24 +809,24 @@ export function ReportView({
                 </div>
               </div>
 
-              <div className="sm:text-right">
+              <div className="print-text-right sm:text-right">
                 <div className="text-[15.5px] font-bold tracking-[-0.02em] text-[#111113]">
                   {docTitle}
                 </div>
                 <div className="mt-0.5 text-[12px] font-semibold text-[#059669]">
                   {report.periodLabel}
                 </div>
-                <div className="mt-1 font-mono text-[11px] text-[#6E6E77] tabular-nums">
+                <div className="mt-1 font-mono text-[10.5px] text-[#6E6E77] tabular-nums">
                   Réf. {invoiceRef.trim() || getNextInvoiceRef(invoices, selectedYear)} · Émis le{' '}
-                  {issueDate}
+                  {issueDate} · {currency}
                 </div>
               </div>
             </header>
 
             {(profile.ownerName.trim() || profile.ownerContact.trim()) && (
-              <div className="mb-6 flex flex-col justify-between gap-3 rounded-md bg-[#F5F5F8] px-4 py-3.5 text-[12px] sm:flex-row sm:items-center">
+              <div className="print-footer-row print-card-border print-break-inside-avoid mb-5 flex flex-col justify-between gap-3 rounded-md border border-[#ECECF2] bg-[#F7F7FA] px-4 py-3 text-[12px] sm:flex-row sm:items-center">
                 <div>
-                  <div className="text-[10.5px] font-semibold uppercase tracking-[0.04em] text-[#6E6E77]">
+                  <div className="text-[10px] font-semibold uppercase tracking-[0.04em] text-[#6E6E77]">
                     Titulaire
                   </div>
                   <div className="mt-0.5 font-semibold text-[#111113]">
@@ -817,8 +834,8 @@ export function ReportView({
                   </div>
                 </div>
                 {profile.ownerContact.trim() && (
-                  <div className="sm:text-right">
-                    <div className="text-[10.5px] font-semibold uppercase tracking-[0.04em] text-[#6E6E77]">
+                  <div className="print-text-right sm:text-right">
+                    <div className="text-[10px] font-semibold uppercase tracking-[0.04em] text-[#6E6E77]">
                       Contact / Adresse
                     </div>
                     <div className="mt-0.5 text-[#27272A]">{profile.ownerContact.trim()}</div>
@@ -827,75 +844,77 @@ export function ReportView({
               </div>
             )}
 
-            <div className="print-break-inside-avoid grid grid-cols-2 gap-2.5 sm:grid-cols-4 sm:gap-3">
-              <div className="rounded-md bg-[#111113] p-4 text-white">
-                <div className="text-[10.5px] font-semibold uppercase tracking-[0.04em] text-white/60">
+            <div className="print-grid-4 print-break-inside-avoid grid grid-cols-2 gap-2.5 sm:grid-cols-4 sm:gap-3">
+              <div className="print-card-border rounded-md border border-[#111113] bg-[#111113] p-3.5 text-white">
+                <div className="text-[10px] font-semibold uppercase tracking-[0.04em] text-white/65">
                   Total dépensé
                 </div>
-                <div className="mt-1.5 truncate font-mono text-[15.5px] font-bold tabular-nums sm:text-[17px]">
+                <div className="mt-1.5 truncate font-mono text-[15px] font-bold tabular-nums sm:text-[16.5px]">
                   {formatCurrency(report.totalAmount, currency)}
                 </div>
-                <div className="mt-0.5 truncate text-[10.5px] text-white/55">
+                <div className="mt-0.5 truncate text-[10px] text-white/60">
                   {report.periodLabel}
                 </div>
               </div>
 
-              <div className="rounded-md bg-[#E7F4ED] p-4">
-                <div className="text-[10.5px] font-semibold uppercase tracking-[0.04em] text-[#1E563B]">
+              <div className="print-card-border rounded-md border border-[#CFE6D9] bg-[#E7F4ED] p-3.5">
+                <div className="text-[10px] font-semibold uppercase tracking-[0.04em] text-[#1E563B]">
                   {report.incomeTotal > 0 ? 'Revenus' : 'Opérations'}
                 </div>
-                <div className="mt-1.5 truncate font-mono text-[15.5px] font-bold text-[#0D2E1E] tabular-nums sm:text-[17px]">
+                <div className="mt-1.5 truncate font-mono text-[15px] font-bold text-[#0D2E1E] tabular-nums sm:text-[16.5px]">
                   {report.incomeTotal > 0
                     ? `+${formatCurrency(report.incomeTotal, currency)}`
                     : report.expenses.length}
                 </div>
-                <div className="mt-0.5 text-[10.5px] text-[#1E563B]/75">
+                <div className="mt-0.5 truncate text-[10px] text-[#1E563B]/80">
                   {report.incomeTotal > 0
-                    ? `Solde net : ${formatCurrency(report.incomeTotal - report.totalAmount, currency, true)}`
+                    ? `Solde : ${formatCurrency(report.incomeTotal - report.totalAmount, currency, true)}`
                     : 'enregistrées'}
                 </div>
               </div>
 
-              <div className="rounded-md bg-[#F5F5F8] p-4">
-                <div className="text-[10.5px] font-semibold uppercase tracking-[0.04em] text-[#6E6E77]">
+              <div className="print-card-border rounded-md border border-[#E5E5ED] bg-[#F5F5F8] p-3.5">
+                <div className="text-[10px] font-semibold uppercase tracking-[0.04em] text-[#6E6E77]">
                   {report.averageLabel}
                 </div>
-                <div className="mt-1.5 truncate font-mono text-[15.5px] font-bold text-[#111113] tabular-nums sm:text-[17px]">
+                <div className="mt-1.5 truncate font-mono text-[15px] font-bold text-[#111113] tabular-nums sm:text-[16.5px]">
                   {formatCurrency(report.averageAmount, currency)}
                 </div>
-                <div className="mt-0.5 text-[10.5px] text-[#6E6E77]">moyenne période</div>
+                <div className="mt-0.5 text-[10px] text-[#6E6E77]">moyenne période</div>
               </div>
 
-              <div className="rounded-md bg-[#F6EFE6] p-4">
-                <div className="text-[10.5px] font-semibold uppercase tracking-[0.04em] text-[#6E491E]">
+              <div className="print-card-border rounded-md border border-[#E7DAC8] bg-[#F6EFE6] p-3.5">
+                <div className="text-[10px] font-semibold uppercase tracking-[0.04em] text-[#6E491E]">
                   Poste principal
                 </div>
                 <div className="mt-1.5 truncate text-[13.5px] font-bold text-[#2F1E0A] sm:text-[14px]">
                   {report.topCategoryLabel}
                 </div>
-                <div className="mt-0.5 truncate font-mono text-[10.5px] font-semibold text-[#6E491E] tabular-nums">
+                <div className="mt-0.5 truncate font-mono text-[10px] font-semibold text-[#6E491E] tabular-nums">
                   {formatCurrency(report.topCategoryAmount, currency)}
                 </div>
               </div>
             </div>
 
             {report.expenses.length === 0 ? (
-              <div className="mt-8 rounded-md bg-[#F5F5F8] px-6 py-12 text-center text-[12px] text-[#6E6E77]">
+              <div className="print-card-border mt-7 rounded-md border border-[#E5E5ED] bg-[#F5F5F8] px-6 py-12 text-center text-[12px] text-[#6E6E77]">
                 Aucune dépense enregistrée sur la période {report.periodLabel}.
               </div>
             ) : (
               <>
                 {report.monthlyRows.length > 0 && (
-                  <section className="print-break-inside-avoid mt-7">
-                    <h2 className="mb-2.5 text-[12px] font-bold tracking-tight text-[#111113]">
+                  <section className="print-break-inside-avoid mt-6">
+                    <h2 className="mb-2 text-[12px] font-bold tracking-tight text-[#111113]">
                       Ventilation mensuelle
                     </h2>
-                    <div className="overflow-x-auto rounded-md bg-[#FAFAFC]">
+                    <div className="print-table-frame overflow-x-auto rounded-md border border-[#ECECF2] bg-[#FAFAFC]">
                       <table className="w-full text-left text-[11.5px]">
                         <thead>
                           <tr className="bg-[#F2F2F5] text-[10.5px] font-semibold text-[#6E6E77]">
                             <th className="px-3.5 py-2.5">Mois</th>
-                            <th className="hidden px-3.5 py-2.5 sm:table-cell">Proportion</th>
+                            <th className="print-show-cell hidden px-3.5 py-2.5 sm:table-cell">
+                              Proportion
+                            </th>
                             <th className="px-3.5 py-2.5 text-right">Opér.</th>
                             <th className="px-3.5 py-2.5 text-right">Part</th>
                             <th className="px-3.5 py-2.5 text-right">Montant</th>
@@ -907,7 +926,7 @@ export function ReportView({
                               <td className="whitespace-nowrap px-3.5 py-2 font-medium text-[#111113]">
                                 {row.label}
                               </td>
-                              <td className="hidden w-40 px-3.5 py-2 sm:table-cell">
+                              <td className="print-show-cell hidden w-40 px-3.5 py-2 sm:table-cell">
                                 <div className="h-1.5 w-full overflow-hidden rounded-full bg-[#E5E5EB]">
                                   <div
                                     className="h-full rounded-full bg-[#111113]"
@@ -932,12 +951,12 @@ export function ReportView({
                   </section>
                 )}
 
-                <div className="print-break-inside-avoid mt-7 grid grid-cols-1 gap-5 sm:grid-cols-2">
+                <div className="print-grid-2 print-break-inside-avoid mt-6 grid grid-cols-1 gap-5 sm:grid-cols-2">
                   <section>
-                    <h2 className="mb-2.5 text-[12px] font-bold tracking-tight text-[#111113]">
+                    <h2 className="mb-2 text-[12px] font-bold tracking-tight text-[#111113]">
                       Par catégorie
                     </h2>
-                    <div className="overflow-hidden rounded-md bg-[#FAFAFC]">
+                    <div className="print-table-frame overflow-hidden rounded-md border border-[#ECECF2] bg-[#FAFAFC]">
                       <table className="w-full text-left text-[11.5px]">
                         <thead>
                           <tr className="bg-[#F2F2F5] text-[10.5px] font-semibold text-[#6E6E77]">
@@ -972,10 +991,10 @@ export function ReportView({
                   </section>
 
                   <section>
-                    <h2 className="mb-2.5 text-[12px] font-bold tracking-tight text-[#111113]">
+                    <h2 className="mb-2 text-[12px] font-bold tracking-tight text-[#111113]">
                       Par mode de paiement
                     </h2>
-                    <div className="overflow-hidden rounded-md bg-[#FAFAFC]">
+                    <div className="print-table-frame overflow-hidden rounded-md border border-[#ECECF2] bg-[#FAFAFC]">
                       <table className="w-full text-left text-[11.5px]">
                         <thead>
                           <tr className="bg-[#F2F2F5] text-[10.5px] font-semibold text-[#6E6E77]">
@@ -1005,19 +1024,23 @@ export function ReportView({
                 </div>
 
                 {includeDetails && (
-                  <section className="mt-7">
-                    <h2 className="mb-2.5 text-[12px] font-bold tracking-tight text-[#111113]">
+                  <section className="mt-6">
+                    <h2 className="mb-2 text-[12px] font-bold tracking-tight text-[#111113]">
                       Détail des dépenses ({report.expenses.length})
                     </h2>
-                    <div className="overflow-x-auto rounded-md bg-[#FAFAFC]">
-                      <table className="w-full text-left text-[11px]">
+                    <div className="print-table-frame overflow-x-auto rounded-md border border-[#ECECF2] bg-[#FAFAFC]">
+                      <table className="w-full table-auto text-left text-[11px]">
                         <thead>
                           <tr className="bg-[#F2F2F5] text-[10.5px] font-semibold text-[#6E6E77]">
-                            <th className="px-3.5 py-2.5">Date</th>
-                            <th className="px-3.5 py-2.5">Libellé</th>
-                            <th className="hidden px-3.5 py-2.5 sm:table-cell">Catégorie</th>
-                            <th className="hidden px-3.5 py-2.5 md:table-cell">Paiement</th>
-                            <th className="px-3.5 py-2.5 text-right">Montant</th>
+                            <th className="w-[13%] px-3.5 py-2.5">Date</th>
+                            <th className="w-[40%] px-3.5 py-2.5">Libellé</th>
+                            <th className="print-show-cell hidden w-[17%] px-3.5 py-2.5 sm:table-cell">
+                              Catégorie
+                            </th>
+                            <th className="print-show-cell hidden w-[14%] px-3.5 py-2.5 md:table-cell">
+                              Paiement
+                            </th>
+                            <th className="w-[16%] px-3.5 py-2.5 text-right">Montant</th>
                           </tr>
                         </thead>
                         <tbody>
@@ -1026,16 +1049,16 @@ export function ReportView({
                               <td className="whitespace-nowrap px-3.5 py-2 font-mono text-[#6E6E77] tabular-nums">
                                 {formatDateCompact(item.date)}
                               </td>
-                              <td className="px-3.5 py-2 text-[#111113]">
+                              <td className="break-words px-3.5 py-2 text-[#111113]">
                                 <div className="font-medium">{item.label}</div>
                                 {item.note && (
-                                  <div className="text-[10.5px] text-[#6E6E77]">{item.note}</div>
+                                  <div className="mt-0.5 text-[10px] text-[#6E6E77]">{item.note}</div>
                                 )}
                               </td>
-                              <td className="hidden whitespace-nowrap px-3.5 py-2 text-[#6E6E77] sm:table-cell">
+                              <td className="print-show-cell hidden whitespace-nowrap px-3.5 py-2 text-[#6E6E77] sm:table-cell">
                                 {getCategoryMeta(item.category, customCategories).shortLabel}
                               </td>
-                              <td className="hidden whitespace-nowrap px-3.5 py-2 text-[#6E6E77] md:table-cell">
+                              <td className="print-show-cell hidden whitespace-nowrap px-3.5 py-2 text-[#6E6E77] md:table-cell">
                                 {PAYMENT_METHOD_MAP[item.paymentMethod]?.label || item.paymentMethod}
                               </td>
                               <td className="whitespace-nowrap px-3.5 py-2 text-right font-mono font-semibold text-[#111113] tabular-nums">
@@ -1046,13 +1069,13 @@ export function ReportView({
                           <tr className="bg-[#111113] text-white">
                             <td
                               colSpan={4}
-                              className="hidden px-3.5 py-3 text-[11.5px] font-bold sm:table-cell"
+                              className="print-show-cell hidden px-3.5 py-3 text-[11.5px] font-bold sm:table-cell"
                             >
                               Total général ({report.periodLabel})
                             </td>
                             <td
                               colSpan={2}
-                              className="px-3.5 py-3 text-[11.5px] font-bold sm:hidden"
+                              className="print-hide px-3.5 py-3 text-[11.5px] font-bold sm:hidden"
                             >
                               Total ({report.periodLabel})
                             </td>
@@ -1068,7 +1091,7 @@ export function ReportView({
               </>
             )}
 
-            <footer className="mt-8 flex flex-col justify-between gap-2 rounded-md bg-[#F5F5F8] px-4 py-3 text-[10.5px] text-[#6E6E77] sm:flex-row sm:items-center">
+            <footer className="print-footer-row print-card-border print-break-inside-avoid mt-7 flex flex-col justify-between gap-2 rounded-md border border-[#ECECF2] bg-[#F7F7FA] px-4 py-3 text-[10.5px] text-[#6E6E77] sm:flex-row sm:items-center">
               <span>
                 {profile.footerNote.trim() ||
                   'Document généré localement hors ligne par N Budget — Noir Budget.'}

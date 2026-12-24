@@ -59,6 +59,7 @@ import {
 } from '../utils/format';
 import { CategoryIcon, renderCategoryGlyph } from './CategoryIcon';
 import { SelectField } from './SelectField';
+import { Tilt3DCard } from './Tilt3DCard';
 
 export type FinancesSubTab = 'portefeuilles' | 'budgets' | 'recurrences' | 'categories';
 
@@ -438,10 +439,10 @@ export function FinancesView({
             <ArrowLeft className="h-4 w-4" />
           </button>
           <div className="min-w-0">
-            <h1 className="truncate whitespace-nowrap text-[18px] font-bold tracking-[-0.03em] text-[#111113] dark:text-[#F4F4F5] sm:text-[21px]">
+            <h1 className="nb-text-reveal truncate whitespace-nowrap text-[18px] font-bold tracking-[-0.03em] text-[#111113] dark:text-[#F4F4F5] sm:text-[21px]">
               Finances
             </h1>
-            <p className="hidden text-[12px] text-[#6E6E77] dark:text-[#A1A1AA] sm:block">
+            <p className="nb-text-reveal-delay hidden text-[12px] text-[#6E6E77] dark:text-[#A1A1AA] sm:block">
               Portefeuilles, plafonds de budget, récurrences et catégories.
             </p>
           </div>
@@ -449,7 +450,7 @@ export function FinancesView({
       </div>
 
       {/* 4-Tab Segmented Switcher */}
-      <div className="grid grid-cols-4 gap-1 rounded-md bg-white p-1 shadow-[0_2px_12px_-6px_rgba(17,17,19,0.06)] dark:bg-[#16161A] dark:shadow-none">
+      <div className="nb-card-enter nb-stagger-1 grid grid-cols-4 gap-1 rounded-md bg-white p-1 shadow-[0_2px_12px_-6px_rgba(17,17,19,0.06)] dark:bg-[#16161A] dark:shadow-none">
         {(
           [
             { id: 'portefeuilles', label: 'Comptes', full: 'Portefeuilles', icon: Wallet },
@@ -465,7 +466,7 @@ export function FinancesView({
               key={item.id}
               type="button"
               onClick={() => setTab(item.id)}
-              className={`flex h-10 items-center justify-center gap-1.5 whitespace-nowrap rounded px-2 text-[11px] font-semibold transition-all sm:text-[12px] ${
+              className={`nb-nav-item flex h-10 items-center justify-center gap-1.5 whitespace-nowrap rounded px-2 text-[11px] font-semibold transition-all sm:text-[12px] ${
                 active
                   ? 'bg-[#111113] text-white dark:bg-[#F4F4F5] dark:text-[#0C0C0E]'
                   : 'text-[#6E6E77] hover:text-[#111113] dark:text-[#A1A1AA] dark:hover:text-[#F4F4F5]'
@@ -481,19 +482,21 @@ export function FinancesView({
 
       {/* TAB 1: PORTEFEUILLES */}
       {tab === 'portefeuilles' && (
-        <div className="space-y-4">
-          <section className="rounded-lg bg-[linear-gradient(145deg,#1C1C21_0%,#101013_100%)] p-5 text-white shadow-[0_14px_32px_-18px_rgba(17,17,19,0.45)] sm:p-6">
-            <div className="text-[11px] font-medium text-white/55">Solde total cumulé</div>
-            <div className="mt-1.5 font-mono text-[25px] font-bold leading-none tracking-[-0.04em] tabular-nums sm:text-[32px]">
-              {formatCurrency(totalNetWorth, currency)}
-            </div>
-            <div className="mt-2 text-[11px] text-white/55">
-              {wallets.length} {wallets.length > 1 ? 'portefeuilles actifs' : 'portefeuille actif'} · Calculé localement
-            </div>
-          </section>
+        <div key="tab-portefeuilles" className="nb-subtab-enter space-y-4">
+          <Tilt3DCard maxTilt={3.5} className="nb-card-enter nb-stagger-1 rounded-lg">
+            <section className="rounded-lg bg-[linear-gradient(145deg,#1C1C21_0%,#101013_100%)] p-5 text-white shadow-[0_14px_32px_-18px_rgba(17,17,19,0.45)] sm:p-6">
+              <div className="text-[11px] font-medium text-white/55">Solde total cumulé</div>
+              <div className="nb-text-reveal-delay mt-1.5 font-mono text-[25px] font-bold leading-none tracking-[-0.04em] tabular-nums sm:text-[32px]">
+                {formatCurrency(totalNetWorth, currency)}
+              </div>
+              <div className="mt-2 text-[11px] text-white/55">
+                {wallets.length} {wallets.length > 1 ? 'portefeuilles actifs' : 'portefeuille actif'} · Calculé localement
+              </div>
+            </section>
+          </Tilt3DCard>
 
           {/* Monthly Savings Goal Tracker */}
-          <section className="rounded-lg bg-white p-4 shadow-[0_2px_14px_-6px_rgba(17,17,19,0.06)] dark:bg-[#16161A] dark:shadow-none sm:p-5">
+          <section className="nb-card-3d nb-card-enter nb-stagger-2 rounded-lg bg-white p-4 shadow-[0_2px_14px_-6px_rgba(17,17,19,0.06)] dark:bg-[#16161A] dark:shadow-none sm:p-5">
             <div className="flex items-start justify-between gap-3">
               <div className="flex min-w-0 items-center gap-3">
                 <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-md bg-[#E7F4ED] text-[#059669] dark:bg-[#13221C] dark:text-[#34D399]">
@@ -711,7 +714,7 @@ export function FinancesView({
               return (
                 <div
                   key={wallet.id}
-                  className="flex flex-col justify-between rounded-lg bg-white p-4 shadow-[0_2px_14px_-6px_rgba(17,17,19,0.06)] dark:bg-[#16161A] dark:shadow-none sm:p-5"
+                  className="nb-card-3d nb-card-enter nb-stagger-3 flex flex-col justify-between rounded-lg bg-white p-4 shadow-[0_2px_14px_-6px_rgba(17,17,19,0.06)] dark:bg-[#16161A] dark:shadow-none sm:p-5"
                 >
                   <div>
                     <div className="flex items-center justify-between gap-2">
@@ -900,9 +903,9 @@ export function FinancesView({
 
       {/* TAB 2: BUDGETS & ALERTES */}
       {tab === 'budgets' && (
-        <div className="space-y-4">
+        <div key="tab-budgets" className="nb-subtab-enter space-y-4">
           {budgetStatus.alerts.length > 0 && (
-            <div className="space-y-2 rounded-lg bg-[#FFFBEB] p-4 dark:bg-[#2D220D]">
+            <div className="nb-card-enter nb-stagger-1 space-y-2 rounded-lg bg-[#FFFBEB] p-4 dark:bg-[#2D220D]">
               <div className="flex items-center gap-2 text-[12px] font-semibold text-[#92400E] dark:text-[#FCD34D]">
                 <AlertTriangle className="h-4 w-4 shrink-0" />
                 <span>
@@ -927,7 +930,7 @@ export function FinancesView({
             </div>
           )}
 
-          <section className="space-y-4 rounded-lg bg-white p-4 shadow-[0_2px_14px_-6px_rgba(17,17,19,0.06)] dark:bg-[#16161A] dark:shadow-none sm:p-6">
+          <section className="nb-card-enter nb-stagger-2 space-y-4 rounded-lg bg-white p-4 shadow-[0_2px_14px_-6px_rgba(17,17,19,0.06)] dark:bg-[#16161A] dark:shadow-none sm:p-6">
             <div className="flex flex-col justify-between gap-3 sm:flex-row sm:items-end">
               <div className="flex-1">
                 <label
@@ -1061,10 +1064,10 @@ export function FinancesView({
 
       {/* TAB 3: DÉPENSES & REVENUS RÉCURRENTS */}
       {tab === 'recurrences' && (
-        <div className="space-y-4">
+        <div key="tab-recurrences" className="nb-subtab-enter space-y-4">
           <form
             onSubmit={handleAddRecurring}
-            className="space-y-3 rounded-lg bg-white p-4 shadow-[0_2px_14px_-6px_rgba(17,17,19,0.06)] dark:bg-[#16161A] dark:shadow-none sm:p-6"
+            className="nb-card-enter nb-stagger-1 space-y-3 rounded-lg bg-white p-4 shadow-[0_2px_14px_-6px_rgba(17,17,19,0.06)] dark:bg-[#16161A] dark:shadow-none sm:p-6"
           >
             <div className="flex items-center justify-between gap-2">
               <h2 className="text-[13.5px] font-semibold text-[#111113] dark:text-[#F4F4F5]">
@@ -1298,10 +1301,10 @@ export function FinancesView({
 
       {/* TAB 4: CATÉGORIES PERSONNALISÉES */}
       {tab === 'categories' && (
-        <div className="space-y-4">
+        <div key="tab-categories" className="nb-subtab-enter space-y-4">
           <form
             onSubmit={handleAddCategory}
-            className="space-y-4 rounded-lg bg-white p-4 shadow-[0_2px_14px_-6px_rgba(17,17,19,0.06)] dark:bg-[#16161A] dark:shadow-none sm:p-6"
+            className="nb-card-enter nb-stagger-1 space-y-4 rounded-lg bg-white p-4 shadow-[0_2px_14px_-6px_rgba(17,17,19,0.06)] dark:bg-[#16161A] dark:shadow-none sm:p-6"
           >
             <h2 className="text-[13.5px] font-semibold text-[#111113] dark:text-[#F4F4F5]">
               Créer une catégorie
@@ -1391,7 +1394,7 @@ export function FinancesView({
             </button>
           </form>
 
-          <section className="rounded-lg bg-white p-4 shadow-[0_2px_14px_-6px_rgba(17,17,19,0.06)] dark:bg-[#16161A] dark:shadow-none sm:p-5">
+          <section className="nb-card-enter nb-stagger-2 rounded-lg bg-white p-4 shadow-[0_2px_14px_-6px_rgba(17,17,19,0.06)] dark:bg-[#16161A] dark:shadow-none sm:p-5">
             <h2 className="mb-3 text-[12.5px] font-semibold text-[#111113] dark:text-[#F4F4F5]">
               Personnalisées ({customCategories.length})
             </h2>

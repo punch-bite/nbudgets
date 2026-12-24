@@ -136,10 +136,10 @@ export function HistoryView({
     <div className="space-y-4 sm:space-y-5">
       <div className="flex items-center justify-between gap-3 px-0.5">
         <div>
-          <h1 className="whitespace-nowrap text-[19px] font-bold tracking-[-0.03em] text-[#111113] dark:text-[#F4F4F5] sm:text-[22px]">
+          <h1 className="nb-text-reveal whitespace-nowrap text-[19px] font-bold tracking-[-0.03em] text-[#111113] dark:text-[#F4F4F5] sm:text-[22px]">
             Journal
           </h1>
-          <p className="mt-0.5 hidden text-[12px] text-[#6E6E77] dark:text-[#A1A1AA] sm:block">
+          <p className="nb-text-reveal-delay mt-0.5 hidden text-[12px] text-[#6E6E77] dark:text-[#A1A1AA] sm:block">
             Recherchez, filtrez ou exportez vos dépenses et revenus locaux.
           </p>
         </div>
@@ -171,7 +171,7 @@ export function HistoryView({
       </div>
 
       {/* Borderless Tonal Filters */}
-      <div className="space-y-2.5 rounded-lg bg-white p-4 shadow-[0_2px_14px_-6px_rgba(17,17,19,0.06)] dark:bg-[#16161A] dark:shadow-none sm:space-y-3 sm:p-5">
+      <div className="nb-card-enter nb-stagger-1 space-y-2.5 rounded-lg bg-white p-4 shadow-[0_2px_14px_-6px_rgba(17,17,19,0.06)] dark:bg-[#16161A] dark:shadow-none sm:space-y-3 sm:p-5">
         <div className="grid grid-cols-3 gap-1 rounded-md bg-[#F2F2F5] p-1 dark:bg-[#1B1B20]">
           {(
             [
@@ -351,7 +351,7 @@ export function HistoryView({
           {groupedByDate.map((group) => (
             <section
               key={group.date}
-              className="overflow-hidden rounded-lg bg-white shadow-[0_2px_14px_-6px_rgba(17,17,19,0.06)] dark:bg-[#16161A] dark:shadow-none"
+              className="nb-card-3d nb-card-enter nb-stagger-2 overflow-hidden rounded-lg bg-white shadow-[0_2px_14px_-6px_rgba(17,17,19,0.06)] dark:bg-[#16161A] dark:shadow-none"
             >
               <div className="flex items-center justify-between gap-2 bg-[#F7F7FA] px-4 py-2.5 dark:bg-[#1B1B22] sm:px-5 sm:py-3">
                 <h2 className="truncate whitespace-nowrap text-[11px] font-semibold text-[#52525B] dark:text-[#D4D4D8]">

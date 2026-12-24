@@ -180,10 +180,10 @@ export function HomeView({
       {/* Compact single-row header with quiet inline balance */}
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div className="min-w-0">
-          <h1 className="truncate text-[20px] font-bold tracking-[-0.03em] text-[#111113] dark:text-[#F4F4F5] sm:text-[22px]">
+          <h1 className="nb-text-reveal truncate text-[20px] font-bold tracking-[-0.03em] text-[#111113] dark:text-[#F4F4F5] sm:text-[22px]">
             {formatDateHeading(selectedDate)}
           </h1>
-          <div className="mt-1 flex flex-wrap items-center gap-x-2 gap-y-0.5 text-[12.5px] text-[#6E6E77] dark:text-[#A1A1AA]">
+          <div className="nb-text-reveal-delay mt-1 flex flex-wrap items-center gap-x-2 gap-y-0.5 text-[12.5px] text-[#6E6E77] dark:text-[#A1A1AA]">
             <button
               type="button"
               onClick={() => onOpenWallets?.()}
@@ -213,7 +213,7 @@ export function HomeView({
         <button
           type="button"
           onClick={onOpenAddTab}
-          className="nb-btn-accent inline-flex h-10 shrink-0 items-center gap-1.5 whitespace-nowrap rounded-lg px-4 text-[13px] font-semibold transition-all active:scale-[0.985] lg:hidden"
+          className="nb-btn-accent nb-nav-item inline-flex h-10 shrink-0 items-center gap-1.5 whitespace-nowrap rounded-lg px-4 text-[13px] font-semibold transition-all active:scale-[0.985] lg:hidden"
         >
           <Plus className="h-4 w-4 shrink-0" strokeWidth={2.3} />
           <span>Ajouter</span>
@@ -221,7 +221,7 @@ export function HomeView({
       </div>
 
       {/* Single flat 4-column horizon KPI strip */}
-      <section className="grid grid-cols-2 divide-x divide-y divide-black/[0.06] rounded-xl border border-black/[0.06] bg-white dark:divide-white/[0.07] dark:border-white/[0.07] dark:bg-[#16161A] sm:grid-cols-4 sm:divide-y-0">
+      <section className="nb-card-3d nb-card-enter nb-stagger-1 grid grid-cols-2 divide-x divide-y divide-black/[0.06] rounded-xl border border-black/[0.06] bg-white dark:divide-white/[0.07] dark:border-white/[0.07] dark:bg-[#16161A] sm:grid-cols-4 sm:divide-y-0">
         <div className="p-4 sm:p-5">
           <p className="text-[12px] text-[#6E6E77] dark:text-[#A1A1AA]">Dépenses du jour</p>
           <p className="mt-1.5 truncate font-mono text-[19px] font-bold tracking-[-0.025em] text-[#111113] tabular-nums dark:text-[#F4F4F5] sm:text-[21px]">
@@ -270,7 +270,7 @@ export function HomeView({
 
       {/* Single flat 7-day strip */}
       <div
-        className="flex gap-1 overflow-x-auto rounded-xl border border-black/[0.06] bg-white p-1.5 no-scrollbar dark:border-white/[0.07] dark:bg-[#16161A]"
+        className="nb-card-enter nb-stagger-2 flex gap-1 overflow-x-auto rounded-xl border border-black/[0.06] bg-white p-1.5 no-scrollbar dark:border-white/[0.07] dark:bg-[#16161A]"
         role="tablist"
         aria-label="Sélection du jour"
       >
@@ -285,7 +285,7 @@ export function HomeView({
               role="tab"
               aria-selected={isSelected}
               onClick={() => onSelectDate(dayKey)}
-              className={`flex min-w-[44px] flex-1 flex-col items-center justify-center rounded-lg px-2 py-2 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#111113] dark:focus-visible:ring-[#F4F4F5] ${
+              className={`nb-nav-item flex min-w-[44px] flex-1 flex-col items-center justify-center rounded-lg px-2 py-2 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#111113] dark:focus-visible:ring-[#F4F4F5] ${
                 isSelected
                   ? 'nb-btn-accent'
                   : 'text-[#27272A] hover:bg-[#F6F6F9] dark:text-[#E4E4E7] dark:hover:bg-[#1F1F26]'
@@ -318,7 +318,10 @@ export function HomeView({
 
       {/* Airy Main Content Split */}
       <div className="grid grid-cols-1 gap-6 lg:grid-cols-12 lg:items-start">
-        <section className="overflow-hidden rounded-xl border border-black/[0.06] bg-white dark:border-white/[0.07] dark:bg-[#16161A] lg:col-span-7">
+        <section
+          key={selectedDate}
+          className="nb-subtab-enter nb-card-3d overflow-hidden rounded-xl border border-black/[0.06] bg-white dark:border-white/[0.07] dark:bg-[#16161A] lg:col-span-7"
+        >
           <div className="flex items-center justify-between gap-2 border-b border-black/[0.05] px-5 py-4 dark:border-white/[0.06]">
             <h2 className="text-[14.5px] font-semibold tracking-[-0.01em] text-[#111113] dark:text-[#F4F4F5]">
               Opérations
@@ -363,7 +366,7 @@ export function HomeView({
           )}
         </section>
 
-        <section className="hidden rounded-xl border border-black/[0.06] bg-white p-6 dark:border-white/[0.07] dark:bg-[#16161A] lg:col-span-5 lg:block">
+        <section className="nb-card-3d nb-card-enter nb-stagger-4 hidden rounded-xl border border-black/[0.06] bg-white p-6 dark:border-white/[0.07] dark:bg-[#16161A] lg:col-span-5 lg:block">
           <h2 className="mb-4 text-[14.5px] font-semibold tracking-[-0.01em] text-[#111113] dark:text-[#F4F4F5]">
             Saisie rapide
           </h2>

@@ -7,6 +7,7 @@ import {
   ShieldCheck,
 } from 'lucide-react';
 import { NBudgetLogo } from './NBudgetLogo';
+import { Tilt3DCard } from './Tilt3DCard';
 
 type LegalTab = 'mentions' | 'confidentialite' | 'conditions';
 
@@ -36,39 +37,41 @@ export function LegalView({ onBack }: LegalViewProps) {
           <ArrowLeft className="h-4 w-4" />
         </button>
         <div className="min-w-0">
-          <h1 className="truncate whitespace-nowrap text-[18px] font-bold tracking-[-0.03em] text-[#111113] dark:text-[#F4F4F5] sm:text-[21px]">
+          <h1 className="nb-text-reveal truncate whitespace-nowrap text-[18px] font-bold tracking-[-0.03em] text-[#111113] dark:text-[#F4F4F5] sm:text-[21px]">
             Mentions légales
           </h1>
-          <p className="hidden text-[12px] text-[#6E6E77] dark:text-[#A1A1AA] sm:block">
+          <p className="nb-text-reveal-delay hidden text-[12px] text-[#6E6E77] dark:text-[#A1A1AA] sm:block">
             Informations légales, protection des données locales et conditions d’utilisation.
           </p>
         </div>
       </div>
 
       {/* Brand Summary Strip */}
-      <section className="flex flex-col justify-between gap-4 rounded-lg bg-[linear-gradient(145deg,#1C1C21_0%,#101013_100%)] p-5 text-white shadow-[0_18px_40px_-20px_rgba(17,17,19,0.45)] dark:bg-[linear-gradient(145deg,#1F1F27_0%,#15151A_100%)] dark:shadow-none sm:flex-row sm:items-center sm:p-6">
-        <div className="flex items-center gap-3.5">
-          <NBudgetLogo size={44} className="bg-white/[0.1]" />
-          <div>
-            <div className="text-[15.5px] font-bold tracking-[-0.03em]">
-              N <span className="font-medium text-white/60">Budget</span>
-            </div>
-            <div className="text-[11px] text-white/60">
-              Noir Budget · Édition locale hors ligne
+      <Tilt3DCard maxTilt={3.5} className="nb-card-enter nb-stagger-1 rounded-lg">
+        <section className="flex flex-col justify-between gap-4 rounded-lg bg-[linear-gradient(145deg,#1C1C21_0%,#101013_100%)] p-5 text-white shadow-[0_18px_40px_-20px_rgba(17,17,19,0.45)] dark:bg-[linear-gradient(145deg,#1F1F27_0%,#15151A_100%)] dark:shadow-none sm:flex-row sm:items-center sm:p-6">
+          <div className="flex items-center gap-3.5">
+            <NBudgetLogo size={44} className="bg-white/[0.1]" />
+            <div>
+              <div className="text-[15.5px] font-bold tracking-[-0.03em]">
+                N <span className="font-medium text-white/60">Budget</span>
+              </div>
+              <div className="text-[11px] text-white/60">
+                Noir Budget · Édition locale hors ligne
+              </div>
             </div>
           </div>
-        </div>
-        <div className="inline-flex items-center gap-1.5 text-[11px] font-medium text-[#34D399]">
-          <Lock className="h-3.5 w-3.5 shrink-0" />
-          <span>Données stockées sur votre appareil</span>
-        </div>
-      </section>
+          <div className="inline-flex items-center gap-1.5 text-[11px] font-medium text-[#34D399]">
+            <Lock className="h-3.5 w-3.5 shrink-0" />
+            <span>Données stockées sur votre appareil</span>
+          </div>
+        </section>
+      </Tilt3DCard>
 
       {/* Segmented Navigation */}
       <div
         role="tablist"
         aria-label="Sections légales"
-        className="grid grid-cols-3 gap-1 rounded-md bg-white/80 p-1 shadow-[0_1px_8px_-4px_rgba(17,17,19,0.06)] dark:bg-[#16161A] dark:shadow-none sm:inline-flex"
+        className="nb-card-enter nb-stagger-2 grid grid-cols-3 gap-1 rounded-md bg-white/80 p-1 shadow-[0_1px_8px_-4px_rgba(17,17,19,0.06)] dark:bg-[#16161A] dark:shadow-none sm:inline-flex"
       >
         {tabs.map((item) => {
           const Icon = item.icon;
@@ -80,7 +83,7 @@ export function LegalView({ onBack }: LegalViewProps) {
               role="tab"
               aria-selected={active}
               onClick={() => setTab(item.id)}
-              className={`flex h-9 items-center justify-center gap-1.5 whitespace-nowrap rounded px-3 text-[11px] font-medium transition-all sm:px-4 sm:text-[12px] ${
+              className={`nb-nav-item flex h-9 items-center justify-center gap-1.5 whitespace-nowrap rounded px-3 text-[11px] font-medium transition-all sm:px-4 sm:text-[12px] ${
                 active
                   ? 'bg-[#111113] text-white dark:bg-[#F4F4F5] dark:text-[#0C0C0E]'
                   : 'text-[#6E6E77] hover:text-[#111113] dark:text-[#A1A1AA] dark:hover:text-[#F4F4F5]'
@@ -94,7 +97,10 @@ export function LegalView({ onBack }: LegalViewProps) {
       </div>
 
       {/* Content */}
-      <article className="space-y-4 rounded-lg bg-white p-5 text-[12.5px] leading-relaxed text-[#27272A] shadow-[0_2px_14px_-6px_rgba(17,17,19,0.06)] dark:bg-[#16161A] dark:text-[#D4D4D8] dark:shadow-none sm:p-7">
+      <article
+        key={tab}
+        className="nb-subtab-enter space-y-4 rounded-lg bg-white p-5 text-[12.5px] leading-relaxed text-[#27272A] shadow-[0_2px_14px_-6px_rgba(17,17,19,0.06)] dark:bg-[#16161A] dark:text-[#D4D4D8] dark:shadow-none sm:p-7"
+      >
         {tab === 'mentions' && (
           <>
             <section className="space-y-1.5">

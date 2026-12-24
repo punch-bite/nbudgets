@@ -56,10 +56,10 @@ export function ExpenseRow({
     <button
       type="button"
       onClick={() => onEdit(expense)}
-      className="group flex min-h-[62px] w-full items-center gap-3 px-4 py-3 text-left transition-colors hover:bg-[#FAFAFA] active:bg-[#F4F4F5] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-[#111113] dark:hover:bg-[#1B1B20] dark:active:bg-[#222228] dark:focus-visible:ring-[#F4F4F5] sm:gap-3.5 sm:px-5"
+      className="nb-row-enter group flex min-h-[62px] w-full items-center gap-3 px-4 py-3 text-left transition-all hover:bg-[#FAFAFA] active:scale-[0.992] active:bg-[#F4F4F5] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-[#111113] dark:hover:bg-[#1B1B20] dark:active:bg-[#222228] dark:focus-visible:ring-[#F4F4F5] sm:gap-3.5 sm:px-5"
     >
       <div
-        className={`flex h-9 w-9 shrink-0 items-center justify-center rounded transition-colors ${
+        className={`flex h-9 w-9 shrink-0 items-center justify-center rounded transition-transform duration-150 group-hover:scale-105 ${
           income
             ? 'bg-[#ECFDF5] text-[#059669] dark:bg-[#052E16]/70 dark:text-[#34D399]'
             : 'bg-[#F4F4F5] group-hover:bg-[#ECECEE] dark:bg-[#222228] dark:group-hover:bg-[#2A2A32]'

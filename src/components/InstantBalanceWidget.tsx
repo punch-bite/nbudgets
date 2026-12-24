@@ -302,7 +302,7 @@ export function InstantBalanceWidget({
       {variant === 'compact' ? (
         <section
           aria-label="Widget solde instantané"
-          className="flex flex-wrap items-center justify-between gap-3 rounded-lg bg-white px-4 py-3.5 shadow-[0_2px_12px_-6px_rgba(17,17,19,0.06)] dark:bg-[#16161A] dark:shadow-none sm:px-5"
+          className="nb-card-3d nb-card-enter nb-stagger-2 flex flex-wrap items-center justify-between gap-3 rounded-lg bg-white px-4 py-3.5 shadow-[0_2px_12px_-6px_rgba(17,17,19,0.06)] dark:bg-[#16161A] dark:shadow-none sm:px-5"
         >
           <div className="flex min-w-0 items-center gap-3">
             <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-md bg-[#111113] text-white dark:bg-[#F4F4F5] dark:text-[#0C0C0E]">
@@ -361,7 +361,7 @@ export function InstantBalanceWidget({
       ) : (
         <section
           aria-label="Aperçu widget solde instantané"
-          className="overflow-hidden rounded-lg bg-white p-4 shadow-[0_2px_14px_-6px_rgba(17,17,19,0.06)] dark:bg-[#16161A] dark:shadow-none sm:p-5"
+          className="nb-card-3d nb-card-enter nb-stagger-2 overflow-hidden rounded-lg bg-white p-4 shadow-[0_2px_14px_-6px_rgba(17,17,19,0.06)] dark:bg-[#16161A] dark:shadow-none sm:p-5"
         >
           {/* Header Row */}
           <div className="flex items-center justify-between gap-2">
@@ -420,7 +420,7 @@ export function InstantBalanceWidget({
           <div className="mt-3.5 flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
             <div className="min-w-0">
               <div
-                className={`truncate whitespace-nowrap font-mono text-[22px] font-bold leading-none tracking-[-0.04em] tabular-nums sm:text-[26px] ${
+                className={`nb-text-reveal truncate whitespace-nowrap font-mono text-[22px] font-bold leading-none tracking-[-0.04em] tabular-nums sm:text-[26px] ${
                   stats.instantBalance < 0 && !hidden
                     ? 'text-[#E11D48] dark:text-[#FB7185]'
                     : 'text-[#111113] dark:text-[#F4F4F5]'

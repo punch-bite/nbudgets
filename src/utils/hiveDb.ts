@@ -22,6 +22,7 @@ import {
   SavedInvoiceRecord,
   SavingsGoalSettings,
   ThemeMode,
+  UserProfile,
   WalletAccount,
   WalletKind,
 } from '../types/expense';
@@ -57,6 +58,7 @@ const FALLBACK_INVOICES_KEY = 'nbudget_invoices_v1';
 const FALLBACK_CATEGORIES_KEY = 'nbudget_categories_v1';
 const FALLBACK_SAVINGS_GOAL_KEY = 'nbudget_savings_goal_v1';
 const FALLBACK_PROJECTS_KEY = 'nbudget_projects_v1';
+const FALLBACK_USER_PROFILE_KEY = 'nbudget_user_profile_v1';
 const VALID_ACCENTS = new Set<string>(['mono', 'green', 'violet', 'orange', 'blue']);
 
 const VALID_PAYMENTS = new Set<string>(Object.values(PaymentMethod));
@@ -84,6 +86,7 @@ export interface LocalBackupPayload {
   invoices?: SavedInvoiceRecord[];
   customCategories?: CustomCategory[];
   projects?: BudgetProject[];
+  userProfile?: UserProfile;
 }
 
 export function isValidExpense(item: unknown): item is Expense {
@@ -461,6 +464,33 @@ function sanitizeSavingsGoal(raw: unknown): SavingsGoalSettings {
   };
 }
 
+export function isValidUserEmail(email: unknown): email is string {
+  if (typeof email !== 'string') return false;
+  const trimmed = email.trim();
+  if (trimmed.length < 5 || trimmed.length > 160) return false;
+  const atIndex = trimmed.indexOf('@');
+  if (atIndex <= 0 || atIndex !== trimmed.lastIndexOf('@')) return false;
+  const local = trimmed.slice(0, atIndex);
+  const domain = trimmed.slice(atIndex + 1);
+  if (!local || !domain || local.includes(' ') || domain.includes(' ')) return false;
+  const dotIndex = domain.lastIndexOf('.');
+  if (dotIndex <= 0 || dotIndex >= domain.length - 2) return false;
+  return !domain.startsWith('.') && !domain.endsWith('.');
+}
+
+export function sanitizeUserProfile(raw: unknown): UserProfile {
+  if (!raw || typeof raw !== 'object') {
+    return { name: '', email: '', updatedAt: 0 };
+  }
+  const obj = raw as Record<string, unknown>;
+  const name = typeof obj.name === 'string' ? sanitizePlainText(obj.name, 80) : '';
+  const rawEmail = typeof obj.email === 'string' ? sanitizePlainText(obj.email, 160).toLowerCase() : '';
+  const email = isValidUserEmail(rawEmail) ? rawEmail : '';
+  const updatedAt =
+    typeof obj.updatedAt === 'number' && Number.isFinite(obj.updatedAt) ? obj.updatedAt : 0;
+  return { name, email, updatedAt };
+}
+
 let dbPromise: Promise<IDBDatabase> | null = null;
 
 function isIndexedDbSupported(): boolean {
@@ -583,6 +613,15 @@ function readFallbackSavingsGoal(): SavingsGoalSettings {
   }
 }
 
+function readFallbackUserProfile(): UserProfile {
+  try {
+    const raw = window.localStorage.getItem(FALLBACK_USER_PROFILE_KEY);
+    return raw ? sanitizeUserProfile(JSON.parse(raw)) : { name: '', email: '', updatedAt: 0 };
+  } catch {
+    return { name: '', email: '', updatedAt: 0 };
+  }
+}
+
 function readLegacyCurrency(): CurrencyCode | null {
   try {
     const raw = window.localStorage.getItem(LEGACY_CURRENCY_KEY);
@@ -639,6 +678,7 @@ export async function initLocalHiveDb(): Promise<{
   invoices: SavedInvoiceRecord[];
   customCategories: CustomCategory[];
   projects: BudgetProject[];
+  userProfile: UserProfile;
   currency: CurrencyCode;
   theme: ThemeMode;
   accent: AccentColor;
@@ -672,6 +712,7 @@ export async function initLocalHiveDb(): Promise<{
       accentRecord,
       budgetsRecord,
       savingsGoalRecord,
+      userProfileRecord,
     ] = await Promise.all([
       txPromise<unknown[]>(readTx.objectStore(EXPENSES_BOX).getAll()),
       txPromise<unknown[]>(readTx.objectStore(REMINDERS_BOX).getAll()),
@@ -694,6 +735,9 @@ export async function initLocalHiveDb(): Promise<{
       ),
       txPromise<{ key: string; value: unknown } | undefined>(
         readTx.objectStore(SETTINGS_BOX).get('savings_goal')
+      ),
+      txPromise<{ key: string; value: unknown } | undefined>(
+        readTx.objectStore(SETTINGS_BOX).get('user_profile')
       ),
     ]);
 
@@ -720,6 +764,9 @@ export async function initLocalHiveDb(): Promise<{
       : [];
     const budgets = sanitizeBudgets(budgetsRecord?.value);
     const savingsGoal = sanitizeSavingsGoal(savingsGoalRecord?.value);
+    const userProfile = userProfileRecord?.value
+      ? sanitizeUserProfile(userProfileRecord.value)
+      : readFallbackUserProfile();
 
     let currency: CurrencyCode =
       currencyRecord?.value && currencyRecord.value in CURRENCY_MAP
@@ -786,6 +833,7 @@ export async function initLocalHiveDb(): Promise<{
       invoices: invoices.sort((a, b) => b.createdAt - a.createdAt),
       customCategories: customCategories.sort((a, b) => a.createdAt - b.createdAt),
       projects: projects.sort((a, b) => b.updatedAt - a.updatedAt),
+      userProfile,
       currency,
       theme,
       accent,
@@ -802,6 +850,7 @@ export async function initLocalHiveDb(): Promise<{
       invoices: readFallbackInvoices().sort((a, b) => b.createdAt - a.createdAt),
       customCategories: readFallbackCategories(),
       projects: readFallbackProjects().sort((a, b) => b.updatedAt - a.updatedAt),
+      userProfile: readFallbackUserProfile(),
       currency: readLegacyCurrency() || 'EUR',
       theme: loadCachedTheme(),
       accent: loadCachedAccent(),
@@ -954,6 +1003,23 @@ export async function setSavingsGoalLocal(goal: SavingsGoalSettings): Promise<vo
   }
 }
 
+export async function setUserProfileLocal(profile: UserProfile): Promise<void> {
+  const sanitized = sanitizeUserProfile(profile);
+  try {
+    window.localStorage.setItem(FALLBACK_USER_PROFILE_KEY, JSON.stringify(sanitized));
+  } catch {
+    // Ignore cache failure
+  }
+  try {
+    const db = await openHiveDb();
+    const tx = db.transaction([SETTINGS_BOX], 'readwrite');
+    tx.objectStore(SETTINGS_BOX).put({ key: 'user_profile', value: sanitized });
+    await waitTransaction(tx);
+  } catch {
+    // Cached in localStorage above
+  }
+}
+
 export async function setCurrencyLocal(currency: CurrencyCode): Promise<void> {
   try {
     const db = await openHiveDb();
@@ -1036,6 +1102,8 @@ export async function clearEntireLocalDatabase(): Promise<void> {
     window.localStorage.removeItem(FALLBACK_CATEGORIES_KEY);
     window.localStorage.removeItem(FALLBACK_PROJECTS_KEY);
     window.localStorage.removeItem(FALLBACK_SAVINGS_GOAL_KEY);
+    window.localStorage.removeItem(FALLBACK_USER_PROFILE_KEY);
+    window.localStorage.removeItem('nbudget_device_id_v1');
     window.localStorage.removeItem(LEGACY_CURRENCY_KEY);
     window.localStorage.removeItem('nbudget_balance_hidden_v1');
   } catch {
@@ -1053,6 +1121,7 @@ export interface BackupExtras {
   invoices?: SavedInvoiceRecord[];
   customCategories?: CustomCategory[];
   projects?: BudgetProject[];
+  userProfile?: UserProfile;
 }
 
 export function buildLocalBackupPayload(
@@ -1075,6 +1144,7 @@ export function buildLocalBackupPayload(
     invoices: extras?.invoices,
     customCategories: extras?.customCategories,
     projects: extras?.projects,
+    userProfile: extras?.userProfile,
   };
 }
 
@@ -1110,6 +1180,7 @@ export function parseBackupJson(rawText: string): {
   invoices: SavedInvoiceRecord[];
   customCategories: CustomCategory[];
   projects: BudgetProject[];
+  userProfile?: UserProfile;
   currency?: CurrencyCode;
 } {
   if (rawText.length > MAX_BACKUP_BYTES) {
@@ -1156,6 +1227,7 @@ export function parseBackupJson(rawText: string): {
     : [];
   const budgets = record.budgets ? sanitizeBudgets(record.budgets) : undefined;
   const savingsGoal = record.savingsGoal ? sanitizeSavingsGoal(record.savingsGoal) : undefined;
+  const userProfile = record.userProfile ? sanitizeUserProfile(record.userProfile) : undefined;
   const currency =
     typeof record.currency === 'string' && record.currency in CURRENCY_MAP
       ? (record.currency as CurrencyCode)
@@ -1171,6 +1243,7 @@ export function parseBackupJson(rawText: string): {
     invoices: validInvoices,
     customCategories: validCustomCategories,
     projects: validProjects,
+    userProfile,
     currency,
   };
 }

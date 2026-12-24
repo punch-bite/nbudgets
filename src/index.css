@@ -225,8 +225,31 @@ html.dark[data-accent="mono"] {
 
 @media print {
   @page {
-    size: A4;
-    margin: 14mm;
+    size: A4 portrait;
+    margin: 12mm 13mm 14mm 13mm;
+
+    @bottom-left {
+      content: "N Budget · Noir Budget";
+      font-family: "DM Sans", -apple-system, BlinkMacSystemFont, sans-serif;
+      font-size: 7.5pt;
+      color: #6E6E77;
+    }
+
+    @bottom-right {
+      content: "Page " counter(page) " / " counter(pages);
+      font-family: "IBM Plex Mono", ui-monospace, monospace;
+      font-size: 7.5pt;
+      color: #6E6E77;
+    }
+  }
+
+  *,
+  *::before,
+  *::after {
+    animation: none !important;
+    transition: none !important;
+    -webkit-print-color-adjust: exact !important;
+    print-color-adjust: exact !important;
   }
 
   html,
@@ -236,8 +259,50 @@ html.dark[data-accent="mono"] {
     background: #FFFFFF !important;
     color: #111113 !important;
     color-scheme: light !important;
-    -webkit-print-color-adjust: exact;
-    print-color-adjust: exact;
+    font-size: 9.5pt !important;
+    line-height: 1.42 !important;
+    font-variant-numeric: tabular-nums;
+    -webkit-font-smoothing: antialiased;
+    margin: 0 !important;
+    padding: 0 !important;
+    width: 100% !important;
+    height: auto !important;
+    overflow: visible !important;
+  }
+
+  /* Unwrap app flex shells so Chromium paginates multi-page A4 cleanly */
+  #root,
+  #root > div,
+  #root > div > div,
+  main {
+    display: block !important;
+    position: static !important;
+    width: 100% !important;
+    max-width: none !important;
+    min-height: 0 !important;
+    height: auto !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    overflow: visible !important;
+    background: #FFFFFF !important;
+  }
+
+  /* Neutralize 3D transforms, perspectives, and filters that rasterize/blur PDFs */
+  .nb-page-enter,
+  .nb-subtab-enter,
+  .nb-card-enter,
+  .nb-text-reveal,
+  .nb-text-reveal-delay,
+  .nb-row-enter,
+  .nb-modal-3d,
+  .nb-card-3d,
+  .nb-nav-item {
+    animation: none !important;
+    transform: none !important;
+    filter: none !important;
+    perspective: none !important;
+    will-change: auto !important;
+    opacity: 1 !important;
   }
 
   .no-print {
@@ -250,13 +315,108 @@ html.dark[data-accent="mono"] {
     max-width: none !important;
     width: 100% !important;
     box-shadow: none !important;
+    border: none !important;
     border-radius: 0 !important;
     background: #FFFFFF !important;
+    color: #111113 !important;
+    overflow: visible !important;
+  }
+
+  .print-only-full .overflow-x-auto,
+  .print-only-full .overflow-hidden {
+    overflow: visible !important;
+  }
+
+  .print-header-row {
+    display: flex !important;
+    flex-direction: row !important;
+    justify-content: space-between !important;
+    align-items: flex-start !important;
+    gap: 6mm !important;
+  }
+
+  .print-footer-row {
+    display: flex !important;
+    flex-direction: row !important;
+    justify-content: space-between !important;
+    align-items: center !important;
+    gap: 4mm !important;
+  }
+
+  .print-text-right {
+    text-align: right !important;
+  }
+
+  .print-grid-4 {
+    display: grid !important;
+    grid-template-columns: repeat(4, minmax(0, 1fr)) !important;
+    gap: 3mm !important;
+  }
+
+  .print-grid-2 {
+    display: grid !important;
+    grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+    gap: 5mm !important;
+  }
+
+  .print-show-cell {
+    display: table-cell !important;
+  }
+
+  .print-hide {
+    display: none !important;
+  }
+
+  .print-card-border {
+    border: 0.75pt solid #DCDCE4 !important;
+  }
+
+  .print-table-frame {
+    border: 0.75pt solid #DFDFE6 !important;
+    border-radius: 4px !important;
+    background: #FFFFFF !important;
+    overflow: visible !important;
+  }
+
+  .print-only-full table {
+    width: 100% !important;
+    border-collapse: collapse !important;
+  }
+
+  .print-only-full thead {
+    display: table-header-group !important;
+  }
+
+  .print-only-full th {
+    border-bottom: 0.75pt solid #D4D4DC !important;
+  }
+
+  .print-only-full tbody td {
+    border-bottom: 0.5pt solid #ECECF2 !important;
+  }
+
+  .print-only-full tr {
+    break-inside: avoid !important;
+    page-break-inside: avoid !important;
+  }
+
+  .print-only-full h1,
+  .print-only-full h2,
+  .print-only-full h3 {
+    break-after: avoid !important;
+    page-break-after: avoid !important;
+  }
+
+  .print-only-full p,
+  .print-only-full td,
+  .print-only-full th {
+    orphans: 3;
+    widows: 3;
   }
 
   .print-break-inside-avoid {
-    break-inside: avoid;
-    page-break-inside: avoid;
+    break-inside: avoid !important;
+    page-break-inside: avoid !important;
   }
 }
 
@@ -683,6 +843,179 @@ html.dark[data-accent="mono"] {
 
 .nb-slide-spin-slow {
   animation: nb-spin-soft 8s linear infinite;
+}
+
+/* --- Figma 3D Spatial Motion System --- */
+@keyframes nb-page-enter-3d {
+  0% {
+    opacity: 0;
+    transform: perspective(1400px) translate3d(0, 14px, -24px) rotateX(2.4deg) scale(0.985);
+  }
+  100% {
+    opacity: 1;
+    transform: perspective(1400px) translate3d(0, 0, 0) rotateX(0deg) scale(1);
+  }
+}
+
+@keyframes nb-subtab-enter-3d {
+  0% {
+    opacity: 0;
+    transform: perspective(1200px) translate3d(0, 10px, -16px) rotateX(1.8deg) scale(0.99);
+  }
+  100% {
+    opacity: 1;
+    transform: perspective(1200px) translate3d(0, 0, 0) rotateX(0deg) scale(1);
+  }
+}
+
+@keyframes nb-card-enter-3d {
+  0% {
+    opacity: 0;
+    transform: perspective(1100px) translate3d(0, 18px, -28px) rotateX(4.2deg) scale(0.975);
+  }
+  100% {
+    opacity: 1;
+    transform: perspective(1100px) translate3d(0, 0, 0) rotateX(0deg) scale(1);
+  }
+}
+
+@keyframes nb-text-reveal-3d {
+  0% {
+    opacity: 0;
+    transform: perspective(900px) translate3d(0, 10px, -10px) rotateX(5deg);
+    filter: blur(2.5px);
+  }
+  100% {
+    opacity: 1;
+    transform: perspective(900px) translate3d(0, 0, 0) rotateX(0deg);
+    filter: blur(0px);
+  }
+}
+
+@keyframes nb-row-enter-3d {
+  0% {
+    opacity: 0;
+    transform: translate3d(-6px, 8px, 0) scale(0.99);
+  }
+  100% {
+    opacity: 1;
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+}
+
+@keyframes nb-modal-enter-3d {
+  0% {
+    opacity: 0;
+    transform: perspective(1200px) translate3d(0, 24px, -24px) rotateX(4.5deg) scale(0.955);
+  }
+  100% {
+    opacity: 1;
+    transform: perspective(1200px) translate3d(0, 0, 0) rotateX(0deg) scale(1);
+  }
+}
+
+@keyframes nb-backdrop-fade {
+  0% {
+    opacity: 0;
+  }
+  100% {
+    opacity: 1;
+  }
+}
+
+@keyframes nb-toast-pop-3d {
+  0% {
+    opacity: 0;
+    transform: translate3d(-50%, 14px, 0) scale(0.92);
+  }
+  70% {
+    opacity: 1;
+    transform: translate3d(-50%, -2px, 0) scale(1.015);
+  }
+  100% {
+    opacity: 1;
+    transform: translate3d(-50%, 0, 0) scale(1);
+  }
+}
+
+.nb-page-enter {
+  transform-origin: center top;
+  animation: nb-page-enter-3d 380ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.nb-subtab-enter {
+  transform-origin: center top;
+  animation: nb-subtab-enter-3d 300ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.nb-card-enter {
+  transform-origin: center top;
+  animation: nb-card-enter-3d 420ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.nb-text-reveal {
+  transform-origin: left bottom;
+  animation: nb-text-reveal-3d 360ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.nb-text-reveal-delay {
+  transform-origin: left bottom;
+  animation: nb-text-reveal-3d 380ms cubic-bezier(0.22, 1, 0.36, 1) 70ms both;
+}
+
+.nb-row-enter {
+  animation: nb-row-enter-3d 280ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.nb-modal-3d {
+  transform-origin: center bottom;
+  animation: nb-modal-enter-3d 340ms cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+.nb-backdrop-enter {
+  animation: nb-backdrop-fade 220ms ease-out both;
+}
+
+.nb-toast-enter {
+  animation: nb-toast-pop-3d 300ms cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+.nb-stagger-1 { animation-delay: 35ms; }
+.nb-stagger-2 { animation-delay: 75ms; }
+.nb-stagger-3 { animation-delay: 115ms; }
+.nb-stagger-4 { animation-delay: 155ms; }
+.nb-stagger-5 { animation-delay: 195ms; }
+.nb-stagger-6 { animation-delay: 235ms; }
+
+.nb-card-3d {
+  transform: perspective(1100px) translate3d(0, 0, 0) rotateX(0deg) rotateY(0deg);
+  transition:
+    transform 240ms cubic-bezier(0.22, 1, 0.36, 1),
+    box-shadow 240ms cubic-bezier(0.22, 1, 0.36, 1),
+    background-color 180ms ease;
+  will-change: transform;
+}
+
+@media (hover: hover) {
+  .nb-card-3d:hover {
+    transform: perspective(1100px) translate3d(0, -2.5px, 10px) rotateX(1deg);
+  }
+}
+
+.nb-card-3d:active {
+  transform: perspective(1100px) translate3d(0, 0, 0) scale(0.988);
+}
+
+.nb-nav-item {
+  transition:
+    transform 180ms cubic-bezier(0.22, 1, 0.36, 1),
+    background-color 180ms ease,
+    color 180ms ease,
+    opacity 180ms ease;
+}
+
+.nb-nav-item:active {
+  transform: scale(0.96);
 }
 
 @media (prefers-reduced-motion: reduce) {

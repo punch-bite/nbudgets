@@ -829,9 +829,9 @@ export function AgencyWorkspacePanel({
     <div className="space-y-8">
       {/* APERÇU */}
       {activeSubTab === 'apercu' && (
-        <>
+        <div key="apercu" className="nb-subtab-enter space-y-8">
           {/* Single flat KPI strip divided by hairlines */}
-          <div className="overflow-hidden rounded-xl border border-black/[0.06] bg-white dark:border-white/[0.07] dark:bg-[#16161A]">
+          <div className="nb-card-3d nb-card-enter nb-stagger-1 overflow-hidden rounded-xl border border-black/[0.06] bg-white dark:border-white/[0.07] dark:bg-[#16161A]">
             <div className="grid grid-cols-2 divide-x divide-y divide-black/[0.06] dark:divide-white/[0.07] lg:grid-cols-4 lg:divide-y-0">
               <button
                 type="button"
@@ -1023,12 +1023,12 @@ export function AgencyWorkspacePanel({
               )}
             </section>
           </div>
-        </>
+        </div>
       )}
 
       {/* PROJETS */}
       {activeSubTab === 'projets' && (
-        <div className="space-y-6">
+        <div key="projets" className="nb-subtab-enter space-y-6">
           <div className="flex flex-wrap items-center justify-between gap-4 border-b border-black/[0.07] pb-4 dark:border-white/[0.08]">
             <div className="space-y-2">
               <h3 className="text-[16px] font-semibold tracking-tight text-[#111113] dark:text-[#F4F4F5]">
@@ -1111,7 +1111,7 @@ export function AgencyWorkspacePanel({
                 return (
                   <article
                     key={project.id}
-                    className="rounded-xl border border-black/[0.06] bg-white p-5 dark:border-white/[0.07] dark:bg-[#16161A] sm:p-6"
+                    className="nb-card-3d nb-card-enter nb-stagger-1 rounded-xl border border-black/[0.06] bg-white p-5 dark:border-white/[0.07] dark:bg-[#16161A] sm:p-6"
                   >
                     <div className="flex items-start justify-between gap-3">
                       <div className="min-w-0">
@@ -1352,7 +1352,7 @@ export function AgencyWorkspacePanel({
 
       {/* BUDGETS (mensuel + groupés) */}
       {activeSubTab === 'budgets' && (
-        <div className="space-y-10">
+        <div key="budgets" className="nb-subtab-enter space-y-10">
           {monthlyBudgetNode}
 
           {/* Chapter 2: Budgets groupés */}
@@ -1403,7 +1403,7 @@ export function AgencyWorkspacePanel({
                   return (
                     <article
                       key={pb.id}
-                      className="rounded-xl border border-black/[0.06] bg-white p-5 dark:border-white/[0.07] dark:bg-[#16161A] sm:p-6"
+                      className="nb-card-3d nb-card-enter nb-stagger-2 rounded-xl border border-black/[0.06] bg-white p-5 dark:border-white/[0.07] dark:bg-[#16161A] sm:p-6"
                     >
                       <div className="flex items-start justify-between gap-3">
                         <div className="min-w-0">
@@ -1623,10 +1623,18 @@ export function AgencyWorkspacePanel({
       )}
 
       {/* FICHIERS */}
-      {activeSubTab === 'fichiers' && filesNode}
+      {activeSubTab === 'fichiers' && (
+        <div key="fichiers" className="nb-subtab-enter">
+          {filesNode}
+        </div>
+      )}
 
       {/* MEMBRES */}
-      {activeSubTab === 'membres' && membersNode}
+      {activeSubTab === 'membres' && (
+        <div key="membres" className="nb-subtab-enter">
+          {membersNode}
+        </div>
+      )}
 
       {/* --- MODALS --- */}
 

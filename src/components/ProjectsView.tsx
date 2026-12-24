@@ -362,7 +362,7 @@ export function ProjectsView({
         </button>
 
         {/* Single flat detail surface */}
-        <section className="overflow-hidden rounded-xl border border-black/[0.06] bg-white dark:border-white/[0.07] dark:bg-[#16161A]">
+        <section className="nb-card-3d overflow-hidden rounded-xl border border-black/[0.06] bg-white dark:border-white/[0.07] dark:bg-[#16161A]">
           {/* Header */}
           <div className="p-5 sm:p-6">
             <div className="flex items-start justify-between gap-3">
@@ -373,7 +373,7 @@ export function ProjectsView({
                     style={{ backgroundColor: project.color }}
                     aria-hidden="true"
                   />
-                  <h2 className="truncate text-[19px] font-bold tracking-[-0.025em] text-[#111113] dark:text-[#F4F4F5] sm:text-[21px]">
+                  <h2 className="nb-text-reveal truncate text-[19px] font-bold tracking-[-0.025em] text-[#111113] dark:text-[#F4F4F5] sm:text-[21px]">
                     {project.name}
                   </h2>
                 </div>
@@ -572,7 +572,7 @@ export function ProjectsView({
 
           {/* Tab content: Jalons */}
           {detailTab === 'jalons' && (
-            <div className="p-5 sm:p-6">
+            <div key={`${project.id}-jalons`} className="nb-subtab-enter p-5 sm:p-6">
               {project.tasks.length > 0 && (
                 <div className="mb-3 flex flex-wrap items-center justify-between gap-2 text-[12px] text-[#6E6E77] dark:text-[#A1A1AA]">
                   <span className="tabular-nums">
@@ -725,7 +725,7 @@ export function ProjectsView({
 
           {/* Tab content: Opérations */}
           {detailTab === 'operations' && (
-            <div>
+            <div key={`${project.id}-operations`} className="nb-subtab-enter">
               {summary.linkedEntries.length === 0 ? (
                 <div className="px-6 py-12 text-center">
                   <p className="text-[13.5px] font-medium text-[#111113] dark:text-[#F4F4F5]">
@@ -770,7 +770,7 @@ export function ProjectsView({
           >
             <ArrowLeft className="h-4 w-4" strokeWidth={2.1} />
           </button>
-          <h1 className="truncate text-[20px] font-bold tracking-[-0.03em] text-[#111113] dark:text-[#F4F4F5] sm:text-[22px]">
+          <h1 className="nb-text-reveal truncate text-[20px] font-bold tracking-[-0.03em] text-[#111113] dark:text-[#F4F4F5] sm:text-[22px]">
             Projets
           </h1>
         </div>
@@ -778,7 +778,7 @@ export function ProjectsView({
         <button
           type="button"
           onClick={openCreateModal}
-          className="nb-btn-accent inline-flex h-10 shrink-0 items-center gap-1.5 whitespace-nowrap rounded-lg px-3.5 text-[13px] font-semibold transition-all active:scale-[0.985] sm:px-4"
+          className="nb-btn-accent nb-nav-item inline-flex h-10 shrink-0 items-center gap-1.5 whitespace-nowrap rounded-lg px-3.5 text-[13px] font-semibold transition-all active:scale-[0.985] sm:px-4"
         >
           <Plus className="h-4 w-4 shrink-0" strokeWidth={2.3} />
           <span>Nouveau</span>
@@ -787,7 +787,7 @@ export function ProjectsView({
       </div>
 
       {/* Quiet single-elevation 4-column KPI strip */}
-      <section className="grid grid-cols-2 divide-x divide-y divide-black/[0.06] rounded-xl border border-black/[0.06] bg-white dark:divide-white/[0.07] dark:border-white/[0.07] dark:bg-[#16161A] sm:grid-cols-4 sm:divide-y-0">
+      <section className="nb-card-3d nb-card-enter nb-stagger-1 grid grid-cols-2 divide-x divide-y divide-black/[0.06] rounded-xl border border-black/[0.06] bg-white dark:divide-white/[0.07] dark:border-white/[0.07] dark:bg-[#16161A] sm:grid-cols-4 sm:divide-y-0">
         <div className="p-4 sm:p-5">
           <p className="text-[12px] text-[#6E6E77] dark:text-[#A1A1AA]">Disponible net</p>
           <p
@@ -872,7 +872,10 @@ export function ProjectsView({
 
       {/* Empty State or Airy Master-Detail */}
       {filteredSummaries.length === 0 ? (
-        <div className="flex flex-col items-center rounded-xl border border-black/[0.06] bg-white px-6 py-14 text-center dark:border-white/[0.07] dark:bg-[#16161A]">
+        <div
+          key={`empty-${statusFilter}`}
+          className="nb-subtab-enter flex flex-col items-center rounded-xl border border-black/[0.06] bg-white px-6 py-14 text-center dark:border-white/[0.07] dark:bg-[#16161A]"
+        >
           <FolderKanban className="h-7 w-7 text-[#A1A1AA]" strokeWidth={1.7} />
           <h2 className="mt-3 text-[15px] font-semibold text-[#111113] dark:text-[#F4F4F5]">
             {projects.length === 0 ? 'Aucun projet budgétaire' : 'Aucun projet dans ce filtre'}
@@ -890,10 +893,13 @@ export function ProjectsView({
           </button>
         </div>
       ) : (
-        <div className="grid grid-cols-1 gap-6 lg:grid-cols-12 lg:items-start">
+        <div
+          key={`list-${statusFilter}`}
+          className="nb-subtab-enter grid grid-cols-1 gap-6 lg:grid-cols-12 lg:items-start"
+        >
           {/* Master List — single flat container with hairline dividers */}
           <div
-            className={`overflow-hidden rounded-xl border border-black/[0.06] bg-white divide-y divide-black/[0.05] dark:border-white/[0.07] dark:bg-[#16161A] dark:divide-white/[0.06] lg:col-span-4 ${
+            className={`nb-card-enter nb-stagger-2 overflow-hidden rounded-xl border border-black/[0.06] bg-white divide-y divide-black/[0.05] dark:border-white/[0.07] dark:bg-[#16161A] dark:divide-white/[0.06] lg:col-span-4 ${
               mobileShowDetail && selectedSummary ? 'hidden lg:block' : 'block'
             }`}
           >
@@ -976,7 +982,8 @@ export function ProjectsView({
 
           {/* Detail Panel */}
           <div
-            className={`lg:col-span-8 ${
+            key={selectedSummary?.project.id || 'none'}
+            className={`nb-subtab-enter lg:col-span-8 ${
               mobileShowDetail && selectedSummary ? 'block' : 'hidden lg:block'
             }`}
           >

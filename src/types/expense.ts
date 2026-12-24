@@ -170,6 +170,12 @@ export interface SavingsGoalSettings {
   updatedAt: number;
 }
 
+export interface UserProfile {
+  name: string;
+  email: string;
+  updatedAt: number;
+}
+
 export interface RecurringRule {
   id: string;
   label: string;

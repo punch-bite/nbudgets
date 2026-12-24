@@ -17,6 +17,7 @@ import {
   History,
   Home,
   Lock,
+  Mail,
   Mic,
   Moon,
   MoreHorizontal,
@@ -50,6 +51,7 @@ import { SecuritySetupScreen } from './components/SecuritySetupScreen';
 import { SettingsView } from './components/SettingsView';
 import { ShareAppModal } from './components/ShareAppModal';
 import { SplashScreen } from './components/SplashScreen';
+import { UserProfileModal } from './components/UserProfileModal';
 import { VoiceAssistantModal } from './components/VoiceAssistantModal';
 import { VoiceEntryKind } from './utils/voiceParser';
 import {
@@ -66,6 +68,7 @@ import {
   SavedInvoiceRecord,
   SavingsGoalSettings,
   ThemeMode,
+  UserProfile,
   WalletAccount,
   inferWalletIdFromPayment,
 } from './types/expense';
@@ -99,6 +102,7 @@ import {
   deleteWalletLocal,
   exportLocalBackupJson,
   initLocalHiveDb,
+  isValidUserEmail,
   loadCachedAccent,
   loadCachedTheme,
   parseBackupJson,
@@ -121,6 +125,7 @@ import {
   setCurrencyLocal,
   setSavingsGoalLocal,
   setThemeLocal,
+  setUserProfileLocal,
 } from './utils/hiveDb';
 import {
   checkNativeNotificationPermission,
@@ -141,9 +146,11 @@ import {
   isBackupReminderDue,
   loadPinLockConfig,
   loadSecurityPrefs,
+  sanitizePlainText,
   saveSecurityPrefs,
 } from './utils/security';
 import { isGoogleAuthInProgress } from './utils/googleAuth';
+import { fetchUserProfileRemote, syncUserProfileRemote } from './utils/profileSync';
 import { useAppUpdates } from './hooks/useAppUpdates';
 
 const ONBOARDING_SEEN_KEY = 'nbudget_onboarding_seen_v1';
@@ -181,6 +188,11 @@ export default function App() {
   const [invoices, setInvoices] = useState<SavedInvoiceRecord[]>([]);
   const [customCategories, setCustomCategories] = useState<CustomCategory[]>([]);
   const [projects, setProjects] = useState<BudgetProject[]>([]);
+  const [userProfile, setUserProfile] = useState<UserProfile>({
+    name: '',
+    email: '',
+    updatedAt: 0,
+  });
   const [currency, setCurrency] = useState<CurrencyCode>('EUR');
   const [theme, setTheme] = useState<ThemeMode>(() => loadCachedTheme());
   const [accent, setAccent] = useState<AccentColor>(() => loadCachedAccent());
@@ -217,6 +229,10 @@ export default function App() {
   });
   const [moreMenuOpen, setMoreMenuOpen] = useState(false);
   const [shareOpen, setShareOpen] = useState(false);
+  const [profileModalState, setProfileModalState] = useState<{
+    open: boolean;
+    mode: 'prompt' | 'edit';
+  }>({ open: false, mode: 'prompt' });
   const [toast, setToast] = useState<string | null>(null);
   const [notificationPermission, setNotificationPermission] =
     useState<NotificationPermissionState>(() => getNotificationPermission());
@@ -232,6 +248,8 @@ export default function App() {
 
   const lastActivityRef = useRef<number>(Date.now());
   const recurringBootRanRef = useRef(false);
+  const profilePromptShownRef = useRef(false);
+  const lastRemoteSyncedSigRef = useRef('');
   const processedOpKeysRef = useRef<Set<string>>(new Set());
   const recentFingerprintsRef = useRef<Map<string, number>>(new Map());
 
@@ -302,6 +320,7 @@ export default function App() {
       setInvoices(result.invoices);
       setCustomCategories(result.customCategories);
       setProjects(result.projects || []);
+      setUserProfile(result.userProfile || { name: '', email: '', updatedAt: 0 });
       setCurrency(result.currency);
       setTheme(result.theme);
       setAccent(result.accent);
@@ -317,6 +336,37 @@ export default function App() {
       mounted = false;
     };
   }, []);
+
+  // Prompt users on next open/unlock to provide their email without locking out the app
+  useEffect(() => {
+    if (!appUnlocked) {
+      profilePromptShownRef.current = false;
+      return;
+    }
+    if (!dbReady || showOnboarding || showSplash) return;
+
+    if (isValidUserEmail(userProfile.email)) {
+      const sig = `${userProfile.name}|${userProfile.email}`;
+      if (lastRemoteSyncedSigRef.current !== sig) {
+        lastRemoteSyncedSigRef.current = sig;
+        void syncUserProfileRemote(userProfile);
+      }
+      return;
+    }
+
+    if (!profilePromptShownRef.current) {
+      profilePromptShownRef.current = true;
+      setProfileModalState({ open: true, mode: 'prompt' });
+      void fetchUserProfileRemote().then((remote) => {
+        if (remote && isValidUserEmail(remote.email)) {
+          lastRemoteSyncedSigRef.current = `${remote.name}|${remote.email}`;
+          setUserProfile(remote);
+          void setUserProfileLocal(remote);
+          setProfileModalState((prev) => ({ ...prev, open: false }));
+        }
+      });
+    }
+  }, [appUnlocked, dbReady, showOnboarding, showSplash, userProfile]);
 
   // Automatic recurring entries catch-up on app start
   useEffect(() => {
@@ -488,6 +538,23 @@ export default function App() {
     setSecurityPrefs(next);
     saveSecurityPrefs(next);
   }, []);
+
+  const handleSaveUserProfile = useCallback(
+    (values: { name: string; email: string }) => {
+      const next: UserProfile = {
+        name: sanitizePlainText(values.name, 80),
+        email: sanitizePlainText(values.email, 160).toLowerCase(),
+        updatedAt: Date.now(),
+      };
+      lastRemoteSyncedSigRef.current = `${next.name}|${next.email}`;
+      setUserProfile(next);
+      void setUserProfileLocal(next);
+      void syncUserProfileRemote(next);
+      setProfileModalState((prev) => ({ ...prev, open: false }));
+      showToast('Profil enregistré');
+    },
+    [showToast]
+  );
 
   const handleRequestNotifications = useCallback(async () => {
     const result = await requestNotificationPermission();
@@ -937,6 +1004,8 @@ export default function App() {
       invoices,
       customCategories,
       projects,
+      userProfile:
+        userProfile.name || isValidUserEmail(userProfile.email) ? userProfile : undefined,
     });
     setLastBackupAt(ts);
     setBackupBannerDismissed(true);
@@ -952,6 +1021,7 @@ export default function App() {
     invoices,
     customCategories,
     projects,
+    userProfile,
     showToast,
   ]);
 
@@ -972,6 +1042,9 @@ export default function App() {
     setInvoices([]);
     setCustomCategories([]);
     setProjects([]);
+    setUserProfile({ name: '', email: '', updatedAt: 0 });
+    profilePromptShownRef.current = false;
+    setProfileModalState({ open: false, mode: 'prompt' });
     setPinConfig(null);
     setBiometricConfig(null);
     setIsLocked(false);
@@ -1082,6 +1155,14 @@ export default function App() {
         if (parsed.currency) {
           setCurrency(parsed.currency);
           await setCurrencyLocal(parsed.currency);
+        }
+
+        if (
+          parsed.userProfile &&
+          (parsed.userProfile.name || isValidUserEmail(parsed.userProfile.email))
+        ) {
+          setUserProfile(parsed.userProfile);
+          await setUserProfileLocal(parsed.userProfile);
         }
       }
 
@@ -1231,7 +1312,7 @@ export default function App() {
                 key={item.id}
                 type="button"
                 onClick={() => setActiveTab(item.id)}
-                className={`flex h-11 w-full items-center justify-between whitespace-nowrap rounded-md px-3.5 text-[12.5px] font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#111113] dark:focus-visible:ring-[#F4F4F5] ${
+                className={`nb-nav-item flex h-11 w-full items-center justify-between whitespace-nowrap rounded-md px-3.5 text-[12.5px] font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#111113] dark:focus-visible:ring-[#F4F4F5] ${
                   active
                     ? 'nb-btn-accent'
                     : 'text-[#62626B] hover:bg-[#F2F2F5] hover:text-[#111113] dark:text-[#A1A1AA] dark:hover:bg-[#1E1E24] dark:hover:text-[#F4F4F5]'
@@ -1257,7 +1338,7 @@ export default function App() {
           <button
             type="button"
             onClick={() => openFinances('portefeuilles')}
-            className={`flex h-11 w-full items-center justify-between whitespace-nowrap rounded-md px-3.5 text-[12.5px] font-medium transition-colors ${
+            className={`nb-nav-item flex h-11 w-full items-center justify-between whitespace-nowrap rounded-md px-3.5 text-[12.5px] font-medium transition-colors ${
               activeTab === 'finances'
                 ? 'nb-btn-accent'
                 : 'text-[#62626B] hover:bg-[#F2F2F5] hover:text-[#111113] dark:text-[#A1A1AA] dark:hover:bg-[#1E1E24] dark:hover:text-[#F4F4F5]'
@@ -1272,7 +1353,7 @@ export default function App() {
           <button
             type="button"
             onClick={() => setActiveTab('projets')}
-            className={`flex h-11 w-full items-center justify-between whitespace-nowrap rounded-md px-3.5 text-[12.5px] font-medium transition-colors ${
+            className={`nb-nav-item flex h-11 w-full items-center justify-between whitespace-nowrap rounded-md px-3.5 text-[12.5px] font-medium transition-colors ${
               activeTab === 'projets'
                 ? 'nb-btn-accent'
                 : 'text-[#62626B] hover:bg-[#F2F2F5] hover:text-[#111113] dark:text-[#A1A1AA] dark:hover:bg-[#1E1E24] dark:hover:text-[#F4F4F5]'
@@ -1296,7 +1377,7 @@ export default function App() {
           <button
             type="button"
             onClick={() => setActiveTab('agences')}
-            className={`flex h-11 w-full items-center justify-between whitespace-nowrap rounded-md px-3.5 text-[12.5px] font-medium transition-colors ${
+            className={`nb-nav-item flex h-11 w-full items-center justify-between whitespace-nowrap rounded-md px-3.5 text-[12.5px] font-medium transition-colors ${
               activeTab === 'agences'
                 ? 'nb-btn-accent'
                 : 'text-[#62626B] hover:bg-[#F2F2F5] hover:text-[#111113] dark:text-[#A1A1AA] dark:hover:bg-[#1E1E24] dark:hover:text-[#F4F4F5]'
@@ -1311,7 +1392,7 @@ export default function App() {
           <button
             type="button"
             onClick={() => setVoiceSheet({ open: true })}
-            className={`flex h-11 w-full items-center justify-between whitespace-nowrap rounded-md px-3.5 text-[12.5px] font-medium transition-colors ${
+            className={`nb-nav-item flex h-11 w-full items-center justify-between whitespace-nowrap rounded-md px-3.5 text-[12.5px] font-medium transition-colors ${
               voiceSheet.open
                 ? 'nb-btn-accent'
                 : 'text-[#62626B] hover:bg-[#F2F2F5] hover:text-[#111113] dark:text-[#A1A1AA] dark:hover:bg-[#1E1E24] dark:hover:text-[#F4F4F5]'
@@ -1328,7 +1409,7 @@ export default function App() {
           <button
             type="button"
             onClick={() => setActiveTab('rapports')}
-            className={`flex h-10 w-full items-center justify-between rounded-md px-3.5 text-[12px] font-medium transition-colors ${
+            className={`nb-nav-item flex h-10 w-full items-center justify-between rounded-md px-3.5 text-[12px] font-medium transition-colors ${
               activeTab === 'rapports'
                 ? 'nb-btn-accent'
                 : 'text-[#62626B] hover:bg-[#F2F2F5] hover:text-[#111113] dark:text-[#A1A1AA] dark:hover:bg-[#1E1E24] dark:hover:text-[#F4F4F5]'
@@ -1345,7 +1426,7 @@ export default function App() {
           <button
             type="button"
             onClick={handleToggleTheme}
-            className="flex h-10 w-full items-center justify-between rounded-md px-3.5 text-[12px] font-medium text-[#62626B] transition-colors hover:bg-[#F2F2F5] hover:text-[#111113] dark:text-[#A1A1AA] dark:hover:bg-[#1E1E24] dark:hover:text-[#F4F4F5]"
+            className="nb-nav-item flex h-10 w-full items-center justify-between rounded-md px-3.5 text-[12px] font-medium text-[#62626B] transition-colors hover:bg-[#F2F2F5] hover:text-[#111113] dark:text-[#A1A1AA] dark:hover:bg-[#1E1E24] dark:hover:text-[#F4F4F5]"
           >
             <span className="inline-flex items-center gap-3 whitespace-nowrap">
               {theme === 'dark' ? (
@@ -1360,7 +1441,7 @@ export default function App() {
           <button
             type="button"
             onClick={() => setActiveTab('parametres')}
-            className={`flex h-10 w-full items-center justify-between rounded-md px-3.5 text-[12px] font-medium transition-colors ${
+            className={`nb-nav-item flex h-10 w-full items-center justify-between rounded-md px-3.5 text-[12px] font-medium transition-colors ${
               activeTab === 'parametres'
                 ? 'nb-btn-accent'
                 : 'text-[#62626B] hover:bg-[#F2F2F5] hover:text-[#111113] dark:text-[#A1A1AA] dark:hover:bg-[#1E1E24] dark:hover:text-[#F4F4F5]'
@@ -1387,7 +1468,7 @@ export default function App() {
             <button
               type="button"
               onClick={() => setIsLocked(true)}
-              className="flex h-9 w-full items-center gap-3 rounded-md px-3.5 text-[11px] font-medium text-[#62626B] transition-colors hover:bg-[#F2F2F5] hover:text-[#111113] dark:text-[#A1A1AA] dark:hover:bg-[#1E1E24] dark:hover:text-[#F4F4F5]"
+              className="nb-nav-item flex h-9 w-full items-center gap-3 rounded-md px-3.5 text-[11px] font-medium text-[#62626B] transition-colors hover:bg-[#F2F2F5] hover:text-[#111113] dark:text-[#A1A1AA] dark:hover:bg-[#1E1E24] dark:hover:text-[#F4F4F5]"
             >
               <Lock className="h-3.5 w-3.5" strokeWidth={1.9} />
               <span>Verrouiller</span>
@@ -1397,7 +1478,7 @@ export default function App() {
           <button
             type="button"
             onClick={() => setShareOpen(true)}
-            className="flex h-9 w-full items-center gap-3 rounded-md px-3.5 text-[11px] font-medium text-[#62626B] transition-colors hover:bg-[#F2F2F5] hover:text-[#111113] dark:text-[#A1A1AA] dark:hover:bg-[#1E1E24] dark:hover:text-[#F4F4F5]"
+            className="nb-nav-item flex h-9 w-full items-center gap-3 rounded-md px-3.5 text-[11px] font-medium text-[#62626B] transition-colors hover:bg-[#F2F2F5] hover:text-[#111113] dark:text-[#A1A1AA] dark:hover:bg-[#1E1E24] dark:hover:text-[#F4F4F5]"
           >
             <Share2 className="h-3.5 w-3.5" strokeWidth={1.9} />
             <span>Partager</span>
@@ -1406,7 +1487,7 @@ export default function App() {
           <button
             type="button"
             onClick={handleOpenOnboarding}
-            className="flex h-9 w-full items-center gap-3 rounded-md px-3.5 text-[11px] font-medium text-[#62626B] transition-colors hover:bg-[#F2F2F5] hover:text-[#111113] dark:text-[#A1A1AA] dark:hover:bg-[#1E1E24] dark:hover:text-[#F4F4F5]"
+            className="nb-nav-item flex h-9 w-full items-center gap-3 rounded-md px-3.5 text-[11px] font-medium text-[#62626B] transition-colors hover:bg-[#F2F2F5] hover:text-[#111113] dark:text-[#A1A1AA] dark:hover:bg-[#1E1E24] dark:hover:text-[#F4F4F5]"
           >
             <Compass className="h-3.5 w-3.5" strokeWidth={1.9} />
             <span>Présentation</span>
@@ -1415,7 +1496,7 @@ export default function App() {
           <button
             type="button"
             onClick={() => setActiveTab('legal')}
-            className={`flex h-9 w-full items-center gap-3 rounded-md px-3.5 text-[11px] font-medium transition-colors ${
+            className={`nb-nav-item flex h-9 w-full items-center gap-3 rounded-md px-3.5 text-[11px] font-medium transition-colors ${
               activeTab === 'legal'
                 ? 'nb-btn-accent'
                 : 'text-[#8E8E96] hover:bg-[#F2F2F5] hover:text-[#111113] dark:text-[#71717A] dark:hover:bg-[#1E1E24] dark:hover:text-[#F4F4F5]'
@@ -1498,7 +1579,7 @@ export default function App() {
         <main className="mx-auto w-full min-w-0 max-w-[1440px] flex-1 overflow-x-clip py-4 pb-[calc(5.5rem+env(safe-area-inset-bottom))] pl-[calc(1rem+env(safe-area-inset-left))] pr-[calc(1rem+env(safe-area-inset-right))] sm:py-5 sm:pl-[calc(1.5rem+env(safe-area-inset-left))] sm:pr-[calc(1.5rem+env(safe-area-inset-right))] lg:px-8 lg:py-6 lg:pb-10">
           {/* Vercel Live Update Prompt Banner */}
           {appUpdates.showBanner && (
-            <div className="no-print nb-bg-accent-soft mb-3.5 flex items-center justify-between gap-3 rounded-lg px-4 py-2.5 text-[11.5px] text-[#111113] dark:text-[#F4F4F5]">
+            <div className="no-print nb-bg-accent-soft nb-card-enter mb-3.5 flex items-center justify-between gap-3 rounded-lg px-4 py-2.5 text-[11.5px] text-[#111113] dark:text-[#F4F4F5]">
               <div className="flex min-w-0 items-center gap-2.5">
                 <RefreshCw
                   className={`nb-text-accent h-4 w-4 shrink-0 ${
@@ -1547,9 +1628,28 @@ export default function App() {
             </div>
           )}
 
+          {/* Non-blocking User Profile Email Prompt Banner */}
+          {dbReady && !isValidUserEmail(userProfile.email) && (
+            <div className="no-print nb-card-enter mb-3.5 flex items-center justify-between gap-3 rounded-lg bg-[#FEF3C7] px-4 py-2.5 text-[11.5px] text-[#78350F] dark:bg-[#2B2110] dark:text-[#FDE68A]">
+              <div className="flex min-w-0 items-center gap-2.5">
+                <Mail className="h-4 w-4 shrink-0 text-[#D97706] dark:text-[#FBBF24]" />
+                <span className="truncate font-medium">
+                  Profil incomplet : renseignez votre adresse e-mail pour finaliser votre accès.
+                </span>
+              </div>
+              <button
+                type="button"
+                onClick={() => setProfileModalState({ open: true, mode: 'prompt' })}
+                className="nb-btn-accent shrink-0 whitespace-nowrap rounded px-3 py-1.5 text-[10.5px] font-semibold"
+              >
+                Renseigner
+              </button>
+            </div>
+          )}
+
           {/* Discreet Monthly Local Backup Reminder */}
           {showBackupBanner && activeTab !== 'rapports' && (
-            <div className="no-print mb-3.5 flex items-center justify-between gap-3 rounded-lg bg-[#EAF1FA] px-4 py-2.5 text-[11.5px] text-[#1E3A5F] dark:bg-[#151D2B] dark:text-[#BFDBFE]">
+            <div className="no-print nb-card-enter mb-3.5 flex items-center justify-between gap-3 rounded-lg bg-[#EAF1FA] px-4 py-2.5 text-[11.5px] text-[#1E3A5F] dark:bg-[#151D2B] dark:text-[#BFDBFE]">
               <div className="flex min-w-0 items-center gap-2.5">
                 <FileJson className="h-4 w-4 shrink-0 text-[#2563EB] dark:text-[#60A5FA]" />
                 <span className="truncate">
@@ -1592,7 +1692,7 @@ export default function App() {
               <div className="h-64 animate-pulse rounded-lg bg-white/70 dark:bg-[#16161A]" />
             </div>
           ) : (
-            <>
+            <div key={activeTab} className="nb-page-enter min-w-0">
               {activeTab === 'tableau' && (
                 <DashboardView
                   expenses={expenses}
@@ -1697,10 +1797,10 @@ export default function App() {
                 <div className="mx-auto max-w-xl space-y-4 sm:space-y-5">
                   <div className="flex items-center justify-between gap-3 px-0.5">
                     <div>
-                      <h1 className="whitespace-nowrap text-[19px] font-bold tracking-[-0.03em] text-[#111113] dark:text-[#F4F4F5] sm:text-[22px]">
+                      <h1 className="nb-text-reveal whitespace-nowrap text-[19px] font-bold tracking-[-0.03em] text-[#111113] dark:text-[#F4F4F5] sm:text-[22px]">
                         Ajouter
                       </h1>
-                      <p className="mt-0.5 hidden text-sm text-[#6E6E77] dark:text-[#A1A1AA] sm:block">
+                      <p className="nb-text-reveal-delay mt-0.5 hidden text-sm text-[#6E6E77] dark:text-[#A1A1AA] sm:block">
                         Dépense ou revenu enregistré localement sur votre appareil.
                       </p>
                     </div>
@@ -1708,13 +1808,13 @@ export default function App() {
                       type="button"
                       onClick={() => setVoiceSheet({ open: true })}
                       aria-label="Dicter par la voix"
-                      className="inline-flex h-10 shrink-0 items-center gap-1.5 whitespace-nowrap rounded-md bg-white px-3.5 text-[12px] font-semibold text-[#111113] shadow-[0_2px_10px_-4px_rgba(17,17,19,0.08)] transition-colors hover:bg-[#FAFAFC] dark:bg-[#16161A] dark:text-[#F4F4F5] dark:shadow-none dark:hover:bg-[#1F1F26]"
+                      className="nb-nav-item inline-flex h-10 shrink-0 items-center gap-1.5 whitespace-nowrap rounded-md bg-white px-3.5 text-[12px] font-semibold text-[#111113] shadow-[0_2px_10px_-4px_rgba(17,17,19,0.08)] transition-colors hover:bg-[#FAFAFC] dark:bg-[#16161A] dark:text-[#F4F4F5] dark:shadow-none dark:hover:bg-[#1F1F26]"
                     >
                       <Mic className="h-4 w-4 shrink-0 text-[#059669] dark:text-[#34D399]" strokeWidth={2.1} />
                       <span>Dicter</span>
                     </button>
                   </div>
-                  <div className="rounded-lg bg-white p-4 shadow-[0_2px_14px_-6px_rgba(17,17,19,0.06)] dark:bg-[#16161A] sm:p-6">
+                  <div className="nb-card-enter nb-stagger-1 rounded-lg bg-white p-4 shadow-[0_2px_14px_-6px_rgba(17,17,19,0.06)] dark:bg-[#16161A] sm:p-6">
                     <ExpenseForm
                       currency={currency}
                       defaultDate={selectedDate}
@@ -1809,11 +1909,13 @@ export default function App() {
                   onChangeSecurityPrefs={handleChangeSecurityPrefs}
                   lastBackupAt={lastBackupAt}
                   appUpdates={appUpdates}
+                  userProfile={userProfile}
+                  onOpenEditProfile={() => setProfileModalState({ open: true, mode: 'edit' })}
                 />
               )}
 
               {activeTab === 'legal' && <LegalView onBack={() => setActiveTab('tableau')} />}
-            </>
+            </div>
           )}
         </main>
       </div>
@@ -1903,7 +2005,7 @@ export default function App() {
               onClick={item.onClick}
               aria-expanded={item.key === 'plus' ? moreMenuOpen : undefined}
               style={item.active && !item.isAdd ? { color: 'var(--nb-accent-text)' } : undefined}
-              className={`flex min-h-[44px] min-w-0 flex-col items-center justify-center gap-0.5 transition-colors focus-visible:outline-none ${
+              className={`nb-nav-item flex min-h-[44px] min-w-0 flex-col items-center justify-center gap-0.5 transition-colors focus-visible:outline-none ${
                 item.active
                   ? 'text-[#111113] dark:text-[#F4F4F5]'
                   : 'text-[#A1A1AA] hover:text-[#3F3F46] dark:text-[#71717A] dark:hover:text-[#E4E4E7]'
@@ -2285,6 +2387,15 @@ export default function App() {
         <ShareAppModal onClose={() => setShareOpen(false)} />
       </BottomSheetModal>
 
+      {/* User Profile (strictly name & email) */}
+      <UserProfileModal
+        open={profileModalState.open}
+        mode={profileModalState.mode}
+        initialProfile={userProfile}
+        onSave={handleSaveUserProfile}
+        onClose={() => setProfileModalState((prev) => ({ ...prev, open: false }))}
+      />
+
       {/* Active Ringing Alarm Modal */}
       {ringingReminder && (
         <AlarmModal
@@ -2306,9 +2417,10 @@ export default function App() {
       {/* Non-blocking Confirmation Toast */}
       {toast && (
         <div
+          key={toast}
           role="status"
           aria-live="polite"
-          className="no-print fixed bottom-[calc(4.75rem+env(safe-area-inset-bottom))] left-1/2 z-50 flex max-w-[calc(100vw-2rem)] -translate-x-1/2 items-center gap-2 rounded-md bg-[#111113] px-4 py-2.5 text-[12px] font-medium text-white shadow-[0_14px_32px_-8px_rgba(0,0,0,0.45)] dark:bg-[#22222A] dark:text-[#F4F4F5] lg:bottom-6"
+          className="no-print nb-toast-enter fixed bottom-[calc(4.75rem+env(safe-area-inset-bottom))] left-1/2 z-50 flex max-w-[calc(100vw-2rem)] items-center gap-2 rounded-md bg-[#111113] px-4 py-2.5 text-[12px] font-medium text-white shadow-[0_14px_32px_-8px_rgba(0,0,0,0.45)] dark:bg-[#22222A] dark:text-[#F4F4F5] lg:bottom-6"
         >
           <CheckCircle2 className="h-4 w-4 shrink-0 text-[#34D399]" />
           <span className="truncate whitespace-nowrap">{toast}</span>

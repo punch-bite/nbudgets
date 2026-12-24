@@ -20,9 +20,17 @@ import {
   Sun,
   Trash2,
   Upload,
+  User,
 } from 'lucide-react';
 import { useAppUpdates } from '../hooks/useAppUpdates';
-import { ACCENT_COLORS, AccentColor, CURRENCIES, CurrencyCode, ThemeMode } from '../types/expense';
+import {
+  ACCENT_COLORS,
+  AccentColor,
+  CURRENCIES,
+  CurrencyCode,
+  ThemeMode,
+  UserProfile,
+} from '../types/expense';
 import {
   BiometricLockConfig,
   BiometricSupportStatus,
@@ -30,7 +38,7 @@ import {
   enrollBiometric,
   removeBiometricLock,
 } from '../utils/biometric';
-import { LocalStorageEngine } from '../utils/hiveDb';
+import { LocalStorageEngine, isValidUserEmail } from '../utils/hiveDb';
 import {
   AutoLockMinutes,
   PinLockConfig,
@@ -74,6 +82,8 @@ interface SettingsViewProps {
   onChangeSecurityPrefs?: (prefs: SecurityPrefs) => void;
   lastBackupAt?: number | null;
   appUpdates?: ReturnType<typeof useAppUpdates>;
+  userProfile?: UserProfile;
+  onOpenEditProfile?: () => void;
 }
 
 export function SettingsView({
@@ -104,6 +114,8 @@ export function SettingsView({
   onChangeSecurityPrefs,
   lastBackupAt,
   appUpdates,
+  userProfile,
+  onOpenEditProfile,
 }: SettingsViewProps) {
   const [confirmClear, setConfirmClear] = useState(false);
   const [showServerUrlForm, setShowServerUrlForm] = useState(false);
@@ -273,10 +285,10 @@ export function SettingsView({
           <ArrowLeft className="h-4 w-4" />
         </button>
         <div className="min-w-0">
-          <h1 className="truncate whitespace-nowrap text-[18px] font-bold tracking-[-0.03em] text-[#111113] dark:text-[#F4F4F5] sm:text-[21px]">
+          <h1 className="nb-text-reveal truncate whitespace-nowrap text-[18px] font-bold tracking-[-0.03em] text-[#111113] dark:text-[#F4F4F5] sm:text-[21px]">
             Paramètres
           </h1>
-          <p className="hidden text-[12px] text-[#6E6E77] dark:text-[#A1A1AA] sm:block">
+          <p className="nb-text-reveal-delay hidden text-[12px] text-[#6E6E77] dark:text-[#A1A1AA] sm:block">
             Apparence, devise, sécurité locale, sauvegardes et mises à jour.
           </p>
         </div>
@@ -284,10 +296,60 @@ export function SettingsView({
 
       {/* Responsive 2-Column Page Layout */}
       <div className="grid grid-cols-1 gap-4 lg:grid-cols-2 lg:items-start">
-        {/* Left Column: Appearance, Currency, Security & Updates */}
+        {/* Left Column: Profile, Appearance, Currency, Security & Updates */}
         <div className="space-y-4">
+          {/* User Profile (strictly name & email) */}
+          {onOpenEditProfile && (
+            <section className="nb-card-3d nb-card-enter nb-stagger-1 space-y-3 rounded-lg bg-white p-4 shadow-[0_2px_14px_-6px_rgba(17,17,19,0.06)] dark:bg-[#16161A] dark:shadow-none sm:p-5">
+              <div className="flex items-center justify-between gap-2">
+                <div className="flex items-center gap-2">
+                  <User className="h-4 w-4 text-[#6E6E77] dark:text-[#A1A1AA]" />
+                  <h2 className="text-[13px] font-semibold tracking-tight text-[#111113] dark:text-[#F4F4F5]">
+                    Profil utilisateur
+                  </h2>
+                </div>
+                <button
+                  type="button"
+                  onClick={onOpenEditProfile}
+                  className={`h-8 shrink-0 rounded px-3 text-[11px] font-semibold transition-colors ${
+                    isValidUserEmail(userProfile?.email)
+                      ? 'bg-[#F2F2F5] text-[#111113] hover:bg-[#E7E7EC] dark:bg-[#1F1F26] dark:text-[#F4F4F5] dark:hover:bg-[#272730]'
+                      : 'nb-btn-accent'
+                  }`}
+                >
+                  {isValidUserEmail(userProfile?.email) ? 'Modifier' : 'Renseigner'}
+                </button>
+              </div>
+
+              <div className="divide-y divide-black/[0.05] rounded-md bg-[#F7F7FA] px-3.5 dark:divide-white/[0.06] dark:bg-[#1C1C22]">
+                <div className="flex items-center justify-between gap-3 py-2.5">
+                  <span className="text-[11px] font-medium text-[#6E6E77] dark:text-[#A1A1AA]">
+                    Nom
+                  </span>
+                  <span className="truncate text-[12px] font-semibold text-[#111113] dark:text-[#F4F4F5]">
+                    {userProfile?.name ? userProfile.name : 'Non renseigné'}
+                  </span>
+                </div>
+                <div className="flex items-center justify-between gap-3 py-2.5">
+                  <span className="text-[11px] font-medium text-[#6E6E77] dark:text-[#A1A1AA]">
+                    Adresse e-mail
+                  </span>
+                  <span
+                    className={`truncate text-[12px] font-semibold ${
+                      isValidUserEmail(userProfile?.email)
+                        ? 'text-[#111113] dark:text-[#F4F4F5]'
+                        : 'text-[#B45309] dark:text-[#FBBF24]'
+                    }`}
+                  >
+                    {isValidUserEmail(userProfile?.email) ? userProfile.email : 'Requise'}
+                  </span>
+                </div>
+              </div>
+            </section>
+          )}
+
           {/* Appearance & Currency */}
-          <section className="space-y-4 rounded-lg bg-white p-4 shadow-[0_2px_14px_-6px_rgba(17,17,19,0.06)] dark:bg-[#16161A] dark:shadow-none sm:p-5">
+          <section className="nb-card-3d nb-card-enter nb-stagger-2 space-y-4 rounded-lg bg-white p-4 shadow-[0_2px_14px_-6px_rgba(17,17,19,0.06)] dark:bg-[#16161A] dark:shadow-none sm:p-5">
             <h2 className="text-[13px] font-semibold tracking-tight text-[#111113] dark:text-[#F4F4F5]">
               Apparence &amp; devise
             </h2>
@@ -408,7 +470,7 @@ export function SettingsView({
           </section>
 
           {/* Security · Local PIN Lock */}
-          <section className="space-y-3 rounded-lg bg-white p-4 shadow-[0_2px_14px_-6px_rgba(17,17,19,0.06)] dark:bg-[#16161A] dark:shadow-none sm:p-5">
+          <section className="nb-card-3d nb-card-enter nb-stagger-3 space-y-3 rounded-lg bg-white p-4 shadow-[0_2px_14px_-6px_rgba(17,17,19,0.06)] dark:bg-[#16161A] dark:shadow-none sm:p-5">
             <h2 className="text-[13px] font-semibold tracking-tight text-[#111113] dark:text-[#F4F4F5]">
               Sécurité locale
             </h2>
@@ -749,7 +811,7 @@ export function SettingsView({
 
           {/* Vercel Server Updates */}
           {appUpdates && (
-            <section className="space-y-3 rounded-lg bg-white p-4 shadow-[0_2px_14px_-6px_rgba(17,17,19,0.06)] dark:bg-[#16161A] dark:shadow-none sm:p-5">
+            <section className="nb-card-3d nb-card-enter nb-stagger-4 space-y-3 rounded-lg bg-white p-4 shadow-[0_2px_14px_-6px_rgba(17,17,19,0.06)] dark:bg-[#16161A] dark:shadow-none sm:p-5">
               <div className="flex items-baseline justify-between gap-2">
                 <h2 className="text-[13px] font-semibold tracking-tight text-[#111113] dark:text-[#F4F4F5]">
                   Mises à jour (Vercel)
@@ -911,7 +973,7 @@ export function SettingsView({
         {/* Right Column: Local Storage, Backup & Export, Shortcuts, Reset */}
         <div className="space-y-4">
           {/* Local Storage & PWA */}
-          <section className="space-y-3 rounded-lg bg-white p-4 shadow-[0_2px_14px_-6px_rgba(17,17,19,0.06)] dark:bg-[#16161A] dark:shadow-none sm:p-5">
+          <section className="nb-card-3d nb-card-enter nb-stagger-1 space-y-3 rounded-lg bg-white p-4 shadow-[0_2px_14px_-6px_rgba(17,17,19,0.06)] dark:bg-[#16161A] dark:shadow-none sm:p-5">
             <h2 className="text-[13px] font-semibold tracking-tight text-[#111113] dark:text-[#F4F4F5]">
               Stockage &amp; application
             </h2>
@@ -955,7 +1017,7 @@ export function SettingsView({
           </section>
 
           {/* Backups & Export */}
-          <section className="space-y-3 rounded-lg bg-white p-4 shadow-[0_2px_14px_-6px_rgba(17,17,19,0.06)] dark:bg-[#16161A] dark:shadow-none sm:p-5">
+          <section className="nb-card-3d nb-card-enter nb-stagger-2 space-y-3 rounded-lg bg-white p-4 shadow-[0_2px_14px_-6px_rgba(17,17,19,0.06)] dark:bg-[#16161A] dark:shadow-none sm:p-5">
             <div className="flex items-baseline justify-between gap-2">
               <h2 className="text-[13px] font-semibold tracking-tight text-[#111113] dark:text-[#F4F4F5]">
                 Données &amp; sauvegardes
@@ -1024,7 +1086,7 @@ export function SettingsView({
           </section>
 
           {/* Share, Legal & Onboarding */}
-          <section className="space-y-2.5 rounded-lg bg-white p-4 shadow-[0_2px_14px_-6px_rgba(17,17,19,0.06)] dark:bg-[#16161A] dark:shadow-none sm:p-5">
+          <section className="nb-card-3d nb-card-enter nb-stagger-3 space-y-2.5 rounded-lg bg-white p-4 shadow-[0_2px_14px_-6px_rgba(17,17,19,0.06)] dark:bg-[#16161A] dark:shadow-none sm:p-5">
             <h2 className="text-[13px] font-semibold tracking-tight text-[#111113] dark:text-[#F4F4F5]">
               Découvrir &amp; mentions
             </h2>
@@ -1093,7 +1155,7 @@ export function SettingsView({
           </section>
 
           {/* Reset Section */}
-          <section className="rounded-lg bg-white p-4 shadow-[0_2px_14px_-6px_rgba(17,17,19,0.06)] dark:bg-[#16161A] dark:shadow-none sm:p-5">
+          <section className="nb-card-enter nb-stagger-4 rounded-lg bg-white p-4 shadow-[0_2px_14px_-6px_rgba(17,17,19,0.06)] dark:bg-[#16161A] dark:shadow-none sm:p-5">
             {confirmClear ? (
               <div className="flex items-center justify-between gap-2 rounded-md bg-[#FFF1F2] px-3.5 py-2.5 dark:bg-[#4C0519]/40">
                 <span className="whitespace-nowrap text-[11.5px] font-medium text-[#BE123C] dark:text-[#FDA4AF]">

@@ -1046,7 +1046,7 @@ export function AgenciesView({
               </SelectField>
             </div>
           ) : (
-            <h1 className="truncate text-[20px] font-bold tracking-[-0.03em] text-[#111113] dark:text-[#F4F4F5] sm:text-[22px]">
+            <h1 className="nb-text-reveal truncate text-[20px] font-bold tracking-[-0.03em] text-[#111113] dark:text-[#F4F4F5] sm:text-[22px]">
               Agences
             </h1>
           )}
@@ -1087,12 +1087,12 @@ export function AgenciesView({
 
       {/* Signed-out gate */}
       {!isCheckingAuth && needsAuth && (
-        <div className="rounded-xl border border-black/[0.06] bg-white px-6 py-10 dark:border-white/[0.07] dark:bg-[#16161A] sm:p-12">
+        <div className="nb-card-3d nb-card-enter nb-stagger-1 rounded-xl border border-black/[0.06] bg-white px-6 py-10 dark:border-white/[0.07] dark:bg-[#16161A] sm:p-12">
           <div className="mx-auto flex max-w-md flex-col items-center text-center">
             <div className="nb-bg-accent-soft flex h-12 w-12 items-center justify-center rounded-xl">
               <Building2 className="nb-text-accent h-6 w-6" strokeWidth={2} />
             </div>
-            <h2 className="mt-5 text-[18px] font-bold tracking-[-0.02em] text-[#111113] dark:text-[#F4F4F5]">
+            <h2 className="nb-text-reveal mt-5 text-[18px] font-bold tracking-[-0.02em] text-[#111113] dark:text-[#F4F4F5]">
               Connectez Google Drive
             </h2>
             <p className="mt-2 text-[13.5px] leading-relaxed text-[#6E6E77] dark:text-[#A1A1AA]">
@@ -1191,9 +1191,9 @@ export function AgenciesView({
 
           {/* Empty state when signed in with no agencies */}
           {!loadingAgencies && agencies.length === 0 && (
-            <div className="rounded-xl border border-black/[0.06] bg-white px-6 py-12 text-center dark:border-white/[0.07] dark:bg-[#16161A]">
+            <div className="nb-card-3d nb-card-enter nb-stagger-1 rounded-xl border border-black/[0.06] bg-white px-6 py-12 text-center dark:border-white/[0.07] dark:bg-[#16161A]">
               <Building2 className="mx-auto h-7 w-7 text-[#A1A1AA]" strokeWidth={1.7} />
-              <h2 className="mt-3 text-[15px] font-semibold text-[#111113] dark:text-[#F4F4F5]">
+              <h2 className="nb-text-reveal mt-3 text-[15px] font-semibold text-[#111113] dark:text-[#F4F4F5]">
                 Aucune agence sur ce compte Google
               </h2>
               <p className="mx-auto mt-1.5 max-w-sm text-[13px] leading-relaxed text-[#6E6E77] dark:text-[#A1A1AA]">
