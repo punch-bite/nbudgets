@@ -1,0 +1,1307 @@
+import { FormEvent, useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import {
+  AlertTriangle,
+  ArrowDownLeft,
+  ArrowLeft,
+  ArrowUpRight,
+  BellPlus,
+  Boxes,
+  Download,
+  Package,
+  Pencil,
+  Plus,
+  RefreshCw,
+  ScanBarcode,
+  Search,
+  SlidersHorizontal,
+  Trash2,
+} from 'lucide-react';
+import {
+  StockClient,
+  StockCompanyProfile,
+  StockInvoice,
+  StockItem,
+  StockMovement,
+  StockMovementType,
+  StockSummary,
+  StockSupplier,
+  createStockItem,
+  deleteStockItem,
+  exportStockToCsv,
+  fetchStockData,
+  fetchStockExtendedData,
+  recordStockMovement,
+  updateStockItem,
+} from '../services/stockClient';
+import { CurrencyCode, WalletAccount } from '../types/expense';
+import { formatCurrency } from '../utils/format';
+import { BottomSheetModal } from './BottomSheetModal';
+import { StockClientsPanel } from './stock/StockClientsPanel';
+import { StockCompanyPanel } from './stock/StockCompanyPanel';
+import { StockInvoicesPanel } from './stock/StockInvoicesPanel';
+import { StockScannerModal } from './stock/StockScannerModal';
+import { StockSuppliersPanel } from './stock/StockSuppliersPanel';
+
+export type StockStatusFilter = 'all' | 'ok' | 'low' | 'out';
+export type StockSubTab =
+  | 'catalogue'
+  | 'mouvements'
+  | 'fournisseurs'
+  | 'clients'
+  | 'factures'
+  | 'entreprise';
+
+interface StockViewProps {
+  currency: CurrencyCode;
+  wallets?: WalletAccount[];
+  onBack: () => void;
+  onNotify?: (message: string) => void;
+  onRecordFinanceEntry?: (entry: { invoice: StockInvoice; walletId: string }) => void;
+  onCreateRestockReminder?: (items: StockItem[]) => void;
+  activeSubTab?: StockSubTab;
+  onSubTabChange?: (tab: StockSubTab) => void;
+  hideHeader?: boolean;
+  hideSubTabBar?: boolean;
+  hideKpiStrip?: boolean;
+  initialStatusFilter?: StockStatusFilter;
+  triggerAction?: { type: 'new-item' | 'scan'; nonce: number } | null;
+  onDataChanged?: () => void;
+}
+
+const DEFAULT_CATEGORIES = [
+  'Général',
+  'Matières premières',
+  'Produits finis',
+  'Consommables',
+  'Matériel',
+  'Pièces détachées',
+];
+
+const DEFAULT_UNITS = ['unité', 'kg', 'g', 'L', 'm', 'boîte', 'lot', 'carton'];
+
+function getStockStatus(item: StockItem): 'ok' | 'low' | 'out' {
+  if (item.quantity <= 0) return 'out';
+  if (item.minThreshold > 0 && item.quantity <= item.minThreshold) return 'low';
+  return 'ok';
+}
+
+export function StockView({
+  currency,
+  wallets = [],
+  onBack,
+  onNotify,
+  onRecordFinanceEntry,
+  onCreateRestockReminder,
+  activeSubTab,
+  onSubTabChange,
+  hideHeader = false,
+  hideSubTabBar = false,
+  hideKpiStrip = false,
+  initialStatusFilter = 'all',
+  triggerAction = null,
+  onDataChanged,
+}: StockViewProps) {
+  const [items, setItems] = useState<StockItem[]>([]);
+  const [movements, setMovements] = useState<StockMovement[]>([]);
+  const [summary, setSummary] = useState<StockSummary>({
+    totalItems: 0,
+    totalUnits: 0,
+    totalValue: 0,
+    lowStockCount: 0,
+    outOfStockCount: 0,
+  });
+  const [company, setCompany] = useState<StockCompanyProfile | null>(null);
+  const [suppliers, setSuppliers] = useState<StockSupplier[]>([]);
+  const [clients, setClients] = useState<StockClient[]>([]);
+  const [invoices, setInvoices] = useState<StockInvoice[]>([]);
+  const [loading, setLoading] = useState(true);
+  const [internalSubTab, setInternalSubTab] = useState<StockSubTab>(activeSubTab ?? 'catalogue');
+  const subTab = activeSubTab ?? internalSubTab;
+  const onSubTabChangeRef = useRef(onSubTabChange);
+  useEffect(() => {
+    onSubTabChangeRef.current = onSubTabChange;
+  }, [onSubTabChange]);
+
+  const onDataChangedRef = useRef(onDataChanged);
+  useEffect(() => {
+    onDataChangedRef.current = onDataChanged;
+  }, [onDataChanged]);
+
+  const setSubTab = useCallback((tab: StockSubTab) => {
+    setInternalSubTab(tab);
+    onSubTabChangeRef.current?.(tab);
+  }, []);
+  const [search, setSearch] = useState('');
+  const [statusFilter, setStatusFilter] = useState<StockStatusFilter>(initialStatusFilter);
+  const [scannerOpen, setScannerOpen] = useState(false);
+
+  // Item modal state
+  const [itemModalOpen, setItemModalOpen] = useState(false);
+  const [editingItem, setEditingItem] = useState<StockItem | null>(null);
+  const [formSku, setFormSku] = useState('');
+  const [formName, setFormName] = useState('');
+  const [formCategory, setFormCategory] = useState('Général');
+  const [formQty, setFormQty] = useState('0');
+  const [formThreshold, setFormThreshold] = useState('5');
+  const [formUnit, setFormUnit] = useState('unité');
+  const [formPrice, setFormPrice] = useState('0');
+  const [formSupplier, setFormSupplier] = useState('');
+  const [formLocation, setFormLocation] = useState('');
+  const [formError, setFormError] = useState('');
+  const [savingItem, setSavingItem] = useState(false);
+
+  // Movement modal state
+  const [movTarget, setMovTarget] = useState<StockItem | null>(null);
+  const [movType, setMovType] = useState<StockMovementType>('in');
+  const [movQty, setMovQty] = useState('1');
+  const [movReason, setMovReason] = useState('');
+  const [movError, setMovError] = useState('');
+  const [savingMov, setSavingMov] = useState(false);
+
+  // Delete confirmation state
+  const [deleteTarget, setDeleteTarget] = useState<StockItem | null>(null);
+
+  const fetchAll = useCallback(async (notifyParent: boolean) => {
+    setLoading(true);
+    try {
+      const [data, ext] = await Promise.all([fetchStockData(), fetchStockExtendedData()]);
+      setItems(data.items);
+      setMovements(data.movements);
+      setSummary(data.summary);
+      setCompany(ext.company);
+      setSuppliers(ext.suppliers);
+      setClients(ext.clients);
+      setInvoices(ext.invoices);
+      if (notifyParent) {
+        onDataChangedRef.current?.();
+      }
+    } finally {
+      setLoading(false);
+    }
+  }, []);
+
+  const loadData = useCallback(async () => {
+    await fetchAll(true);
+  }, [fetchAll]);
+
+  useEffect(() => {
+    void fetchAll(false);
+  }, [fetchAll]);
+
+  useEffect(() => {
+    if (initialStatusFilter) {
+      setStatusFilter(initialStatusFilter);
+    }
+  }, [initialStatusFilter]);
+
+  useEffect(() => {
+    if (!triggerAction) return;
+    if (triggerAction.type === 'scan') {
+      setScannerOpen(true);
+    } else if (triggerAction.type === 'new-item') {
+      setEditingItem(null);
+      setFormSku('');
+      setFormName('');
+      setFormCategory('Général');
+      setFormQty('0');
+      setFormThreshold('5');
+      setFormUnit('unité');
+      setFormPrice('0');
+      setFormSupplier('');
+      setFormLocation('');
+      setFormError('');
+      setItemModalOpen(true);
+    }
+  }, [triggerAction]);
+
+  const filteredItems = useMemo(() => {
+    const q = search.trim().toLowerCase();
+    return items.filter((item) => {
+      const status = getStockStatus(item);
+      if (statusFilter !== 'all' && status !== statusFilter) return false;
+      if (!q) return true;
+      return (
+        item.name.toLowerCase().includes(q) ||
+        item.sku.toLowerCase().includes(q) ||
+        item.category.toLowerCase().includes(q) ||
+        item.supplier.toLowerCase().includes(q) ||
+        item.location.toLowerCase().includes(q)
+      );
+    });
+  }, [items, search, statusFilter]);
+
+  const openCreateModal = (prefillSku?: string) => {
+    setEditingItem(null);
+    setFormSku(prefillSku || '');
+    setFormName('');
+    setFormCategory('Général');
+    setFormQty('0');
+    setFormThreshold('5');
+    setFormUnit('unité');
+    setFormPrice('0');
+    setFormSupplier('');
+    setFormLocation('');
+    setFormError('');
+    setItemModalOpen(true);
+  };
+
+  const openEditModal = (item: StockItem) => {
+    setEditingItem(item);
+    setFormSku(item.sku);
+    setFormName(item.name);
+    setFormCategory(item.category);
+    setFormQty(String(item.quantity));
+    setFormThreshold(String(item.minThreshold));
+    setFormUnit(item.unit);
+    setFormPrice(String(item.unitPrice));
+    setFormSupplier(item.supplier);
+    setFormLocation(item.location);
+    setFormError('');
+    setItemModalOpen(true);
+  };
+
+  const handleSaveItem = async (event: FormEvent<HTMLFormElement>) => {
+    event.preventDefault();
+    const cleanName = formName.trim();
+    if (!cleanName) {
+      setFormError('Le nom de l’article est obligatoire.');
+      return;
+    }
+    const qty = Number(formQty.replace(',', '.')) || 0;
+    const threshold = Number(formThreshold.replace(',', '.')) || 0;
+    const price = Number(formPrice.replace(',', '.')) || 0;
+    if (qty < 0 || threshold < 0 || price < 0) {
+      setFormError('Les valeurs numériques doivent être positives.');
+      return;
+    }
+
+    setSavingItem(true);
+    setFormError('');
+    try {
+      if (editingItem) {
+        await updateStockItem(editingItem.id, {
+          sku: formSku,
+          name: cleanName,
+          category: formCategory,
+          minThreshold: threshold,
+          unit: formUnit,
+          unitPrice: price,
+          supplier: formSupplier,
+          location: formLocation,
+        });
+        onNotify?.('Article mis à jour.');
+      } else {
+        await createStockItem({
+          sku: formSku,
+          name: cleanName,
+          category: formCategory,
+          quantity: qty,
+          minThreshold: threshold,
+          unit: formUnit,
+          unitPrice: price,
+          supplier: formSupplier,
+          location: formLocation,
+        });
+        onNotify?.('Article ajouté au stock.');
+      }
+      setItemModalOpen(false);
+      await loadData();
+    } catch (err) {
+      setFormError(err instanceof Error ? err.message : 'Enregistrement impossible.');
+    } finally {
+      setSavingItem(false);
+    }
+  };
+
+  const openMovementModal = (item: StockItem, defaultType: StockMovementType = 'in') => {
+    setMovTarget(item);
+    setMovType(defaultType);
+    setMovQty(defaultType === 'adjustment' ? String(item.quantity) : '1');
+    setMovReason('');
+    setMovError('');
+  };
+
+  const handleSaveMovement = async (event: FormEvent<HTMLFormElement>) => {
+    event.preventDefault();
+    if (!movTarget) return;
+    const parsedQty = Number(movQty.replace(',', '.'));
+    if (!Number.isFinite(parsedQty) || parsedQty < 0 || (movType !== 'adjustment' && parsedQty <= 0)) {
+      setMovError('Saisissez une quantité valide.');
+      return;
+    }
+    setSavingMov(true);
+    setMovError('');
+    try {
+      await recordStockMovement(movTarget.id, {
+        type: movType,
+        quantity: parsedQty,
+        reason: movReason,
+      });
+      onNotify?.(
+        movType === 'in'
+          ? 'Entrée de stock enregistrée.'
+          : movType === 'out'
+            ? 'Sortie de stock enregistrée.'
+            : 'Quantité ajustée.'
+      );
+      setMovTarget(null);
+      await loadData();
+    } catch (err) {
+      setMovError(err instanceof Error ? err.message : 'Mouvement impossible.');
+    } finally {
+      setSavingMov(false);
+    }
+  };
+
+  const handleConfirmDelete = async () => {
+    if (!deleteTarget) return;
+    await deleteStockItem(deleteTarget.id);
+    setDeleteTarget(null);
+    onNotify?.('Article supprimé du stock.');
+    await loadData();
+  };
+
+  const alertItems = useMemo(
+    () => items.filter((item) => getStockStatus(item) !== 'ok'),
+    [items]
+  );
+
+  const alertCount = summary.lowStockCount + summary.outOfStockCount;
+
+  return (
+    <div className="mx-auto max-w-6xl space-y-5">
+      {/* Top Bar */}
+      {!hideHeader && (
+      <div className="no-print flex flex-wrap items-center justify-between gap-3">
+        <div className="flex min-w-0 items-center gap-2.5">
+          <button
+            type="button"
+            onClick={onBack}
+            aria-label="Retour"
+            className="flex h-10 w-10 shrink-0 items-center justify-center rounded-md border border-black/[0.07] bg-white text-[#111113] transition-colors hover:bg-[#FAFAFC] dark:border-white/[0.09] dark:bg-[#16161A] dark:text-[#F4F4F5] dark:hover:bg-[#1F1F26]"
+          >
+            <ArrowLeft className="h-4 w-4" />
+          </button>
+          <div className="min-w-0">
+            <h1 className="truncate whitespace-nowrap text-[19px] font-bold tracking-[-0.03em] text-[#111113] dark:text-[#F4F4F5] sm:text-[22px]">
+              Gestion de stock
+            </h1>
+            <p className="truncate text-[12px] text-[#6E6E77] dark:text-[#A1A1AA]">
+              Articles, scanner, clients, fournisseurs, facturation et entreprise.
+            </p>
+          </div>
+        </div>
+
+        <div className="flex shrink-0 items-center gap-2">
+          <button
+            type="button"
+            onClick={() => void loadData()}
+            aria-label="Actualiser"
+            className="flex h-10 w-10 items-center justify-center rounded-md border border-black/[0.07] bg-white text-[#52525B] transition-colors hover:text-[#111113] dark:border-white/[0.09] dark:bg-[#16161A] dark:text-[#A1A1AA] dark:hover:text-[#F4F4F5]"
+          >
+            <RefreshCw className={`h-4 w-4 ${loading ? 'animate-spin' : ''}`} />
+          </button>
+          <button
+            type="button"
+            onClick={() => setScannerOpen(true)}
+            aria-label="Scanner un code-barres"
+            className="inline-flex h-10 items-center gap-1.5 whitespace-nowrap rounded-md border border-black/[0.07] bg-white px-3 text-[12px] font-medium text-[#111113] transition-colors hover:bg-[#FAFAFC] dark:border-white/[0.09] dark:bg-[#16161A] dark:text-[#F4F4F5] dark:hover:bg-[#1F1F26]"
+          >
+            <ScanBarcode className="h-4 w-4 text-[#047857] dark:text-[#34D399]" />
+            <span className="hidden sm:inline">Scanner</span>
+          </button>
+          <button
+            type="button"
+            disabled={items.length === 0}
+            onClick={() => {
+              exportStockToCsv(items);
+              onNotify?.('Export tableur généré.');
+            }}
+            className="hidden h-10 items-center gap-1.5 whitespace-nowrap rounded-md border border-black/[0.07] bg-white px-3.5 text-[12px] font-medium text-[#111113] transition-colors hover:bg-[#FAFAFC] disabled:opacity-45 dark:border-white/[0.09] dark:bg-[#16161A] dark:text-[#F4F4F5] dark:hover:bg-[#1F1F26] sm:inline-flex"
+          >
+            <Download className="h-3.5 w-3.5" />
+            <span>Tableur</span>
+          </button>
+          <button
+            type="button"
+            onClick={() => openCreateModal()}
+            className="nb-btn-accent inline-flex h-10 items-center gap-1.5 whitespace-nowrap rounded-md px-3.5 text-[12.5px] font-semibold sm:px-4"
+          >
+            <Plus className="h-4 w-4" />
+            <span className="sm:hidden">Article</span>
+            <span className="hidden sm:inline">Nouvel article</span>
+          </button>
+        </div>
+      </div>
+      )}
+
+      {/* KPI Strip */}
+      {!hideKpiStrip && (
+      <div className="no-print grid grid-cols-2 gap-3 lg:grid-cols-4">
+        <div className="min-w-0 overflow-hidden rounded-lg border border-black/[0.07] bg-white p-4 dark:border-white/[0.08] dark:bg-[#16161A]">
+          <div className="truncate text-[11px] font-medium text-[#6E6E77] dark:text-[#A1A1AA]">
+            Articles enregistrés
+          </div>
+          <div className="mt-1.5 truncate font-mono text-[22px] font-bold tracking-tight text-[#111113] tabular-nums dark:text-[#F4F4F5] sm:text-[24px]">
+            {summary.totalItems}
+          </div>
+        </div>
+        <div className="min-w-0 overflow-hidden rounded-lg border border-black/[0.07] bg-white p-4 dark:border-white/[0.08] dark:bg-[#16161A]">
+          <div className="truncate text-[11px] font-medium text-[#6E6E77] dark:text-[#A1A1AA]">
+            Pièces en stock
+          </div>
+          <div className="mt-1.5 truncate font-mono text-[22px] font-bold tracking-tight text-[#111113] tabular-nums dark:text-[#F4F4F5] sm:text-[24px]">
+            {summary.totalUnits.toLocaleString('fr-FR')}
+          </div>
+        </div>
+        <div className="min-w-0 overflow-hidden rounded-lg border border-black/[0.07] bg-white p-4 dark:border-white/[0.08] dark:bg-[#16161A]">
+          <div className="truncate text-[11px] font-medium text-[#6E6E77] dark:text-[#A1A1AA]">
+            Valeur du stock
+          </div>
+          <div
+            title={formatCurrency(summary.totalValue, currency)}
+            className="mt-1.5 truncate font-mono text-[18px] font-bold tracking-tight text-[#047857] tabular-nums dark:text-[#34D399] sm:text-[23px]"
+          >
+            {formatCurrency(summary.totalValue, currency)}
+          </div>
+        </div>
+        <div className="min-w-0 overflow-hidden rounded-lg border border-black/[0.07] bg-white p-4 dark:border-white/[0.08] dark:bg-[#16161A]">
+          <div className="truncate text-[11px] font-medium text-[#6E6E77] dark:text-[#A1A1AA]">
+            À recommander
+          </div>
+          <div
+            className={`mt-1.5 truncate font-mono text-[22px] font-bold tracking-tight tabular-nums sm:text-[24px] ${
+              alertCount > 0
+                ? 'text-[#DC2626] dark:text-[#FB7185]'
+                : 'text-[#111113] dark:text-[#F4F4F5]'
+            }`}
+          >
+            {alertCount}
+          </div>
+        </div>
+      </div>
+      )}
+
+      {/* Automatic Low / Out-of-Stock Alert Banner */}
+      {alertItems.length > 0 && (
+        <div className="no-print flex flex-col justify-between gap-2.5 rounded-md border border-[#DC2626]/20 bg-[#FFF1F2]/75 px-3.5 py-2.5 dark:border-[#FB7185]/25 dark:bg-[#4C0519]/25 sm:flex-row sm:items-center">
+          <div className="flex min-w-0 items-start gap-2">
+            <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0 text-[#DC2626] dark:text-[#FB7185]" />
+            <div className="min-w-0">
+              <div className="text-[12px] font-semibold text-[#9F1239] dark:text-[#FDA4AF]">
+                {summary.outOfStockCount > 0
+                  ? `${summary.outOfStockCount} rupture${summary.outOfStockCount > 1 ? 's' : ''}`
+                  : ''}
+                {summary.outOfStockCount > 0 && summary.lowStockCount > 0 ? ' · ' : ''}
+                {summary.lowStockCount > 0
+                  ? `${summary.lowStockCount} stock${summary.lowStockCount > 1 ? 's' : ''} bas`
+                  : ''}
+              </div>
+              <p className="mt-0.5 truncate text-[11px] text-[#881337]/85 dark:text-[#FECDD3]/80">
+                {alertItems
+                  .slice(0, 4)
+                  .map((i) => `${i.name} (${i.quantity} ${i.unit})`)
+                  .join(', ')}
+                {alertItems.length > 4 ? ` +${alertItems.length - 4}` : ''}
+              </p>
+            </div>
+          </div>
+          <div className="flex shrink-0 items-center gap-1.5">
+            <button
+              type="button"
+              onClick={() => {
+                setSubTab('catalogue');
+                setStatusFilter(summary.outOfStockCount > 0 ? 'out' : 'low');
+              }}
+              className="h-7 rounded-md bg-white/90 px-2.5 text-[11px] font-semibold text-[#9F1239] hover:bg-white dark:bg-black/30 dark:text-[#FDA4AF]"
+            >
+              Voir
+            </button>
+            {onCreateRestockReminder && (
+              <button
+                type="button"
+                onClick={() => onCreateRestockReminder(alertItems)}
+                className="inline-flex h-7 items-center gap-1.5 rounded-md bg-[#E11D48] px-2.5 text-[11px] font-semibold text-white hover:bg-[#BE123C]"
+              >
+                <BellPlus className="h-3.5 w-3.5" />
+                Programmer un rappel
+              </button>
+            )}
+          </div>
+        </div>
+      )}
+
+      {/* Subtabs + Filters */}
+      <div className="no-print flex flex-col gap-2.5 sm:flex-row sm:items-center sm:justify-between">
+        {!hideSubTabBar ? (
+        <div className="inline-flex overflow-x-auto rounded-md border border-black/[0.06] bg-white p-0.5 dark:border-white/[0.06] dark:bg-[#141418]">
+          {(
+            [
+              ['catalogue', `Catalogue (${items.length})`],
+              ['mouvements', `Mouvements (${movements.length})`],
+              ['clients', `Clients (${clients.length})`],
+              ['fournisseurs', `Fournisseurs (${suppliers.length})`],
+              ['factures', `Facturation (${invoices.length})`],
+              ['entreprise', 'Entreprise'],
+            ] as [StockSubTab, string][]
+          ).map(([id, label]) => (
+            <button
+              key={id}
+              type="button"
+              onClick={() => setSubTab(id)}
+              className={`h-8 shrink-0 whitespace-nowrap rounded px-2.5 text-[11.5px] font-medium transition-colors ${
+                subTab === id
+                  ? 'bg-[#111113] text-white dark:bg-[#F4F4F5] dark:text-[#0C0C0E]'
+                  : 'text-[#6E6E77] hover:text-[#111113] dark:text-[#A1A1AA] dark:hover:text-[#F4F4F5]'
+              }`}
+            >
+              {label}
+            </button>
+          ))}
+        </div>
+        ) : (
+          <div />
+        )}
+
+        {subTab === 'catalogue' && (
+          <div className="flex flex-wrap items-center gap-2">
+            <div className="relative min-w-[200px] flex-1 sm:flex-initial">
+              <Search className="pointer-events-none absolute left-2.5 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-[#8E8E96]" />
+              <input
+                type="search"
+                value={search}
+                onChange={(e) => setSearch(e.target.value)}
+                placeholder="Chercher un article ou un code…"
+                className="nb-ring-accent h-10 w-full rounded-lg bg-white pl-8 pr-3 text-[12px] text-[#111113] shadow-[0_1px_2px_rgba(0,0,0,0.03)] placeholder:text-[#A1A1AA] focus:outline-none dark:bg-[#16161A] dark:text-[#F4F4F5] dark:shadow-none"
+              />
+            </div>
+
+            <div className="inline-flex rounded-md border border-black/[0.06] bg-white p-0.5 dark:border-white/[0.06] dark:bg-[#141418]">
+              {(
+                [
+                  ['all', 'Tous'],
+                  ['ok', 'OK'],
+                  ['low', 'Bas'],
+                  ['out', 'Rupture'],
+                ] as const
+              ).map(([id, label]) => (
+                <button
+                  key={id}
+                  type="button"
+                  onClick={() => setStatusFilter(id)}
+                  className={`h-8 whitespace-nowrap rounded px-2.5 text-[11px] font-medium transition-colors ${
+                    statusFilter === id
+                      ? 'bg-[#F2F2F5] text-[#111113] dark:bg-[#26262F] dark:text-[#F4F4F5]'
+                      : 'text-[#6E6E77] hover:text-[#111113] dark:text-[#A1A1AA] dark:hover:text-[#F4F4F5]'
+                  }`}
+                >
+                  {label}
+                </button>
+              ))}
+            </div>
+          </div>
+        )}
+      </div>
+
+      {/* Main Content Area */}
+      {subTab === 'catalogue' ? (
+        <div className="overflow-hidden rounded-md border border-black/[0.06] bg-white dark:border-white/[0.06] dark:bg-[#141418]">
+          {loading ? (
+            <div className="space-y-2.5 p-4">
+              <div className="h-10 animate-pulse rounded bg-[#F2F2F5] dark:bg-[#22222A]" />
+              <div className="h-10 animate-pulse rounded bg-[#F2F2F5] dark:bg-[#2222A]" />
+              <div className="h-10 animate-pulse rounded bg-[#F2F2F5] dark:bg-[#2222A]" />
+            </div>
+          ) : filteredItems.length === 0 ? (
+            <div className="flex flex-col items-center justify-center px-4 py-8 text-center">
+              <div className="flex h-10 w-10 items-center justify-center rounded-md bg-[#F2F2F5] text-[#6E6E77] dark:bg-[#1E1E26] dark:text-[#A1A1AA]">
+                <Boxes className="h-5 w-5" />
+              </div>
+              <h2 className="mt-3 text-[13.5px] font-semibold text-[#111113] dark:text-[#F4F4F5]">
+                {items.length === 0
+                  ? 'Aucun article en stock pour le moment'
+                  : 'Aucun article ne correspond à votre filtre'}
+              </h2>
+              <p className="mt-1 max-w-sm text-[11.5px] text-[#6E6E77] dark:text-[#A1A1AA]">
+                {items.length === 0
+                  ? 'Ajoutez vos produits, consommables ou équipements pour suivre les quantités, seuils et mouvements.'
+                  : 'Modifiez votre recherche ou réinitialisez le filtre de statut.'}
+              </p>
+              {items.length === 0 && (
+                <button
+                  type="button"
+                  onClick={() => openCreateModal()}
+                  className="nb-btn-accent mt-4 inline-flex h-9 items-center gap-1.5 rounded-md px-3.5 text-[12px] font-semibold"
+                >
+                  <Plus className="h-4 w-4" />
+                  <span>Ajouter mon premier article</span>
+                </button>
+              )}
+            </div>
+          ) : (
+            <>
+              {/* Mobile compact tactile cards */}
+              <div className="divide-y divide-black/[0.05] dark:divide-white/[0.06] sm:hidden">
+                {filteredItems.map((item) => {
+                  const status = getStockStatus(item);
+                  const totalVal = item.quantity * item.unitPrice;
+                  return (
+                    <div key={item.id} className="space-y-2 p-3">
+                      <div className="flex items-start justify-between gap-2">
+                        <div className="min-w-0">
+                          <div className="truncate text-[13px] font-semibold text-[#111113] dark:text-[#F4F4F5]">
+                            {item.name}
+                          </div>
+                          <div className="truncate text-[11px] text-[#6E6E77] dark:text-[#A1A1AA]">
+                            {[item.sku, item.category, item.supplier].filter(Boolean).join(' · ') || '-'}
+                          </div>
+                        </div>
+                        <div className="shrink-0 text-right">
+                          <div className="font-mono text-[13px] font-bold tabular-nums text-[#111113] dark:text-[#F4F4F5]">
+                            {item.quantity.toLocaleString('fr-FR')} {item.unit}
+                          </div>
+                          {status === 'out' ? (
+                            <span className="text-[10.5px] font-semibold text-[#DC2626] dark:text-[#FB7185]">
+                              Rupture
+                            </span>
+                          ) : status === 'low' ? (
+                            <span className="text-[10.5px] font-semibold text-[#D97706] dark:text-[#FBBF24]">
+                              Stock bas
+                            </span>
+                          ) : (
+                            <span className="font-mono text-[10.5px] text-[#8E8E96] tabular-nums">
+                              {formatCurrency(totalVal, currency)}
+                            </span>
+                          )}
+                        </div>
+                      </div>
+                      <div className="flex items-center gap-1.5">
+                        <button
+                          type="button"
+                          onClick={() => openMovementModal(item, 'in')}
+                          className="inline-flex h-8 flex-1 items-center justify-center gap-1 rounded bg-[#E7F4ED] text-[11px] font-semibold text-[#047857] dark:bg-[#13221C] dark:text-[#34D399]"
+                        >
+                          <ArrowDownLeft className="h-3.5 w-3.5" />
+                          Entrée
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() => openMovementModal(item, 'out')}
+                          className="inline-flex h-8 flex-1 items-center justify-center gap-1 rounded bg-[#FEF3C7] text-[11px] font-semibold text-[#92400E] dark:bg-[#2B2110] dark:text-[#FCD34D]"
+                        >
+                          <ArrowUpRight className="h-3.5 w-3.5" />
+                          Sortie
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() => openEditModal(item)}
+                          aria-label="Modifier"
+                          className="flex h-8 w-8 items-center justify-center rounded bg-[#F2F2F5] text-[#52525B] dark:bg-[#22222A] dark:text-[#A1A1AA]"
+                        >
+                          <Pencil className="h-3.5 w-3.5" />
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() => setDeleteTarget(item)}
+                          aria-label="Supprimer"
+                          className="flex h-8 w-8 items-center justify-center rounded bg-[#FFF1F2] text-[#DC2626] dark:bg-[#4C0519]/40 dark:text-[#FB7185]"
+                        >
+                          <Trash2 className="h-3.5 w-3.5" />
+                        </button>
+                      </div>
+                    </div>
+                  );
+                })}
+              </div>
+
+              {/* Desktop table */}
+              <div className="hidden overflow-x-auto sm:block">
+                <table className="w-full min-w-[740px] border-collapse text-left text-[12px]">
+                  <thead>
+                    <tr className="border-b border-black/[0.06] bg-[#FAFAFC] text-[11px] font-semibold text-[#6E6E77] dark:border-white/[0.06] dark:bg-[#19191E] dark:text-[#A1A1AA]">
+                      <th className="px-3 py-2">Article</th>
+                      <th className="px-3 py-2">Catégorie</th>
+                      <th className="px-3 py-2 text-right">Quantité</th>
+                      <th className="px-3 py-2 text-right">Prix unit.</th>
+                      <th className="px-3 py-2 text-right">Valeur</th>
+                      <th className="px-3 py-2">État</th>
+                      <th className="px-3 py-2 text-right">Actions</th>
+                    </tr>
+                  </thead>
+                  <tbody className="divide-y divide-black/[0.05] dark:divide-white/[0.06]">
+                    {filteredItems.map((item) => {
+                      const status = getStockStatus(item);
+                      const totalVal = item.quantity * item.unitPrice;
+                      return (
+                        <tr
+                          key={item.id}
+                          className="transition-colors hover:bg-[#FAFAFC] dark:hover:bg-[#1A1A20]"
+                        >
+                          <td className="px-3 py-2">
+                            <div className="font-semibold text-[#111113] dark:text-[#F4F4F5]">
+                              {item.name}
+                            </div>
+                            <div className="mt-0.5 flex flex-wrap items-center gap-1.5 text-[10.5px] text-[#6E6E77] dark:text-[#A1A1AA]">
+                              {item.sku && <span className="font-mono">{item.sku}</span>}
+                              {item.sku && (item.supplier || item.location) && (
+                                <span aria-hidden="true">·</span>
+                              )}
+                              {item.supplier && <span>{item.supplier}</span>}
+                              {item.location && (
+                                <>
+                                  {item.supplier && <span aria-hidden="true">·</span>}
+                                  <span>{item.location}</span>
+                                </>
+                              )}
+                            </div>
+                          </td>
+                          <td className="px-3 py-2 text-[#52525B] dark:text-[#D4D4D8]">
+                            {item.category}
+                          </td>
+                          <td className="px-3 py-2 text-right font-mono font-semibold text-[#111113] tabular-nums dark:text-[#F4F4F5]">
+                            {item.quantity.toLocaleString('fr-FR')} {item.unit}
+                            {item.minThreshold > 0 && (
+                              <div className="text-[10px] font-normal text-[#8E8E96]">
+                                min. {item.minThreshold}
+                              </div>
+                            )}
+                          </td>
+                          <td className="px-3 py-2 text-right font-mono text-[#52525B] tabular-nums dark:text-[#D4D4D8]">
+                            {formatCurrency(item.unitPrice, currency)}
+                          </td>
+                          <td className="px-3 py-2 text-right font-mono font-semibold text-[#111113] tabular-nums dark:text-[#F4F4F5]">
+                            {formatCurrency(totalVal, currency)}
+                          </td>
+                          <td className="px-3 py-2">
+                            {status === 'out' ? (
+                              <span className="inline-flex items-center gap-1 text-[11px] font-semibold text-[#DC2626] dark:text-[#FB7185]">
+                                <AlertTriangle className="h-3.5 w-3.5" />
+                                Rupture
+                              </span>
+                            ) : status === 'low' ? (
+                              <span className="inline-flex items-center gap-1 text-[11px] font-semibold text-[#D97706] dark:text-[#FBBF24]">
+                                <AlertTriangle className="h-3.5 w-3.5" />
+                                Stock bas
+                              </span>
+                            ) : (
+                              <span className="text-[11px] font-semibold text-[#047857] dark:text-[#34D399]">
+                                Disponible
+                              </span>
+                            )}
+                          </td>
+                          <td className="px-3 py-2">
+                            <div className="flex items-center justify-end gap-1">
+                              <button
+                                type="button"
+                                onClick={() => openMovementModal(item, 'in')}
+                                title="Entrée de stock"
+                                className="flex h-7 w-7 items-center justify-center rounded text-[#047857] hover:bg-[#E7F4ED] dark:text-[#34D399] dark:hover:bg-[#13221C]"
+                              >
+                                <ArrowDownLeft className="h-3.5 w-3.5" />
+                              </button>
+                              <button
+                                type="button"
+                                onClick={() => openMovementModal(item, 'out')}
+                                title="Sortie de stock"
+                                className="flex h-7 w-7 items-center justify-center rounded text-[#D97706] hover:bg-[#FEF3C7] dark:text-[#FBBF24] dark:hover:bg-[#2B2110]"
+                              >
+                                <ArrowUpRight className="h-3.5 w-3.5" />
+                              </button>
+                              <button
+                                type="button"
+                                onClick={() => openMovementModal(item, 'adjustment')}
+                                title="Ajustement inventaire"
+                                className="flex h-7 w-7 items-center justify-center rounded text-[#52525B] hover:bg-[#F2F2F5] dark:text-[#A1A1AA] dark:hover:bg-[#22222A]"
+                              >
+                                <SlidersHorizontal className="h-3.5 w-3.5" />
+                              </button>
+                              <button
+                                type="button"
+                                onClick={() => openEditModal(item)}
+                                title="Modifier"
+                                className="flex h-7 w-7 items-center justify-center rounded text-[#52525B] hover:bg-[#F2F2F5] dark:text-[#A1A1AA] dark:hover:bg-[#22222A]"
+                              >
+                                <Pencil className="h-3.5 w-3.5" />
+                              </button>
+                              <button
+                                type="button"
+                                onClick={() => setDeleteTarget(item)}
+                                title="Supprimer"
+                                className="flex h-7 w-7 items-center justify-center rounded text-[#DC2626] hover:bg-[#FFF1F2] dark:text-[#FB7185] dark:hover:bg-[#4C0519]/40"
+                              >
+                                <Trash2 className="h-3.5 w-3.5" />
+                              </button>
+                            </div>
+                          </td>
+                        </tr>
+                      );
+                    })}
+                  </tbody>
+                </table>
+              </div>
+            </>
+          )}
+        </div>
+      ) : subTab === 'mouvements' ? (
+        <div className="overflow-hidden rounded-md border border-black/[0.06] bg-white dark:border-white/[0.06] dark:bg-[#141418]">
+          {movements.length === 0 ? (
+            <div className="flex flex-col items-center justify-center px-4 py-8 text-center">
+              <Package className="h-7 w-7 text-[#8E8E96]" />
+              <p className="mt-2.5 text-[13px] font-medium text-[#111113] dark:text-[#F4F4F5]">
+                Aucun mouvement enregistré
+              </p>
+              <p className="mt-1 text-[11.5px] text-[#6E6E77] dark:text-[#A1A1AA]">
+                Les entrées, sorties et ajustements d’inventaire apparaîtront ici.
+              </p>
+            </div>
+          ) : (
+            <>
+              {/* Mobile compact cards */}
+              <div className="divide-y divide-black/[0.05] dark:divide-white/[0.06] sm:hidden">
+                {movements.map((mov) => (
+                  <div key={mov.id} className="flex items-center justify-between gap-3 p-3">
+                    <div className="min-w-0">
+                      <div className="truncate text-[12.5px] font-semibold text-[#111113] dark:text-[#F4F4F5]">
+                        {mov.itemName}
+                      </div>
+                      <div className="truncate text-[11px] text-[#6E6E77] dark:text-[#A1A1AA]">
+                        {mov.reason || '-'}
+                      </div>
+                      <div className="mt-0.5 font-mono text-[10.5px] text-[#8E8E96]">
+                        {new Date(mov.createdAt).toLocaleString('fr-FR', {
+                          day: '2-digit',
+                          month: 'short',
+                          hour: '2-digit',
+                          minute: '2-digit',
+                        })}{' '}
+                        · {mov.previousQty} → {mov.newQty}
+                      </div>
+                    </div>
+                    <div
+                      className={`shrink-0 font-mono text-[13px] font-bold tabular-nums ${
+                        mov.type === 'in'
+                          ? 'text-[#047857] dark:text-[#34D399]'
+                          : mov.type === 'out'
+                            ? 'text-[#D97706] dark:text-[#FBBF24]'
+                            : 'text-[#2563EB] dark:text-[#60A5FA]'
+                      }`}
+                    >
+                      {mov.type === 'in' ? '+' : mov.type === 'out' ? '−' : '='}
+                      {mov.quantity}
+                    </div>
+                  </div>
+                ))}
+              </div>
+
+              {/* Desktop table */}
+              <div className="hidden overflow-x-auto sm:block">
+                <table className="w-full min-w-[640px] border-collapse text-left text-[12px]">
+                  <thead>
+                    <tr className="border-b border-black/[0.06] bg-[#FAFAFC] text-[11px] font-semibold text-[#6E6E77] dark:border-white/[0.06] dark:bg-[#19191E] dark:text-[#A1A1AA]">
+                      <th className="px-3 py-2">Date</th>
+                      <th className="px-3 py-2">Article</th>
+                      <th className="px-3 py-2">Type</th>
+                      <th className="px-3 py-2 text-right">Variation</th>
+                      <th className="px-3 py-2 text-right">Nouveau solde</th>
+                      <th className="px-3 py-2">Motif</th>
+                    </tr>
+                  </thead>
+                  <tbody className="divide-y divide-black/[0.05] dark:divide-white/[0.06]">
+                    {movements.map((mov) => (
+                      <tr key={mov.id} className="transition-colors hover:bg-[#FAFAFC] dark:hover:bg-[#1A1A20]">
+                        <td className="px-3 py-2 font-mono text-[11px] text-[#6E6E77] tabular-nums dark:text-[#A1A1AA]">
+                          {new Date(mov.createdAt).toLocaleString('fr-FR', {
+                            day: '2-digit',
+                            month: 'short',
+                            hour: '2-digit',
+                            minute: '2-digit',
+                          })}
+                        </td>
+                        <td className="px-3 py-2 font-semibold text-[#111113] dark:text-[#F4F4F5]">
+                          {mov.itemName}
+                        </td>
+                        <td className="px-3 py-2">
+                          <span
+                            className={`text-[11px] font-semibold ${
+                              mov.type === 'in'
+                                ? 'text-[#047857] dark:text-[#34D399]'
+                                : mov.type === 'out'
+                                  ? 'text-[#D97706] dark:text-[#FBBF24]'
+                                  : 'text-[#2563EB] dark:text-[#60A5FA]'
+                            }`}
+                          >
+                            {mov.type === 'in'
+                              ? 'Entrée'
+                              : mov.type === 'out'
+                                ? 'Sortie'
+                                : 'Ajustement'}
+                          </span>
+                        </td>
+                        <td className="px-3 py-2 text-right font-mono font-semibold tabular-nums text-[#111113] dark:text-[#F4F4F5]">
+                          {mov.type === 'in' ? '+' : mov.type === 'out' ? '-' : '='}
+                          {mov.quantity}
+                        </td>
+                        <td className="px-3 py-2 text-right font-mono text-[#52525B] tabular-nums dark:text-[#D4D4D8]">
+                          {mov.previousQty} → {mov.newQty}
+                        </td>
+                        <td className="px-3 py-2 text-[#6E6E77] dark:text-[#A1A1AA]">
+                          {mov.reason || '-'}
+                        </td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
+            </>
+          )}
+        </div>
+      ) : subTab === 'clients' ? (
+        <StockClientsPanel
+          clients={clients}
+          invoices={invoices}
+          currency={currency}
+          onChanged={loadData}
+          onNotify={onNotify}
+        />
+      ) : subTab === 'fournisseurs' ? (
+        <StockSuppliersPanel
+          suppliers={suppliers}
+          items={items}
+          invoices={invoices}
+          currency={currency}
+          onChanged={loadData}
+          onNotify={onNotify}
+        />
+      ) : subTab === 'factures' ? (
+        <StockInvoicesPanel
+          invoices={invoices}
+          items={items}
+          suppliers={suppliers}
+          clients={clients}
+          wallets={wallets}
+          company={company}
+          currency={currency}
+          onChanged={loadData}
+          onRecordFinanceEntry={onRecordFinanceEntry}
+          onNotify={onNotify}
+        />
+      ) : (
+        <StockCompanyPanel
+          company={company}
+          onSaved={(next) => setCompany(next)}
+          onRestored={loadData}
+          onNotify={onNotify}
+        />
+      )}
+
+      {/* Create / Edit Item Modal */}
+      <BottomSheetModal
+        open={itemModalOpen}
+        onClose={() => setItemModalOpen(false)}
+        title={editingItem ? 'Modifier l’article' : 'Nouvel article de stock'}
+      >
+        <form onSubmit={(e) => void handleSaveItem(e)} className="space-y-3.5" noValidate>
+          <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
+            <div className="sm:col-span-2">
+              <label className="mb-1 block text-[11px] font-medium text-[#6E6E77] dark:text-[#A1A1AA]">
+                Nom de l’article *
+              </label>
+              <input
+                type="text"
+                required
+                value={formName}
+                onChange={(e) => setFormName(e.target.value)}
+                placeholder="Ex. Cartouche d’encre noire"
+                className="h-10 w-full rounded-md bg-[#F2F2F5] px-3 text-[13px] text-[#111113] focus:outline-none focus:ring-2 focus:ring-[#111113] dark:bg-[#1E1E24] dark:text-[#F4F4F5]"
+              />
+            </div>
+            <div>
+              <label className="mb-1 block text-[11px] font-medium text-[#6E6E77] dark:text-[#A1A1AA]">
+                Code article
+              </label>
+              <input
+                type="text"
+                value={formSku}
+                onChange={(e) => setFormSku(e.target.value)}
+                placeholder="ART-001"
+                className="h-10 w-full rounded-md bg-[#F2F2F5] px-3 font-mono text-[12.5px] uppercase text-[#111113] focus:outline-none dark:bg-[#1E1E24] dark:text-[#F4F4F5]"
+              />
+            </div>
+          </div>
+
+          <div className="grid grid-cols-2 gap-3">
+            <div>
+              <label className="mb-1 block text-[11px] font-medium text-[#6E6E77] dark:text-[#A1A1AA]">
+                Catégorie
+              </label>
+              <input
+                list="stock-categories-list"
+                value={formCategory}
+                onChange={(e) => setFormCategory(e.target.value)}
+                className="h-10 w-full rounded-md bg-[#F2F2F5] px-3 text-[12.5px] text-[#111113] focus:outline-none dark:bg-[#1E1E24] dark:text-[#F4F4F5]"
+              />
+              <datalist id="stock-categories-list">
+                {DEFAULT_CATEGORIES.map((c) => (
+                  <option key={c} value={c} />
+                ))}
+              </datalist>
+            </div>
+            <div>
+              <label className="mb-1 block text-[11px] font-medium text-[#6E6E77] dark:text-[#A1A1AA]">
+                Unité
+              </label>
+              <input
+                list="stock-units-list"
+                value={formUnit}
+                onChange={(e) => setFormUnit(e.target.value)}
+                className="h-10 w-full rounded-md bg-[#F2F2F5] px-3 text-[12.5px] text-[#111113] focus:outline-none dark:bg-[#1E1E24] dark:text-[#F4F4F5]"
+              />
+              <datalist id="stock-units-list">
+                {DEFAULT_UNITS.map((u) => (
+                  <option key={u} value={u} />
+                ))}
+              </datalist>
+            </div>
+          </div>
+
+          <div className={`grid gap-3 ${editingItem ? 'grid-cols-2' : 'grid-cols-3'}`}>
+            {!editingItem && (
+              <div>
+                <label className="mb-1 block text-[11px] font-medium text-[#6E6E77] dark:text-[#A1A1AA]">
+                  Stock initial
+                </label>
+                <input
+                  type="number"
+                  step="any"
+                  min="0"
+                  value={formQty}
+                  onChange={(e) => setFormQty(e.target.value)}
+                  className="h-10 w-full rounded-md bg-[#F2F2F5] px-3 font-mono text-[13px] text-[#111113] tabular-nums focus:outline-none dark:bg-[#1E1E24] dark:text-[#F4F4F5]"
+                />
+              </div>
+            )}
+            <div>
+              <label className="mb-1 block text-[11px] font-medium text-[#6E6E77] dark:text-[#A1A1AA]">
+                Seuil d’alerte
+              </label>
+              <input
+                type="number"
+                step="any"
+                min="0"
+                value={formThreshold}
+                onChange={(e) => setFormThreshold(e.target.value)}
+                className="h-10 w-full rounded-md bg-[#F2F2F5] px-3 font-mono text-[13px] text-[#111113] tabular-nums focus:outline-none dark:bg-[#1E1E24] dark:text-[#F4F4F5]"
+              />
+            </div>
+            <div>
+              <label className="mb-1 block text-[11px] font-medium text-[#6E6E77] dark:text-[#A1A1AA]">
+                Prix unitaire
+              </label>
+              <input
+                type="number"
+                step="any"
+                min="0"
+                value={formPrice}
+                onChange={(e) => setFormPrice(e.target.value)}
+                className="h-10 w-full rounded-md bg-[#F2F2F5] px-3 font-mono text-[13px] text-[#111113] tabular-nums focus:outline-none dark:bg-[#1E1E24] dark:text-[#F4F4F5]"
+              />
+            </div>
+          </div>
+
+          <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+            <div>
+              <label className="mb-1 block text-[11px] font-medium text-[#6E6E77] dark:text-[#A1A1AA]">
+                Fournisseur
+              </label>
+              <input
+                type="text"
+                list="stock-suppliers-list"
+                value={formSupplier}
+                onChange={(e) => setFormSupplier(e.target.value)}
+                placeholder="Choisir ou saisir un fournisseur"
+                className="h-10 w-full rounded-md bg-[#F2F2F5] px-3 text-[12.5px] text-[#111113] focus:outline-none dark:bg-[#1E1E24] dark:text-[#F4F4F5]"
+              />
+              <datalist id="stock-suppliers-list">
+                {suppliers.map((s) => (
+                  <option key={s.id} value={s.name} />
+                ))}
+              </datalist>
+            </div>
+            <div>
+              <label className="mb-1 block text-[11px] font-medium text-[#6E6E77] dark:text-[#A1A1AA]">
+                Emplacement
+              </label>
+              <input
+                type="text"
+                value={formLocation}
+                onChange={(e) => setFormLocation(e.target.value)}
+                placeholder="Ex. Entrepôt A · Rayon 2"
+                className="h-10 w-full rounded-md bg-[#F2F2F5] px-3 text-[12.5px] text-[#111113] focus:outline-none dark:bg-[#1E1E24] dark:text-[#F4F4F5]"
+              />
+            </div>
+          </div>
+
+          {formError && (
+            <p className="rounded-md bg-[#FFF1F2] px-3 py-2 text-[11.5px] font-medium text-[#BE123C] dark:bg-[#4C0519]/40 dark:text-[#FDA4AF]">
+              {formError}
+            </p>
+          )}
+
+          <div className="flex justify-end gap-2 pt-1">
+            <button
+              type="button"
+              onClick={() => setItemModalOpen(false)}
+              className="h-10 rounded-md px-3.5 text-[12px] font-medium text-[#6E6E77] hover:bg-[#F2F2F5] dark:text-[#A1A1AA] dark:hover:bg-[#1E1E24]"
+            >
+              Annuler
+            </button>
+            <button
+              type="submit"
+              disabled={savingItem}
+              className="nb-btn-accent h-10 rounded-md px-4 text-[12.5px] font-semibold disabled:opacity-50"
+            >
+              {savingItem ? 'Enregistrement…' : editingItem ? 'Mettre à jour' : 'Ajouter'}
+            </button>
+          </div>
+        </form>
+      </BottomSheetModal>
+
+      {/* Stock Movement Modal */}
+      <BottomSheetModal
+        open={Boolean(movTarget)}
+        onClose={() => setMovTarget(null)}
+        title={movTarget ? `Mouvement · ${movTarget.name}` : 'Mouvement'}
+      >
+        {movTarget && (
+          <form onSubmit={(e) => void handleSaveMovement(e)} className="space-y-3.5" noValidate>
+            <div className="rounded-md bg-[#F5F5F8] px-3.5 py-2.5 text-[12px] text-[#52525B] dark:bg-[#1E1E24] dark:text-[#D4D4D8]">
+              Stock actuel :{' '}
+              <strong className="font-mono text-[#111113] tabular-nums dark:text-[#F4F4F5]">
+                {movTarget.quantity} {movTarget.unit}
+              </strong>
+            </div>
+
+            <div className="grid grid-cols-3 gap-1 rounded-md bg-[#F2F2F5] p-1 dark:bg-[#1E1E24]">
+              {(
+                [
+                  ['in', 'Entrée'],
+                  ['out', 'Sortie'],
+                  ['adjustment', 'Ajustement'],
+                ] as const
+              ).map(([id, label]) => (
+                <button
+                  key={id}
+                  type="button"
+                  onClick={() => {
+                    setMovType(id);
+                    setMovQty(id === 'adjustment' ? String(movTarget.quantity) : '1');
+                  }}
+                  className={`h-9 rounded text-[12px] font-semibold transition-colors ${
+                    movType === id
+                      ? 'bg-white text-[#111113] shadow-sm dark:bg-[#2A2A34] dark:text-[#F4F4F5]'
+                      : 'text-[#6E6E77] dark:text-[#A1A1AA]'
+                  }`}
+                >
+                  {label}
+                </button>
+              ))}
+            </div>
+
+            <div>
+              <label className="mb-1 block text-[11px] font-medium text-[#6E6E77] dark:text-[#A1A1AA]">
+                {movType === 'adjustment' ? 'Nouvelle quantité réelle' : 'Quantité'}
+              </label>
+              <input
+                type="number"
+                step="any"
+                min="0"
+                required
+                value={movQty}
+                onChange={(e) => setMovQty(e.target.value)}
+                className="h-11 w-full rounded-md bg-[#F2F2F5] px-3 font-mono text-[14px] font-semibold text-[#111113] tabular-nums focus:outline-none focus:ring-2 focus:ring-[#111113] dark:bg-[#1E1E24] dark:text-[#F4F4F5]"
+              />
+            </div>
+
+            <div>
+              <label className="mb-1 block text-[11px] font-medium text-[#6E6E77] dark:text-[#A1A1AA]">
+                Motif / commentaire
+              </label>
+              <input
+                type="text"
+                value={movReason}
+                onChange={(e) => setMovReason(e.target.value)}
+                placeholder="Ex. Réapprovisionnement, vente, inventaire…"
+                className="h-10 w-full rounded-md bg-[#F2F2F5] px-3 text-[12.5px] text-[#111113] focus:outline-none dark:bg-[#1E1E24] dark:text-[#F4F4F5]"
+              />
+            </div>
+
+            {movError && (
+              <p className="rounded-md bg-[#FFF1F2] px-3 py-2 text-[11.5px] font-medium text-[#BE123C] dark:bg-[#4C0519]/40 dark:text-[#FDA4AF]">
+                {movError}
+              </p>
+            )}
+
+            <div className="flex justify-end gap-2 pt-1">
+              <button
+                type="button"
+                onClick={() => setMovTarget(null)}
+                className="h-10 rounded-md px-3.5 text-[12px] font-medium text-[#6E6E77] hover:bg-[#F2F2F5] dark:text-[#A1A1AA] dark:hover:bg-[#1E1E24]"
+              >
+                Annuler
+              </button>
+              <button
+                type="submit"
+                disabled={savingMov}
+                className="nb-btn-accent h-10 rounded-md px-4 text-[12.5px] font-semibold disabled:opacity-50"
+              >
+                {savingMov ? 'Validation…' : 'Valider le mouvement'}
+              </button>
+            </div>
+          </form>
+        )}
+      </BottomSheetModal>
+
+      {/* Delete Confirmation Modal */}
+      <BottomSheetModal
+        open={Boolean(deleteTarget)}
+        onClose={() => setDeleteTarget(null)}
+        title="Supprimer cet article ?"
+      >
+        {deleteTarget && (
+          <div className="space-y-4">
+            <p className="text-[12.5px] text-[#52525B] dark:text-[#A1A1AA]">
+              L’article <strong className="text-[#111113] dark:text-[#F4F4F5]">{deleteTarget.name}</strong>{' '}
+              et son historique de mouvements seront supprimés définitivement.
+            </p>
+            <div className="flex justify-end gap-2">
+              <button
+                type="button"
+                onClick={() => setDeleteTarget(null)}
+                className="h-10 rounded-md px-3.5 text-[12px] font-medium text-[#6E6E77] hover:bg-[#F2F2F5] dark:text-[#A1A1AA] dark:hover:bg-[#1E1E24]"
+              >
+                Annuler
+              </button>
+              <button
+                type="button"
+                onClick={() => void handleConfirmDelete()}
+                className="h-10 rounded-md bg-[#E11D48] px-4 text-[12px] font-semibold text-white hover:bg-[#BE123C]"
+              >
+                Supprimer
+              </button>
+            </div>
+          </div>
+        )}
+      </BottomSheetModal>
+
+      {/* Barcode / QR Scanner Modal */}
+      <StockScannerModal
+        open={scannerOpen}
+        items={items}
+        onClose={() => setScannerOpen(false)}
+        onMovementDone={loadData}
+        onCreateWithSku={(sku) => openCreateModal(sku)}
+        onNotify={onNotify}
+      />
+    </div>
+  );
+}

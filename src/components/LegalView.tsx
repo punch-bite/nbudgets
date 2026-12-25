@@ -126,13 +126,12 @@ export function LegalView({ onBack }: LegalViewProps) {
 
             <section className="space-y-1.5 rounded-md bg-[#F5F5F8] p-4 dark:bg-[#1E1E24]">
               <h2 className="text-[13.5px] font-semibold tracking-tight text-[#111113] dark:text-[#F4F4F5]">
-                Architecture locale &amp; services optionnels
+                Stockage sur votre appareil &amp; options
               </h2>
               <p className="text-[12px]">
-                Votre comptabilité personnelle (dépenses, revenus, portefeuilles, budgets, projets et
-                rappels) fonctionne localement et hors ligne dans la mémoire de votre appareil. La
-                connexion Google Drive pour le module <strong>Agences</strong> et la saisie du profil
-                utilisateur restent strictement optionnelles.
+                Vos comptes personnels (dépenses, revenus, portefeuilles, budgets, projets et
+                rappels) restent enregistrés hors ligne dans votre navigateur. La connexion Google
+                Drive pour <strong>Agences</strong> et votre profil restent facultatifs.
               </p>
             </section>
 
@@ -177,39 +176,36 @@ export function LegalView({ onBack }: LegalViewProps) {
             </section>
 
             <section className="space-y-1.5 rounded-md bg-[#E7F4ED] p-4 text-[#0D2E1E] dark:bg-[#13221C] dark:text-[#ECFDF5]">
-              <h2 className="text-[13.5px] font-semibold tracking-tight">
-                Module Agences &amp; Google Drive (optionnel)
-              </h2>
-              <p className="text-[12px] opacity-90">
-                Si vous connectez volontairement un compte Google dans <strong>Agences</strong>,
-                N Budget demande uniquement l’accès aux dossiers créés ou ouverts avec votre accord.
-                Votre autorisation reste strictement temporaire durant votre visite, et vos projets
-                ou budgets personnels ne sont jamais envoyés dans une agence.
-              </p>
-            </section>
+                <h2 className="text-[13.5px] font-semibold tracking-tight">
+                  Agences &amp; Google Drive (facultatif)
+                </h2>
+                <p className="text-[12px] opacity-90">
+                  Si vous connectez un compte Google dans <strong>Agences</strong>, l’application
+                  accède uniquement aux dossiers créés ou ouverts avec votre accord. Votre session
+                  reste temporaire et vos budgets personnels ne sont jamais envoyés dans une agence.
+                </p>
+              </section>
 
-            <section className="space-y-1.5">
-              <h2 className="text-[13.5px] font-semibold tracking-tight text-[#111113] dark:text-[#F4F4F5]">
-                Profil utilisateur &amp; aucun traceur publicitaire
-              </h2>
-              <p>
-                Votre nom et votre adresse e-mail de profil sont enregistrés localement (et
-                synchronisés uniquement si un serveur applicatif est configuré). N Budget n’utilise
-                aucun cookie publicitaire ni outil de pistage marketing.
-              </p>
-            </section>
+              <section className="space-y-1.5">
+                <h2 className="text-[13.5px] font-semibold tracking-tight text-[#111113] dark:text-[#F4F4F5]">
+                  Profil &amp; confidentialité
+                </h2>
+                <p>
+                  Votre nom et votre adresse e-mail restent sur votre appareil. N Budget n’utilise
+                  aucun cookie publicitaire ni outil de suivi.
+                </p>
+              </section>
 
-            <section className="space-y-1.5">
-              <h2 className="text-[13.5px] font-semibold tracking-tight text-[#111113] dark:text-[#F4F4F5]">
-                Sécurité par code PIN et biométrie locale
-              </h2>
-              <p>
-                Lorsque vous activez le verrouillage par code PIN dans les Préférences, le code
-                n’est jamais conservé en clair : seule une empreinte sécurisée irréversible est
-                enregistrée sur l’appareil, complétée si vous le souhaitez par la biométrie native
-                de votre téléphone.
-              </p>
-            </section>
+              <section className="space-y-1.5">
+                <h2 className="text-[13.5px] font-semibold tracking-tight text-[#111113] dark:text-[#F4F4F5]">
+                  Verrouillage par code PIN et empreinte
+                </h2>
+                <p>
+                  Lorsque vous activez le code PIN dans les Préférences, votre code n’est jamais
+                  enregistré en clair sur l’appareil. Vous pouvez aussi activer la reconnaissance
+                  biométrique de votre téléphone.
+                </p>
+              </section>
 
             <section className="space-y-1.5">
               <h2 className="text-[13.5px] font-semibold tracking-tight text-[#111113] dark:text-[#F4F4F5]">
@@ -228,47 +224,43 @@ export function LegalView({ onBack }: LegalViewProps) {
           <>
             <section className="space-y-1.5">
               <h2 className="text-[13.5px] font-semibold tracking-tight text-[#111113] dark:text-[#F4F4F5]">
-                Objet du service
+                À quoi sert N Budget
               </h2>
               <p>
-                N Budget permet de suivre vos dépenses et revenus quotidiens, piloter des projets à
-                jalons, collaborer sur des agences partagées via Google Drive, programmer des
-                rappels locaux et éditer des factures ou rapports PDF au format A4.
+                N Budget vous aide à suivre vos dépenses et revenus, gérer vos projets, partager des
+                budgets d’agence sur Google Drive, régler des rappels et éditer des factures PDF A4.
               </p>
             </section>
 
             <section className="space-y-1.5">
               <h2 className="text-[13.5px] font-semibold tracking-tight text-[#111113] dark:text-[#F4F4F5]">
-                Sauvegardes, Google Drive et intégrité
+                Sauvegardes et Google Drive
               </h2>
               <p>
-                Les données personnelles étant hébergées localement dans votre navigateur,
-                l’effacement des données du site ou la désinstallation peut entraîner leur perte :
-                l’utilisateur demeure responsable de ses sauvegardes externes. Les dossiers d’agence
-                restent soumis aux conditions de Google Drive.
+                Comme vos comptes personnels restent dans votre navigateur, vider les données du
+                site peut les effacer : pensez à exporter une sauvegarde de temps en temps. Les
+                dossiers d’agence dépendent de votre compte Google Drive.
               </p>
             </section>
 
             <section className="space-y-1.5">
               <h2 className="text-[13.5px] font-semibold tracking-tight text-[#111113] dark:text-[#F4F4F5]">
-                Rappels et notifications locales
+                Rappels et notifications
               </h2>
               <p>
-                Les alarmes et notifications dépendent des autorisations et des règles de mise
-                en veille propres à chaque système (Android, iOS, ordinateur). Elles sont
-                principalement déclenchées lorsque l’application est ouverte ou active en
+                Les alarmes et notifications dépendent des réglages de votre téléphone ou de votre
+                navigateur. Elles se déclenchent lorsque l’application est ouverte ou autorisée en
                 arrière-plan.
               </p>
             </section>
 
             <section className="space-y-1.5">
               <h2 className="text-[13.5px] font-semibold tracking-tight text-[#111113] dark:text-[#F4F4F5]">
-                Évolutions du service
+                Mises à jour
               </h2>
               <p>
-                Des modules collaboratifs ou options de synchronisation supplémentaires peuvent être
-                ajoutés progressivement. En cas de changement substantiel, ces conditions et la
-                politique de confidentialité seront actualisées en conséquence.
+                De nouveaux outils ou options de partage peuvent être ajoutés au fil du temps. Cette
+                page est mise à jour dès qu’un changement important intervient.
               </p>
             </section>
           </>

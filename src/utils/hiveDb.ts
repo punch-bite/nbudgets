@@ -1003,6 +1003,24 @@ export async function setSavingsGoalLocal(goal: SavingsGoalSettings): Promise<vo
   }
 }
 
+export async function getUserProfileLocal(): Promise<UserProfile> {
+  try {
+    const db = await openHiveDb();
+    const record = await new Promise<{ key: string; value: unknown } | undefined>((resolve, reject) => {
+      const tx = db.transaction([SETTINGS_BOX], 'readonly');
+      const req = tx.objectStore(SETTINGS_BOX).get('user_profile');
+      req.onsuccess = () => resolve(req.result);
+      req.onerror = () => reject(req.error);
+    });
+    if (record?.value) {
+      return sanitizeUserProfile(record.value);
+    }
+  } catch {
+    // Fall back to local
+  }
+  return readFallbackUserProfile();
+}
+
 export async function setUserProfileLocal(profile: UserProfile): Promise<void> {
   const sanitized = sanitizeUserProfile(profile);
   try {

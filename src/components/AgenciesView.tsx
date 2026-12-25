@@ -75,6 +75,10 @@ import {
   uploadAgencyExport,
 } from '../utils/googleDriveAgency';
 import { exportAgencyReportCsv } from '../utils/agencyExport';
+import {
+  recordAgencyInvitationToService,
+  syncAgencyWorkspaceToService,
+} from '../services/agenciesClient';
 import { AgencySubTab, AgencyWorkspacePanel } from './AgencyWorkspacePanel';
 import { BottomSheetModal } from './BottomSheetModal';
 import { CategoryIcon } from './CategoryIcon';
@@ -91,6 +95,9 @@ interface AgenciesViewProps {
   onImportJson: (rawText: string) => Promise<number>;
   onBack: () => void;
   onNotify?: (message: string) => void;
+  controlledSubTab?: AgencySubTab;
+  onSubTabChange?: (tab: AgencySubTab) => void;
+  hideSubTabBar?: boolean;
 }
 
 type ConfirmAction =
@@ -221,6 +228,9 @@ export function AgenciesView({
   onImportJson,
   onBack,
   onNotify,
+  controlledSubTab,
+  onSubTabChange,
+  hideSubTabBar = false,
 }: AgenciesViewProps) {
   const [googleUser, setGoogleUser] = useState<GoogleAuthUser | null>(null);
   const [accessToken, setAccessToken] = useState<string | null>(null);
@@ -286,7 +296,15 @@ export function AgenciesView({
   const [draftByCategory, setDraftByCategory] = useState<Record<string, string>>({});
   const [savingBudgets, setSavingBudgets] = useState(false);
   const [budgetFormError, setBudgetFormError] = useState<string | null>(null);
-  const [activeSubTab, setActiveSubTab] = useState<AgencySubTab>('apercu');
+  const [internalSubTab, setInternalSubTab] = useState<AgencySubTab>('apercu');
+  const activeSubTab = controlledSubTab ?? internalSubTab;
+  const setActiveSubTab = useCallback(
+    (next: AgencySubTab) => {
+      setInternalSubTab(next);
+      onSubTabChange?.(next);
+    },
+    [onSubTabChange]
+  );
   const [manageSheetOpen, setManageSheetOpen] = useState(false);
 
   const mountedRef = useRef(true);
@@ -314,7 +332,7 @@ export function AgenciesView({
           if (mountedRef.current) setCopiedKey((prev) => (prev === key ? null : prev));
         }, 1800);
       } catch {
-        notify('Impossible de copier automatiquement');
+        notify('Copie impossible pour le moment');
       }
     },
     [notify]
@@ -394,6 +412,16 @@ export function AgenciesView({
         if (!mountedRef.current) return;
         setAgencies(list);
         setAuthExpired(false);
+        for (const item of list.slice(0, 10)) {
+          void syncAgencyWorkspaceToService({
+            id: item.manifest.id || item.folderId,
+            name: item.manifest.name,
+            currency,
+            ownerEmail: item.manifest.ownerEmail || email,
+            memberCount: item.manifest.members?.length || 1,
+            projectCount: item.manifest.projects?.length || 0,
+          });
+        }
 
         setSelectedFolderId((current) => {
           const target = preferFolderId || current;
@@ -409,7 +437,7 @@ export function AgenciesView({
         if (mountedRef.current) setLoadingAgencies(false);
       }
     },
-    [handleDriveFailure]
+    [handleDriveFailure, currency]
   );
 
   useEffect(() => {
@@ -558,6 +586,14 @@ export function AgenciesView({
       setNewAgencyName('');
       setNewAgencyDesc('');
       setPanelMode('none');
+      void syncAgencyWorkspaceToService({
+        id: created.manifest.id || created.folderId,
+        name: created.manifest.name,
+        currency,
+        ownerEmail: created.manifest.ownerEmail || googleUser.email,
+        memberCount: created.manifest.members?.length || 1,
+        projectCount: created.manifest.projects?.length || 0,
+      });
       notify(`Agence « ${created.manifest.name} » créée sur Drive`);
     } catch (err) {
       if (!mountedRef.current) return;
@@ -584,6 +620,14 @@ export function AgenciesView({
       setSelectedFolderId(resolved.folderId);
       setJoinInput('');
       setPanelMode('none');
+      void syncAgencyWorkspaceToService({
+        id: resolved.manifest.id || resolved.folderId,
+        name: resolved.manifest.name,
+        currency,
+        ownerEmail: resolved.manifest.ownerEmail || googleUser.email,
+        memberCount: resolved.manifest.members?.length || 1,
+        projectCount: resolved.manifest.projects?.length || 0,
+      });
       notify(`Agence « ${resolved.manifest.name} » ajoutée`);
     } catch (err) {
       if (!mountedRef.current) return;
@@ -648,12 +692,18 @@ export function AgenciesView({
         alreadyMember: result.alreadyMember,
       });
       await loadAgencyDetails(accessToken, result.agency.folderId);
+      void recordAgencyInvitationToService({
+        workspaceId: result.agency.manifest.id || result.agency.folderId,
+        workspaceName: result.agency.manifest.name,
+        email: trimmedEmail,
+        role: inviteRole,
+      });
       notify(
         result.alreadyMember
           ? 'Rôle du membre mis à jour'
           : result.emailSent
             ? 'Invitation Google Drive envoyée'
-            : 'Accès Drive accordé — envoyez le récapitulatif par e-mail'
+            : 'Accès Drive accordé. Vous pouvez envoyer le récapitulatif par e-mail'
       );
     } catch (err) {
       if (!mountedRef.current) return;
@@ -1086,21 +1136,21 @@ export function AgenciesView({
     .toUpperCase();
 
   return (
-    <div className="mx-auto max-w-5xl space-y-6">
-      {/* Compact single-row header */}
-      <div className="flex items-center justify-between gap-3">
-        <div className="flex min-w-0 flex-1 items-center gap-3">
+    <div className="mx-auto w-full min-w-0 max-w-5xl space-y-4">
+      {/* Compact corporate header */}
+      <div className="flex flex-wrap items-center justify-between gap-2.5">
+        <div className="flex min-w-0 flex-1 items-center gap-2.5">
           <button
             type="button"
             onClick={onBack}
             aria-label="Retour au tableau de bord"
-            className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg border border-black/[0.06] bg-white text-[#111113] transition-colors hover:bg-[#FAFAFC] dark:border-white/[0.07] dark:bg-[#16161A] dark:text-[#F4F4F5] dark:hover:bg-[#1F1F26]"
+            className="flex h-9 w-9 shrink-0 items-center justify-center rounded-md border border-black/[0.06] bg-white text-[#111113] transition-colors hover:bg-[#FAFAFC] dark:border-white/[0.06] dark:bg-[#141418] dark:text-[#F4F4F5] dark:hover:bg-[#1E1E24]"
           >
-            <ArrowLeft className="h-4 w-4" strokeWidth={2.1} />
+            <ArrowLeft className="h-4 w-4" strokeWidth={2} />
           </button>
 
           {!isCheckingAuth && !needsAuth && agencies.length > 0 ? (
-            <div className="min-w-0 flex-1 max-w-[280px]">
+            <div className="min-w-0 flex-1 max-w-[260px]">
               <SelectField
                 compact
                 value={selectedFolderId || ''}
@@ -1115,31 +1165,31 @@ export function AgenciesView({
               </SelectField>
             </div>
           ) : (
-            <h1 className="nb-text-reveal truncate text-[20px] font-bold tracking-[-0.03em] text-[#111113] dark:text-[#F4F4F5] sm:text-[22px]">
+            <h1 className="nb-text-reveal truncate text-[18px] font-semibold tracking-[-0.025em] text-[#111113] dark:text-[#F4F4F5] sm:text-[20px]">
               Agences
             </h1>
           )}
         </div>
 
         {!isCheckingAuth && !needsAuth && (
-          <div className="flex shrink-0 items-center gap-2">
+          <div className="flex shrink-0 items-center gap-1.5">
             <button
               type="button"
               onClick={() => void handleRefresh()}
               disabled={loadingAgencies || loadingDetails || authExpired}
               aria-label="Actualiser les agences"
-              className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg border border-black/[0.06] bg-white text-[#52525B] transition-colors hover:text-[#111113] disabled:opacity-50 dark:border-white/[0.07] dark:bg-[#16161A] dark:text-[#A1A1AA] dark:hover:text-[#F4F4F5]"
+              className="flex h-9 w-9 shrink-0 items-center justify-center rounded-md border border-black/[0.06] bg-white text-[#52525B] transition-colors hover:text-[#111113] disabled:opacity-50 dark:border-white/[0.06] dark:bg-[#141418] dark:text-[#A1A1AA] dark:hover:text-[#F4F4F5]"
             >
               <RefreshCw
-                className={`h-4 w-4 ${loadingAgencies || loadingDetails ? 'animate-spin' : ''}`}
+                className={`h-3.5 w-3.5 ${loadingAgencies || loadingDetails ? 'animate-spin' : ''}`}
               />
             </button>
             <button
               type="button"
               onClick={() => setManageSheetOpen(true)}
-              className="inline-flex h-10 shrink-0 items-center gap-2 whitespace-nowrap rounded-lg border border-black/[0.06] bg-white px-3.5 text-[13px] font-medium text-[#111113] transition-colors hover:bg-[#FAFAFC] dark:border-white/[0.07] dark:bg-[#16161A] dark:text-[#F4F4F5] dark:hover:bg-[#1F1F26]"
+              className="inline-flex h-9 shrink-0 items-center gap-1.5 whitespace-nowrap rounded-md border border-black/[0.06] bg-white px-3 text-[12px] font-medium text-[#111113] transition-colors hover:bg-[#FAFAFC] dark:border-white/[0.06] dark:bg-[#141418] dark:text-[#F4F4F5] dark:hover:bg-[#1E1E24]"
             >
-              <Settings2 className="h-4 w-4 text-[#6E6E77] dark:text-[#A1A1AA]" />
+              <Settings2 className="h-3.5 w-3.5 text-[#6E6E77] dark:text-[#A1A1AA]" />
               <span>Gérer</span>
             </button>
           </div>
@@ -1165,7 +1215,8 @@ export function AgenciesView({
               Connectez Google Drive
             </h2>
             <p className="mt-2 text-[13.5px] leading-relaxed text-[#6E6E77] dark:text-[#A1A1AA]">
-              Créez un espace partagé adossé à Google Drive, invitez vos collaborateurs par e-mail et pilotez vos budgets d’agence séparément de vos finances personnelles.
+              Ouvrez un dossier partagé sur Google Drive, invitez votre équipe par e-mail et gérez
+              vos budgets d’agence à part de vos comptes personnels.
             </p>
 
             <div className="mt-6 w-full divide-y divide-black/[0.06] border-y border-black/[0.06] text-left text-[12.5px] text-[#52525B] dark:divide-white/[0.07] dark:border-white/[0.07] dark:text-[#A1A1AA]">
@@ -1291,11 +1342,11 @@ export function AgenciesView({
 
           {/* Selected Agency Workspace */}
           {!loadingAgencies && selectedAgency && (
-            <div className="space-y-6">
-              {/* Quiet unboxed metadata + underline navigation */}
-              <div className="space-y-4">
-                <div className="space-y-1">
-                  <div className="flex flex-wrap items-center gap-x-2 gap-y-1 text-[12.5px] text-[#6E6E77] dark:text-[#A1A1AA]">
+            <div className="space-y-4">
+              {/* Quiet unboxed metadata */}
+              <div className="space-y-2.5">
+                <div className="space-y-0.5">
+                  <div className="flex flex-wrap items-center gap-x-2 gap-y-1 text-[11.5px] text-[#6E6E77] dark:text-[#A1A1AA]">
                     <span className="font-medium text-[#111113] dark:text-[#F4F4F5]">
                       {getRoleLabel(selectedAgency.myRole)}
                     </span>
@@ -1315,7 +1366,7 @@ export function AgenciesView({
                               'Code d’agence'
                             )
                           }
-                          className="inline-flex items-center gap-1 font-mono text-[12px] tabular-nums text-[#52525B] transition-colors hover:text-[#111113] dark:text-[#A1A1AA] dark:hover:text-[#F4F4F5]"
+                          className="inline-flex items-center gap-1 font-mono text-[11.5px] tabular-nums text-[#52525B] transition-colors hover:text-[#111113] dark:text-[#A1A1AA] dark:hover:text-[#F4F4F5]"
                           title="Copier le code d’agence"
                         >
                           <span>{selectedAgency.manifest.code}</span>
@@ -1331,16 +1382,17 @@ export function AgenciesView({
                     <span>Isolé du budget personnel</span>
                   </div>
                   {selectedAgency.manifest.description && (
-                    <p className="text-[13px] text-[#6E6E77] dark:text-[#A1A1AA]">
+                    <p className="text-[12px] text-[#6E6E77] dark:text-[#A1A1AA]">
                       {selectedAgency.manifest.description}
                     </p>
                   )}
                 </div>
 
                 {/* Clean underline tab bar */}
+                {!hideSubTabBar && (
                 <nav
                   aria-label="Sections de l’agence"
-                  className="-mx-1 flex gap-6 overflow-x-auto border-b border-black/[0.07] px-1 dark:border-white/[0.08]"
+                  className="-mx-1 flex gap-6 overflow-x-auto border-b border-black/[0.06] px-1 dark:border-white/[0.06]"
                 >
                   {(
                     [
@@ -1373,7 +1425,7 @@ export function AgenciesView({
                         key={tab.id}
                         type="button"
                         onClick={() => setActiveSubTab(tab.id)}
-                        className={`relative shrink-0 whitespace-nowrap pb-3 text-[13.5px] font-medium transition-colors ${
+                        className={`relative shrink-0 whitespace-nowrap pb-2.5 text-[13px] font-medium transition-colors ${
                           active
                             ? 'nb-text-accent border-b-2 border-current font-semibold'
                             : 'border-b-2 border-transparent text-[#6E6E77] hover:text-[#111113] dark:text-[#A1A1AA] dark:hover:text-[#F4F4F5]'
@@ -1393,6 +1445,7 @@ export function AgenciesView({
                     );
                   })}
                 </nav>
+                )}
               </div>
 
               <AgencyWorkspacePanel
@@ -1409,13 +1462,13 @@ export function AgenciesView({
                 onExportCsv={handleExportAgencyCsv}
                 onNavigateTab={setActiveSubTab}
                 monthlyBudgetNode={
-                  <section className="rounded-xl border border-black/[0.06] bg-white p-5 dark:border-white/[0.07] dark:bg-[#16161A] sm:p-6">
+                  <section className="rounded-md border border-black/[0.06] bg-white p-4 dark:border-white/[0.06] dark:bg-[#141418] sm:p-5">
                     <div className="flex flex-wrap items-start justify-between gap-3">
                       <div className="min-w-0">
-                        <h3 className="text-[15px] font-semibold tracking-[-0.01em] text-[#111113] dark:text-[#F4F4F5]">
+                        <h3 className="text-[13.5px] font-semibold tracking-[-0.01em] text-[#111113] dark:text-[#F4F4F5]">
                           Budget mensuel
                         </h3>
-                        <p className="mt-1 text-[12.5px] text-[#6E6E77] dark:text-[#A1A1AA]">
+                        <p className="mt-0.5 text-[11.5px] text-[#6E6E77] dark:text-[#A1A1AA]">
                           {agencyBudgets
                             ? `Devise : ${CURRENCY_MAP[budgetCurrency]?.symbol || budgetCurrency} · Indépendant du budget personnel`
                             : 'Plafonds partagés sur Google Drive, indépendants de votre budget personnel.'}
@@ -1429,9 +1482,9 @@ export function AgenciesView({
                           disabled={authExpired}
                           className={`${
                             agencyBudgets
-                              ? 'border border-black/[0.08] bg-white text-[#111113] hover:bg-[#FAFAFC] dark:border-white/[0.1] dark:bg-[#1D1D23] dark:text-[#F4F4F5] dark:hover:bg-[#26262E]'
+                              ? 'border border-black/[0.08] bg-white text-[#111113] hover:bg-[#FAFAFC] dark:border-white/[0.08] dark:bg-[#1D1D23] dark:text-[#F4F4F5] dark:hover:bg-[#26262E]'
                               : 'nb-btn-accent'
-                          } inline-flex h-9 shrink-0 items-center gap-1.5 whitespace-nowrap rounded-lg px-3.5 text-[12.5px] font-semibold transition-colors disabled:opacity-50`}
+                          } inline-flex h-8 shrink-0 items-center gap-1.5 whitespace-nowrap rounded-md px-3 text-[12px] font-semibold transition-colors disabled:opacity-50`}
                         >
                           {agencyBudgets ? (
                             <>

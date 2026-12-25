@@ -11,6 +11,7 @@
     "clean": "rm -rf dist server.js",
     "lint": "tsc --noEmit",
     "check": "npm run lint && npm run build",
+    "admin:collect": "tsx scripts/collect-admin-data.ts",
     "deploy:vercel": "vercel --prod",
     "cap:sync": "npm run build && cap sync",
     "cap:android": "cap open android",

@@ -595,7 +595,7 @@ export function DashboardView({
             Tableau de bord
           </h1>
           <p className="nb-text-reveal-delay mt-0.5 hidden whitespace-nowrap text-[12px] text-[#6E6E77] dark:text-[#A1A1AA] sm:block">
-            Reste à dépenser, soldes et suivi de vos budgets locaux.
+            Ce qu’il vous reste, vos comptes et vos dépenses du mois.
           </p>
         </div>
 
@@ -1400,7 +1400,7 @@ export function DashboardView({
               Recommander N Budget
             </h2>
             <p className="mt-0.5 text-[11.5px] text-[#52525B] dark:text-[#A1A1AA]">
-              Budgets, projets à jalons, agences Google Drive et rapports PDF A4 — 100 % privé, partagez-le avec vos proches.
+              Suivez vos comptes, vos projets et vos agences au même endroit. Partagez l’application avec vos proches.
             </p>
           </div>
           <div className="flex shrink-0 items-center gap-2">

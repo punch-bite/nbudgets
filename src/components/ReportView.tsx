@@ -1094,7 +1094,7 @@ export function ReportView({
             <footer className="print-footer-row print-card-border print-break-inside-avoid mt-7 flex flex-col justify-between gap-2 rounded-md border border-[#ECECF2] bg-[#F7F7FA] px-4 py-3 text-[10.5px] text-[#6E6E77] sm:flex-row sm:items-center">
               <span>
                 {profile.footerNote.trim() ||
-                  'Document généré localement hors ligne par N Budget — Noir Budget.'}
+                  'Document généré sur votre appareil avec N Budget.'}
               </span>
               <span className="shrink-0 whitespace-nowrap font-mono tabular-nums">
                 {invoiceRef.trim() || getNextInvoiceRef(invoices, selectedYear)} · {issueDate}

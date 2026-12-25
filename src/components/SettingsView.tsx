@@ -61,6 +61,7 @@ const MAX_IMPORT_FILE_BYTES = 5 * 1024 * 1024;
 
 interface SettingsViewProps {
   onBack: () => void;
+  hideHeader?: boolean;
   currency: CurrencyCode;
   theme: ThemeMode;
   accent?: AccentColor;
@@ -93,6 +94,7 @@ interface SettingsViewProps {
 
 export function SettingsView({
   onBack,
+  hideHeader = false,
   currency,
   theme,
   accent = 'green',
@@ -282,24 +284,26 @@ export function SettingsView({
   return (
     <div className="mx-auto max-w-4xl space-y-4 sm:space-y-5">
       {/* Page Header */}
-      <div className="flex items-center gap-2.5 px-0.5">
-        <button
-          type="button"
-          onClick={onBack}
-          aria-label="Retour au tableau"
-          className="flex h-11 w-11 shrink-0 items-center justify-center rounded-md bg-white text-[#111113] shadow-[0_2px_10px_-4px_rgba(17,17,19,0.08)] transition-colors hover:bg-[#FAFAFC] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#111113] dark:bg-[#16161A] dark:text-[#F4F4F5] dark:shadow-none dark:hover:bg-[#1F1F26] dark:focus-visible:ring-[#F4F4F5]"
-        >
-          <ArrowLeft className="h-4 w-4" />
-        </button>
-        <div className="min-w-0">
-          <h1 className="nb-text-reveal truncate whitespace-nowrap text-[18px] font-bold tracking-[-0.03em] text-[#111113] dark:text-[#F4F4F5] sm:text-[21px]">
-            Paramètres
-          </h1>
-          <p className="nb-text-reveal-delay hidden text-[12px] text-[#6E6E77] dark:text-[#A1A1AA] sm:block">
-            Apparence, devise, sécurité locale, sauvegardes et mises à jour.
-          </p>
+      {!hideHeader && (
+        <div className="flex items-center gap-2.5 px-0.5">
+          <button
+            type="button"
+            onClick={onBack}
+            aria-label="Retour au tableau"
+            className="flex h-11 w-11 shrink-0 items-center justify-center rounded-md bg-white text-[#111113] shadow-[0_2px_10px_-4px_rgba(17,17,19,0.08)] transition-colors hover:bg-[#FAFAFC] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#111113] dark:bg-[#16161A] dark:text-[#F4F4F5] dark:shadow-none dark:hover:bg-[#1F1F26] dark:focus-visible:ring-[#F4F4F5]"
+          >
+            <ArrowLeft className="h-4 w-4" />
+          </button>
+          <div className="min-w-0">
+            <h1 className="nb-text-reveal truncate whitespace-nowrap text-[18px] font-bold tracking-[-0.03em] text-[#111113] dark:text-[#F4F4F5] sm:text-[21px]">
+              Paramètres
+            </h1>
+            <p className="nb-text-reveal-delay hidden text-[12px] text-[#6E6E77] dark:text-[#A1A1AA] sm:block">
+              Apparence, devise, sécurité locale, sauvegardes et mises à jour.
+            </p>
+          </div>
         </div>
-      </div>
+      )}
 
       {/* Responsive 2-Column Page Layout */}
       <div className="grid grid-cols-1 gap-4 lg:grid-cols-2 lg:items-start">
@@ -356,7 +360,10 @@ export function SettingsView({
           )}
 
           {/* Appearance & Currency */}
-          <section className="nb-card-3d nb-card-enter nb-stagger-2 space-y-4 rounded-lg bg-white p-4 shadow-[0_2px_14px_-6px_rgba(17,17,19,0.06)] dark:bg-[#16161A] dark:shadow-none sm:p-5">
+          <section
+            id="settings-section-appearance"
+            className="nb-card-3d nb-card-enter nb-stagger-2 space-y-4 rounded-lg bg-white p-4 shadow-[0_2px_14px_-6px_rgba(17,17,19,0.06)] dark:bg-[#16161A] dark:shadow-none sm:p-5"
+          >
             <h2 className="text-[13px] font-semibold tracking-tight text-[#111113] dark:text-[#F4F4F5]">
               Apparence &amp; devise
             </h2>
@@ -477,7 +484,10 @@ export function SettingsView({
           </section>
 
           {/* Security · Local PIN Lock */}
-          <section className="nb-card-3d nb-card-enter nb-stagger-3 space-y-3 rounded-lg bg-white p-4 shadow-[0_2px_14px_-6px_rgba(17,17,19,0.06)] dark:bg-[#16161A] dark:shadow-none sm:p-5">
+          <section
+            id="settings-section-security"
+            className="nb-card-3d nb-card-enter nb-stagger-3 space-y-3 rounded-lg bg-white p-4 shadow-[0_2px_14px_-6px_rgba(17,17,19,0.06)] dark:bg-[#16161A] dark:shadow-none sm:p-5"
+          >
             <h2 className="text-[13px] font-semibold tracking-tight text-[#111113] dark:text-[#F4F4F5]">
               Sécurité locale
             </h2>
@@ -980,7 +990,10 @@ export function SettingsView({
         {/* Right Column: Local Storage, Backup & Export, Shortcuts, Reset */}
         <div className="space-y-4">
           {/* Local Storage & PWA */}
-          <section className="nb-card-3d nb-card-enter nb-stagger-1 space-y-3 rounded-lg bg-white p-4 shadow-[0_2px_14px_-6px_rgba(17,17,19,0.06)] dark:bg-[#16161A] dark:shadow-none sm:p-5">
+          <section
+            id="settings-section-data"
+            className="nb-card-3d nb-card-enter nb-stagger-1 space-y-3 rounded-lg bg-white p-4 shadow-[0_2px_14px_-6px_rgba(17,17,19,0.06)] dark:bg-[#16161A] dark:shadow-none sm:p-5"
+          >
             <h2 className="text-[13px] font-semibold tracking-tight text-[#111113] dark:text-[#F4F4F5]">
               Stockage &amp; application
             </h2>

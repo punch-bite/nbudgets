@@ -329,10 +329,10 @@ export function OnboardingStage({
   const slides: SlideDefinition[] = [
     {
       id: 'welcome',
-      kicker: 'Présentation · 8 modules complets',
-      title: 'Maîtrisez vos finances, projets et agences en un lieu.',
+      kicker: 'Bienvenue dans N Budget',
+      title: 'Vos finances, vos projets et vos agences au même endroit.',
       description:
-        'N Budget (Noir Budget) réunit vos dépenses, portefeuilles, projets à jalons, espaces d’agence Google Drive, rappels et factures A4 PDF dans une application rapide et privée.',
+        'Suivez vos dépenses, vos comptes, vos projets et les budgets de votre équipe sur Google Drive, le tout dans une application rapide et privée.',
       highlights: ['Tableau & Jour', 'Finances & Projets', 'Agences Drive', 'PDF A4 & PIN'],
       visual: (tick) => (
         <div
@@ -386,10 +386,10 @@ export function OnboardingStage({
     },
     {
       id: 'dashboard',
-      kicker: 'Module 01 · Tableau de bord',
-      title: 'Votre reste à dépenser et vos pics en un regard.',
+      kicker: '01 · Tableau de bord',
+      title: 'Voyez ce qu’il vous reste à dépenser.',
       description:
-        'Suivez immédiatement ce qu’il vous reste ce mois, comparez par mois, trimestre ou année et repérez vos pics de consommation quotidiens sur une courbe dédiée.',
+        'Consultez le solde du mois, comparez par trimestre ou par année et repérez les jours où vous dépensez le plus.',
       highlights: ['Reste à dépenser', 'Pics quotidiens', 'Plafonds & alertes'],
       visual: (tick) => (
         <div key={`dashboard-${tick}`} className="mx-auto w-full max-w-[360px] space-y-3">
@@ -467,11 +467,11 @@ export function OnboardingStage({
     },
     {
       id: 'daily',
-      kicker: 'Module 02 · Jour, Voix & Récurrences',
-      title: 'Enregistrez chaque opération en quelques secondes.',
+      kicker: '02 · Jour, Voix & Récurrences',
+      title: 'Notez chaque dépense sans perdre de temps.',
       description:
-        'Notez vos dépenses et revenus au clavier ou à la voix, organisez vos catégories sur mesure et automatisez les échéances régulières.',
-      highlights: ['Dépenses & revenus', 'Saisie vocale', 'Récurrences auto'],
+        'Ajoutez vos dépenses et revenus au clavier ou à la voix, classez-les dans vos catégories et programmez vos paiements réguliers.',
+      highlights: ['Dépenses & revenus', 'Dictée vocale', 'Paiements réguliers'],
       visual: (tick) => (
         <div key={`daily-${tick}`} className="mx-auto w-full max-w-[360px] space-y-2.5">
           {live.latestEntries.length > 0 ? (
@@ -547,10 +547,10 @@ export function OnboardingStage({
     },
     {
       id: 'wallets',
-      kicker: 'Module 03 · Portefeuilles & Épargne',
+      kicker: '03 · Comptes & Épargne',
       title: 'Séparez vos comptes et suivez votre épargne.',
       description:
-        'Gérez votre solde Cash, Banque et Mobile Money au même endroit. Fixez un objectif d’épargne mensuel et laissez l’application calculer le rythme idéal par jour.',
+        'Gardez un œil sur vos soldes Cash, Banque et Mobile Money, et fixez un montant d’épargne mensuel.',
       highlights: ['Cash · Banque · Mobile Money', 'Plafonds par catégorie', 'Objectif d’épargne'],
       visual: (tick) => (
         <div key={`wallets-${tick}`} className="mx-auto w-full max-w-[360px] space-y-3">
@@ -626,11 +626,11 @@ export function OnboardingStage({
     },
     {
       id: 'projects',
-      kicker: 'Module 04 · Projets & Jalons',
-      title: 'Pilotez chaque projet avec son budget et ses jalons.',
+      kicker: '04 · Projets & Étapes',
+      title: 'Suivez le budget de chaque projet.',
       description:
-        'Créez une enveloppe dédiée pour vos travaux, lancements ou achats importants, cochez vos jalons d’exécution et imputez chaque dépense directement au projet.',
-      highlights: ['Enveloppe dédiée', 'Jalons & coûts', 'Suivi temps réel'],
+        'Prévoyez une enveloppe pour vos travaux, achats ou lancements, cochez vos étapes et rattachez chaque dépense au bon projet.',
+      highlights: ['Enveloppe dédiée', 'Étapes & coûts', 'Suivi direct'],
       visual: (tick) => (
         <div key={`projects-${tick}`} className="mx-auto w-full max-w-[360px] space-y-3">
           <div className="nb-slide-stage-card rounded-lg bg-white p-5 shadow-[0_16px_36px_-16px_rgba(17,17,19,0.14)] dark:bg-[#17171C] dark:shadow-none">
@@ -712,7 +712,7 @@ export function OnboardingStage({
               ) : (
                 <div className="flex items-center gap-2 text-white/70">
                   <CheckCircle2 className="nb-text-accent-bright h-3.5 w-3.5 shrink-0" />
-                  <span className="truncate">Ajoutez vos jalons et imputez vos dépenses en 1 clic</span>
+                  <span className="truncate">Ajoutez vos étapes et liez chaque dépense</span>
                 </div>
               )}
             </div>
@@ -722,11 +722,11 @@ export function OnboardingStage({
     },
     {
       id: 'agencies',
-      kicker: 'Module 05 · Agences & Budgets partagés',
-      title: 'Collaborez en équipe via Google Drive, isolé du perso.',
+      kicker: '05 · Agences & Équipes',
+      title: 'Partagez un budget d’équipe sur Google Drive.',
       description:
-        'Créez une agence de travail dans un dossier dédié Google Drive, suivez une caisse commune et des projets partagés, et invitez vos membres par e-mail sans jamais toucher à vos finances personnelles.',
-      highlights: ['Google Drive dédié', 'Projets & caisse', 'Isolé du personnel'],
+        'Ouvrez un dossier d’agence sur Google Drive, gérez une caisse commune et invitez vos collègues par e-mail sans mélanger vos comptes personnels.',
+      highlights: ['Google Drive dédié', 'Projets & caisse', 'Séparé du perso'],
       visual: (tick) => (
         <div key={`agencies-${tick}`} className="mx-auto w-full max-w-[360px] space-y-3">
           <div className="nb-slide-stage-card rounded-lg bg-[linear-gradient(145deg,#1C1C21_0%,#101013_100%)] p-5 text-white shadow-[0_20px_44px_-18px_rgba(17,17,19,0.48)]">
@@ -775,11 +775,11 @@ export function OnboardingStage({
     },
     {
       id: 'reminders',
-      kicker: 'Module 06 · Rappels & Alarmes',
-      title: 'Ne ratez plus vos dépenses habituelles.',
+      kicker: '06 · Rappels & Alarmes',
+      title: 'N’oubliez plus vos dépenses habituelles.',
       description:
-        'Programmez vos rappels quotidiens comme une alarme : repas, transport, factures ou achats. Lorsqu’un rappel sonne, enregistrez la dépense en un seul geste.',
-      highlights: ['Alarmes sonores', 'Répétition flexible', 'Saisie en un clic'],
+        'Réglez des rappels pour vos repas, transports ou factures. Quand le rappel sonne, notez la dépense tout de suite.',
+      highlights: ['Alarmes sonores', 'Répétition au choix', 'Ajout direct'],
       visual: (tick) => (
         <div
           key={`reminders-${tick}`}
@@ -833,11 +833,11 @@ export function OnboardingStage({
     },
     {
       id: 'reports',
-      kicker: 'Module 07 · Journal & Factures A4 PDF',
-      title: 'Consultez votre historique et imprimez en A4 PDF.',
+      kicker: '07 · Journal & Factures PDF',
+      title: 'Retrouvez votre historique et imprimez en A4.',
       description:
-        'Retrouvez instantanément n’importe quelle opération par filtre ou recherche. Éditez et archivez vos factures et bilans annuels prêts à imprimer en A4 PDF ou exporter en tableur.',
-      highlights: ['Historique filtrable', 'Numérotation auto', 'Impression A4 PDF'],
+        'Cherchez n’importe quelle dépense en un instant, archivez vos factures et exportez vos bilans en PDF ou tableur.',
+      highlights: ['Historique filtrable', 'Numérotation suivie', 'Impression A4 PDF'],
       visual: (tick) => (
         <div key={`reports-${tick}`} className="mx-auto w-full max-w-[320px]">
           <div className="nb-slide-stage-card nb-slide-float rounded-lg bg-white p-5 shadow-[0_22px_48px_-18px_rgba(17,17,19,0.18)] dark:bg-[#17171C] dark:shadow-[0_22px_48px_-18px_rgba(0,0,0,0.65)]">
@@ -876,7 +876,7 @@ export function OnboardingStage({
                 ))
               ) : (
                 <p className="text-[11px] text-[#6E6E77] dark:text-[#A1A1AA]">
-                  Vos principaux postes de dépenses s’afficheront ici automatiquement.
+                  Vos principales catégories de dépenses apparaîtront ici.
                 </p>
               )}
 
@@ -899,11 +899,11 @@ export function OnboardingStage({
     },
     {
       id: 'security',
-      kicker: 'Module 08 · Sécurité, Profil & Partage',
+      kicker: '08 · Sécurité & Partage',
       title: 'Vos chiffres restent privés sur votre appareil.',
       description:
-        'Protégez l’ouverture par code PIN ou biométrie, renseignez votre profil pour vos factures et partagez librement N Budget.',
-      highlights: ['Code PIN & biométrie', 'Profil personnel', 'Installable sur mobile'],
+        'Verrouillez l’application par code PIN ou empreinte, complétez vos infos pour vos factures et partagez N Budget.',
+      highlights: ['Code PIN & empreinte', 'Profil personnel', 'Installable sur mobile'],
       visual: (tick) => (
         <div
           key={`security-${tick}`}
@@ -935,7 +935,7 @@ export function OnboardingStage({
 
           <div className="nb-slide-row-2 flex items-center gap-2 text-[11px] font-medium text-[#6E6E77] dark:text-[#A1A1AA]">
             <Lock className="nb-text-accent h-3.5 w-3.5" />
-            <span>Code PIN &amp; biométrie · Vos données restent sur cet appareil</span>
+            <span>Code PIN &amp; empreinte · Vos données restent sur cet appareil</span>
           </div>
         </div>
       ),
@@ -951,7 +951,7 @@ export function OnboardingStage({
       ref={stageRef}
       role="dialog"
       aria-modal="true"
-      aria-label="Présentation des modules N Budget"
+      aria-label="Découverte de N Budget"
       className={`fixed inset-0 z-[110] flex flex-col overflow-hidden bg-[#F2F2F5] text-[#111113] transition-all duration-[280ms] ease-[cubic-bezier(0.16,1,0.3,1)] dark:bg-[#0B0B0E] dark:text-[#F4F4F5] ${
         exiting ? 'pointer-events-none scale-[1.02] opacity-0' : 'scale-100 opacity-100'
       }`}

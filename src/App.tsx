@@ -7,7 +7,6 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import {
   BarChart3,
   Bell,
-  Building2,
   CheckCircle2,
   ChevronRight,
   Compass,
@@ -16,6 +15,9 @@ import {
   FolderKanban,
   History,
   Home,
+  Landmark,
+  Layers,
+  LayoutGrid,
   Lock,
   Mail,
   Mic,
@@ -30,8 +32,8 @@ import {
   Wallet,
   X,
 } from 'lucide-react';
-import { AgenciesView } from './components/AgenciesView';
 import { AlarmModal } from './components/AlarmModal';
+import { navigateToApp } from './components/AppSwitcher';
 import { BottomSheetModal } from './components/BottomSheetModal';
 import { DashboardView } from './components/DashboardView';
 import { ExpenseForm, ExpenseFormValues } from './components/ExpenseForm';
@@ -39,7 +41,6 @@ import { FinancesSubTab, FinancesView } from './components/FinancesView';
 import { HistoryView } from './components/HistoryView';
 import { HomeView } from './components/HomeView';
 import { LegalView } from './components/LegalView';
-import { LockScreen } from './components/LockScreen';
 import { NBudgetLogo } from './components/NBudgetLogo';
 import { OnboardingStage } from './components/OnboardingStage';
 import { PWAInstallButton } from './components/PWAInstallButton';
@@ -47,7 +48,7 @@ import { ProjectQuickLogRequest, ProjectsView } from './components/ProjectsView'
 import { ReminderForm, ReminderFormValues } from './components/ReminderForm';
 import { RemindersView } from './components/RemindersView';
 import { ReportView } from './components/ReportView';
-import { SecuritySetupScreen } from './components/SecuritySetupScreen';
+import { useSecurity } from './components/SecurityProvider';
 import { SettingsView } from './components/SettingsView';
 import { ShareAppModal } from './components/ShareAppModal';
 import { SplashScreen } from './components/SplashScreen';
@@ -63,7 +64,10 @@ import {
   CustomCategory,
   DEFAULT_WALLETS,
   Expense,
+  ExpenseCategory,
+  PaymentMethod,
   RecurringRule,
+  ReminderFrequency,
   ReminderTask,
   SavedInvoiceRecord,
   SavingsGoalSettings,
@@ -135,24 +139,23 @@ import {
   syncNativeStatusBar,
 } from './utils/native';
 import {
-  BiometricLockConfig,
-  loadBiometricLockConfig,
-} from './utils/biometric';
-import {
-  PinLockConfig,
   SecurityPrefs,
   dismissBackupReminderForMonth,
   getLastBackupAt,
   isBackupReminderDue,
-  loadPinLockConfig,
-  loadSecurityPrefs,
   sanitizePlainText,
-  saveSecurityPrefs,
 } from './utils/security';
-import { isGoogleAuthInProgress } from './utils/googleAuth';
 import { fetchUserProfileRemote, syncUserProfileRemote } from './utils/profileSync';
 import { ANDROID_APP_IDENTITY } from './utils/androidAppSpec';
+import { emitTelemetryEvent } from './services/telemetryClient';
 import { useAppUpdates } from './hooks/useAppUpdates';
+import {
+  buildFinancesPath,
+  buildSettingsPath,
+  updateUnifiedAccent,
+  updateUnifiedCurrency,
+  updateUnifiedTheme,
+} from './utils/unifiedTheme';
 
 const SHORTCUT_TABS: readonly ActiveTab[] = [
   'tableau',
@@ -161,6 +164,7 @@ const SHORTCUT_TABS: readonly ActiveTab[] = [
   'finances',
   'projets',
   'agences',
+  'stock',
   'rapports',
   'rappels',
   'parametres',
@@ -225,20 +229,20 @@ export default function App() {
   const [accent, setAccent] = useState<AccentColor>(() => loadCachedAccent());
   const [storageEngine, setStorageEngine] = useState<LocalStorageEngine>('indexeddb');
   const [dbReady, setDbReady] = useState(false);
-  const [pinConfig, setPinConfig] = useState<PinLockConfig | null>(() => loadPinLockConfig());
-  const [biometricConfig, setBiometricConfig] = useState<BiometricLockConfig | null>(() =>
-    loadBiometricLockConfig()
-  );
-  const hasSecurity = Boolean(pinConfig || biometricConfig);
-  const [showOnboarding, setShowOnboarding] = useState<boolean>(() => {
-    const configured = Boolean(loadPinLockConfig() || loadBiometricLockConfig());
-    return !configured && !readOnboardingSeen();
-  });
+  const {
+    pinConfig,
+    biometricConfig,
+    hasSecurity,
+    isLocked,
+    securityPrefs,
+    setPinConfig,
+    setBiometricConfig,
+    updateSecurityPrefs,
+    lockApp,
+  } = useSecurity();
+  const [showOnboarding, setShowOnboarding] = useState<boolean>(false);
   const [onboardingKey, setOnboardingKey] = useState(0);
-  const [showSplash, setShowSplash] = useState<boolean>(() => {
-    const configured = Boolean(loadPinLockConfig() || loadBiometricLockConfig());
-    return configured || readOnboardingSeen();
-  });
+  const [showSplash, setShowSplash] = useState<boolean>(false);
   const [splashKey, setSplashKey] = useState(0);
 
   const [activeTab, setActiveTab] = useState<ActiveTab>(() => readInitialShortcutTab());
@@ -264,19 +268,15 @@ export default function App() {
   const [notificationPermission, setNotificationPermission] =
     useState<NotificationPermissionState>(() => getNotificationPermission());
 
-  const [isLocked, setIsLocked] = useState<boolean>(() =>
-    Boolean(loadPinLockConfig() || loadBiometricLockConfig())
-  );
   const appUnlocked = hasSecurity && !isLocked;
-  const [securityPrefs, setSecurityPrefs] = useState<SecurityPrefs>(() => loadSecurityPrefs());
   const [lastBackupAt, setLastBackupAt] = useState<number | null>(() => getLastBackupAt());
   const [backupBannerDismissed, setBackupBannerDismissed] = useState(false);
   const appUpdates = useAppUpdates();
-
-  const lastActivityRef = useRef<number>(Date.now());
   const recurringBootRanRef = useRef(false);
   const profilePromptShownRef = useRef(false);
   const lastRemoteSyncedSigRef = useRef('');
+  const telemetrySessionSentRef = useRef(false);
+  const lastServiceOpenedRef = useRef<string>('');
   const processedOpKeysRef = useRef<Set<string>>(new Set());
   const recentFingerprintsRef = useRef<Map<string, number>>(new Map());
 
@@ -395,6 +395,32 @@ export default function App() {
     }
   }, [appUnlocked, dbReady, showOnboarding, showSplash, userProfile]);
 
+  useEffect(() => {
+    if (!dbReady || telemetrySessionSentRef.current) return;
+    telemetrySessionSentRef.current = true;
+    void emitTelemetryEvent({
+      eventType: 'session_start',
+      serviceName: 'core',
+      userName: userProfile.name,
+      userEmail: userProfile.email,
+      detail: 'Ouverture de l’application',
+    });
+  }, [dbReady, userProfile.name, userProfile.email]);
+
+  useEffect(() => {
+    if (!dbReady) return;
+    if (activeTab !== 'agences' && activeTab !== 'stock') return;
+    if (lastServiceOpenedRef.current === activeTab) return;
+    lastServiceOpenedRef.current = activeTab;
+    void emitTelemetryEvent({
+      eventType: 'service_open',
+      serviceName: activeTab === 'agences' ? 'agencies' : 'stock',
+      userName: userProfile.name,
+      userEmail: userProfile.email,
+      detail: activeTab === 'agences' ? 'Ouverture d’Agences' : 'Ouverture de Stock',
+    });
+  }, [dbReady, activeTab, userProfile.name, userProfile.email]);
+
   // Automatic recurring entries catch-up on app start
   useEffect(() => {
     if (!dbReady || recurringBootRanRef.current) return;
@@ -425,53 +451,6 @@ export default function App() {
       );
     }
   }, [dbReady, recurringRules, expenses, wallets, showToast]);
-
-  // Auto-lock on inactivity + optional lock on tab hidden
-  useEffect(() => {
-    if (!hasSecurity || isLocked) return;
-
-    lastActivityRef.current = Date.now();
-    const markActivity = () => {
-      lastActivityRef.current = Date.now();
-    };
-
-    window.addEventListener('pointerdown', markActivity, { passive: true });
-    window.addEventListener('keydown', markActivity, { passive: true });
-    window.addEventListener('scroll', markActivity, { passive: true });
-
-    const onVisibility = () => {
-      if (isGoogleAuthInProgress()) {
-        lastActivityRef.current = Date.now();
-        return;
-      }
-      if (document.hidden && securityPrefs.lockOnHide) {
-        setIsLocked(true);
-      }
-    };
-    document.addEventListener('visibilitychange', onVisibility);
-
-    let intervalId: number | undefined;
-    if (securityPrefs.autoLockMinutes > 0) {
-      const limitMs = securityPrefs.autoLockMinutes * 60 * 1000;
-      intervalId = window.setInterval(() => {
-        if (isGoogleAuthInProgress()) {
-          lastActivityRef.current = Date.now();
-          return;
-        }
-        if (Date.now() - lastActivityRef.current >= limitMs) {
-          setIsLocked(true);
-        }
-      }, 10_000);
-    }
-
-    return () => {
-      window.removeEventListener('pointerdown', markActivity);
-      window.removeEventListener('keydown', markActivity);
-      window.removeEventListener('scroll', markActivity);
-      document.removeEventListener('visibilitychange', onVisibility);
-      if (intervalId !== undefined) window.clearInterval(intervalId);
-    };
-  }, [hasSecurity, isLocked, securityPrefs]);
 
   useEffect(() => {
     if (!toast) return;
@@ -540,31 +519,33 @@ export default function App() {
 
   const handleChangeTheme = useCallback((nextTheme: ThemeMode) => {
     setTheme(nextTheme);
-    void setThemeLocal(nextTheme);
+    void updateUnifiedTheme(nextTheme);
   }, []);
 
   const handleToggleTheme = useCallback(() => {
     setTheme((prev) => {
       const next: ThemeMode = prev === 'dark' ? 'light' : 'dark';
-      void setThemeLocal(next);
+      void updateUnifiedTheme(next);
       return next;
     });
   }, []);
 
   const handleChangeAccent = useCallback((nextAccent: AccentColor) => {
     setAccent(nextAccent);
-    void setAccentLocal(nextAccent);
+    void updateUnifiedAccent(nextAccent);
   }, []);
 
   const handleChangeCurrency = useCallback((code: CurrencyCode) => {
     setCurrency(code);
-    void setCurrencyLocal(code);
+    void updateUnifiedCurrency(code);
   }, []);
 
-  const handleChangeSecurityPrefs = useCallback((next: SecurityPrefs) => {
-    setSecurityPrefs(next);
-    saveSecurityPrefs(next);
-  }, []);
+  const handleChangeSecurityPrefs = useCallback(
+    (next: SecurityPrefs) => {
+      updateSecurityPrefs(next);
+    },
+    [updateSecurityPrefs]
+  );
 
   const handleSaveUserProfile = useCallback(
     (values: { name: string; email: string }) => {
@@ -577,6 +558,13 @@ export default function App() {
       setUserProfile(next);
       void setUserProfileLocal(next);
       void syncUserProfileRemote(next);
+      void emitTelemetryEvent({
+        eventType: 'login_profile',
+        serviceName: 'profile',
+        userName: next.name,
+        userEmail: next.email,
+        detail: 'Profil utilisateur enregistré',
+      });
       setProfileModalState((prev) => ({ ...prev, open: false }));
       showToast('Profil enregistré');
     },
@@ -1074,8 +1062,7 @@ export default function App() {
     setProfileModalState({ open: false, mode: 'prompt' });
     setPinConfig(null);
     setBiometricConfig(null);
-    setIsLocked(false);
-    setSecurityPrefs({ autoLockMinutes: 5, lockOnHide: false });
+    updateSecurityPrefs({ autoLockMinutes: 5, lockOnHide: false });
     setLastBackupAt(null);
     setBackupBannerDismissed(false);
     try {
@@ -1085,7 +1072,7 @@ export default function App() {
     }
     setActiveTab('tableau');
     showToast('Application réinitialisée');
-  }, [showToast]);
+  }, [setBiometricConfig, setPinConfig, showToast, updateSecurityPrefs]);
 
   const handleImportJson = useCallback(
     async (
@@ -1291,33 +1278,6 @@ export default function App() {
       {!showOnboarding && showSplash && (
         <SplashScreen key={splashKey} onFinish={handleFinishSplash} />
       )}
-      {!showOnboarding && !showSplash && !hasSecurity && (
-        <SecuritySetupScreen
-          onPinConfigured={(next) => {
-            lastActivityRef.current = Date.now();
-            setPinConfig(next);
-            setIsLocked(false);
-            showToast('Code PIN activé');
-          }}
-          onBiometricConfigured={(next) => {
-            lastActivityRef.current = Date.now();
-            setBiometricConfig(next);
-            setIsLocked(false);
-            showToast('Biométrie activée');
-          }}
-        />
-      )}
-      {!showOnboarding && !showSplash && hasSecurity && isLocked && (
-        <LockScreen
-          config={pinConfig}
-          biometricConfig={biometricConfig}
-          onUnlock={() => {
-            lastActivityRef.current = Date.now();
-            setIsLocked(false);
-          }}
-          onResetApp={handleFullLocalReset}
-        />
-      )}
 
       {appUnlocked && (
         <>
@@ -1336,109 +1296,178 @@ export default function App() {
           </div>
         </div>
 
-        <nav className="flex-1 space-y-1 px-3 py-2" aria-label="Navigation principale">
-          {navItems.map((item) => {
-            const Icon = item.icon;
-            const active = activeTab === item.id;
-            return (
-              <button
-                key={item.id}
-                type="button"
-                onClick={() => setActiveTab(item.id)}
-                className={`nb-nav-item flex h-11 w-full items-center justify-between whitespace-nowrap rounded-md px-3.5 text-[12.5px] font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#111113] dark:focus-visible:ring-[#F4F4F5] ${
-                  active
-                    ? 'nb-btn-accent'
-                    : 'text-[#62626B] hover:bg-[#F2F2F5] hover:text-[#111113] dark:text-[#A1A1AA] dark:hover:bg-[#1E1E24] dark:hover:text-[#F4F4F5]'
-                }`}
-              >
-                <span className="inline-flex items-center gap-3">
-                  <Icon className="h-4 w-4 shrink-0" strokeWidth={active ? 2.2 : 1.9} />
-                  <span>{item.label}</span>
-                </span>
-                {item.id === 'rappels' && pendingTodayCount > 0 && (
-                  <span
-                    className={`font-mono text-[10.5px] tabular-nums ${
-                      active ? 'opacity-80' : 'text-[#8E8E96] dark:text-[#71717A]'
+        <div className="mx-4 border-t border-black/[0.06] dark:border-white/[0.06]" />
+
+        <nav className="flex-1 space-y-4 overflow-y-auto px-3 py-3" aria-label="Navigation principale">
+          <div className="space-y-1">
+            <p className="px-3 text-[11px] font-semibold text-[#8E8E96] dark:text-[#71717A]">
+              Pilotage
+            </p>
+            {navItems
+              .filter((item) => item.id === 'tableau' || item.id === 'accueil' || item.id === 'ajouter')
+              .map((item) => {
+                const Icon = item.icon;
+                const active = activeTab === item.id;
+                return (
+                  <button
+                    key={item.id}
+                    type="button"
+                    onClick={() => setActiveTab(item.id)}
+                    className={`nb-nav-item flex h-10 w-full items-center justify-between whitespace-nowrap rounded-md px-3.5 text-[12.5px] font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#111113] dark:focus-visible:ring-[#F4F4F5] ${
+                      active
+                        ? 'nb-btn-accent'
+                        : 'text-[#62626B] hover:bg-[#F2F2F5] hover:text-[#111113] dark:text-[#A1A1AA] dark:hover:bg-[#1E1E24] dark:hover:text-[#F4F4F5]'
                     }`}
                   >
-                    {pendingTodayCount}
-                  </span>
-                )}
-              </button>
-            );
-          })}
+                    <span className="inline-flex items-center gap-3">
+                      <Icon className="h-4 w-4 shrink-0" strokeWidth={active ? 2.2 : 1.9} />
+                      <span>{item.label}</span>
+                    </span>
+                  </button>
+                );
+              })}
 
-          <button
-            type="button"
-            onClick={() => openFinances('portefeuilles')}
-            className={`nb-nav-item flex h-11 w-full items-center justify-between whitespace-nowrap rounded-md px-3.5 text-[12.5px] font-medium transition-colors ${
-              activeTab === 'finances'
-                ? 'nb-btn-accent'
-                : 'text-[#62626B] hover:bg-[#F2F2F5] hover:text-[#111113] dark:text-[#A1A1AA] dark:hover:bg-[#1E1E24] dark:hover:text-[#F4F4F5]'
-            }`}
-          >
-            <span className="inline-flex items-center gap-3">
-              <Wallet className="h-4 w-4 shrink-0" strokeWidth={activeTab === 'finances' ? 2.2 : 1.9} />
-              <span>Finances</span>
-            </span>
-          </button>
-
-          <button
-            type="button"
-            onClick={() => setActiveTab('projets')}
-            className={`nb-nav-item flex h-11 w-full items-center justify-between whitespace-nowrap rounded-md px-3.5 text-[12.5px] font-medium transition-colors ${
-              activeTab === 'projets'
-                ? 'nb-btn-accent'
-                : 'text-[#62626B] hover:bg-[#F2F2F5] hover:text-[#111113] dark:text-[#A1A1AA] dark:hover:bg-[#1E1E24] dark:hover:text-[#F4F4F5]'
-            }`}
-          >
-            <span className="inline-flex items-center gap-3">
-              <FolderKanban className="h-4 w-4 shrink-0" strokeWidth={activeTab === 'projets' ? 2.2 : 1.9} />
-              <span>Projets</span>
-            </span>
-            {projects.filter((p) => p.status === 'actif').length > 0 && (
-              <span
-                className={`font-mono text-[10.5px] tabular-nums ${
-                  activeTab === 'projets' ? 'opacity-80' : 'text-[#8E8E96] dark:text-[#71717A]'
-                }`}
-              >
-                {projects.filter((p) => p.status === 'actif').length}
+            <button
+              type="button"
+              onClick={() => setVoiceSheet({ open: true })}
+              className={`nb-nav-item flex h-10 w-full items-center justify-between whitespace-nowrap rounded-md px-3.5 text-[12.5px] font-medium transition-colors ${
+                voiceSheet.open
+                  ? 'nb-btn-accent'
+                  : 'text-[#62626B] hover:bg-[#F2F2F5] hover:text-[#111113] dark:text-[#A1A1AA] dark:hover:bg-[#1E1E24] dark:hover:text-[#F4F4F5]'
+              }`}
+            >
+              <span className="inline-flex items-center gap-3">
+                <Mic className="h-4 w-4 shrink-0" strokeWidth={voiceSheet.open ? 2.2 : 1.9} />
+                <span>Saisie vocale</span>
               </span>
-            )}
-          </button>
+            </button>
+          </div>
 
-          <button
-            type="button"
-            onClick={() => setActiveTab('agences')}
-            className={`nb-nav-item flex h-11 w-full items-center justify-between whitespace-nowrap rounded-md px-3.5 text-[12.5px] font-medium transition-colors ${
-              activeTab === 'agences'
-                ? 'nb-btn-accent'
-                : 'text-[#62626B] hover:bg-[#F2F2F5] hover:text-[#111113] dark:text-[#A1A1AA] dark:hover:bg-[#1E1E24] dark:hover:text-[#F4F4F5]'
-            }`}
-          >
-            <span className="inline-flex items-center gap-3">
-              <Building2 className="h-4 w-4 shrink-0" strokeWidth={activeTab === 'agences' ? 2.2 : 1.9} />
-              <span>Agences</span>
-            </span>
-          </button>
+          <div className="space-y-1">
+            <p className="px-3 text-[11px] font-semibold text-[#8E8E96] dark:text-[#71717A]">
+              Gestion
+            </p>
+            <button
+              type="button"
+              onClick={() => openFinances('portefeuilles')}
+              className={`nb-nav-item flex h-10 w-full items-center justify-between whitespace-nowrap rounded-md px-3.5 text-[12.5px] font-medium transition-colors ${
+                activeTab === 'finances'
+                  ? 'nb-btn-accent'
+                  : 'text-[#62626B] hover:bg-[#F2F2F5] hover:text-[#111113] dark:text-[#A1A1AA] dark:hover:bg-[#1E1E24] dark:hover:text-[#F4F4F5]'
+              }`}
+            >
+              <span className="inline-flex items-center gap-3">
+                <Wallet className="h-4 w-4 shrink-0" strokeWidth={activeTab === 'finances' ? 2.2 : 1.9} />
+                <span>Finances</span>
+              </span>
+            </button>
 
-          <button
-            type="button"
-            onClick={() => setVoiceSheet({ open: true })}
-            className={`nb-nav-item flex h-11 w-full items-center justify-between whitespace-nowrap rounded-md px-3.5 text-[12.5px] font-medium transition-colors ${
-              voiceSheet.open
-                ? 'nb-btn-accent'
-                : 'text-[#62626B] hover:bg-[#F2F2F5] hover:text-[#111113] dark:text-[#A1A1AA] dark:hover:bg-[#1E1E24] dark:hover:text-[#F4F4F5]'
-            }`}
-          >
-            <span className="inline-flex items-center gap-3">
-              <Mic className="h-4 w-4 shrink-0" strokeWidth={voiceSheet.open ? 2.2 : 1.9} />
-              <span>Saisie vocale</span>
-            </span>
-          </button>
+            <button
+              type="button"
+              onClick={() => setActiveTab('projets')}
+              className={`nb-nav-item flex h-10 w-full items-center justify-between whitespace-nowrap rounded-md px-3.5 text-[12.5px] font-medium transition-colors ${
+                activeTab === 'projets'
+                  ? 'nb-btn-accent'
+                  : 'text-[#62626B] hover:bg-[#F2F2F5] hover:text-[#111113] dark:text-[#A1A1AA] dark:hover:bg-[#1E1E24] dark:hover:text-[#F4F4F5]'
+              }`}
+            >
+              <span className="inline-flex items-center gap-3">
+                <FolderKanban className="h-4 w-4 shrink-0" strokeWidth={activeTab === 'projets' ? 2.2 : 1.9} />
+                <span>Projets</span>
+              </span>
+              {projects.filter((p) => p.status === 'actif').length > 0 && (
+                <span
+                  className={`font-mono text-[10.5px] tabular-nums ${
+                    activeTab === 'projets' ? 'opacity-80' : 'text-[#8E8E96] dark:text-[#71717A]'
+                  }`}
+                >
+                  {projects.filter((p) => p.status === 'actif').length}
+                </span>
+              )}
+            </button>
+
+            {navItems
+              .filter((item) => item.id === 'rappels' || item.id === 'historique')
+              .map((item) => {
+                const Icon = item.icon;
+                const active = activeTab === item.id;
+                return (
+                  <button
+                    key={item.id}
+                    type="button"
+                    onClick={() => setActiveTab(item.id)}
+                    className={`nb-nav-item flex h-10 w-full items-center justify-between whitespace-nowrap rounded-md px-3.5 text-[12.5px] font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#111113] dark:focus-visible:ring-[#F4F4F5] ${
+                      active
+                        ? 'nb-btn-accent'
+                        : 'text-[#62626B] hover:bg-[#F2F2F5] hover:text-[#111113] dark:text-[#A1A1AA] dark:hover:bg-[#1E1E24] dark:hover:text-[#F4F4F5]'
+                    }`}
+                  >
+                    <span className="inline-flex items-center gap-3">
+                      <Icon className="h-4 w-4 shrink-0" strokeWidth={active ? 2.2 : 1.9} />
+                      <span>{item.label}</span>
+                    </span>
+                    {item.id === 'rappels' && pendingTodayCount > 0 && (
+                      <span
+                        className={`font-mono text-[10.5px] tabular-nums ${
+                          active ? 'opacity-80' : 'text-[#8E8E96] dark:text-[#71717A]'
+                        }`}
+                      >
+                        {pendingTodayCount}
+                      </span>
+                    )}
+                  </button>
+                );
+              })}
+          </div>
+
+          <div className="space-y-1">
+            <p className="px-3 text-[11px] font-semibold text-[#8E8E96] dark:text-[#71717A]">
+              Modules affectés
+            </p>
+            <button
+              type="button"
+              onClick={() => navigateToApp(buildFinancesPath('budget', '/budget'))}
+              className="nb-nav-item flex h-10 w-full items-center justify-between whitespace-nowrap rounded-md px-3.5 text-[12.5px] font-medium text-[#62626B] transition-colors hover:bg-[#F2F2F5] hover:text-[#111113] dark:text-[#A1A1AA] dark:hover:bg-[#1E1E24] dark:hover:text-[#F4F4F5]"
+            >
+              <span className="inline-flex items-center gap-3">
+                <Landmark className="h-4 w-4 shrink-0" strokeWidth={1.9} />
+                <span>Finances · Budget</span>
+              </span>
+              <ChevronRight className="h-3.5 w-3.5 opacity-50" />
+            </button>
+            <button
+              type="button"
+              onClick={() => navigateToApp(buildSettingsPath('budget', '/budget'))}
+              className="nb-nav-item flex h-10 w-full items-center justify-between whitespace-nowrap rounded-md px-3.5 text-[12.5px] font-medium text-[#62626B] transition-colors hover:bg-[#F2F2F5] hover:text-[#111113] dark:text-[#A1A1AA] dark:hover:bg-[#1E1E24] dark:hover:text-[#F4F4F5]"
+            >
+              <span className="inline-flex items-center gap-3">
+                <Settings className="h-4 w-4 shrink-0" strokeWidth={1.9} />
+                <span>Paramètres · Budget</span>
+              </span>
+              <ChevronRight className="h-3.5 w-3.5 opacity-50" />
+            </button>
+          </div>
         </nav>
 
-        <div className="space-y-1 p-3">
+        <div className="space-y-1 border-t border-black/[0.06] p-3 dark:border-white/[0.06]">
+          <div className="grid grid-cols-2 gap-1.5 pb-1">
+            <button
+              type="button"
+              onClick={() => navigateToApp('/')}
+              className="flex h-9 items-center justify-center gap-1.5 rounded-md bg-[#F2F2F5] px-2 text-[11.5px] font-medium text-[#52525B] transition-colors hover:text-[#111113] dark:bg-[#1C1C22] dark:text-[#A1A1AA] dark:hover:text-[#F4F4F5]"
+            >
+              <LayoutGrid className="h-3.5 w-3.5 shrink-0" />
+              <span className="truncate">Accueil</span>
+            </button>
+            <button
+              type="button"
+              onClick={() => navigateToApp('/services')}
+              className="flex h-9 items-center justify-center gap-1.5 rounded-md bg-[#F2F2F5] px-2 text-[11.5px] font-medium text-[#52525B] transition-colors hover:text-[#111113] dark:bg-[#1C1C22] dark:text-[#A1A1AA] dark:hover:text-[#F4F4F5]"
+            >
+              <Layers className="h-3.5 w-3.5 shrink-0" />
+              <span className="truncate">Services</span>
+            </button>
+          </div>
           <button
             type="button"
             onClick={() => setActiveTab('rapports')}
@@ -1500,7 +1529,7 @@ export default function App() {
           {hasSecurity && (
             <button
               type="button"
-              onClick={() => setIsLocked(true)}
+              onClick={lockApp}
               className="nb-nav-item flex h-9 w-full items-center gap-3 rounded-md px-3.5 text-[11px] font-medium text-[#62626B] transition-colors hover:bg-[#F2F2F5] hover:text-[#111113] dark:text-[#A1A1AA] dark:hover:bg-[#1E1E24] dark:hover:text-[#F4F4F5]"
             >
               <Lock className="h-3.5 w-3.5" strokeWidth={1.9} />
@@ -1742,23 +1771,6 @@ export default function App() {
                 />
               )}
 
-              {activeTab === 'agences' && (
-                <AgenciesView
-                  expenses={expenses}
-                  currency={currency}
-                  reminders={reminders}
-                  wallets={wallets}
-                  recurringRules={recurringRules}
-                  invoices={invoices}
-                  customCategories={customCategories}
-                  onImportJson={(rawText) =>
-                    handleImportJson(rawText, { isolatePersonalData: true })
-                  }
-                  onBack={() => setActiveTab('tableau')}
-                  onNotify={showToast}
-                />
-              )}
-
               {activeTab === 'finances' && (
                 <FinancesView
                   key={financesInitialTab}
@@ -1917,7 +1929,7 @@ export default function App() {
                     setBiometricConfig(next);
                     showToast(next ? 'Biométrie activée' : 'Biométrie retirée');
                   }}
-                  onLockNow={() => setIsLocked(true)}
+                  onLockNow={lockApp}
                   securityPrefs={securityPrefs}
                   onChangeSecurityPrefs={handleChangeSecurityPrefs}
                   lastBackupAt={lastBackupAt}
@@ -1991,7 +2003,6 @@ export default function App() {
                 moreMenuOpen ||
                 (!voiceSheet.open &&
                   (activeTab === 'finances' ||
-                    activeTab === 'agences' ||
                     activeTab === 'rappels' ||
                     activeTab === 'historique' ||
                     activeTab === 'rapports' ||
@@ -2035,15 +2046,7 @@ export default function App() {
                   <Icon className="h-[18px] w-[18px]" strokeWidth={2.2} />
                 </span>
               ) : (
-                <span className="relative inline-flex items-center justify-center">
-                  <Icon className="h-5 w-5" strokeWidth={item.active ? 2.2 : 1.8} />
-                  {item.hasBadge && (
-                    <span
-                      aria-hidden="true"
-                      className="nb-bg-accent absolute -right-1 -top-0.5 h-2 w-2 rounded-full ring-2 ring-white dark:ring-[#141418]"
-                    />
-                  )}
-                </span>
+                <Icon className="h-5 w-5" strokeWidth={item.active ? 2.2 : 1.8} />
               )}
               <span
                 className={`max-w-full truncate whitespace-nowrap text-[10px] font-medium ${
@@ -2057,7 +2060,7 @@ export default function App() {
         })}
       </nav>
 
-      {/* Mobile Overflow Menu Sheet ("...") */}
+      {/* Mobile Overflow Menu Sheet ("Plus") — Classified Menus (no microservice cross-links) */}
       <BottomSheetModal
         open={moreMenuOpen}
         onClose={() => setMoreMenuOpen(false)}
@@ -2065,8 +2068,107 @@ export default function App() {
       >
         <div className="space-y-4">
           <div className="space-y-1.5">
-            <p className="px-1 text-[10.5px] font-semibold uppercase tracking-[0.06em] text-[#8E8E96] dark:text-[#71717A]">
-              Navigation
+            <p className="px-1 text-[11px] font-semibold text-[#6E6E77] dark:text-[#A1A1AA]">
+              Essentiel
+            </p>
+            <div className="overflow-hidden rounded-lg bg-[#F7F7FA] dark:bg-[#1C1C22]">
+              <button
+                type="button"
+                onClick={() => {
+                  setMoreMenuOpen(false);
+                  setActiveTab('tableau');
+                }}
+                className={`flex min-h-[50px] w-full items-center justify-between gap-3 px-3.5 py-2.5 text-left transition-colors ${
+                  activeTab === 'tableau'
+                    ? 'bg-[#111113]/[0.05] dark:bg-white/[0.07]'
+                    : 'hover:bg-black/[0.03] dark:hover:bg-white/[0.04]'
+                }`}
+              >
+                <span className="flex min-w-0 items-center gap-3">
+                  <span
+                    className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-md ${
+                      activeTab === 'tableau'
+                        ? 'nb-btn-accent'
+                        : 'bg-white text-[#111113] dark:bg-[#25252D] dark:text-[#F4F4F5]'
+                    }`}
+                  >
+                    <BarChart3 className="h-[17px] w-[17px]" strokeWidth={1.9} />
+                  </span>
+                  <span className="min-w-0">
+                    <span className="block truncate text-[13px] font-semibold text-[#111113] dark:text-[#F4F4F5]">
+                      Tableau de bord
+                    </span>
+                    <span className="block truncate text-[11px] text-[#6E6E77] dark:text-[#A1A1AA]">
+                      Synthèse mensuelle, soldes et graphiques
+                    </span>
+                  </span>
+                </span>
+                <ChevronRight className="h-4 w-4 shrink-0 text-[#A1A1AA] dark:text-[#71717A]" />
+              </button>
+
+              <button
+                type="button"
+                onClick={() => {
+                  setMoreMenuOpen(false);
+                  setActiveTab('accueil');
+                }}
+                className={`flex min-h-[50px] w-full items-center justify-between gap-3 border-t border-black/[0.05] px-3.5 py-2.5 text-left transition-colors dark:border-white/[0.06] ${
+                  activeTab === 'accueil'
+                    ? 'bg-[#111113]/[0.05] dark:bg-white/[0.07]'
+                    : 'hover:bg-black/[0.03] dark:hover:bg-white/[0.04]'
+                }`}
+              >
+                <span className="flex min-w-0 items-center gap-3">
+                  <span
+                    className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-md ${
+                      activeTab === 'accueil'
+                        ? 'nb-btn-accent'
+                        : 'bg-white text-[#111113] dark:bg-[#25252D] dark:text-[#F4F4F5]'
+                    }`}
+                  >
+                    <Home className="h-[17px] w-[17px]" strokeWidth={1.9} />
+                  </span>
+                  <span className="min-w-0">
+                    <span className="block truncate text-[13px] font-semibold text-[#111113] dark:text-[#F4F4F5]">
+                      Vue du jour
+                    </span>
+                    <span className="block truncate text-[11px] text-[#6E6E77] dark:text-[#A1A1AA]">
+                      Dépenses quotidiennes et saisie rapide
+                    </span>
+                  </span>
+                </span>
+                <ChevronRight className="h-4 w-4 shrink-0 text-[#A1A1AA] dark:text-[#71717A]" />
+              </button>
+
+              <button
+                type="button"
+                onClick={() => {
+                  setMoreMenuOpen(false);
+                  setVoiceSheet({ open: true });
+                }}
+                className="flex min-h-[50px] w-full items-center justify-between gap-3 border-t border-black/[0.05] px-3.5 py-2.5 text-left transition-colors hover:bg-black/[0.03] dark:border-white/[0.06] dark:hover:bg-white/[0.04]"
+              >
+                <span className="flex min-w-0 items-center gap-3">
+                  <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-md bg-white text-[#111113] dark:bg-[#25252D] dark:text-[#F4F4F5]">
+                    <Mic className="h-[17px] w-[17px]" strokeWidth={1.9} />
+                  </span>
+                  <span className="min-w-0">
+                    <span className="block truncate text-[13px] font-semibold text-[#111113] dark:text-[#F4F4F5]">
+                      Saisie vocale
+                    </span>
+                    <span className="block truncate text-[11px] text-[#6E6E77] dark:text-[#A1A1AA]">
+                      Dicter une dépense ou un revenu
+                    </span>
+                  </span>
+                </span>
+                <ChevronRight className="h-4 w-4 shrink-0 text-[#A1A1AA] dark:text-[#71717A]" />
+              </button>
+            </div>
+          </div>
+
+          <div className="space-y-1.5">
+            <p className="px-1 text-[11px] font-semibold text-[#6E6E77] dark:text-[#A1A1AA]">
+              Gestion &amp; rapports
             </p>
             <div className="overflow-hidden rounded-lg bg-[#F7F7FA] dark:bg-[#1C1C22]">
               {(
@@ -2088,13 +2190,13 @@ export default function App() {
                   {
                     id: 'historique' as ActiveTab,
                     label: 'Journal des opérations',
-                    subtitle: 'Rechercher et filtrer tout l’historique',
+                    subtitle: 'Rechercher dans votre historique',
                     icon: History,
                   },
                   {
                     id: 'projets' as ActiveTab,
                     label: 'Projets budgétaires',
-                    subtitle: 'Enveloppes dédiées, jalons et budget suivi',
+                    subtitle: 'Budgets par projet et étapes à suivre',
                     icon: FolderKanban,
                     badge:
                       projects.filter((p) => p.status === 'actif').length > 0
@@ -2102,15 +2204,9 @@ export default function App() {
                         : undefined,
                   },
                   {
-                    id: 'agences' as ActiveTab,
-                    label: 'Agences (Google Drive)',
-                    subtitle: 'Budgets & projets d’équipe via Google Drive',
-                    icon: Building2,
-                  },
-                  {
                     id: 'rapports' as ActiveTab,
                     label: 'Facture & rapport',
-                    subtitle: 'Factures A4 PDF, aperçus imprimables et export tableur',
+                    subtitle: 'Factures PDF A4 et export tableur',
                     icon: FileText,
                   },
                 ] as {
@@ -2164,7 +2260,7 @@ export default function App() {
                     </span>
                     <span className="flex shrink-0 items-center gap-2">
                       {entry.badge && (
-                        <span className="nb-bg-accent-soft nb-text-accent rounded px-2 py-0.5 font-mono text-[11px] font-semibold tabular-nums">
+                        <span className="nb-text-accent font-mono text-[11px] font-semibold tabular-nums">
                           {entry.badge}
                         </span>
                       )}
@@ -2177,9 +2273,57 @@ export default function App() {
           </div>
 
           <div className="space-y-1.5">
-            <p className="px-1 text-[10.5px] font-semibold uppercase tracking-[0.06em] text-[#8E8E96] dark:text-[#71717A]">
-              Application
+            <p className="px-1 text-[11px] font-semibold text-[#6E6E77] dark:text-[#A1A1AA]">
+              Modules affectés à Budget
             </p>
+            <div className="grid grid-cols-2 gap-2">
+              <button
+                type="button"
+                onClick={() => {
+                  setMoreMenuOpen(false);
+                  navigateToApp(buildFinancesPath('budget', '/budget'));
+                }}
+                className="flex h-10 items-center justify-center gap-2 rounded-lg bg-[#F2F2F5] px-3 text-[12px] font-semibold text-[#111113] dark:bg-[#1C1C22] dark:text-[#F4F4F5]"
+              >
+                <Landmark className="nb-text-accent h-4 w-4 shrink-0" />
+                <span className="truncate">Finances</span>
+              </button>
+              <button
+                type="button"
+                onClick={() => {
+                  setMoreMenuOpen(false);
+                  navigateToApp(buildSettingsPath('budget', '/budget'));
+                }}
+                className="flex h-10 items-center justify-center gap-2 rounded-lg bg-[#F2F2F5] px-3 text-[12px] font-semibold text-[#111113] dark:bg-[#1C1C22] dark:text-[#F4F4F5]"
+              >
+                <Settings className="nb-text-accent h-4 w-4 shrink-0" />
+                <span className="truncate">Paramètres</span>
+              </button>
+            </div>
+          </div>
+
+          <div className="space-y-1.5">
+            <p className="px-1 text-[11px] font-semibold text-[#6E6E77] dark:text-[#A1A1AA]">
+              Application &amp; accès
+            </p>
+            <div className="grid grid-cols-2 gap-2 pb-1">
+              <button
+                type="button"
+                onClick={() => navigateToApp('/')}
+                className="flex h-10 items-center justify-center gap-2 rounded-lg bg-[#111113] px-3 text-[12px] font-semibold text-white dark:bg-[#F4F4F5] dark:text-[#111113]"
+              >
+                <LayoutGrid className="h-4 w-4 shrink-0" />
+                <span>Accueil</span>
+              </button>
+              <button
+                type="button"
+                onClick={() => navigateToApp('/services')}
+                className="flex h-10 items-center justify-center gap-2 rounded-lg bg-[#F2F2F5] px-3 text-[12px] font-semibold text-[#111113] dark:bg-[#1C1C22] dark:text-[#F4F4F5]"
+              >
+                <Layers className="h-4 w-4 shrink-0" />
+                <span>Services</span>
+              </button>
+            </div>
             <div className="overflow-hidden rounded-lg bg-[#F7F7FA] dark:bg-[#1C1C22]">
               <button
                 type="button"
@@ -2273,7 +2417,7 @@ export default function App() {
                   type="button"
                   onClick={() => {
                     setMoreMenuOpen(false);
-                    setIsLocked(true);
+                    lockApp();
                   }}
                   className="flex min-h-[48px] w-full items-center justify-between gap-3 border-t border-black/[0.05] px-3.5 py-2.5 text-left transition-colors hover:bg-black/[0.03] dark:border-white/[0.06] dark:hover:bg-white/[0.04]"
                 >

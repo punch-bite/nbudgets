@@ -165,7 +165,7 @@ export function SecuritySetupScreen({
       className="fixed inset-0 z-[90] flex flex-col items-center justify-center overflow-y-auto bg-[#F2F2F5] pl-[calc(1.25rem+env(safe-area-inset-left))] pr-[calc(1.25rem+env(safe-area-inset-right))] pt-[calc(1.5rem+env(safe-area-inset-top))] pb-[calc(1.5rem+env(safe-area-inset-bottom))] dark:bg-[#0C0C0E]"
       role="dialog"
       aria-modal="true"
-      aria-label="Configurer la sécurité d’accès à N Budget"
+      aria-label="Verrouiller l’accès à N Budget"
     >
       <div className="flex w-full max-w-[340px] flex-col items-center text-center">
         <NBudgetLogo
@@ -183,14 +183,14 @@ export function SecuritySetupScreen({
 
         <div className="inline-flex items-center gap-1.5 text-[11px] font-medium text-[#6E6E77] dark:text-[#A1A1AA]">
           <ShieldCheck className="nb-text-accent h-3.5 w-3.5 shrink-0" />
-          <span>Accès sécurisé requis</span>
+          <span>Verrouillage de l’application</span>
         </div>
 
         <h1 className="mt-1 text-balance text-[19px] font-bold tracking-[-0.03em] text-[#111113] dark:text-[#F4F4F5]">
-          Protégez votre budget
+          Protégez votre accès
         </h1>
         <p className="mt-1 text-[11.5px] leading-relaxed text-[#6E6E77] dark:text-[#A1A1AA]">
-          Choisissez votre code PIN ou la biométrie avant d’ouvrir l’application.
+          Choisissez un code PIN ou votre empreinte pour ouvrir l’application.
         </p>
 
         {/* Choice Selector: PIN vs Biometrics */}
@@ -289,7 +289,7 @@ export function SecuritySetupScreen({
               ) : (
                 <span className="text-[11px] text-[#8E8E96] dark:text-[#71717A]">
                   {pinStep === 'create'
-                    ? 'Stocké localement avec empreinte cryptographique'
+                    ? 'Votre code reste enregistré uniquement sur cet appareil'
                     : 'Saisissez à nouveau le même code pour valider'}
                 </span>
               )}
@@ -358,11 +358,11 @@ export function SecuritySetupScreen({
               </h2>
               <p className="text-[11.5px] leading-relaxed text-[#6E6E77] dark:text-[#A1A1AA]">
                 {biometricSupport === null
-                  ? 'Vérification du capteur de votre appareil…'
+                  ? 'Vérification de votre appareil…'
                   : biometricSupport.supported
-                    ? 'Enregistrez le capteur biométrique de cet appareil pour ouvrir N Budget en un geste.'
+                    ? 'Utilisez votre empreinte ou Face ID pour ouvrir l’application.'
                     : biometricSupport.reason ||
-                      'Aucun capteur biométrique disponible dans cet environnement.'}
+                      'Aucun lecteur d’empreinte ou Face ID détecté ici.'}
               </p>
             </div>
 
@@ -395,7 +395,7 @@ export function SecuritySetupScreen({
                 className="nb-btn-accent flex h-12 w-full items-center justify-center gap-2 rounded-md px-4 text-[13px] font-semibold transition-opacity disabled:opacity-45"
               >
                 <Lock className="h-4 w-4 shrink-0" />
-                <span className="whitespace-nowrap">Configurer un code PIN</span>
+                <span className="whitespace-nowrap">Choisir un code PIN</span>
               </button>
             )}
 
@@ -405,7 +405,7 @@ export function SecuritySetupScreen({
               onClick={() => switchMethod('pin')}
               className="inline-flex h-10 items-center justify-center text-[11.5px] font-medium text-[#6E6E77] transition-colors hover:text-[#111113] dark:text-[#A1A1AA] dark:hover:text-[#F4F4F5]"
             >
-              Ou utiliser un code PIN à 4–6 chiffres
+              Plutôt choisir un code PIN
             </button>
           </div>
         )}

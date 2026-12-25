@@ -771,31 +771,31 @@ export function AgencyWorkspacePanel({
     return (
       <li
         key={exp.id}
-        className="flex items-center justify-between gap-4 py-3.5 first:pt-2 last:pb-0"
+        className="flex items-center justify-between gap-3 py-2.5 first:pt-2 last:pb-0"
       >
-        <div className="flex min-w-0 items-center gap-3.5">
+        <div className="flex min-w-0 items-center gap-3">
           <span
-            className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-[#F4F4F6] dark:bg-[#1E1E24]"
+            className="flex h-8 w-8 shrink-0 items-center justify-center rounded-md bg-[#F4F4F6] dark:bg-[#1E1E24]"
             style={{ color: meta.color }}
           >
             <CategoryIcon
               category={exp.category}
               customCategories={customCategories}
-              className="h-4 w-4"
+              className="h-3.5 w-3.5"
             />
           </span>
           <div className="min-w-0">
-            <p className="truncate text-[13.5px] font-medium text-[#111113] dark:text-[#F4F4F5]">
+            <p className="truncate text-[12.5px] font-medium text-[#111113] dark:text-[#F4F4F5]">
               {exp.label}
             </p>
-            <p className="mt-0.5 truncate text-[12px] text-[#71717A] dark:text-[#A1A1AA]">
+            <p className="mt-0.5 truncate text-[11px] text-[#71717A] dark:text-[#A1A1AA]">
               {formatDateFr(exp.date)} · {scopeLabel}
               {exp.paidByEmail ? ` · ${shortActor(exp.paidByEmail)}` : ''}
             </p>
           </div>
         </div>
-        <div className="flex shrink-0 items-center gap-3">
-          <span className="font-mono text-[13.5px] font-semibold tabular-nums text-[#111113] dark:text-[#F4F4F5]">
+        <div className="flex shrink-0 items-center gap-2.5">
+          <span className="font-mono text-[12.5px] font-semibold tabular-nums text-[#111113] dark:text-[#F4F4F5]">
             {formatCurrency(exp.amount, agencyCurrency)}
           </span>
           {canWrite && (
@@ -805,7 +805,7 @@ export function AgencyWorkspacePanel({
                 disabled={authExpired}
                 onClick={() => openEditExpense(exp)}
                 aria-label={`Modifier ${exp.label}`}
-                className="flex h-9 w-9 items-center justify-center rounded-md text-[#71717A] transition-colors hover:bg-[#F4F4F6] hover:text-[#111113] disabled:opacity-40 dark:text-[#A1A1AA] dark:hover:bg-[#222228] dark:hover:text-[#F4F4F5]"
+                className="flex h-8 w-8 items-center justify-center rounded-md text-[#71717A] transition-colors hover:bg-[#F4F4F6] hover:text-[#111113] disabled:opacity-40 dark:text-[#A1A1AA] dark:hover:bg-[#222228] dark:hover:text-[#F4F4F5]"
               >
                 <Pencil className="h-3.5 w-3.5" />
               </button>
@@ -814,7 +814,7 @@ export function AgencyWorkspacePanel({
                 disabled={authExpired}
                 onClick={() => setDeleteTarget({ kind: 'expense', expense: exp })}
                 aria-label={`Supprimer ${exp.label}`}
-                className="flex h-9 w-9 items-center justify-center rounded-md text-[#71717A] transition-colors hover:bg-[#FEF2F2] hover:text-[#B91C1C] disabled:opacity-40 dark:text-[#A1A1AA] dark:hover:bg-[#2A1515] dark:hover:text-[#FCA5A5]"
+                className="flex h-8 w-8 items-center justify-center rounded-md text-[#71717A] transition-colors hover:bg-[#FEF2F2] hover:text-[#B91C1C] disabled:opacity-40 dark:text-[#A1A1AA] dark:hover:bg-[#2A1515] dark:hover:text-[#FCA5A5]"
               >
                 <Trash2 className="h-3.5 w-3.5" />
               </button>
@@ -826,25 +826,25 @@ export function AgencyWorkspacePanel({
   };
 
   return (
-    <div className="space-y-8">
+    <div className="space-y-5">
       {/* APERÇU */}
       {activeSubTab === 'apercu' && (
-        <div key="apercu" className="nb-subtab-enter space-y-8">
+        <div key="apercu" className="nb-subtab-enter space-y-5">
           {/* Single flat KPI strip divided by hairlines */}
-          <div className="nb-card-3d nb-card-enter nb-stagger-1 overflow-hidden rounded-xl border border-black/[0.06] bg-white dark:border-white/[0.07] dark:bg-[#16161A]">
-            <div className="grid grid-cols-2 divide-x divide-y divide-black/[0.06] dark:divide-white/[0.07] lg:grid-cols-4 lg:divide-y-0">
+          <div className="nb-card-enter nb-stagger-1 overflow-hidden rounded-md border border-black/[0.06] bg-white dark:border-white/[0.06] dark:bg-[#141418]">
+            <div className="grid grid-cols-2 divide-x divide-y divide-black/[0.06] dark:divide-white/[0.06] lg:grid-cols-4 lg:divide-y-0">
               <button
                 type="button"
                 onClick={() => onNavigateTab('budgets')}
-                className="p-5 text-left transition-colors hover:bg-[#FAFAFC] dark:hover:bg-[#1C1C22]"
+                className="p-3.5 text-left transition-colors hover:bg-[#FAFAFC] dark:hover:bg-[#19191F]"
               >
-                <p className="text-[12px] text-[#71717A] dark:text-[#A1A1AA]">Budget mensuel</p>
-                <p className="mt-2 truncate font-mono text-[19px] font-bold tracking-tight tabular-nums text-[#111113] dark:text-[#F4F4F5]">
+                <p className="text-[11px] text-[#71717A] dark:text-[#A1A1AA]">Budget mensuel</p>
+                <p className="mt-1 truncate font-mono text-[16px] font-bold tracking-tight tabular-nums text-[#111113] dark:text-[#F4F4F5] sm:text-[17.5px]">
                   {agency.manifest.budgets?.globalMonthly !== undefined
                     ? formatCurrency(agency.manifest.budgets.globalMonthly, agencyCurrency)
                     : '—'}
                 </p>
-                <p className="mt-1 text-[11.5px] text-[#8E8E96]">
+                <p className="mt-0.5 text-[10.5px] text-[#8E8E96]">
                   {agency.manifest.budgets?.globalMonthly !== undefined
                     ? 'Plafond global'
                     : 'À définir'}
@@ -854,16 +854,16 @@ export function AgencyWorkspacePanel({
               <button
                 type="button"
                 onClick={() => onNavigateTab('projets')}
-                className="p-5 text-left transition-colors hover:bg-[#FAFAFC] dark:hover:bg-[#1C1C22]"
+                className="p-3.5 text-left transition-colors hover:bg-[#FAFAFC] dark:hover:bg-[#19191F]"
               >
-                <p className="text-[12px] text-[#71717A] dark:text-[#A1A1AA]">Projets actifs</p>
-                <p className="mt-2 font-mono text-[19px] font-bold tracking-tight tabular-nums text-[#111113] dark:text-[#F4F4F5]">
+                <p className="text-[11px] text-[#71717A] dark:text-[#A1A1AA]">Projets actifs</p>
+                <p className="mt-1 font-mono text-[16px] font-bold tracking-tight tabular-nums text-[#111113] dark:text-[#F4F4F5] sm:text-[17.5px]">
                   {overviewStats.activeProjectsCount}
-                  <span className="ml-1 text-[13px] font-normal text-[#8E8E96]">
+                  <span className="ml-1 text-[12px] font-normal text-[#8E8E96]">
                     / {projects.length}
                   </span>
                 </p>
-                <p className="mt-1 truncate font-mono text-[11.5px] tabular-nums text-[#8E8E96]">
+                <p className="mt-0.5 truncate font-mono text-[10.5px] tabular-nums text-[#8E8E96]">
                   {formatCurrency(overviewStats.totalProjectBudget, agencyCurrency)} prévus
                 </p>
               </button>
@@ -871,13 +871,13 @@ export function AgencyWorkspacePanel({
               <button
                 type="button"
                 onClick={() => onNavigateTab('budgets')}
-                className="p-5 text-left transition-colors hover:bg-[#FAFAFC] dark:hover:bg-[#1C1C22]"
+                className="p-3.5 text-left transition-colors hover:bg-[#FAFAFC] dark:hover:bg-[#19191F]"
               >
-                <p className="text-[12px] text-[#71717A] dark:text-[#A1A1AA]">Budgets groupés</p>
-                <p className="mt-2 truncate font-mono text-[19px] font-bold tracking-tight tabular-nums text-[#111113] dark:text-[#F4F4F5]">
+                <p className="text-[11px] text-[#71717A] dark:text-[#A1A1AA]">Budgets groupés</p>
+                <p className="mt-1 truncate font-mono text-[16px] font-bold tracking-tight tabular-nums text-[#111113] dark:text-[#F4F4F5] sm:text-[17.5px]">
                   {formatCurrency(overviewStats.totalPooledCollected, agencyCurrency)}
                 </p>
-                <p className="mt-1 truncate font-mono text-[11.5px] tabular-nums text-[#8E8E96]">
+                <p className="mt-0.5 truncate font-mono text-[10.5px] tabular-nums text-[#8E8E96]">
                   sur {formatCurrency(overviewStats.totalPooledTarget, agencyCurrency)}
                 </p>
               </button>
@@ -885,13 +885,13 @@ export function AgencyWorkspacePanel({
               <button
                 type="button"
                 onClick={() => onNavigateTab('membres')}
-                className="p-5 text-left transition-colors hover:bg-[#FAFAFC] dark:hover:bg-[#1C1C22]"
+                className="p-3.5 text-left transition-colors hover:bg-[#FAFAFC] dark:hover:bg-[#19191F]"
               >
-                <p className="text-[12px] text-[#71717A] dark:text-[#A1A1AA]">Dépenses agence</p>
-                <p className="mt-2 truncate font-mono text-[19px] font-bold tracking-tight tabular-nums text-[#111113] dark:text-[#F4F4F5]">
+                <p className="text-[11px] text-[#71717A] dark:text-[#A1A1AA]">Dépenses agence</p>
+                <p className="mt-1 truncate font-mono text-[16px] font-bold tracking-tight tabular-nums text-[#111113] dark:text-[#F4F4F5] sm:text-[17.5px]">
                   {formatCurrency(overviewStats.totalAgencySpent, agencyCurrency)}
                 </p>
-                <p className="mt-1 text-[11.5px] text-[#8E8E96]">
+                <p className="mt-0.5 text-[10.5px] text-[#8E8E96]">
                   {agencyExpenses.length} entrée{agencyExpenses.length > 1 ? 's' : ''} · {members.length} membre{members.length > 1 ? 's' : ''}
                 </p>
               </button>
@@ -899,27 +899,27 @@ export function AgencyWorkspacePanel({
           </div>
 
           {/* Calm single action bar */}
-          <div className="flex flex-wrap items-center justify-between gap-3">
-            <p className="text-[12.5px] text-[#71717A] dark:text-[#A1A1AA]">
-              Données synchronisées sur Google Drive, séparées de votre budget personnel.
+          <div className="flex flex-wrap items-center justify-between gap-2.5">
+            <p className="text-[11.5px] text-[#71717A] dark:text-[#A1A1AA]">
+              Enregistré sur Google Drive · Séparé de vos comptes personnels
             </p>
-            <div className="flex flex-wrap items-center gap-2">
+            <div className="flex flex-wrap items-center gap-1.5">
               {canWrite && (
                 <>
                   <button
                     type="button"
                     disabled={isDisabled}
                     onClick={() => openCreateExpense()}
-                    className="nb-btn-accent inline-flex h-10 items-center gap-1.5 whitespace-nowrap rounded-md px-4 text-[12.5px] font-semibold disabled:opacity-50"
+                    className="nb-btn-accent inline-flex h-8.5 items-center gap-1.5 whitespace-nowrap rounded-md px-3 text-[12px] font-semibold disabled:opacity-50"
                   >
-                    <Plus className="h-4 w-4" />
+                    <Plus className="h-3.5 w-3.5" />
                     <span>Nouvelle dépense</span>
                   </button>
                   <button
                     type="button"
                     disabled={isDisabled}
                     onClick={openCreateProject}
-                    className="inline-flex h-10 items-center whitespace-nowrap rounded-md border border-black/[0.08] bg-white px-3.5 text-[12.5px] font-medium text-[#111113] transition-colors hover:bg-[#FAFAFC] disabled:opacity-50 dark:border-white/[0.1] dark:bg-[#16161A] dark:text-[#F4F4F5] dark:hover:bg-[#1F1F26]"
+                    className="inline-flex h-8.5 items-center whitespace-nowrap rounded-md border border-black/[0.08] bg-white px-3 text-[12px] font-medium text-[#111113] transition-colors hover:bg-[#FAFAFC] disabled:opacity-50 dark:border-white/[0.08] dark:bg-[#141418] dark:text-[#F4F4F5] dark:hover:bg-[#1E1E24]"
                   >
                     Nouveau projet
                   </button>
@@ -927,7 +927,7 @@ export function AgencyWorkspacePanel({
                     type="button"
                     disabled={isDisabled}
                     onClick={openCreatePooled}
-                    className="inline-flex h-10 items-center whitespace-nowrap rounded-md border border-black/[0.08] bg-white px-3.5 text-[12.5px] font-medium text-[#111113] transition-colors hover:bg-[#FAFAFC] disabled:opacity-50 dark:border-white/[0.1] dark:bg-[#16161A] dark:text-[#F4F4F5] dark:hover:bg-[#1F1F26]"
+                    className="inline-flex h-8.5 items-center whitespace-nowrap rounded-md border border-black/[0.08] bg-white px-3 text-[12px] font-medium text-[#111113] transition-colors hover:bg-[#FAFAFC] disabled:opacity-50 dark:border-white/[0.08] dark:bg-[#141418] dark:text-[#F4F4F5] dark:hover:bg-[#1E1E24]"
                   >
                     Budget groupé
                   </button>
@@ -936,23 +936,23 @@ export function AgencyWorkspacePanel({
               <button
                 type="button"
                 onClick={onExportCsv}
-                className="inline-flex h-10 items-center gap-1.5 whitespace-nowrap rounded-md px-3 text-[12.5px] font-medium text-[#52525B] transition-colors hover:bg-black/[0.04] hover:text-[#111113] dark:text-[#A1A1AA] dark:hover:bg-white/[0.06] dark:hover:text-[#F4F4F5]"
+                className="inline-flex h-8.5 items-center gap-1.5 whitespace-nowrap rounded-md px-2.5 text-[12px] font-medium text-[#52525B] transition-colors hover:bg-black/[0.04] hover:text-[#111113] dark:text-[#A1A1AA] dark:hover:bg-white/[0.06] dark:hover:text-[#F4F4F5]"
               >
-                <FileSpreadsheet className="h-4 w-4" />
+                <FileSpreadsheet className="h-3.5 w-3.5" />
                 <span>Tableur</span>
               </button>
             </div>
           </div>
 
-          {/* Spacious 2-column split: Expenses & Activity */}
-          <div className="grid grid-cols-1 items-start gap-8 lg:grid-cols-3">
+          {/* Balanced 2-column split: Expenses & Activity */}
+          <div className="grid grid-cols-1 items-start gap-6 lg:grid-cols-3">
             <section className="lg:col-span-2">
-              <div className="flex flex-wrap items-baseline justify-between gap-3 border-b border-black/[0.07] pb-3 dark:border-white/[0.08]">
-                <h3 className="text-[15px] font-semibold tracking-tight text-[#111113] dark:text-[#F4F4F5]">
+              <div className="flex flex-wrap items-baseline justify-between gap-3 border-b border-black/[0.06] pb-2.5 dark:border-white/[0.06]">
+                <h3 className="text-[13.5px] font-semibold tracking-tight text-[#111113] dark:text-[#F4F4F5]">
                   Dépenses récentes
                 </h3>
                 {agencyExpenses.length > 0 && (
-                  <div className="flex items-center gap-4 text-[12px]">
+                  <div className="flex items-center gap-3.5 text-[11.5px]">
                     {(
                       [
                         ['all', 'Toutes'],
@@ -979,42 +979,42 @@ export function AgencyWorkspacePanel({
               </div>
 
               {filteredExpenses.length === 0 ? (
-                <div className="py-10 text-center">
-                  <Receipt className="mx-auto h-6 w-6 text-[#A1A1AA]" strokeWidth={1.6} />
-                  <p className="mt-3 text-[13.5px] font-medium text-[#111113] dark:text-[#F4F4F5]">
+                <div className="py-8 text-center">
+                  <Receipt className="mx-auto h-5 w-5 text-[#A1A1AA]" strokeWidth={1.6} />
+                  <p className="mt-2.5 text-[12.5px] font-medium text-[#111113] dark:text-[#F4F4F5]">
                     Aucune dépense enregistrée
                   </p>
-                  <p className="mt-1 text-[12.5px] text-[#71717A] dark:text-[#A1A1AA]">
+                  <p className="mt-0.5 text-[11.5px] text-[#71717A] dark:text-[#A1A1AA]">
                     {canWrite
                       ? 'Ajoutez une première dépense pour alimenter vos projets et budgets groupés.'
                       : 'Les dépenses ajoutées par les éditeurs apparaîtront ici.'}
                   </p>
                 </div>
               ) : (
-                <ul className="divide-y divide-black/[0.06] dark:divide-white/[0.07]">
+                <ul className="divide-y divide-black/[0.05] dark:divide-white/[0.06]">
                   {filteredExpenses.slice(0, 12).map(renderExpenseRow)}
                 </ul>
               )}
             </section>
 
             <section>
-              <div className="border-b border-black/[0.07] pb-3 dark:border-white/[0.08]">
-                <h3 className="text-[15px] font-semibold tracking-tight text-[#111113] dark:text-[#F4F4F5]">
+              <div className="border-b border-black/[0.06] pb-2.5 dark:border-white/[0.06]">
+                <h3 className="text-[13.5px] font-semibold tracking-tight text-[#111113] dark:text-[#F4F4F5]">
                   Activité récente
                 </h3>
               </div>
               {activity.length === 0 ? (
-                <p className="py-6 text-[12.5px] text-[#71717A] dark:text-[#A1A1AA]">
+                <p className="py-5 text-[12px] text-[#71717A] dark:text-[#A1A1AA]">
                   Les actions de l’équipe s’afficheront ici.
                 </p>
               ) : (
-                <ul className="divide-y divide-black/[0.05] dark:divide-white/[0.06]">
+                <ul className="divide-y divide-black/[0.05] dark:divide-white/[0.05]">
                   {activity.slice(0, 8).map((item) => (
-                    <li key={item.id} className="py-3 first:pt-3 last:pb-0">
-                      <p className="text-[12.5px] leading-snug text-[#111113] dark:text-[#F4F4F5]">
+                    <li key={item.id} className="py-2.5 first:pt-2.5 last:pb-0">
+                      <p className="text-[12px] leading-snug text-[#111113] dark:text-[#F4F4F5]">
                         {item.action}
                       </p>
-                      <p className="mt-1 text-[11.5px] text-[#8E8E96]">
+                      <p className="mt-0.5 text-[10.5px] text-[#8E8E96]">
                         {shortActor(item.actor)} · {formatDateTimeFr(item.at)}
                       </p>
                     </li>
@@ -1028,10 +1028,10 @@ export function AgencyWorkspacePanel({
 
       {/* PROJETS */}
       {activeSubTab === 'projets' && (
-        <div key="projets" className="nb-subtab-enter space-y-6">
-          <div className="flex flex-wrap items-center justify-between gap-4 border-b border-black/[0.07] pb-4 dark:border-white/[0.08]">
-            <div className="space-y-2">
-              <h3 className="text-[16px] font-semibold tracking-tight text-[#111113] dark:text-[#F4F4F5]">
+        <div key="projets" className="nb-subtab-enter space-y-4">
+          <div className="flex flex-wrap items-center justify-between gap-3 border-b border-black/[0.06] pb-3 dark:border-white/[0.06]">
+            <div className="space-y-1.5">
+              <h3 className="text-[14.5px] font-semibold tracking-tight text-[#111113] dark:text-[#F4F4F5]">
                 Projets partagés
               </h3>
               {projects.length > 0 && (

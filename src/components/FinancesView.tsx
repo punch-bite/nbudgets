@@ -65,6 +65,10 @@ export type FinancesSubTab = 'portefeuilles' | 'budgets' | 'recurrences' | 'cate
 
 interface FinancesViewProps {
   initialTab?: FinancesSubTab;
+  controlledTab?: FinancesSubTab;
+  onTabChange?: (tab: FinancesSubTab) => void;
+  hideHeader?: boolean;
+  hideSubTabBar?: boolean;
   currency: CurrencyCode;
   expenses: Expense[];
   wallets: WalletAccount[];
@@ -107,6 +111,10 @@ function WalletKindIcon({ kind, className = 'h-4 w-4' }: { kind: WalletKind; cla
 
 export function FinancesView({
   initialTab = 'portefeuilles',
+  controlledTab,
+  onTabChange,
+  hideHeader = false,
+  hideSubTabBar = false,
   currency,
   expenses,
   wallets,
@@ -126,7 +134,12 @@ export function FinancesView({
   onDeleteCustomCategory,
   onQuickAddInWallet,
 }: FinancesViewProps) {
-  const [tab, setTab] = useState<FinancesSubTab>(initialTab);
+  const [internalTab, setInternalTab] = useState<FinancesSubTab>(initialTab);
+  const tab = controlledTab ?? internalTab;
+  const setTab = (next: FinancesSubTab) => {
+    setInternalTab(next);
+    onTabChange?.(next);
+  };
   const currencyMeta = CURRENCY_MAP[currency] || CURRENCY_MAP.EUR;
   const today = getTodayKey();
 
@@ -428,57 +441,67 @@ export function FinancesView({
   return (
     <div className="space-y-4 sm:space-y-5">
       {/* Header */}
-      <div className="flex items-center justify-between gap-3 px-0.5">
-        <div className="flex min-w-0 items-center gap-2.5">
-          <button
-            type="button"
-            onClick={onBack}
-            aria-label="Retour"
-            className="flex h-10 w-10 shrink-0 items-center justify-center rounded-md bg-white text-[#111113] shadow-[0_2px_10px_-4px_rgba(17,17,19,0.08)] transition-colors hover:bg-[#FAFAFC] dark:bg-[#16161A] dark:text-[#F4F4F5] dark:shadow-none dark:hover:bg-[#1F1F26]"
-          >
-            <ArrowLeft className="h-4 w-4" />
-          </button>
-          <div className="min-w-0">
-            <h1 className="nb-text-reveal truncate whitespace-nowrap text-[18px] font-bold tracking-[-0.03em] text-[#111113] dark:text-[#F4F4F5] sm:text-[21px]">
-              Finances
-            </h1>
-            <p className="nb-text-reveal-delay hidden text-[12px] text-[#6E6E77] dark:text-[#A1A1AA] sm:block">
-              Portefeuilles, plafonds de budget, récurrences et catégories.
-            </p>
+      {!hideHeader && (
+        <div className="flex items-center justify-between gap-3 px-0.5">
+          <div className="flex min-w-0 items-center gap-2.5">
+            <button
+              type="button"
+              onClick={onBack}
+              aria-label="Retour"
+              className="flex h-10 w-10 shrink-0 items-center justify-center rounded-md bg-white text-[#111113] shadow-[0_2px_10px_-4px_rgba(17,17,19,0.08)] transition-colors hover:bg-[#FAFAFC] dark:bg-[#16161A] dark:text-[#F4F4F5] dark:shadow-none dark:hover:bg-[#1F1F26]"
+            >
+              <ArrowLeft className="h-4 w-4" />
+            </button>
+            <div className="min-w-0">
+              <h1 className="nb-text-reveal truncate whitespace-nowrap text-[18px] font-bold tracking-[-0.03em] text-[#111113] dark:text-[#F4F4F5] sm:text-[21px]">
+                Finances
+              </h1>
+              <p className="nb-text-reveal-delay hidden text-[12px] text-[#6E6E77] dark:text-[#A1A1AA] sm:block">
+                Portefeuilles, plafonds de budget, récurrences et catégories.
+              </p>
+            </div>
           </div>
         </div>
-      </div>
+      )}
 
       {/* 4-Tab Segmented Switcher */}
-      <div className="nb-card-enter nb-stagger-1 grid grid-cols-4 gap-1 rounded-md bg-white p-1 shadow-[0_2px_12px_-6px_rgba(17,17,19,0.06)] dark:bg-[#16161A] dark:shadow-none">
-        {(
-          [
-            { id: 'portefeuilles', label: 'Comptes', full: 'Portefeuilles', icon: Wallet },
-            { id: 'budgets', label: 'Budgets', full: 'Budgets', icon: Target },
-            { id: 'recurrences', label: 'Récurr.', full: 'Récurrences', icon: Repeat },
-            { id: 'categories', label: 'Catég.', full: 'Catégories', icon: Tag },
-          ] as const
-        ).map((item) => {
-          const Icon = item.icon;
-          const active = tab === item.id;
-          return (
-            <button
-              key={item.id}
-              type="button"
-              onClick={() => setTab(item.id)}
-              className={`nb-nav-item flex h-10 items-center justify-center gap-1.5 whitespace-nowrap rounded px-2 text-[11px] font-semibold transition-all sm:text-[12px] ${
-                active
-                  ? 'bg-[#111113] text-white dark:bg-[#F4F4F5] dark:text-[#0C0C0E]'
-                  : 'text-[#6E6E77] hover:text-[#111113] dark:text-[#A1A1AA] dark:hover:text-[#F4F4F5]'
-              }`}
-            >
-              <Icon className="h-3.5 w-3.5 shrink-0" strokeWidth={2} />
-              <span className="sm:hidden">{item.label}</span>
-              <span className="hidden sm:inline">{item.full}</span>
-            </button>
-          );
-        })}
-      </div>
+      {!hideSubTabBar && (
+        <div
+          role="tablist"
+          aria-label="Sections finances"
+          className="nb-card-enter nb-stagger-1 grid grid-cols-4 gap-1 rounded-md bg-white p-1 shadow-[0_2px_12px_-6px_rgba(17,17,19,0.06)] dark:bg-[#16161A] dark:shadow-none"
+        >
+          {(
+            [
+              { id: 'portefeuilles', label: 'Comptes', full: 'Portefeuilles', icon: Wallet },
+              { id: 'budgets', label: 'Budgets', full: 'Budgets', icon: Target },
+              { id: 'recurrences', label: 'Récurr.', full: 'Récurrences', icon: Repeat },
+              { id: 'categories', label: 'Catég.', full: 'Catégories', icon: Tag },
+            ] as const
+          ).map((item) => {
+            const Icon = item.icon;
+            const active = tab === item.id;
+            return (
+              <button
+                key={item.id}
+                type="button"
+                role="tab"
+                aria-selected={active}
+                onClick={() => setTab(item.id)}
+                className={`nb-nav-item flex h-10 items-center justify-center gap-1.5 whitespace-nowrap rounded px-2 text-[11px] font-semibold transition-all sm:text-[12px] ${
+                  active
+                    ? 'nb-btn-accent'
+                    : 'text-[#6E6E77] hover:text-[#111113] dark:text-[#A1A1AA] dark:hover:text-[#F4F4F5]'
+                }`}
+              >
+                <Icon className="h-3.5 w-3.5 shrink-0" strokeWidth={2} />
+                <span className="sm:hidden">{item.label}</span>
+                <span className="hidden sm:inline">{item.full}</span>
+              </button>
+            );
+          })}
+        </div>
+      )}
 
       {/* TAB 1: PORTEFEUILLES */}
       {tab === 'portefeuilles' && (
@@ -622,12 +645,12 @@ export function FinancesView({
                     </span>
                   </div>
                   <span
-                    className={`rounded px-2.5 py-1 font-mono text-[11px] font-bold tabular-nums ${
+                    className={`font-mono text-[13px] font-bold tabular-nums ${
                       savingsStats.monthSaved < 0
-                        ? 'bg-[#FFF1F2] text-[#BE123C] dark:bg-[#4C0519]/50 dark:text-[#FDA4AF]'
+                        ? 'text-[#BE123C] dark:text-[#FDA4AF]'
                         : savingsStats.ratio >= 1
-                          ? 'bg-[#E7F4ED] text-[#047857] dark:bg-[#13221C] dark:text-[#6EE7B7]'
-                          : 'bg-[#EAF1FA] text-[#1D4ED8] dark:bg-[#151D2B] dark:text-[#93C5FD]'
+                          ? 'text-[#047857] dark:text-[#6EE7B7]'
+                          : 'nb-text-accent'
                     }`}
                   >
                     {savingsStats.monthSaved < 0 ? 'Déficit' : `${Math.min(savingsStats.percent, 999)}%`}
@@ -641,7 +664,7 @@ export function FinancesView({
                         ? 'bg-[#E11D48]'
                         : savingsStats.ratio >= 1
                           ? 'bg-[#059669]'
-                          : 'bg-[#2563EB] dark:bg-[#60A5FA]'
+                          : 'nb-fill-accent'
                     }`}
                     style={{ width: `${Math.min(Math.max(savingsStats.ratio * 100, 0), 100)}%` }}
                   />
@@ -913,17 +936,18 @@ export function FinancesView({
                   {budgetStatus.alerts.length > 1 ? 'plafonds en alerte ce mois' : 'plafond en alerte ce mois'}
                 </span>
               </div>
-              <div className="flex flex-wrap gap-2">
+              <div className="flex flex-wrap gap-x-4 gap-y-1.5">
                 {budgetStatus.alerts.map((a) => (
                   <span
                     key={a.categoryId}
-                    className={`rounded px-2.5 py-1 text-[11px] font-semibold tabular-nums ${
+                    className={`inline-flex items-center gap-1.5 text-[11.5px] font-semibold tabular-nums ${
                       a.status === 'exceeded'
-                        ? 'bg-[#FFE4E6] text-[#BE123C] dark:bg-[#4C0519]/70 dark:text-[#FDA4AF]'
-                        : 'bg-[#FEF3C7] text-[#92400E] dark:bg-[#451A03]/70 dark:text-[#FCD34D]'
+                        ? 'text-[#BE123C] dark:text-[#FDA4AF]'
+                        : 'text-[#92400E] dark:text-[#FCD34D]'
                     }`}
                   >
-                    {a.shortLabel} · {a.percent}%
+                    <span>{a.shortLabel}</span>
+                    <span className="font-mono">{a.percent}%</span>
                   </span>
                 ))}
               </div>

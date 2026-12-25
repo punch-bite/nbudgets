@@ -1,23 +1,33 @@
+export type LogoMonochromeTone =
+  | 'budget'
+  | 'agences'
+  | 'stock'
+  | 'finances'
+  | 'parametres'
+  | 'profile'
+  | 'global';
+
 interface NBudgetLogoProps {
   size?: number;
   variant?: 'tile' | 'bare';
+  tone?: LogoMonochromeTone;
   animated?: boolean;
   className?: string;
 }
 
 /**
- * Architectural monogram for N Budget (Noir Budget).
- * Precision 48x48 artboard (30x30 centered optical square, 9px margin).
- * Uses balanced vertical stems, a dominant diagonal ledger ribbon,
- * and a parallel 45-degree negative-space cut beneath the emerald balance vertex.
+ * Architectural monogram for N Budget & all its microservices.
+ * Same official 48x48 geometry and unified Budget Noir monochrome palette everywhere.
  */
 export function NBudgetLogo({
   size = 32,
   variant = 'tile',
+  tone: _tone = 'budget',
   animated = false,
   className = '',
 }: NBudgetLogoProps) {
   const markSize = variant === 'tile' ? Math.round(size * 0.72) : size;
+  const vertexFill = 'var(--nb-accent-bright, #34D399)';
 
   const vector = (
     <svg
@@ -28,7 +38,7 @@ export function NBudgetLogo({
       xmlns="http://www.w3.org/2000/svg"
       aria-hidden="true"
     >
-      {/* Left vertical pillar (optical depth layer) */}
+      {/* Left vertical pillar */}
       <path
         className={animated ? 'nb-anim-stem-left' : undefined}
         d="M9 9H16.2V39H9V9Z"
@@ -36,7 +46,7 @@ export function NBudgetLogo({
         fillOpacity="0.42"
       />
 
-      {/* Right vertical pillar with parallel 45-degree negative-space cut */}
+      {/* Right vertical pillar with parallel 45-degree cut */}
       <path
         className={animated ? 'nb-anim-stem-right' : undefined}
         d="M31.8 13.2L39 20.4V39H31.8V13.2Z"
@@ -51,11 +61,11 @@ export function NBudgetLogo({
         fill="currentColor"
       />
 
-      {/* Precision accent corner vertex — upward balance & financial clarity */}
+      {/* Precision corner vertex driven by unified theme accent */}
       <path
         className={animated ? 'nb-anim-vertex' : undefined}
         d="M31.8 9H39V16.2L31.8 9Z"
-        style={{ fill: 'var(--nb-accent-bright, #34D399)' }}
+        style={{ fill: vertexFill }}
       />
     </svg>
   );

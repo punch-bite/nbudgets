@@ -1,0 +1,1556 @@
+import { FormEvent, useMemo, useState } from 'react';
+import {
+  ArrowRightLeft,
+  CheckCircle2,
+  ChevronDown,
+  Download,
+  FileText,
+  Pencil,
+  Plus,
+  Printer,
+  RotateCcw,
+  SlidersHorizontal,
+  Trash2,
+  Wallet,
+  X,
+} from 'lucide-react';
+import {
+  INVOICE_TYPE_LABELS,
+  StockClient,
+  StockCompanyProfile,
+  StockInvoice,
+  StockInvoiceLineItem,
+  StockInvoiceStatus,
+  StockInvoiceType,
+  StockItem,
+  StockSupplier,
+  createStockInvoice,
+  deleteStockInvoice,
+  exportStockInvoicesToCsv,
+  markStockInvoiceFinanceSynced,
+  updateStockInvoice,
+  updateStockInvoiceStatus,
+} from '../../services/stockClient';
+import { CurrencyCode, WalletAccount } from '../../types/expense';
+import { formatCurrency } from '../../utils/format';
+import { BottomSheetModal } from '../BottomSheetModal';
+import { ContactImportButton } from './ContactImportButton';
+import { StockInvoicePrintModal } from './StockInvoicePrintModal';
+
+interface StockInvoicesPanelProps {
+  invoices: StockInvoice[];
+  items: StockItem[];
+  suppliers: StockSupplier[];
+  clients: StockClient[];
+  wallets: WalletAccount[];
+  company: StockCompanyProfile | null;
+  currency: CurrencyCode;
+  onChanged: () => Promise<void>;
+  onRecordFinanceEntry?: (entry: { invoice: StockInvoice; walletId: string }) => void;
+  onNotify?: (message: string) => void;
+}
+
+const STATUS_STYLE: Record<StockInvoiceStatus, string> = {
+  brouillon: 'text-[#6E6E77] dark:text-[#A1A1AA]',
+  envoyee: 'text-[#D97706] dark:text-[#FBBF24]',
+  payee: 'text-[#047857] dark:text-[#34D399]',
+  annulee: 'text-[#DC2626] dark:text-[#FB7185]',
+};
+
+const TYPE_BADGE_STYLE: Record<StockInvoiceType, string> = {
+  sale: 'text-[#047857] dark:text-[#34D399]',
+  purchase: 'text-[#2563EB] dark:text-[#60A5FA]',
+  quote: 'text-[#7C3AED] dark:text-[#A78BFA]',
+  delivery: 'text-[#D97706] dark:text-[#FBBF24]',
+  credit_note: 'text-[#DC2626] dark:text-[#FB7185]',
+};
+
+interface DraftLine {
+  key: string;
+  itemId: string;
+  sku: string;
+  name: string;
+  unit: string;
+  quantity: string;
+  unitPrice: string;
+}
+
+function emptyDraftLine(): DraftLine {
+  return {
+    key: `${Date.now()}-${Math.random().toString(36).slice(2, 6)}`,
+    itemId: '',
+    sku: '',
+    name: '',
+    unit: 'unité',
+    quantity: '1',
+    unitPrice: '0',
+  };
+}
+
+function canSyncToFinance(type: StockInvoiceType): boolean {
+  return type === 'sale' || type === 'purchase' || type === 'credit_note';
+}
+
+export function StockInvoicesPanel({
+  invoices,
+  items,
+  suppliers,
+  clients,
+  wallets,
+  company,
+  currency,
+  onChanged,
+  onRecordFinanceEntry,
+  onNotify,
+}: StockInvoicesPanelProps) {
+  const [filterType, setFilterType] = useState<'all' | StockInvoiceType>('all');
+  const [filterStatus, setFilterStatus] = useState<'all' | StockInvoiceStatus>('all');
+  const [filterModalOpen, setFilterModalOpen] = useState(false);
+  const [formOpen, setFormOpen] = useState(false);
+  const [editingInvoice, setEditingInvoice] = useState<StockInvoice | null>(null);
+  const [sourceInvoiceId, setSourceInvoiceId] = useState('');
+  const [previewInvoice, setPreviewInvoice] = useState<StockInvoice | null>(null);
+  const [deleteTarget, setDeleteTarget] = useState<StockInvoice | null>(null);
+  const [syncTarget, setSyncTarget] = useState<StockInvoice | null>(null);
+  const [syncWalletId, setSyncWalletId] = useState(() => wallets[0]?.id || '');
+
+  const [invoiceType, setInvoiceType] = useState<StockInvoiceType>('sale');
+  const [status, setStatus] = useState<StockInvoiceStatus>('envoyee');
+  const [supplierId, setSupplierId] = useState('');
+  const [clientId, setClientId] = useState('');
+  const [partyName, setPartyName] = useState('');
+  const [partyEmail, setPartyEmail] = useState('');
+  const [partyPhone, setPartyPhone] = useState('');
+  const [partyAddress, setPartyAddress] = useState('');
+  const [issueDate, setIssueDate] = useState(() => new Date().toISOString().slice(0, 10));
+  const [dueDate, setDueDate] = useState('');
+  const [discountRate, setDiscountRate] = useState('0');
+  const [taxRate, setTaxRate] = useState(() => String(company?.defaultTaxRate ?? 0));
+  const [notes, setNotes] = useState('');
+  const [applyStock, setApplyStock] = useState(true);
+  const [recordToFinance, setRecordToFinance] = useState(false);
+  const [selectedWalletId, setSelectedWalletId] = useState(() => wallets[0]?.id || '');
+  const [lines, setLines] = useState<DraftLine[]>([emptyDraftLine()]);
+  const [formError, setFormError] = useState('');
+  const [saving, setSaving] = useState(false);
+
+  const invoiceById = useMemo(() => {
+    const map = new Map<string, StockInvoice>();
+    for (const inv of invoices) map.set(inv.id, inv);
+    return map;
+  }, [invoices]);
+
+  const countsByType = useMemo(() => {
+    const counts: Record<'all' | StockInvoiceType, number> = {
+      all: invoices.length,
+      sale: 0,
+      quote: 0,
+      delivery: 0,
+      purchase: 0,
+      credit_note: 0,
+    };
+    for (const inv of invoices) {
+      counts[inv.invoiceType] = (counts[inv.invoiceType] || 0) + 1;
+    }
+    return counts;
+  }, [invoices]);
+
+  const countsByStatus = useMemo(() => {
+    const counts: Record<'all' | StockInvoiceStatus, number> = {
+      all: invoices.length,
+      brouillon: 0,
+      envoyee: 0,
+      payee: 0,
+      annulee: 0,
+    };
+    for (const inv of invoices) {
+      counts[inv.status] = (counts[inv.status] || 0) + 1;
+    }
+    return counts;
+  }, [invoices]);
+
+  const filtered = useMemo(() => {
+    return invoices.filter((inv) => {
+      if (filterType !== 'all' && inv.invoiceType !== filterType) return false;
+      if (filterStatus !== 'all' && inv.status !== filterStatus) return false;
+      return true;
+    });
+  }, [invoices, filterStatus, filterType]);
+
+  const activeFilterCount = (filterType !== 'all' ? 1 : 0) + (filterStatus !== 'all' ? 1 : 0);
+
+  const filterSummaryLabel = useMemo(() => {
+    const typeLabels: Record<'all' | StockInvoiceType, string> = {
+      all: 'Tous',
+      sale: 'Ventes',
+      quote: 'Devis',
+      delivery: 'Livraisons',
+      purchase: 'Achats',
+      credit_note: 'Avoirs',
+    };
+    const statusLabels: Record<'all' | StockInvoiceStatus, string> = {
+      all: 'Tous',
+      brouillon: 'Brouillon',
+      envoyee: 'Envoyée',
+      payee: 'Payée',
+      annulee: 'Annulée',
+    };
+    const parts: string[] = [];
+    if (filterType !== 'all') parts.push(typeLabels[filterType]);
+    if (filterStatus !== 'all') parts.push(statusLabels[filterStatus]);
+    return parts.length > 0 ? parts.join(' · ') : 'Filtrer';
+  }, [filterStatus, filterType]);
+
+  const totals = useMemo(() => {
+    let sales = 0;
+    let purchases = 0;
+    for (const inv of invoices) {
+      if (inv.status === 'annulee' || inv.invoiceType === 'quote' || inv.invoiceType === 'delivery') {
+        continue;
+      }
+      if (inv.invoiceType === 'sale') sales += inv.total;
+      else if (inv.invoiceType === 'purchase') purchases += inv.total;
+      else if (inv.invoiceType === 'credit_note') sales -= inv.total;
+    }
+    return {
+      sales: Math.round(sales * 100) / 100,
+      purchases: Math.round(purchases * 100) / 100,
+    };
+  }, [invoices]);
+
+  const draftTotals = useMemo(() => {
+    const sub = lines.reduce((sum, l) => {
+      const q = Number(l.quantity.replace(',', '.')) || 0;
+      const p = Number(l.unitPrice.replace(',', '.')) || 0;
+      return sum + q * p;
+    }, 0);
+    const disc = Math.min(100, Math.max(0, Number(discountRate.replace(',', '.')) || 0));
+    const tax = Math.min(100, Math.max(0, Number(taxRate.replace(',', '.')) || 0));
+    const total = sub * (1 - disc / 100) * (1 + tax / 100);
+    return {
+      subtotal: Math.round(sub * 100) / 100,
+      total: Math.round(total * 100) / 100,
+    };
+  }, [lines, discountRate, taxRate]);
+
+  const openCreateModal = (defaultType: StockInvoiceType) => {
+    setEditingInvoice(null);
+    setSourceInvoiceId('');
+    setInvoiceType(defaultType);
+    setStatus(defaultType === 'quote' ? 'brouillon' : 'envoyee');
+    setSupplierId('');
+    setClientId('');
+    setPartyName('');
+    setPartyEmail('');
+    setPartyPhone('');
+    setPartyAddress('');
+    setIssueDate(new Date().toISOString().slice(0, 10));
+    setDueDate('');
+    setDiscountRate('0');
+    setTaxRate(String(company?.defaultTaxRate ?? 0));
+    setNotes(company?.paymentTerms || '');
+    setApplyStock(defaultType !== 'quote');
+    setRecordToFinance(false);
+    setSelectedWalletId(wallets[0]?.id || '');
+    setLines([emptyDraftLine()]);
+    setFormError('');
+    setFormOpen(true);
+  };
+
+  const openEditModal = (inv: StockInvoice) => {
+    setEditingInvoice(inv);
+    setSourceInvoiceId(inv.sourceInvoiceId || '');
+    setInvoiceType(inv.invoiceType);
+    setStatus(inv.status);
+    setSupplierId(inv.supplierId || '');
+    setClientId(inv.clientId || '');
+    setPartyName(inv.partyName);
+    setPartyEmail(inv.partyEmail || '');
+    setPartyPhone(inv.partyPhone || '');
+    setPartyAddress(inv.partyAddress || '');
+    setIssueDate(inv.issueDate);
+    setDueDate(inv.dueDate || '');
+    setDiscountRate(String(inv.discountRate));
+    setTaxRate(String(inv.taxRate));
+    setNotes(inv.notes || '');
+    setApplyStock(false);
+    setRecordToFinance(false);
+    setSelectedWalletId(inv.walletId || wallets[0]?.id || '');
+    setLines(
+      inv.items.map((l, idx) => ({
+        key: `${inv.id}-${idx}`,
+        itemId: l.itemId || '',
+        sku: l.sku || '',
+        name: l.name,
+        unit: l.unit || 'unité',
+        quantity: String(l.quantity),
+        unitPrice: String(l.unitPrice),
+      }))
+    );
+    setFormError('');
+    setFormOpen(true);
+  };
+
+  const openConvertToSale = (source: StockInvoice) => {
+    setEditingInvoice(null);
+    setSourceInvoiceId(source.id);
+    setInvoiceType('sale');
+    setStatus('envoyee');
+    setSupplierId('');
+    setClientId(source.clientId || '');
+    setPartyName(source.partyName);
+    setPartyEmail(source.partyEmail || '');
+    setPartyPhone(source.partyPhone || '');
+    setPartyAddress(source.partyAddress || '');
+    setIssueDate(new Date().toISOString().slice(0, 10));
+    setDueDate('');
+    setDiscountRate(String(source.discountRate));
+    setTaxRate(String(source.taxRate));
+    setNotes(`Converti depuis ${source.invoiceNumber}${source.notes ? ` · ${source.notes}` : ''}`);
+    // Do not deduct stock twice if delivery note already applied stock
+    setApplyStock(!source.stockApplied);
+    setRecordToFinance(false);
+    setSelectedWalletId(wallets[0]?.id || '');
+    setLines(
+      source.items.map((l, idx) => ({
+        key: `conv-${idx}-${Date.now()}`,
+        itemId: l.itemId || '',
+        sku: l.sku || '',
+        name: l.name,
+        unit: l.unit || 'unité',
+        quantity: String(l.quantity),
+        unitPrice: String(l.unitPrice),
+      }))
+    );
+    setFormError('');
+    setFormOpen(true);
+  };
+
+  const openCreateCreditNote = (source: StockInvoice) => {
+    setEditingInvoice(null);
+    setSourceInvoiceId(source.id);
+    setInvoiceType('credit_note');
+    setStatus('payee');
+    setSupplierId(source.supplierId || '');
+    setClientId(source.clientId || '');
+    setPartyName(source.partyName);
+    setPartyEmail(source.partyEmail || '');
+    setPartyPhone(source.partyPhone || '');
+    setPartyAddress(source.partyAddress || '');
+    setIssueDate(new Date().toISOString().slice(0, 10));
+    setDueDate('');
+    setDiscountRate(String(source.discountRate));
+    setTaxRate(String(source.taxRate));
+    setNotes(`Avoir sur ${source.invoiceNumber}`);
+    setApplyStock(source.invoiceType === 'sale');
+    setRecordToFinance(false);
+    setSelectedWalletId(source.walletId || wallets[0]?.id || '');
+    setLines(
+      source.items.map((l, idx) => ({
+        key: `av-${idx}-${Date.now()}`,
+        itemId: l.itemId || '',
+        sku: l.sku || '',
+        name: l.name,
+        unit: l.unit || 'unité',
+        quantity: String(l.quantity),
+        unitPrice: String(l.unitPrice),
+      }))
+    );
+    setFormError('');
+    setFormOpen(true);
+  };
+
+  const handleSelectSupplier = (id: string) => {
+    setSupplierId(id);
+    const found = suppliers.find((s) => s.id === id);
+    if (found) {
+      setPartyName(found.name);
+      setPartyEmail(found.email);
+      setPartyPhone(found.phone);
+      setPartyAddress([found.address, found.city].filter(Boolean).join(', '));
+    }
+  };
+
+  const handleSelectClient = (id: string) => {
+    setClientId(id);
+    const found = clients.find((c) => c.id === id);
+    if (found) {
+      setPartyName(found.companyName ? `${found.name} (${found.companyName})` : found.name);
+      setPartyEmail(found.email);
+      setPartyPhone(found.phone);
+      setPartyAddress([found.address, found.city].filter(Boolean).join(', '));
+    }
+  };
+
+  const handleLineItemSelect = (key: string, itemId: string) => {
+    const found = items.find((i) => i.id === itemId);
+    setLines((prev) =>
+      prev.map((line) =>
+        line.key !== key
+          ? line
+          : found
+            ? {
+                ...line,
+                itemId: found.id,
+                sku: found.sku,
+                name: found.name,
+                unit: found.unit,
+                unitPrice: String(found.unitPrice),
+              }
+            : { ...line, itemId: '' }
+      )
+    );
+  };
+
+  const updateLine = (key: string, patch: Partial<DraftLine>) => {
+    setLines((prev) => prev.map((l) => (l.key === key ? { ...l, ...patch } : l)));
+  };
+
+  const handleSubmit = async (event: FormEvent<HTMLFormElement>) => {
+    event.preventDefault();
+    if (!partyName.trim()) {
+      setFormError(
+        invoiceType === 'purchase'
+          ? 'Indiquez ou sélectionnez un fournisseur.'
+          : 'Indiquez ou sélectionnez un client.'
+      );
+      return;
+    }
+
+    const builtLines: StockInvoiceLineItem[] = [];
+    for (const l of lines) {
+      const name = l.name.trim();
+      const qty = Number(l.quantity.replace(',', '.')) || 0;
+      const price = Number(l.unitPrice.replace(',', '.')) || 0;
+      if (!name) continue;
+      if (qty <= 0 || price < 0) {
+        setFormError('Vérifiez les quantités (> 0) et prix unitaires (≥ 0).');
+        return;
+      }
+      builtLines.push({
+        itemId: l.itemId,
+        sku: l.sku,
+        name,
+        unit: l.unit.trim() || 'unité',
+        quantity: qty,
+        unitPrice: price,
+        lineTotal: Math.round(qty * price * 100) / 100,
+      });
+    }
+
+    if (builtLines.length === 0) {
+      setFormError('Ajoutez au moins une ligne.');
+      return;
+    }
+
+    setSaving(true);
+    setFormError('');
+    try {
+      const cleanDiscount = Math.min(100, Math.max(0, Number(discountRate.replace(',', '.')) || 0));
+      const cleanTax = Math.min(100, Math.max(0, Number(taxRate.replace(',', '.')) || 0));
+
+      if (editingInvoice) {
+        const updated = await updateStockInvoice(editingInvoice.id, {
+          status,
+          supplierId: invoiceType === 'purchase' ? supplierId : '',
+          clientId: invoiceType !== 'purchase' ? clientId : '',
+          partyName: partyName.trim(),
+          partyEmail: partyEmail.trim().toLowerCase(),
+          partyPhone: partyPhone.trim(),
+          partyAddress: partyAddress.trim(),
+          issueDate,
+          dueDate,
+          items: builtLines,
+          discountRate: cleanDiscount,
+          taxRate: cleanTax,
+          notes: notes.trim(),
+        });
+        setFormOpen(false);
+        setEditingInvoice(null);
+        await onChanged();
+        onNotify?.(`${updated.invoiceNumber} mis à jour.`);
+        return;
+      }
+
+      const shouldSyncFinance =
+        recordToFinance && canSyncToFinance(invoiceType) && Boolean(selectedWalletId) && Boolean(onRecordFinanceEntry);
+
+      const created = await createStockInvoice({
+        invoiceType,
+        status,
+        supplierId: invoiceType === 'purchase' ? supplierId : '',
+        clientId: invoiceType !== 'purchase' ? clientId : '',
+        sourceInvoiceId,
+        partyName: partyName.trim(),
+        partyEmail: partyEmail.trim().toLowerCase(),
+        partyPhone: partyPhone.trim(),
+        partyAddress: partyAddress.trim(),
+        issueDate,
+        dueDate,
+        items: builtLines,
+        discountRate: cleanDiscount,
+        taxRate: cleanTax,
+        notes: notes.trim(),
+        applyStock: invoiceType !== 'quote' && applyStock,
+        walletId: shouldSyncFinance ? selectedWalletId : '',
+        financeSynced: shouldSyncFinance,
+      });
+
+      if (shouldSyncFinance && onRecordFinanceEntry) {
+        onRecordFinanceEntry({ invoice: created, walletId: selectedWalletId });
+      }
+
+      setFormOpen(false);
+      await onChanged();
+      onNotify?.(`${INVOICE_TYPE_LABELS[created.invoiceType]} ${created.invoiceNumber} créé.`);
+      setPreviewInvoice(created);
+    } catch (err) {
+      setFormError(err instanceof Error ? err.message : 'Opération impossible.');
+    } finally {
+      setSaving(false);
+    }
+  };
+
+  const handleConfirmFinanceSync = async () => {
+    if (!syncTarget || !syncWalletId || !onRecordFinanceEntry) return;
+    onRecordFinanceEntry({ invoice: syncTarget, walletId: syncWalletId });
+    await markStockInvoiceFinanceSynced(syncTarget.id, syncWalletId);
+    setSyncTarget(null);
+    await onChanged();
+    onNotify?.(`${syncTarget.invoiceNumber} enregistré dans vos finances.`);
+  };
+
+  const handleStatusChange = async (id: string, nextStatus: StockInvoiceStatus) => {
+    await updateStockInvoiceStatus(id, nextStatus);
+    onNotify?.('Statut mis à jour.');
+    await onChanged();
+  };
+
+  const handleConfirmDelete = async () => {
+    if (!deleteTarget) return;
+    await deleteStockInvoice(deleteTarget.id);
+    setDeleteTarget(null);
+    onNotify?.('Document supprimé.');
+    await onChanged();
+  };
+
+  const previewSourceNumber = previewInvoice?.sourceInvoiceId
+    ? invoiceById.get(previewInvoice.sourceInvoiceId)?.invoiceNumber
+    : undefined;
+
+  return (
+    <div className="space-y-3.5">
+      {/* Mini Summary */}
+      <div className="grid grid-cols-2 gap-2.5 sm:grid-cols-3">
+        <div className="min-w-0 overflow-hidden rounded-md border border-black/[0.06] bg-white px-3.5 py-3 dark:border-white/[0.06] dark:bg-[#141418]">
+          <div className="truncate text-[11px] font-medium text-[#6E6E77] dark:text-[#A1A1AA]">
+            Ventes (hors devis)
+          </div>
+          <div
+            title={formatCurrency(totals.sales, currency)}
+            className="mt-1 truncate font-mono text-[15.5px] font-bold tabular-nums text-[#047857] dark:text-[#34D399] sm:text-[17.5px]"
+          >
+            {formatCurrency(totals.sales, currency)}
+          </div>
+        </div>
+        <div className="min-w-0 overflow-hidden rounded-md border border-black/[0.06] bg-white px-3.5 py-3 dark:border-white/[0.06] dark:bg-[#141418]">
+          <div className="truncate text-[11px] font-medium text-[#6E6E77] dark:text-[#A1A1AA]">
+            Achats fournisseurs
+          </div>
+          <div
+            title={formatCurrency(totals.purchases, currency)}
+            className="mt-1 truncate font-mono text-[15.5px] font-bold tabular-nums text-[#111113] dark:text-[#F4F4F5] sm:text-[17.5px]"
+          >
+            {formatCurrency(totals.purchases, currency)}
+          </div>
+        </div>
+        <div className="col-span-2 min-w-0 overflow-hidden rounded-md border border-black/[0.06] bg-white px-3.5 py-3 dark:border-white/[0.06] dark:bg-[#141418] sm:col-span-1">
+          <div className="truncate text-[11px] font-medium text-[#6E6E77] dark:text-[#A1A1AA]">
+            Différence ventes − achats
+          </div>
+          <div
+            title={formatCurrency(totals.sales - totals.purchases, currency)}
+            className="mt-1 truncate font-mono text-[15.5px] font-bold tabular-nums text-[#111113] dark:text-[#F4F4F5] sm:text-[17.5px]"
+          >
+            {formatCurrency(totals.sales - totals.purchases, currency)}
+          </div>
+        </div>
+      </div>
+
+      {/* Filters & Actions */}
+      <div className="flex flex-col gap-2 lg:flex-row lg:items-center lg:justify-between">
+        <div className="flex flex-wrap items-center gap-1.5">
+          <button
+            type="button"
+            onClick={() => setFilterModalOpen(true)}
+            aria-expanded={filterModalOpen}
+            className={`inline-flex h-9 shrink-0 items-center gap-2 rounded-md border px-3 text-[12px] font-semibold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#B45309] dark:focus-visible:ring-[#F59E0B] ${
+              activeFilterCount > 0
+                ? 'border-[#B45309]/35 bg-[#FEF3C7]/65 text-[#92400E] dark:border-[#F59E0B]/40 dark:bg-[#78350F]/30 dark:text-[#FBBF24]'
+                : 'border-black/[0.06] bg-white text-[#111113] hover:bg-[#FAFAFC] dark:border-white/[0.06] dark:bg-[#141418] dark:text-[#F4F4F5] dark:hover:bg-[#1C1C22]'
+            }`}
+          >
+            <SlidersHorizontal className="h-3.5 w-3.5 shrink-0" />
+            <span>{filterSummaryLabel}</span>
+            <span
+              className={`rounded px-1.5 py-0.5 font-mono text-[10.5px] font-bold tabular-nums ${
+                activeFilterCount > 0
+                  ? 'bg-[#B45309] text-white dark:bg-[#D97706] dark:text-[#111113]'
+                  : 'bg-[#F2F2F5] text-[#6E6E77] dark:bg-[#222228] dark:text-[#A1A1AA]'
+              }`}
+            >
+              {filtered.length}
+            </span>
+            <ChevronDown className="h-3.5 w-3.5 shrink-0 opacity-65" />
+          </button>
+
+          {activeFilterCount > 0 && (
+            <button
+              type="button"
+              onClick={() => {
+                setFilterType('all');
+                setFilterStatus('all');
+              }}
+              aria-label="Réinitialiser les filtres"
+              className="inline-flex h-9 shrink-0 items-center gap-1.5 rounded-md bg-[#F2F2F5] px-2.5 text-[11.5px] font-medium text-[#6E6E77] transition-colors hover:text-[#111113] dark:bg-[#1C1C22] dark:text-[#A1A1AA] dark:hover:text-[#F4F4F5]"
+            >
+              <X className="h-3.5 w-3.5" />
+              <span>Réinitialiser</span>
+            </button>
+          )}
+        </div>
+
+        <div className="flex flex-wrap items-center gap-1.5">
+          <button
+            type="button"
+            disabled={invoices.length === 0}
+            onClick={() => {
+              exportStockInvoicesToCsv(invoices);
+              onNotify?.('Export documents généré.');
+            }}
+            className="inline-flex h-9 items-center gap-1.5 rounded-md border border-black/[0.06] bg-white px-2.5 text-[11.5px] font-medium text-[#111113] hover:bg-[#FAFAFC] disabled:opacity-45 dark:border-white/[0.06] dark:bg-[#141418] dark:text-[#F4F4F5]"
+          >
+            <Download className="h-3.5 w-3.5" />
+            <span className="hidden sm:inline">Tableur</span>
+          </button>
+          <button
+            type="button"
+            onClick={() => openCreateModal('quote')}
+            className="inline-flex h-9 items-center gap-1 rounded-md border border-black/[0.06] bg-white px-2.5 text-[11.5px] font-semibold text-[#111113] hover:bg-[#FAFAFC] dark:border-white/[0.06] dark:bg-[#141418] dark:text-[#F4F4F5]"
+          >
+            <Plus className="h-3.5 w-3.5" />
+            Devis
+          </button>
+          <button
+            type="button"
+            onClick={() => openCreateModal('delivery')}
+            className="inline-flex h-9 items-center gap-1 rounded-md border border-black/[0.06] bg-white px-2.5 text-[11.5px] font-semibold text-[#111113] hover:bg-[#FAFAFC] dark:border-white/[0.06] dark:bg-[#141418] dark:text-[#F4F4F5]"
+          >
+            <Plus className="h-3.5 w-3.5" />
+            BL
+          </button>
+          <button
+            type="button"
+            onClick={() => openCreateModal('purchase')}
+            className="inline-flex h-9 items-center gap-1 rounded-md border border-black/[0.06] bg-white px-2.5 text-[11.5px] font-semibold text-[#111113] hover:bg-[#FAFAFC] dark:border-white/[0.06] dark:bg-[#141418] dark:text-[#F4F4F5]"
+          >
+            <Plus className="h-3.5 w-3.5" />
+            Achat
+          </button>
+          <button
+            type="button"
+            onClick={() => openCreateModal('sale')}
+            className="nb-btn-accent inline-flex h-9 items-center gap-1 rounded-md px-3 text-[11.5px] font-semibold"
+          >
+            <Plus className="h-3.5 w-3.5" />
+            Facture vente
+          </button>
+        </div>
+      </div>
+
+      {/* List */}
+      <div className="overflow-hidden rounded-md border border-black/[0.06] bg-white dark:border-white/[0.06] dark:bg-[#141418]">
+        {filtered.length === 0 ? (
+          <div className="flex flex-col items-center justify-center px-4 py-8 text-center">
+            <div className="flex h-10 w-10 items-center justify-center rounded-md bg-[#F2F2F5] text-[#6E6E77] dark:bg-[#1E1E26] dark:text-[#A1A1AA]">
+              <FileText className="h-5 w-5" />
+            </div>
+            <h3 className="mt-3 text-[13.5px] font-semibold text-[#111113] dark:text-[#F4F4F5]">
+              Aucun document enregistré
+            </h3>
+            <p className="mt-1 max-w-sm text-[11.5px] text-[#6E6E77] dark:text-[#A1A1AA]">
+              Créez des devis, bons de livraison, factures de vente/achat ou avoirs liés à votre stock et vos portefeuilles.
+            </p>
+          </div>
+        ) : (
+          <>
+            {/* Mobile compact tactile cards */}
+            <div className="divide-y divide-black/[0.05] dark:divide-white/[0.06] sm:hidden">
+              {filtered.map((inv) => {
+                const canConvert = inv.invoiceType === 'quote' || inv.invoiceType === 'delivery';
+                const canCredit = inv.invoiceType === 'sale' || inv.invoiceType === 'purchase';
+                const canFinance =
+                  !inv.financeSynced &&
+                  inv.status !== 'annulee' &&
+                  canSyncToFinance(inv.invoiceType) &&
+                  Boolean(onRecordFinanceEntry) &&
+                  wallets.length > 0;
+                return (
+                  <div key={inv.id} className="space-y-2 p-3">
+                    <div className="flex items-start justify-between gap-2">
+                      <div className="min-w-0">
+                        <div className="flex items-center gap-1.5">
+                          <span className="font-mono text-[12.5px] font-bold text-[#111113] dark:text-[#F4F4F5]">
+                            {inv.invoiceNumber}
+                          </span>
+                          <span className={`text-[10.5px] font-semibold ${TYPE_BADGE_STYLE[inv.invoiceType]}`}>
+                            {INVOICE_TYPE_LABELS[inv.invoiceType]}
+                          </span>
+                        </div>
+                        <div className="truncate text-[12.5px] font-medium text-[#111113] dark:text-[#F4F4F5]">
+                          {inv.partyName}
+                        </div>
+                        <div className="text-[10.5px] text-[#8E8E96]">
+                          {inv.issueDate}
+                          {inv.stockApplied ? ' · Stock maj' : ''}
+                          {inv.financeSynced ? ' · Comptabilisé' : ''}
+                        </div>
+                      </div>
+                      <div className="shrink-0 text-right">
+                        <div className="font-mono text-[14px] font-bold tabular-nums text-[#111113] dark:text-[#F4F4F5]">
+                          {inv.invoiceType === 'credit_note' ? '−' : ''}
+                          {formatCurrency(inv.total, currency)}
+                        </div>
+                        <select
+                          value={inv.status}
+                          aria-label={`Statut ${inv.invoiceNumber}`}
+                          onChange={(e) =>
+                            void handleStatusChange(inv.id, e.target.value as StockInvoiceStatus)
+                          }
+                          className={`mt-1 rounded bg-[#F2F2F5] px-1.5 py-0.5 text-[10.5px] font-semibold focus:outline-none dark:bg-[#22222A] ${STATUS_STYLE[inv.status]}`}
+                        >
+                          <option value="brouillon">Brouillon</option>
+                          <option value="envoyee">En attente</option>
+                          <option value="payee">Payée</option>
+                          <option value="annulee">Annulée</option>
+                        </select>
+                      </div>
+                    </div>
+
+                    <div className="flex flex-wrap items-center gap-1.5">
+                      <button
+                        type="button"
+                        onClick={() => setPreviewInvoice(inv)}
+                        className="inline-flex h-8 items-center gap-1 rounded bg-[#F2F2F5] px-2.5 text-[11px] font-medium text-[#111113] dark:bg-[#22222A] dark:text-[#F4F4F5]"
+                      >
+                        <Printer className="h-3.5 w-3.5" />
+                        PDF
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => openEditModal(inv)}
+                        className="inline-flex h-8 items-center gap-1 rounded bg-[#F2F2F5] px-2.5 text-[11px] font-medium text-[#111113] dark:bg-[#22222A] dark:text-[#F4F4F5]"
+                      >
+                        <Pencil className="h-3.5 w-3.5" />
+                        Modifier
+                      </button>
+                      {canConvert && (
+                        <button
+                          type="button"
+                          onClick={() => openConvertToSale(inv)}
+                          className="inline-flex h-8 items-center gap-1 rounded bg-[#E7F4ED] px-2.5 text-[11px] font-semibold text-[#047857] dark:bg-[#13221C] dark:text-[#34D399]"
+                        >
+                          <ArrowRightLeft className="h-3.5 w-3.5" />
+                          Facturer
+                        </button>
+                      )}
+                      {canCredit && (
+                        <button
+                          type="button"
+                          onClick={() => openCreateCreditNote(inv)}
+                          className="inline-flex h-8 items-center gap-1 rounded bg-[#FEF3C7] px-2.5 text-[11px] font-semibold text-[#92400E] dark:bg-[#2B2110] dark:text-[#FCD34D]"
+                        >
+                          <RotateCcw className="h-3.5 w-3.5" />
+                          Avoir
+                        </button>
+                      )}
+                      {canFinance && (
+                        <button
+                          type="button"
+                          onClick={() => {
+                            setSyncWalletId(wallets[0]?.id || '');
+                            setSyncTarget(inv);
+                          }}
+                          className="inline-flex h-8 items-center gap-1 rounded bg-[#EFF6FF] px-2.5 text-[11px] font-semibold text-[#2563EB] dark:bg-[#1E293B] dark:text-[#60A5FA]"
+                        >
+                          <Wallet className="h-3.5 w-3.5" />
+                          Compta
+                        </button>
+                      )}
+                      <button
+                        type="button"
+                        onClick={() => setDeleteTarget(inv)}
+                        aria-label="Supprimer"
+                        className="ml-auto flex h-8 w-8 items-center justify-center rounded bg-[#FFF1F2] text-[#DC2626] dark:bg-[#4C0519]/40 dark:text-[#FB7185]"
+                      >
+                        <Trash2 className="h-3.5 w-3.5" />
+                      </button>
+                    </div>
+                  </div>
+                );
+              })}
+            </div>
+
+            {/* Desktop table */}
+            <div className="hidden overflow-x-auto sm:block">
+              <table className="w-full min-w-[820px] border-collapse text-left text-[12px]">
+                <thead>
+                  <tr className="border-b border-black/[0.06] bg-[#FAFAFC] text-[11px] font-semibold text-[#6E6E77] dark:border-white/[0.06] dark:bg-[#19191E] dark:text-[#A1A1AA]">
+                    <th className="px-3 py-2">N° Document</th>
+                    <th className="px-3 py-2">Type</th>
+                    <th className="px-3 py-2">Tiers</th>
+                    <th className="px-3 py-2">Date</th>
+                    <th className="px-3 py-2 text-right">Total TTC</th>
+                    <th className="px-3 py-2">Statut</th>
+                    <th className="px-3 py-2 text-right">Actions</th>
+                  </tr>
+                </thead>
+                <tbody className="divide-y divide-black/[0.05] dark:divide-white/[0.06]">
+                  {filtered.map((inv) => {
+                    const canConvert = inv.invoiceType === 'quote' || inv.invoiceType === 'delivery';
+                    const canCredit = inv.invoiceType === 'sale' || inv.invoiceType === 'purchase';
+                    const canFinance =
+                      !inv.financeSynced &&
+                      inv.status !== 'annulee' &&
+                      canSyncToFinance(inv.invoiceType) &&
+                      Boolean(onRecordFinanceEntry) &&
+                      wallets.length > 0;
+                    const srcNum = inv.sourceInvoiceId
+                      ? invoiceById.get(inv.sourceInvoiceId)?.invoiceNumber
+                      : '';
+                    return (
+                      <tr
+                        key={inv.id}
+                        className="transition-colors hover:bg-[#FAFAFC] dark:hover:bg-[#1A1A20]"
+                      >
+                        <td className="px-3 py-2 font-mono font-semibold text-[#111113] dark:text-[#F4F4F5]">
+                          {inv.invoiceNumber}
+                          <div className="mt-0.5 flex flex-wrap gap-x-2 font-sans text-[10px] font-medium">
+                            {inv.stockApplied && (
+                              <span className="text-[#047857] dark:text-[#34D399]">Stock maj</span>
+                            )}
+                            {inv.financeSynced && (
+                              <span className="inline-flex items-center gap-0.5 text-[#2563EB] dark:text-[#60A5FA]">
+                                <CheckCircle2 className="h-3 w-3" />
+                                Comptabilisé
+                              </span>
+                            )}
+                            {srcNum && <span className="text-[#8E8E96]">← {srcNum}</span>}
+                          </div>
+                        </td>
+                        <td className="px-3 py-2">
+                          <span className={`text-[11px] font-semibold ${TYPE_BADGE_STYLE[inv.invoiceType]}`}>
+                            {INVOICE_TYPE_LABELS[inv.invoiceType]}
+                          </span>
+                        </td>
+                        <td className="px-3 py-2 font-medium text-[#111113] dark:text-[#F4F4F5]">
+                          {inv.partyName}
+                          <div className="text-[10.5px] font-normal text-[#8E8E96]">
+                            {inv.items.length} ligne{inv.items.length > 1 ? 's' : ''}
+                          </div>
+                        </td>
+                        <td className="px-3 py-2 font-mono text-[11px] text-[#6E6E77] tabular-nums dark:text-[#A1A1AA]">
+                          {inv.issueDate}
+                        </td>
+                        <td className="px-3 py-2 text-right font-mono font-semibold tabular-nums text-[#111113] dark:text-[#F4F4F5]">
+                          {inv.invoiceType === 'credit_note' ? '−' : ''}
+                          {formatCurrency(inv.total, currency)}
+                        </td>
+                        <td className="px-3 py-2">
+                          <select
+                            value={inv.status}
+                            aria-label={`Statut ${inv.invoiceNumber}`}
+                            onChange={(e) =>
+                              void handleStatusChange(inv.id, e.target.value as StockInvoiceStatus)
+                            }
+                            className={`rounded bg-[#F2F2F5] px-2 py-1 text-[11px] font-semibold focus:outline-none dark:bg-[#22222A] ${STATUS_STYLE[inv.status]}`}
+                          >
+                            <option value="brouillon">Brouillon</option>
+                            <option value="envoyee">En attente</option>
+                            <option value="payee">Payée</option>
+                            <option value="annulee">Annulée</option>
+                          </select>
+                        </td>
+                        <td className="px-3 py-2">
+                          <div className="flex items-center justify-end gap-1">
+                            {canConvert && (
+                              <button
+                                type="button"
+                                onClick={() => openConvertToSale(inv)}
+                                title="Convertir en facture de vente"
+                                className="flex h-7 w-7 items-center justify-center rounded text-[#047857] hover:bg-[#E7F4ED] dark:text-[#34D399] dark:hover:bg-[#13221C]"
+                              >
+                                <ArrowRightLeft className="h-3.5 w-3.5" />
+                              </button>
+                            )}
+                            {canCredit && (
+                              <button
+                                type="button"
+                                onClick={() => openCreateCreditNote(inv)}
+                                title="Créer un avoir"
+                                className="flex h-7 w-7 items-center justify-center rounded text-[#D97706] hover:bg-[#FEF3C7] dark:text-[#FBBF24] dark:hover:bg-[#2B2110]"
+                              >
+                                <RotateCcw className="h-3.5 w-3.5" />
+                              </button>
+                            )}
+                            {canFinance && (
+                              <button
+                                type="button"
+                                onClick={() => {
+                                  setSyncWalletId(wallets[0]?.id || '');
+                                  setSyncTarget(inv);
+                                }}
+                                title="Comptabiliser vers un portefeuille"
+                                className="flex h-7 w-7 items-center justify-center rounded text-[#2563EB] hover:bg-[#EFF6FF] dark:text-[#60A5FA] dark:hover:bg-[#1E293B]"
+                              >
+                                <Wallet className="h-3.5 w-3.5" />
+                              </button>
+                            )}
+                            <button
+                              type="button"
+                              onClick={() => openEditModal(inv)}
+                              title="Modifier"
+                              className="flex h-7 w-7 items-center justify-center rounded text-[#52525B] hover:bg-[#F2F2F5] dark:text-[#A1A1AA] dark:hover:bg-[#22222A]"
+                            >
+                              <Pencil className="h-3.5 w-3.5" />
+                            </button>
+                            <button
+                              type="button"
+                              onClick={() => setPreviewInvoice(inv)}
+                              title="Aperçu / Imprimer PDF"
+                              className="flex h-7 w-7 items-center justify-center rounded text-[#111113] hover:bg-[#F2F2F5] dark:text-[#F4F4F5] dark:hover:bg-[#22222A]"
+                            >
+                              <Printer className="h-3.5 w-3.5" />
+                            </button>
+                            <button
+                              type="button"
+                              onClick={() => setDeleteTarget(inv)}
+                              title="Supprimer"
+                              className="flex h-7 w-7 items-center justify-center rounded text-[#DC2626] hover:bg-[#FFF1F2] dark:text-[#FB7185] dark:hover:bg-[#4C0519]/40"
+                            >
+                              <Trash2 className="h-3.5 w-3.5" />
+                            </button>
+                          </div>
+                        </td>
+                      </tr>
+                    );
+                  })}
+                </tbody>
+              </table>
+            </div>
+          </>
+        )}
+      </div>
+
+      {/* Create / Edit Document Modal */}
+      <BottomSheetModal
+        open={formOpen}
+        onClose={() => {
+          setFormOpen(false);
+          setEditingInvoice(null);
+        }}
+        title={
+          editingInvoice
+            ? `Modifier ${editingInvoice.invoiceNumber}`
+            : `Nouveau · ${INVOICE_TYPE_LABELS[invoiceType]}`
+        }
+      >
+        <form onSubmit={(e) => void handleSubmit(e)} className="space-y-3.5" noValidate>
+          {!editingInvoice && (
+            <div className="grid grid-cols-5 gap-1 rounded-md bg-[#F2F2F5] p-1 dark:bg-[#1E1E24]">
+              {(
+                [
+                  ['sale', 'Vente'],
+                  ['quote', 'Devis'],
+                  ['delivery', 'BL'],
+                  ['purchase', 'Achat'],
+                  ['credit_note', 'Avoir'],
+                ] as const
+              ).map(([t, label]) => (
+                <button
+                  key={t}
+                  type="button"
+                  onClick={() => {
+                    setInvoiceType(t);
+                    setApplyStock(t !== 'quote');
+                  }}
+                  className={`h-8 rounded text-[11px] font-semibold transition-colors ${
+                    invoiceType === t
+                      ? 'bg-white text-[#111113] shadow-sm dark:bg-[#2A2A34] dark:text-[#F4F4F5]'
+                      : 'text-[#6E6E77] dark:text-[#A1A1AA]'
+                  }`}
+                >
+                  {label}
+                </button>
+              ))}
+            </div>
+          )}
+
+          {invoiceType === 'purchase' && suppliers.length > 0 && (
+            <div>
+              <label className="mb-1 block text-[11px] font-medium text-[#6E6E77] dark:text-[#A1A1AA]">
+                Choisir un fournisseur enregistré
+              </label>
+              <select
+                value={supplierId}
+                onChange={(e) => handleSelectSupplier(e.target.value)}
+                className="h-10 w-full rounded-md bg-[#F2F2F5] px-3 text-[12.5px] text-[#111113] focus:outline-none dark:bg-[#1E1E24] dark:text-[#F4F4F5]"
+              >
+                <option value="">Saisie libre</option>
+                {suppliers.map((s) => (
+                  <option key={s.id} value={s.id}>
+                    {s.name}
+                  </option>
+                ))}
+              </select>
+            </div>
+          )}
+
+          {invoiceType !== 'purchase' && clients.length > 0 && (
+            <div>
+              <label className="mb-1 block text-[11px] font-medium text-[#6E6E77] dark:text-[#A1A1AA]">
+                Choisir un client enregistré
+              </label>
+              <select
+                value={clientId}
+                onChange={(e) => handleSelectClient(e.target.value)}
+                className="h-10 w-full rounded-md bg-[#F2F2F5] px-3 text-[12.5px] text-[#111113] focus:outline-none dark:bg-[#1E1E24] dark:text-[#F4F4F5]"
+              >
+                <option value="">Saisie libre</option>
+                {clients.map((c) => (
+                  <option key={c.id} value={c.id}>
+                    {c.companyName ? `${c.name} (${c.companyName})` : c.name}
+                  </option>
+                ))}
+              </select>
+            </div>
+          )}
+
+          <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+            <div>
+              <div className="mb-1 flex items-center justify-between gap-2">
+                <label className="text-[11px] font-medium text-[#6E6E77] dark:text-[#A1A1AA]">
+                  {invoiceType === 'purchase' ? 'Nom du fournisseur *' : 'Nom du client *'}
+                </label>
+                <ContactImportButton
+                  compact
+                  label="Répertoire"
+                  onPicked={(picked) => {
+                    const c = picked[0];
+                    if (!c) return;
+                    const display =
+                      invoiceType === 'purchase'
+                        ? c.companyName || c.name
+                        : c.companyName
+                          ? `${c.name} (${c.companyName})`
+                          : c.name;
+                    if (display) setPartyName(display);
+                    if (c.email) setPartyEmail(c.email);
+                    if (c.phone) setPartyPhone(c.phone);
+                    if (c.address || c.city) {
+                      setPartyAddress([c.address, c.city].filter(Boolean).join(', '));
+                    }
+                    setFormError('');
+                    onNotify?.('Coordonnées ajoutées depuis vos contacts.');
+                  }}
+                  onError={(msg) => setFormError(msg)}
+                />
+              </div>
+              <input
+                type="text"
+                required
+                value={partyName}
+                onChange={(e) => setPartyName(e.target.value)}
+                placeholder={invoiceType === 'purchase' ? 'Ex. Grossiste Central' : 'Ex. Société Nova'}
+                className="h-10 w-full rounded-md bg-[#F2F2F5] px-3 text-[12.5px] text-[#111113] focus:outline-none focus:ring-2 focus:ring-[#111113] dark:bg-[#1E1E24] dark:text-[#F4F4F5]"
+              />
+            </div>
+            <div>
+              <label className="mb-1 block text-[11px] font-medium text-[#6E6E77] dark:text-[#A1A1AA]">
+                Téléphone / E-mail
+              </label>
+              <input
+                type="text"
+                value={partyEmail || partyPhone}
+                onChange={(e) => {
+                  const val = e.target.value;
+                  if (val.includes('@')) {
+                    setPartyEmail(val);
+                    setPartyPhone('');
+                  } else {
+                    setPartyPhone(val);
+                    setPartyEmail('');
+                  }
+                }}
+                placeholder="contact@client.com ou +225…"
+                className="h-10 w-full rounded-md bg-[#F2F2F5] px-3 text-[12.5px] text-[#111113] focus:outline-none dark:bg-[#1E1E24] dark:text-[#F4F4F5]"
+              />
+            </div>
+          </div>
+
+          <div className="grid grid-cols-2 gap-3 sm:grid-cols-3">
+            <div>
+              <label className="mb-1 block text-[11px] font-medium text-[#6E6E77] dark:text-[#A1A1AA]">
+                Date d’émission
+              </label>
+              <input
+                type="date"
+                value={issueDate}
+                onChange={(e) => setIssueDate(e.target.value)}
+                className="h-10 w-full rounded-md bg-[#F2F2F5] px-2.5 text-[12px] text-[#111113] focus:outline-none dark:bg-[#1E1E24] dark:text-[#F4F4F5]"
+              />
+            </div>
+            <div>
+              <label className="mb-1 block text-[11px] font-medium text-[#6E6E77] dark:text-[#A1A1AA]">
+                {invoiceType === 'quote' ? 'Valable jusqu’au' : 'Échéance'}
+              </label>
+              <input
+                type="date"
+                value={dueDate}
+                onChange={(e) => setDueDate(e.target.value)}
+                className="h-10 w-full rounded-md bg-[#F2F2F5] px-2.5 text-[12px] text-[#111113] focus:outline-none dark:bg-[#1E1E24] dark:text-[#F4F4F5]"
+              />
+            </div>
+            <div className="col-span-2 sm:col-span-1">
+              <label className="mb-1 block text-[11px] font-medium text-[#6E6E77] dark:text-[#A1A1AA]">
+                Statut
+              </label>
+              <select
+                value={status}
+                onChange={(e) => setStatus(e.target.value as StockInvoiceStatus)}
+                className="h-10 w-full rounded-md bg-[#F2F2F5] px-2.5 text-[12px] text-[#111113] focus:outline-none dark:bg-[#1E1E24] dark:text-[#F4F4F5]"
+              >
+                <option value="brouillon">Brouillon</option>
+                <option value="envoyee">En attente</option>
+                <option value="payee">Payée</option>
+                <option value="annulee">Annulée</option>
+              </select>
+            </div>
+          </div>
+
+          {/* Line items */}
+          <div className="space-y-2 border-t border-black/[0.06] pt-3 dark:border-white/[0.07]">
+            <div className="flex items-center justify-between">
+              <span className="text-[11.5px] font-semibold text-[#111113] dark:text-[#F4F4F5]">
+                Lignes du document
+              </span>
+              <button
+                type="button"
+                onClick={() => setLines((prev) => [...prev, emptyDraftLine()])}
+                className="inline-flex items-center gap-1 text-[11.5px] font-semibold text-[#047857] dark:text-[#34D399]"
+              >
+                <Plus className="h-3.5 w-3.5" />
+                Ajouter une ligne
+              </button>
+            </div>
+
+            {lines.map((line) => (
+              <div
+                key={line.key}
+                className="space-y-2 rounded-md border border-black/[0.06] bg-[#FAFAFC] p-2.5 dark:border-white/[0.07] dark:bg-[#1B1B22]"
+              >
+                <div className="flex items-center gap-2">
+                  <select
+                    value={line.itemId}
+                    onChange={(e) => handleLineItemSelect(line.key, e.target.value)}
+                    className="h-9 flex-1 rounded bg-white px-2.5 text-[12px] text-[#111113] dark:bg-[#121217] dark:text-[#F4F4F5]"
+                  >
+                    <option value="">Article libre (ou choisir dans le stock)</option>
+                    {items.map((item) => (
+                      <option key={item.id} value={item.id}>
+                        {item.name} ({item.quantity} {item.unit})
+                      </option>
+                    ))}
+                  </select>
+                  {lines.length > 1 && (
+                    <button
+                      type="button"
+                      onClick={() => setLines((prev) => prev.filter((l) => l.key !== line.key))}
+                      aria-label="Retirer la ligne"
+                      className="flex h-9 w-9 shrink-0 items-center justify-center rounded text-[#DC2626] hover:bg-[#FFF1F2] dark:text-[#FB7185]"
+                    >
+                      <Trash2 className="h-3.5 w-3.5" />
+                    </button>
+                  )}
+                </div>
+
+                <div className="grid grid-cols-12 gap-2">
+                  <input
+                    type="text"
+                    placeholder="Désignation"
+                    value={line.name}
+                    onChange={(e) => updateLine(line.key, { name: e.target.value })}
+                    className="col-span-6 h-9 rounded bg-white px-2.5 text-[12px] text-[#111113] dark:bg-[#121217] dark:text-[#F4F4F5]"
+                  />
+                  <input
+                    type="number"
+                    step="any"
+                    min="0.01"
+                    placeholder="Qté"
+                    value={line.quantity}
+                    onChange={(e) => updateLine(line.key, { quantity: e.target.value })}
+                    className="col-span-3 h-9 rounded bg-white px-2 font-mono text-[12px] tabular-nums text-[#111113] dark:bg-[#121217] dark:text-[#F4F4F5]"
+                  />
+                  <input
+                    type="number"
+                    step="any"
+                    min="0"
+                    placeholder="PU"
+                    value={line.unitPrice}
+                    onChange={(e) => updateLine(line.key, { unitPrice: e.target.value })}
+                    className="col-span-3 h-9 rounded bg-white px-2 font-mono text-[12px] tabular-nums text-[#111113] dark:bg-[#121217] dark:text-[#F4F4F5]"
+                  />
+                </div>
+              </div>
+            ))}
+          </div>
+
+          <div className="grid grid-cols-2 gap-3">
+            <div>
+              <label className="mb-1 block text-[11px] font-medium text-[#6E6E77] dark:text-[#A1A1AA]">
+                Remise (%)
+              </label>
+              <input
+                type="number"
+                step="any"
+                min="0"
+                max="100"
+                value={discountRate}
+                onChange={(e) => setDiscountRate(e.target.value)}
+                className="h-9 w-full rounded-md bg-[#F2F2F5] px-3 font-mono text-[12.5px] tabular-nums text-[#111113] dark:bg-[#1E1E24] dark:text-[#F4F4F5]"
+              />
+            </div>
+            <div>
+              <label className="mb-1 block text-[11px] font-medium text-[#6E6E77] dark:text-[#A1A1AA]">
+                TVA (%)
+              </label>
+              <input
+                type="number"
+                step="any"
+                min="0"
+                max="100"
+                value={taxRate}
+                onChange={(e) => setTaxRate(e.target.value)}
+                className="h-9 w-full rounded-md bg-[#F2F2F5] px-3 font-mono text-[12.5px] tabular-nums text-[#111113] dark:bg-[#1E1E24] dark:text-[#F4F4F5]"
+              />
+            </div>
+          </div>
+
+          <div>
+            <label className="mb-1 block text-[11px] font-medium text-[#6E6E77] dark:text-[#A1A1AA]">
+              Notes / conditions
+            </label>
+            <input
+              type="text"
+              value={notes}
+              onChange={(e) => setNotes(e.target.value)}
+              placeholder="Conditions de règlement, livraison…"
+              className="h-9 w-full rounded-md bg-[#F2F2F5] px-3 text-[12px] text-[#111113] dark:bg-[#1E1E24] dark:text-[#F4F4F5]"
+            />
+          </div>
+
+          {!editingInvoice && invoiceType !== 'quote' && (
+            <label className="flex cursor-pointer items-center gap-2.5 rounded-md bg-[#F5F5F8] px-3 py-2.5 text-[12px] text-[#111113] dark:bg-[#1E1E24] dark:text-[#F4F4F5]">
+              <input
+                type="checkbox"
+                checked={applyStock}
+                onChange={(e) => setApplyStock(e.target.checked)}
+                className="h-4 w-4 rounded accent-[#047857]"
+              />
+              <span>
+                {invoiceType === 'purchase' || invoiceType === 'credit_note'
+                  ? 'Ajouter ces quantités au stock (+ entrée)'
+                  : 'Retirer ces quantités du stock (− sortie)'}
+              </span>
+            </label>
+          )}
+
+          {!editingInvoice &&
+            canSyncToFinance(invoiceType) &&
+            onRecordFinanceEntry &&
+            wallets.length > 0 && (
+              <div className="space-y-2 rounded-md border border-[#2563EB]/20 bg-[#EFF6FF]/60 p-3 dark:border-[#60A5FA]/20 dark:bg-[#1E293B]/40">
+                <label className="flex cursor-pointer items-center gap-2.5 text-[12px] font-medium text-[#111113] dark:text-[#F4F4F5]">
+                  <input
+                    type="checkbox"
+                    checked={recordToFinance}
+                    onChange={(e) => setRecordToFinance(e.target.checked)}
+                    className="h-4 w-4 rounded accent-[#2563EB]"
+                  />
+                  <span>
+                    Enregistrer aussi dans mes finances (
+                    {invoiceType === 'sale' ? 'revenu' : 'dépense'})
+                  </span>
+                </label>
+                {recordToFinance && (
+                  <select
+                    value={selectedWalletId}
+                    onChange={(e) => setSelectedWalletId(e.target.value)}
+                    className="h-9 w-full rounded-md bg-white px-2.5 text-[12px] font-medium text-[#111113] dark:bg-[#121217] dark:text-[#F4F4F5]"
+                  >
+                    {wallets.map((w) => (
+                      <option key={w.id} value={w.id}>
+                        Portefeuille : {w.name}
+                      </option>
+                    ))}
+                  </select>
+                )}
+              </div>
+            )}
+
+          <div className="flex items-center justify-between rounded-md bg-[#111113] px-4 py-3 text-white dark:bg-[#22222C]">
+            <div className="text-[11.5px] text-white/75">
+              Sous-total HT : {formatCurrency(draftTotals.subtotal, currency)}
+            </div>
+            <div className="font-mono text-[16px] font-bold tabular-nums">
+              {formatCurrency(draftTotals.total, currency)}
+            </div>
+          </div>
+
+          {formError && (
+            <p className="rounded-md bg-[#FFF1F2] px-3 py-2 text-[11.5px] font-medium text-[#BE123C] dark:bg-[#4C0519]/40 dark:text-[#FDA4AF]">
+              {formError}
+            </p>
+          )}
+
+          <div className="flex justify-end gap-2 pt-1">
+            <button
+              type="button"
+              onClick={() => {
+                setFormOpen(false);
+                setEditingInvoice(null);
+              }}
+              className="h-10 rounded-md px-3.5 text-[12px] font-medium text-[#6E6E77] hover:bg-[#F2F2F5] dark:text-[#A1A1AA]"
+            >
+              Annuler
+            </button>
+            <button
+              type="submit"
+              disabled={saving}
+              className="nb-btn-accent h-10 rounded-md px-4 text-[12.5px] font-semibold disabled:opacity-50"
+            >
+              {saving
+                ? 'Enregistrement…'
+                : editingInvoice
+                  ? 'Enregistrer les modifications'
+                  : 'Créer & prévisualiser'}
+            </button>
+          </div>
+        </form>
+      </BottomSheetModal>
+
+      {/* Wallet picker for 1-click Finance sync */}
+      <BottomSheetModal
+        open={Boolean(syncTarget)}
+        onClose={() => setSyncTarget(null)}
+        title="Comptabiliser vers mes finances"
+      >
+        {syncTarget && (
+          <div className="space-y-4">
+            <p className="text-[12.5px] text-[#52525B] dark:text-[#A1A1AA]">
+              Choisissez le portefeuille dans lequel enregistrer{' '}
+              <strong className="font-mono text-[#111113] dark:text-[#F4F4F5]">
+                {syncTarget.invoiceNumber}
+              </strong>{' '}
+              ({formatCurrency(syncTarget.total, currency)} ·{' '}
+              {syncTarget.invoiceType === 'sale' ? 'Revenu' : 'Dépense'}).
+            </p>
+            <select
+              value={syncWalletId}
+              onChange={(e) => setSyncWalletId(e.target.value)}
+              className="h-11 w-full rounded-md bg-[#F2F2F5] px-3 text-[13px] font-medium text-[#111113] focus:outline-none dark:bg-[#1E1E24] dark:text-[#F4F4F5]"
+            >
+              {wallets.map((w) => (
+                <option key={w.id} value={w.id}>
+                  {w.name}
+                </option>
+              ))}
+            </select>
+            <div className="flex justify-end gap-2">
+              <button
+                type="button"
+                onClick={() => setSyncTarget(null)}
+                className="h-10 rounded-md px-3.5 text-[12px] font-medium text-[#6E6E77] hover:bg-[#F2F2F5] dark:text-[#A1A1AA]"
+              >
+                Annuler
+              </button>
+              <button
+                type="button"
+                onClick={() => void handleConfirmFinanceSync()}
+                className="nb-btn-accent h-10 rounded-md px-4 text-[12.5px] font-semibold"
+              >
+                Valider
+              </button>
+            </div>
+          </div>
+        )}
+      </BottomSheetModal>
+
+      <StockInvoicePrintModal
+        invoice={previewInvoice}
+        company={company}
+        currency={currency}
+        sourceInvoiceNumber={previewSourceNumber}
+        onClose={() => setPreviewInvoice(null)}
+      />
+
+      <BottomSheetModal
+        open={filterModalOpen}
+        onClose={() => setFilterModalOpen(false)}
+        title="Filtrer les factures"
+      >
+        <div className="space-y-5">
+          <div className="space-y-2">
+            <p className="text-[11.5px] font-semibold text-[#6E6E77] dark:text-[#A1A1AA]">
+              Type de document
+            </p>
+            <div className="grid grid-cols-2 gap-2">
+              {(
+                [
+                  ['all', 'Tous'],
+                  ['sale', 'Ventes'],
+                  ['quote', 'Devis'],
+                  ['delivery', 'Livraisons'],
+                  ['purchase', 'Achats'],
+                  ['credit_note', 'Avoirs'],
+                ] as const
+              ).map(([id, label]) => {
+                const active = filterType === id;
+                const count = countsByType[id];
+                return (
+                  <button
+                    key={id}
+                    type="button"
+                    onClick={() => setFilterType(id)}
+                    className={`flex min-h-[44px] items-center justify-between gap-2 rounded-lg border px-3 text-[12.5px] font-medium transition-colors ${
+                      active
+                        ? 'border-[#B45309] bg-[#B45309] text-white dark:border-[#D97706] dark:bg-[#D97706] dark:text-[#111113]'
+                        : 'border-black/[0.06] bg-[#F7F7FA] text-[#111113] hover:bg-[#EFEFF4] dark:border-white/[0.08] dark:bg-[#1C1C22] dark:text-[#F4F4F5] dark:hover:bg-[#24242C]'
+                    }`}
+                  >
+                    <span className="truncate">{label}</span>
+                    <span
+                      className={`font-mono text-[11px] tabular-nums ${
+                        active ? 'opacity-85' : 'text-[#6E6E77] dark:text-[#A1A1AA]'
+                      }`}
+                    >
+                      {count}
+                    </span>
+                  </button>
+                );
+              })}
+            </div>
+          </div>
+
+          <div className="space-y-2">
+            <p className="text-[11.5px] font-semibold text-[#6E6E77] dark:text-[#A1A1AA]">
+              Statut
+            </p>
+            <div className="grid grid-cols-2 gap-2">
+              {(
+                [
+                  ['all', 'Tous les statuts'],
+                  ['brouillon', 'Brouillon'],
+                  ['envoyee', 'Envoyée'],
+                  ['payee', 'Payée'],
+                  ['annulee', 'Annulée'],
+                ] as const
+              ).map(([id, label]) => {
+                const active = filterStatus === id;
+                const count = countsByStatus[id];
+                return (
+                  <button
+                    key={id}
+                    type="button"
+                    onClick={() => setFilterStatus(id)}
+                    className={`flex min-h-[44px] items-center justify-between gap-2 rounded-lg border px-3 text-[12.5px] font-medium transition-colors ${
+                      id === 'all' ? 'col-span-2' : ''
+                    } ${
+                      active
+                        ? 'border-[#B45309] bg-[#B45309] text-white dark:border-[#D97706] dark:bg-[#D97706] dark:text-[#111113]'
+                        : 'border-black/[0.06] bg-[#F7F7FA] text-[#111113] hover:bg-[#EFEFF4] dark:border-white/[0.08] dark:bg-[#1C1C22] dark:text-[#F4F4F5] dark:hover:bg-[#24242C]'
+                    }`}
+                  >
+                    <span className="truncate">{label}</span>
+                    <span
+                      className={`font-mono text-[11px] tabular-nums ${
+                        active ? 'opacity-85' : 'text-[#6E6E77] dark:text-[#A1A1AA]'
+                      }`}
+                    >
+                      {count}
+                    </span>
+                  </button>
+                );
+              })}
+            </div>
+          </div>
+
+          <div className="flex items-center justify-between gap-2 border-t border-black/[0.06] pt-3 dark:border-white/[0.08]">
+            <button
+              type="button"
+              disabled={activeFilterCount === 0}
+              onClick={() => {
+                setFilterType('all');
+                setFilterStatus('all');
+              }}
+              className="h-10 rounded-lg px-3.5 text-[12.5px] font-medium text-[#6E6E77] transition-colors hover:bg-[#F2F2F5] hover:text-[#111113] disabled:opacity-40 dark:text-[#A1A1AA] dark:hover:bg-[#1E1E24] dark:hover:text-[#F4F4F5]"
+            >
+              Réinitialiser
+            </button>
+            <button
+              type="button"
+              onClick={() => setFilterModalOpen(false)}
+              className="h-10 rounded-lg bg-[#B45309] px-4 text-[12.5px] font-semibold text-white transition-colors hover:bg-[#92400E] dark:bg-[#D97706] dark:text-[#111113] dark:hover:bg-[#F59E0B]"
+            >
+              Voir {filtered.length} document{filtered.length > 1 ? 's' : ''}
+            </button>
+          </div>
+        </div>
+      </BottomSheetModal>
+
+      <BottomSheetModal
+        open={Boolean(deleteTarget)}
+        onClose={() => setDeleteTarget(null)}
+        title="Supprimer ce document ?"
+      >
+        {deleteTarget && (
+          <div className="space-y-4">
+            <p className="text-[12.5px] text-[#52525B] dark:text-[#A1A1AA]">
+              Le document{' '}
+              <strong className="font-mono text-[#111113] dark:text-[#F4F4F5]">
+                {deleteTarget.invoiceNumber}
+              </strong>{' '}
+              sera supprimé définitivement. Les mouvements de stock déjà validés restent tracés.
+            </p>
+            <div className="flex justify-end gap-2">
+              <button
+                type="button"
+                onClick={() => setDeleteTarget(null)}
+                className="h-10 rounded-md px-3.5 text-[12px] font-medium text-[#6E6E77] hover:bg-[#F2F2F5] dark:text-[#A1A1AA]"
+              >
+                Annuler
+              </button>
+              <button
+                type="button"
+                onClick={() => void handleConfirmDelete()}
+                className="h-10 rounded-md bg-[#E11D48] px-4 text-[12px] font-semibold text-white hover:bg-[#BE123C]"
+              >
+                Supprimer
+              </button>
+            </div>
+          </div>
+        )}
+      </BottomSheetModal>
+    </div>
+  );
+}

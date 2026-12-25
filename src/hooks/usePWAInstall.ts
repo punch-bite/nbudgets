@@ -1,4 +1,5 @@
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
+import { emitTelemetryEvent } from '../services/telemetryClient';
 
 interface BeforeInstallPromptEvent extends Event {
   readonly platforms: string[];
@@ -19,6 +20,7 @@ export function usePWAInstall() {
   const [deferredPrompt, setDeferredPrompt] = useState<BeforeInstallPromptEvent | null>(null);
   const [isInstalled, setIsInstalled] = useState(false);
   const [isIOS, setIsIOS] = useState(false);
+  const installEventSentRef = useRef(false);
 
   useEffect(() => {
     const checkStandalone = () =>
@@ -41,6 +43,14 @@ export function usePWAInstall() {
     const handleAppInstalled = () => {
       setIsInstalled(true);
       setDeferredPrompt(null);
+      if (!installEventSentRef.current) {
+        installEventSentRef.current = true;
+        void emitTelemetryEvent({
+          eventType: 'app_install',
+          serviceName: 'core',
+          detail: 'Application installée sur l’appareil',
+        });
+      }
     };
 
     const mediaQuery = window.matchMedia('(display-mode: standalone)');

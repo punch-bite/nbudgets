@@ -18,12 +18,12 @@ interface ShareAppModalProps {
 }
 
 const APP_HIGHLIGHTS = [
-  { icon: WifiOff, label: '100 % hors-ligne', sub: 'Finances locales sur appareil' },
-  { icon: FolderKanban, label: 'Projets & jalons', sub: 'Enveloppes, coûts & apports' },
-  { icon: Building2, label: 'Agences Drive', sub: 'Budgets partagés en équipe' },
-  { icon: Wallet, label: 'Multi-portefeuilles', sub: 'Cash, Banque, Mobile Money' },
-  { icon: FileText, label: 'Factures PDF A4', sub: 'Bilans annuels & tableur' },
-  { icon: Lock, label: 'PIN & biométrie', sub: 'Profil & données protégées' },
+  { icon: WifiOff, label: 'Hors ligne', sub: 'Sur votre appareil' },
+  { icon: FolderKanban, label: 'Projets & étapes', sub: 'Budgets et dépenses suivis' },
+  { icon: Building2, label: 'Agences Drive', sub: 'Comptes partagés en équipe' },
+  { icon: Wallet, label: 'Multi-comptes', sub: 'Cash, Banque, Mobile Money' },
+  { icon: FileText, label: 'Factures PDF A4', sub: 'Bilans annuels et tableur' },
+  { icon: Lock, label: 'PIN & empreinte', sub: 'Accès verrouillé' },
 ];
 
 export function ShareAppModal({ onClose }: ShareAppModalProps) {
@@ -34,15 +34,15 @@ export function ShareAppModal({ onClose }: ShareAppModalProps) {
       : 'https://nbudgets.vercel.app';
 
   const shareMessage = [
-    'Découvre N Budget (Noir Budget) : l’application complète pour gérer tes finances personnelles et tes projets d’équipe, sans friction.',
+    'J’utilise N Budget pour suivre mes dépenses, mes projets et mes comptes d’équipe.',
     '',
-    '• Dépenses, revenus, saisie vocale & multi-portefeuilles (Cash, Banque, Mobile Money)',
-    '• Projets budgétaires avec suivi des jalons et apports',
-    '• Espaces Agences partagés via Google Drive (budgets & projets collectifs)',
-    '• Factures & rapports A4 PDF, export tableur et rappels intelligents',
-    '• 100 % hors-ligne en mode personnel · Code PIN & biométrie',
+    '• Dépenses, revenus, dictée vocale et comptes (Cash, Banque, Mobile Money)',
+    '• Projets avec budget dédié et étapes à cocher',
+    '• Espaces Agences partagés sur Google Drive',
+    '• Factures et rapports A4 en PDF, export tableur et rappels',
+    '• Fonctionne hors ligne avec code PIN ou empreinte',
     '',
-    `Essayer maintenant : ${shareUrl}`,
+    `Découvrir : ${shareUrl}`,
   ].join('\n');
 
   useEffect(() => {
@@ -75,7 +75,7 @@ export function ShareAppModal({ onClose }: ShareAppModalProps) {
     if (typeof navigator !== 'undefined' && typeof navigator.share === 'function') {
       try {
         await navigator.share({
-          title: 'N Budget — Finances perso, projets & agences',
+          title: 'N Budget · Finances perso, projets et agences',
           text: shareMessage,
           url: shareUrl,
         });
@@ -104,8 +104,8 @@ export function ShareAppModal({ onClose }: ShareAppModalProps) {
         </div>
 
         <p className="mt-4 text-[13.5px] leading-relaxed text-white/80">
-          Aidez vos proches, collègues ou clients à piloter leur budget quotidien, leurs projets à
-          jalons et leurs agences partagées dans une app claire, privée et installable sur mobile.
+          Partagez l’application avec vos proches ou collègues pour suivre vos dépenses, vos projets
+          et vos caisses d’équipe au même endroit.
         </p>
 
         <div className="mt-4 grid grid-cols-2 gap-2">

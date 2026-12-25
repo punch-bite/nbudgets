@@ -11,22 +11,44 @@ import {
   sanitizeProfileName,
   upsertUserProfileInPostgres,
 } from './server/postgresProfile.ts';
+import { createAdminServiceRouter } from './server/services/admin/adminService.ts';
+import { createAgencyServiceRouter } from './server/services/agencies/agencyService.ts';
+import {
+  getServiceMetricsSnapshot,
+  getStorageMode,
+  recordServiceRequest,
+} from './server/services/shared/storage.ts';
+import { createStockServiceRouter } from './server/services/stock/stockService.ts';
+import {
+  createTelemetryServiceRouter,
+  recordTelemetrySignal,
+} from './server/services/telemetry/telemetryService.ts';
 
 async function startServer() {
   const app = express();
   const port = Number(process.env.PORT) || 3000;
 
   app.set('trust proxy', 1);
-  app.use(express.json({ limit: '32kb' }));
+  app.use(express.json({ limit: '64kb' }));
 
+  // Gateway health & microservice discovery endpoint
   app.get('/api/health', (_req, res) => {
     res.json({
       ok: true,
+      gateway: 'nbudget-api-gateway',
+      storage: getStorageMode(),
       postgresConfigured: isPostgresConfigured(),
+      services: getServiceMetricsSnapshot().map((s) => ({
+        id: s.id,
+        prefix: s.prefix,
+        status: s.status,
+      })),
     });
   });
 
+  // Microservice 1: Profile & Identity
   app.get('/api/profile', async (req, res) => {
+    recordServiceRequest('profile');
     if (!isPostgresConfigured()) {
       res.status(503).json({
         ok: false,
@@ -54,15 +76,7 @@ async function startServer() {
   });
 
   app.post('/api/profile', async (req, res) => {
-    if (!isPostgresConfigured()) {
-      res.status(503).json({
-        ok: false,
-        configured: false,
-        error: 'Synchronisation du profil non configurée.',
-      });
-      return;
-    }
-
+    recordServiceRequest('profile');
     const body = (req.body && typeof req.body === 'object' ? req.body : {}) as Record<
       string,
       unknown
@@ -80,6 +94,26 @@ async function startServer() {
       return;
     }
 
+    // Mirror profile identity into telemetry so Admin always tracks named users
+    void recordTelemetrySignal({
+      deviceId,
+      eventType: 'login_profile',
+      serviceName: 'profile',
+      userName: name,
+      userEmail: email,
+      ipAddress: String(req.headers['x-forwarded-for'] || req.socket.remoteAddress || '').split(',')[0].trim(),
+      detail: 'Profil utilisateur enregistré',
+    });
+
+    if (!isPostgresConfigured()) {
+      res.status(200).json({
+        ok: true,
+        configured: false,
+        profile: { deviceId, name, email, updatedAt: Date.now() },
+      });
+      return;
+    }
+
     try {
       const profile = await upsertUserProfileInPostgres({
         deviceId,
@@ -94,6 +128,18 @@ async function startServer() {
       });
     }
   });
+
+  // Microservice 2: Agences (isolated team workspaces & invitations)
+  app.use('/api/services/agencies', createAgencyServiceRouter());
+
+  // Microservice 3: Gestion de Stock (catalog, thresholds & movements)
+  app.use('/api/services/stock', createStockServiceRouter());
+
+  // Microservice 4: Télémétrie (connections, downloads, device inventory)
+  app.use('/api/services/telemetry', createTelemetryServiceRouter());
+
+  // Microservice 5: Administration (protected control plane)
+  app.use('/api/services/admin', createAdminServiceRouter());
 
   if (process.env.NODE_ENV !== 'production') {
     const vite = await createViteServer({
@@ -125,7 +171,7 @@ async function startServer() {
   }
 
   app.listen(port, '0.0.0.0', () => {
-    console.log(`N Budget server listening on http://0.0.0.0:${port}`);
+    console.log(`N Budget API Gateway listening on http://0.0.0.0:${port}`);
   });
 }
 

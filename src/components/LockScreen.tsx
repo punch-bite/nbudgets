@@ -163,7 +163,7 @@ export function LockScreen({ config, biometricConfig, onUnlock, onResetApp }: Lo
               <span>Accès protégé</span>
             </div>
             <h1 className="mt-1 text-[18px] font-bold tracking-[-0.03em] text-[#111113] dark:text-[#F4F4F5]">
-              {config ? 'Entrez votre code PIN' : 'Vérification biométrique'}
+              {config ? 'Entrez votre code PIN' : 'Empreinte ou Face ID'}
             </h1>
 
             {config && (
@@ -204,10 +204,10 @@ export function LockScreen({ config, biometricConfig, onUnlock, onResetApp }: Lo
               ) : (
                 <span className="text-[11px] text-[#8E8E96] dark:text-[#71717A]">
                   {config && biometricConfig
-                    ? 'Saisissez votre code PIN ou utilisez la biométrie'
+                    ? 'Saisissez votre code PIN ou utilisez votre empreinte'
                     : biometricConfig
-                      ? 'Touchez le capteur biométrique pour ouvrir N Budget'
-                      : 'Données stockées localement sur cet appareil'}
+                      ? 'Utilisez votre empreinte ou Face ID pour entrer'
+                      : 'Vos données restent sur cet appareil'}
                 </span>
               )}
             </div>
@@ -288,12 +288,11 @@ export function LockScreen({ config, biometricConfig, onUnlock, onResetApp }: Lo
               </span>
               <div>
                 <h2 className="text-[13.5px] font-bold text-[#111113] dark:text-[#F4F4F5]">
-                  Réinitialisation sécurisée
+                  Tout effacer et repartir à zéro
                 </h2>
                 <p className="mt-1 text-[11px] leading-relaxed text-[#6E6E77] dark:text-[#A1A1AA]">
-                  Sans votre code PIN, vos données locales restent protégées. Réinitialiser
-                  supprimera définitivement vos opérations, portefeuilles, budgets, rappels,
-                  factures et votre code PIN sur cet appareil.
+                  Sans votre code PIN, impossible d’ouvrir vos comptes. Si vous réinitialisez, toutes
+                  vos données enregistrées sur cet appareil seront supprimées.
                 </p>
               </div>
             </div>
