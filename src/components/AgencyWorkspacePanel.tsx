@@ -1,6 +1,7 @@
 import { FormEvent, ReactNode, useMemo, useState } from 'react';
 import {
   AlertCircle,
+  ArrowRight,
   Check,
   CheckCircle2,
   ChevronDown,
@@ -8,6 +9,7 @@ import {
   Circle,
   FileSpreadsheet,
   HandCoins,
+  Package,
   Pencil,
   Plus,
   Receipt,
@@ -39,11 +41,19 @@ import { BottomSheetModal } from './BottomSheetModal';
 import { CategoryIcon } from './CategoryIcon';
 import { SelectField } from './SelectField';
 
-export type AgencySubTab = 'apercu' | 'projets' | 'budgets' | 'fichiers' | 'membres';
+export type AgencySubTab = 'apercu' | 'projets' | 'budgets' | 'stock' | 'fichiers' | 'membres';
 
 type ManifestPatch = Partial<
   Pick<AgencyManifest, 'projects' | 'pooledBudgets' | 'expenses' | 'budgets' | 'activity'>
 >;
+
+export interface AgencyStockQuickSummary {
+  enabled: boolean;
+  totalItems: number;
+  totalValue: number;
+  alertsCount: number;
+  mode: 'read' | 'write';
+}
 
 interface AgencyWorkspacePanelProps {
   activeSubTab: AgencySubTab;
@@ -59,6 +69,8 @@ interface AgencyWorkspacePanelProps {
   onExportCsv: () => void;
   onNavigateTab: (tab: AgencySubTab) => void;
   monthlyBudgetNode: ReactNode;
+  stockNode: ReactNode;
+  stockQuickSummary?: AgencyStockQuickSummary | null;
   filesNode: ReactNode;
   membersNode: ReactNode;
 }
@@ -137,6 +149,8 @@ export function AgencyWorkspacePanel({
   onExportCsv,
   onNavigateTab,
   monthlyBudgetNode,
+  stockNode,
+  stockQuickSummary,
   filesNode,
   membersNode,
 }: AgencyWorkspacePanelProps) {
@@ -944,6 +958,35 @@ export function AgencyWorkspacePanel({
             </div>
           </div>
 
+          {/* Direct bridge card to Stock microservice */}
+          <button
+            type="button"
+            onClick={() => onNavigateTab('stock')}
+            className="flex w-full items-center justify-between gap-3 rounded-md border border-black/[0.06] bg-white px-4 py-3 text-left transition-colors hover:bg-[#FAFAFC] dark:border-white/[0.06] dark:bg-[#141418] dark:hover:bg-[#19191F]"
+          >
+            <span className="flex min-w-0 items-center gap-3">
+              <span className="nb-bg-accent-soft flex h-9 w-9 shrink-0 items-center justify-center rounded-md">
+                <Package className="nb-text-accent h-4 w-4" strokeWidth={1.9} />
+              </span>
+              <span className="min-w-0">
+                <span className="block truncate text-[13px] font-semibold text-[#111113] dark:text-[#F4F4F5]">
+                  Service Gestion de Stock
+                </span>
+                <span className="block truncate text-[11.5px] text-[#71717A] dark:text-[#A1A1AA]">
+                  {stockQuickSummary
+                    ? stockQuickSummary.enabled
+                      ? `${stockQuickSummary.totalItems} article${stockQuickSummary.totalItems > 1 ? 's' : ''} · ${formatCurrency(stockQuickSummary.totalValue, agencyCurrency)}${stockQuickSummary.alertsCount > 0 ? ` · ${stockQuickSummary.alertsCount} alerte${stockQuickSummary.alertsCount > 1 ? 's' : ''}` : ''}`
+                      : 'Accès suspendu par l’administration'
+                    : 'Consulter les articles, alertes, mouvements et factures partagés'}
+                </span>
+              </span>
+            </span>
+            <span className="inline-flex shrink-0 items-center gap-1 text-[12px] font-semibold text-[#111113] dark:text-[#F4F4F5]">
+              <span className="hidden sm:inline">Ouvrir</span>
+              <ArrowRight className="h-3.5 w-3.5" />
+            </span>
+          </button>
+
           {/* Balanced 2-column split: Expenses & Activity */}
           <div className="grid grid-cols-1 items-start gap-6 lg:grid-cols-3">
             <section className="lg:col-span-2">
@@ -1619,6 +1662,13 @@ export function AgencyWorkspacePanel({
               </div>
             )}
           </section>
+        </div>
+      )}
+
+      {/* STOCK */}
+      {activeSubTab === 'stock' && (
+        <div key="stock" className="nb-subtab-enter">
+          {stockNode}
         </div>
       )}
 

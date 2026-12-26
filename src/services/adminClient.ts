@@ -103,6 +103,7 @@ export interface AdminOverviewPayload {
     totalDownloads: number;
     agencyWorkspaces: number;
     agencyInvitations: number;
+    agencyStockConnected?: number;
     stockItems: number;
     stockLowAlerts: number;
     stockTotalValue: number;
@@ -140,7 +141,7 @@ export interface AdminServicesPayload {
   storage: 'postgres' | 'memory';
   uptimeSeconds: number;
   services: AdminServiceMetric[];
-  agenciesSummary: { workspaces: number; invitations: number };
+  agenciesSummary: { workspaces: number; invitations: number; stockConnected?: number };
   stockSummary: {
     totalItems: number;
     totalUnits: number;
@@ -151,6 +152,123 @@ export interface AdminServicesPayload {
   };
   firewall?: AdminFirewallSnapshot;
   versioning?: AdminVersionManifest;
+}
+
+export interface AdminAgencyStockStats {
+  itemsCount: number;
+  totalUnits: number;
+  totalValue: number;
+  lowStockCount: number;
+  outOfStockCount: number;
+}
+
+export interface AdminAgencyWorkspaceRecord {
+  id: string;
+  ownerDeviceId: string;
+  name: string;
+  currency: string;
+  ownerEmail: string;
+  memberCount: number;
+  projectCount: number;
+  stockAccessEnabled: boolean;
+  stockAccessMode: 'read' | 'write';
+  stockWorkspaceId: string;
+  createdAt: number;
+  updatedAt: number;
+  stockStats: AdminAgencyStockStats;
+}
+
+export interface AdminAgencyInvitationRecord {
+  id: string;
+  workspaceId: string;
+  workspaceName: string;
+  email: string;
+  role: string;
+  invitedByDeviceId: string;
+  createdAt: number;
+}
+
+export interface AdminStockWorkspaceSummary {
+  workspaceId: string;
+  itemsCount: number;
+  totalUnits: number;
+  totalValue: number;
+  lowStockCount: number;
+  outOfStockCount: number;
+  updatedAt: number;
+  linkedAgencies?: string[];
+}
+
+export interface AdminAgenciesPayload {
+  storage: 'postgres' | 'memory';
+  totalWorkspaces: number;
+  totalInvitations: number;
+  connectedToStockCount: number;
+  workspaces: AdminAgencyWorkspaceRecord[];
+  invitations: AdminAgencyInvitationRecord[];
+  stockWorkspaces: AdminStockWorkspaceSummary[];
+}
+
+export interface AdminStockItemRecord {
+  id: string;
+  workspaceId: string;
+  sku: string;
+  name: string;
+  category: string;
+  quantity: number;
+  minThreshold: number;
+  unit: string;
+  unitPrice: number;
+  taxRate: number;
+  supplier: string;
+  location: string;
+  createdAt: number;
+  updatedAt: number;
+}
+
+export interface AdminStockMovementRecord {
+  id: string;
+  workspaceId: string;
+  itemId: string;
+  itemName: string;
+  type: 'in' | 'out' | 'adjustment';
+  quantity: number;
+  previousQty: number;
+  newQty: number;
+  reason: string;
+  createdAt: number;
+}
+
+export interface AdminStockInvoiceRecord {
+  id: string;
+  workspaceId: string;
+  invoiceNumber: string;
+  invoiceType: string;
+  status: string;
+  partyName: string;
+  issueDate: string;
+  total: number;
+  financeSynced: boolean;
+  createdAt: number;
+}
+
+export interface AdminStockPayload {
+  storage: 'postgres' | 'memory';
+  summary: {
+    totalItems: number;
+    totalUnits: number;
+    totalValue: number;
+    lowStockCount: number;
+    outOfStockCount: number;
+    totalMovements: number;
+    totalSuppliers: number;
+    totalClients: number;
+    totalInvoices: number;
+  };
+  workspaces: AdminStockWorkspaceSummary[];
+  items: AdminStockItemRecord[];
+  movements: AdminStockMovementRecord[];
+  invoices: AdminStockInvoiceRecord[];
 }
 
 function authHeaders(): Record<string, string> {
@@ -251,6 +369,53 @@ export async function fetchAdminEvents(type = ''): Promise<AdminEventRecord[]> {
 
 export async function fetchAdminServices(): Promise<AdminServicesPayload> {
   return adminGet<AdminServicesPayload>('/services');
+}
+
+export async function fetchAdminAgencies(): Promise<AdminAgenciesPayload> {
+  return adminGet<AdminAgenciesPayload>('/agencies');
+}
+
+export async function updateAdminAgencyStockAccess(
+  agencyId: string,
+  patch: {
+    stockAccessEnabled?: boolean;
+    stockAccessMode?: 'read' | 'write';
+    stockWorkspaceId?: string;
+  }
+): Promise<AdminAgencyWorkspaceRecord> {
+  const res = await fetch(
+    `/api/services/admin/agencies/${encodeURIComponent(agencyId)}/stock-access`,
+    {
+      method: 'PATCH',
+      headers: authHeaders(),
+      body: JSON.stringify(patch),
+    }
+  );
+  if (res.status === 401) {
+    memoryAdminToken = null;
+    throw new Error('SESSION_EXPIRED');
+  }
+  const json = (await res.json().catch(() => ({}))) as {
+    workspace?: AdminAgencyWorkspaceRecord;
+    error?: string;
+  };
+  if (!res.ok || !json.workspace) {
+    throw new Error(json.error || 'Mise à jour des droits d’accès impossible.');
+  }
+  return json.workspace;
+}
+
+export async function fetchAdminStock(params?: {
+  workspaceId?: string;
+  q?: string;
+  status?: 'all' | 'alerts' | 'out' | 'low';
+}): Promise<AdminStockPayload> {
+  const sp = new URLSearchParams();
+  if (params?.workspaceId) sp.set('workspaceId', params.workspaceId);
+  if (params?.q?.trim()) sp.set('q', params.q.trim());
+  if (params?.status && params.status !== 'all') sp.set('status', params.status);
+  const qs = sp.toString();
+  return adminGet<AdminStockPayload>(`/stock${qs ? `?${qs}` : ''}`);
 }
 
 export async function syncAdminDatabase(): Promise<AdminSyncReport> {

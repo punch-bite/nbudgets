@@ -416,6 +416,354 @@ export async function getGlobalStockStatsForAdmin(): Promise<StockSummary & { to
   };
 }
 
+export interface StockWorkspaceSnapshot {
+  workspaceId: string;
+  summary: StockSummary;
+  items: StockItemRecord[];
+  movements: StockMovementRecord[];
+  suppliers: StockSupplierRecord[];
+  clients: StockClientRecord[];
+  invoices: StockInvoiceRecord[];
+  company: StockCompanyProfileRecord | null;
+}
+
+export async function getWorkspaceStockSnapshot(
+  workspaceId: string
+): Promise<StockWorkspaceSnapshot> {
+  const cleanWorkspaceId = workspaceId.trim();
+  const pool = getSharedPostgresPool();
+  if (pool) {
+    try {
+      await ensureMicroservicesSchema(pool);
+      const [itemsRes, movRes, supRes, cliRes, invRes, compRes] = await Promise.all([
+        pool.query(
+          `SELECT * FROM stock_items WHERE workspace_id = $1 ORDER BY updated_at DESC LIMIT 500;`,
+          [cleanWorkspaceId]
+        ),
+        pool.query(
+          `SELECT * FROM stock_movements WHERE workspace_id = $1 ORDER BY created_at DESC LIMIT 200;`,
+          [cleanWorkspaceId]
+        ),
+        pool.query(
+          `SELECT * FROM stock_suppliers WHERE workspace_id = $1 ORDER BY name ASC LIMIT 300;`,
+          [cleanWorkspaceId]
+        ),
+        pool.query(
+          `SELECT * FROM stock_clients WHERE workspace_id = $1 ORDER BY name ASC LIMIT 300;`,
+          [cleanWorkspaceId]
+        ),
+        pool.query(
+          `SELECT * FROM stock_invoices WHERE workspace_id = $1 ORDER BY created_at DESC LIMIT 200;`,
+          [cleanWorkspaceId]
+        ),
+        pool.query(
+          `SELECT * FROM stock_company_profiles WHERE workspace_id = $1 LIMIT 1;`,
+          [cleanWorkspaceId]
+        ),
+      ]);
+      const items = itemsRes.rows.map((r) => mapItemRow(r as Record<string, unknown>));
+      return {
+        workspaceId: cleanWorkspaceId,
+        summary: computeSummary(items),
+        items,
+        movements: movRes.rows.map((r) => mapMovementRow(r as Record<string, unknown>)),
+        suppliers: supRes.rows.map((r) => mapSupplierRow(r as Record<string, unknown>)),
+        clients: cliRes.rows.map((r) => mapClientRow(r as Record<string, unknown>)),
+        invoices: invRes.rows.map((r) => mapInvoiceRow(r as Record<string, unknown>)),
+        company: compRes.rows[0] ? mapCompanyRow(compRes.rows[0] as Record<string, unknown>) : null,
+      };
+    } catch {
+      // fall through to memory
+    }
+  }
+
+  const items = Array.from(memoryItems.values())
+    .filter((i) => i.workspaceId === cleanWorkspaceId)
+    .sort((a, b) => b.updatedAt - a.updatedAt);
+  const movements = memoryMovements
+    .filter((m) => m.workspaceId === cleanWorkspaceId)
+    .slice(0, 200);
+  const suppliers = Array.from(memorySuppliers.values())
+    .filter((s) => s.workspaceId === cleanWorkspaceId)
+    .sort((a, b) => a.name.localeCompare(b.name, 'fr'));
+  const clients = Array.from(memoryClients.values())
+    .filter((c) => c.workspaceId === cleanWorkspaceId)
+    .sort((a, b) => a.name.localeCompare(b.name, 'fr'));
+  const invoices = Array.from(memoryInvoices.values())
+    .filter((inv) => inv.workspaceId === cleanWorkspaceId)
+    .sort((a, b) => b.createdAt - a.createdAt);
+  const company = memoryCompanyProfiles.get(cleanWorkspaceId) || null;
+
+  return {
+    workspaceId: cleanWorkspaceId,
+    summary: computeSummary(items),
+    items,
+    movements,
+    suppliers,
+    clients,
+    invoices,
+    company,
+  };
+}
+
+export async function applyWorkspaceStockMovement(input: {
+  workspaceId: string;
+  itemId: string;
+  type: StockMovementType;
+  quantity: number;
+  reason?: string;
+}): Promise<{
+  ok: true;
+  item: StockItemRecord;
+  movement: StockMovementRecord;
+} | { ok: false; status: number; error: string }> {
+  const { workspaceId, itemId, type } = input;
+  const qty = Math.max(0, Math.min(1e9, input.quantity));
+  const reason = sanitizeText(input.reason || '', 160);
+
+  if (!itemId || !workspaceId || qty < 0 || (type !== 'adjustment' && qty <= 0)) {
+    return { ok: false, status: 400, error: 'Mouvement de stock invalide.' };
+  }
+
+  const pool = getSharedPostgresPool();
+  if (pool) {
+    const client = await pool.connect();
+    try {
+      await ensureMicroservicesSchema(pool);
+      await client.query('BEGIN');
+      const found = await client.query(
+        `SELECT * FROM stock_items WHERE id = $1 AND workspace_id = $2 FOR UPDATE;`,
+        [itemId, workspaceId]
+      );
+      if ((found.rowCount || 0) === 0) {
+        await client.query('ROLLBACK');
+        return { ok: false, status: 404, error: 'Article introuvable.' };
+      }
+      const current = mapItemRow(found.rows[0] as Record<string, unknown>);
+      const previousQty = current.quantity;
+      let newQty = previousQty;
+      if (type === 'in') newQty = previousQty + qty;
+      else if (type === 'out') {
+        if (qty > previousQty) {
+          await client.query('ROLLBACK');
+          return {
+            ok: false,
+            status: 400,
+            error: `Quantité insuffisante en stock (${previousQty} ${current.unit}).`,
+          };
+        }
+        newQty = previousQty - qty;
+      } else {
+        newQty = qty;
+      }
+      newQty = Math.round(newQty * 100) / 100;
+
+      const updatedRes = await client.query(
+        `UPDATE stock_items SET quantity = $3, updated_at = NOW() WHERE id = $1 AND workspace_id = $2 RETURNING *;`,
+        [itemId, workspaceId, newQty]
+      );
+      const movId = crypto.randomUUID();
+      const movRes = await client.query(
+        `
+          INSERT INTO stock_movements (id, workspace_id, item_id, item_name, type, quantity, previous_qty, new_qty, reason)
+          VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9)
+          RETURNING *;
+        `,
+        [
+          movId,
+          workspaceId,
+          itemId,
+          current.name,
+          type,
+          qty,
+          previousQty,
+          newQty,
+          reason || (type === 'in' ? 'Entrée stock (agence)' : type === 'out' ? 'Sortie stock (agence)' : 'Ajustement (agence)'),
+        ]
+      );
+      await client.query('COMMIT');
+      return {
+        ok: true,
+        item: mapItemRow(updatedRes.rows[0] as Record<string, unknown>),
+        movement: mapMovementRow(movRes.rows[0] as Record<string, unknown>),
+      };
+    } catch {
+      await client.query('ROLLBACK').catch(() => undefined);
+      return { ok: false, status: 500, error: 'Enregistrement du mouvement impossible.' };
+    } finally {
+      client.release();
+    }
+  }
+
+  const current = memoryItems.get(itemId);
+  if (!current || current.workspaceId !== workspaceId) {
+    return { ok: false, status: 404, error: 'Article introuvable.' };
+  }
+  const previousQty = current.quantity;
+  let newQty = previousQty;
+  if (type === 'in') newQty = previousQty + qty;
+  else if (type === 'out') {
+    if (qty > previousQty) {
+      return {
+        ok: false,
+        status: 400,
+        error: `Quantité insuffisante en stock (${previousQty} ${current.unit}).`,
+      };
+    }
+    newQty = previousQty - qty;
+  } else {
+    newQty = qty;
+  }
+  newQty = Math.round(newQty * 100) / 100;
+
+  const now = Date.now();
+  const updatedItem: StockItemRecord = { ...current, quantity: newQty, updatedAt: now };
+  memoryItems.set(itemId, updatedItem);
+  const movement: StockMovementRecord = {
+    id: crypto.randomUUID(),
+    workspaceId,
+    itemId,
+    itemName: current.name,
+    type,
+    quantity: qty,
+    previousQty,
+    newQty,
+    reason:
+      reason ||
+      (type === 'in' ? 'Entrée stock (agence)' : type === 'out' ? 'Sortie stock (agence)' : 'Ajustement (agence)'),
+    createdAt: now,
+  };
+  memoryMovements.unshift(movement);
+  if (memoryMovements.length > 1000) memoryMovements.length = 1000;
+  return { ok: true, item: updatedItem, movement };
+}
+
+export async function getGlobalStockDetailsForAdmin(workspaceFilter = ''): Promise<{
+  summary: StockSummary & { totalMovements: number; totalSuppliers: number; totalClients: number; totalInvoices: number };
+  workspaces: {
+    workspaceId: string;
+    itemsCount: number;
+    totalUnits: number;
+    totalValue: number;
+    lowStockCount: number;
+    outOfStockCount: number;
+    updatedAt: number;
+  }[];
+  items: Omit<StockItemRecord, 'imageDataUrl'>[];
+  movements: StockMovementRecord[];
+  invoices: Pick<
+    StockInvoiceRecord,
+    'id' | 'workspaceId' | 'invoiceNumber' | 'invoiceType' | 'status' | 'partyName' | 'issueDate' | 'total' | 'financeSynced' | 'createdAt'
+  >[];
+}> {
+  const cleanFilter = sanitizeText(workspaceFilter, 64);
+  const pool = getSharedPostgresPool();
+
+  let allItems: StockItemRecord[] = [];
+  let movements: StockMovementRecord[] = [];
+  let allInvoices: StockInvoiceRecord[] = [];
+  let totalMovements = 0;
+  let totalSuppliers = 0;
+  let totalClients = 0;
+  let totalInvoices = 0;
+
+  if (pool) {
+    try {
+      await ensureMicroservicesSchema(pool);
+      const [itemsRes, movRes, movCntRes, supCntRes, cliCntRes, invRes, invCntRes] = await Promise.all([
+        pool.query(`SELECT * FROM stock_items ORDER BY updated_at DESC LIMIT 800;`),
+        pool.query(`SELECT * FROM stock_movements ORDER BY created_at DESC LIMIT 200;`),
+        pool.query<{ count: string }>(`SELECT COUNT(*)::text AS count FROM stock_movements;`),
+        pool.query<{ count: string }>(`SELECT COUNT(*)::text AS count FROM stock_suppliers;`),
+        pool.query<{ count: string }>(`SELECT COUNT(*)::text AS count FROM stock_clients;`),
+        pool.query(`SELECT * FROM stock_invoices ORDER BY created_at DESC LIMIT 150;`),
+        pool.query<{ count: string }>(`SELECT COUNT(*)::text AS count FROM stock_invoices;`),
+      ]);
+      allItems = itemsRes.rows.map((r) => mapItemRow(r as Record<string, unknown>));
+      movements = movRes.rows.map((r) => mapMovementRow(r as Record<string, unknown>));
+      totalMovements = Number(movCntRes.rows[0]?.count || movements.length);
+      totalSuppliers = Number(supCntRes.rows[0]?.count || 0);
+      totalClients = Number(cliCntRes.rows[0]?.count || 0);
+      allInvoices = invRes.rows.map((r) => mapInvoiceRow(r as Record<string, unknown>));
+      totalInvoices = Number(invCntRes.rows[0]?.count || allInvoices.length);
+    } catch {
+      allItems = Array.from(memoryItems.values());
+      movements = memoryMovements.slice(0, 200);
+      totalMovements = memoryMovements.length;
+      totalSuppliers = memorySuppliers.size;
+      totalClients = memoryClients.size;
+      allInvoices = Array.from(memoryInvoices.values());
+      totalInvoices = memoryInvoices.size;
+    }
+  } else {
+    allItems = Array.from(memoryItems.values()).sort((a, b) => b.updatedAt - a.updatedAt);
+    movements = memoryMovements.slice(0, 200);
+    totalMovements = memoryMovements.length;
+    totalSuppliers = memorySuppliers.size;
+    totalClients = memoryClients.size;
+    allInvoices = Array.from(memoryInvoices.values()).sort((a, b) => b.createdAt - a.createdAt);
+    totalInvoices = memoryInvoices.size;
+  }
+
+  const byWorkspace = new Map<string, StockItemRecord[]>();
+  for (const item of allItems) {
+    const arr = byWorkspace.get(item.workspaceId) || [];
+    arr.push(item);
+    byWorkspace.set(item.workspaceId, arr);
+  }
+  const workspaces = Array.from(byWorkspace.entries())
+    .map(([workspaceId, list]) => {
+      const s = computeSummary(list);
+      const updatedAt = list.reduce((max, it) => Math.max(max, it.updatedAt), 0);
+      return {
+        workspaceId,
+        itemsCount: s.totalItems,
+        totalUnits: s.totalUnits,
+        totalValue: s.totalValue,
+        lowStockCount: s.lowStockCount,
+        outOfStockCount: s.outOfStockCount,
+        updatedAt,
+      };
+    })
+    .sort((a, b) => b.updatedAt - a.updatedAt);
+
+  const filteredItems = cleanFilter
+    ? allItems.filter((i) => i.workspaceId === cleanFilter)
+    : allItems;
+  const filteredMovements = cleanFilter
+    ? movements.filter((m) => m.workspaceId === cleanFilter)
+    : movements;
+  const filteredInvoices = cleanFilter
+    ? allInvoices.filter((inv) => inv.workspaceId === cleanFilter)
+    : allInvoices;
+
+  const summary = computeSummary(filteredItems);
+  return {
+    summary: {
+      ...summary,
+      totalMovements: cleanFilter ? filteredMovements.length : totalMovements,
+      totalSuppliers,
+      totalClients,
+      totalInvoices: cleanFilter ? filteredInvoices.length : totalInvoices,
+    },
+    workspaces,
+    items: filteredItems.slice(0, 300).map(({ imageDataUrl: _omitImg, ...rest }) => rest),
+    movements: filteredMovements.slice(0, 120),
+    invoices: filteredInvoices.slice(0, 100).map((inv) => ({
+      id: inv.id,
+      workspaceId: inv.workspaceId,
+      invoiceNumber: inv.invoiceNumber,
+      invoiceType: inv.invoiceType,
+      status: inv.status,
+      partyName: inv.partyName,
+      issueDate: inv.issueDate,
+      total: inv.total,
+      financeSynced: inv.financeSynced,
+      createdAt: inv.createdAt,
+    })),
+  };
+}
+
 function resolveWorkspaceId(raw: unknown): string | null {
   if (isValidUuid(raw)) return raw.trim();
   return null;

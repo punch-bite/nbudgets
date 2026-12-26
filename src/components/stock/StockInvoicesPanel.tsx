@@ -1,15 +1,18 @@
 import { FormEvent, useEffect, useMemo, useRef, useState } from 'react';
 import {
+  AlertCircle,
   ArrowRightLeft,
   CheckCircle2,
   ChevronDown,
   Clock,
+  Copy,
   Download,
   FileText,
   Pencil,
   Plus,
   Printer,
   RotateCcw,
+  Search,
   SlidersHorizontal,
   Trash2,
   TrendingDown,
@@ -40,6 +43,7 @@ import { BottomSheetModal } from '../BottomSheetModal';
 import { StockInvoicesWireframe } from '../Wireframe';
 import { ContactImportButton } from './ContactImportButton';
 import { StockInvoicePrintModal } from './StockInvoicePrintModal';
+import { formatInvoiceDateFr } from './invoiceTemplates';
 
 interface StockInvoicesPanelProps {
   invoices: StockInvoice[];
@@ -97,6 +101,20 @@ function canSyncToFinance(type: StockInvoiceType): boolean {
   return type === 'sale' || type === 'purchase' || type === 'credit_note';
 }
 
+function addDaysToIsoDate(baseIso: string, days: number): string {
+  const parts = baseIso.split('-');
+  const base =
+    parts.length === 3
+      ? new Date(Number(parts[0]), Number(parts[1]) - 1, Number(parts[2]))
+      : new Date();
+  if (Number.isNaN(base.getTime())) return '';
+  base.setDate(base.getDate() + days);
+  const y = base.getFullYear();
+  const m = String(base.getMonth() + 1).padStart(2, '0');
+  const d = String(base.getDate()).padStart(2, '0');
+  return `${y}-${m}-${d}`;
+}
+
 export function StockInvoicesPanel({
   invoices,
   items,
@@ -113,6 +131,7 @@ export function StockInvoicesPanel({
 }: StockInvoicesPanelProps) {
   const [filterType, setFilterType] = useState<'all' | StockInvoiceType>('all');
   const [filterStatus, setFilterStatus] = useState<'all' | StockInvoiceStatus>('all');
+  const [searchQuery, setSearchQuery] = useState('');
   const [filterModalOpen, setFilterModalOpen] = useState(false);
   const [formOpen, setFormOpen] = useState(false);
   const [editingInvoice, setEditingInvoice] = useState<StockInvoice | null>(null);
@@ -123,6 +142,7 @@ export function StockInvoicesPanel({
   const [syncWalletId, setSyncWalletId] = useState(() => wallets[0]?.id || '');
 
   const [invoiceType, setInvoiceType] = useState<StockInvoiceType>('sale');
+  const [customNumber, setCustomNumber] = useState('');
   const [status, setStatus] = useState<StockInvoiceStatus>('envoyee');
   const [supplierId, setSupplierId] = useState('');
   const [clientId, setClientId] = useState('');
@@ -177,13 +197,35 @@ export function StockInvoicesPanel({
     return counts;
   }, [invoices]);
 
+  const todayKey = new Date().toISOString().slice(0, 10);
+
+  const overdueCount = useMemo(() => {
+    return invoices.filter(
+      (inv) => Boolean(inv.dueDate) && inv.dueDate < todayKey && inv.status === 'envoyee'
+    ).length;
+  }, [invoices, todayKey]);
+
   const filtered = useMemo(() => {
+    const q = searchQuery.trim().toLowerCase();
     return invoices.filter((inv) => {
       if (filterType !== 'all' && inv.invoiceType !== filterType) return false;
       if (filterStatus !== 'all' && inv.status !== filterStatus) return false;
+      if (q) {
+        const matchInvoice =
+          inv.invoiceNumber.toLowerCase().includes(q) ||
+          inv.partyName.toLowerCase().includes(q) ||
+          (inv.partyEmail || '').toLowerCase().includes(q) ||
+          (inv.partyPhone || '').toLowerCase().includes(q) ||
+          (inv.notes || '').toLowerCase().includes(q) ||
+          inv.items.some(
+            (l) =>
+              l.name.toLowerCase().includes(q) || (l.sku || '').toLowerCase().includes(q)
+          );
+        if (!matchInvoice) return false;
+      }
       return true;
     });
-  }, [invoices, filterStatus, filterType]);
+  }, [invoices, filterStatus, filterType, searchQuery]);
 
   const activeFilterCount = (filterType !== 'all' ? 1 : 0) + (filterStatus !== 'all' ? 1 : 0);
 
@@ -240,10 +282,16 @@ export function StockInvoicesPanel({
     }, 0);
     const disc = Math.min(100, Math.max(0, Number(discountRate.replace(',', '.')) || 0));
     const tax = Math.min(100, Math.max(0, Number(taxRate.replace(',', '.')) || 0));
-    const total = sub * (1 - disc / 100) * (1 + tax / 100);
+    const discountAmount = Math.round(sub * (disc / 100) * 100) / 100;
+    const netHt = Math.max(0, Math.round((sub - discountAmount) * 100) / 100);
+    const taxAmount = Math.round(netHt * (tax / 100) * 100) / 100;
+    const total = Math.round((netHt + taxAmount) * 100) / 100;
     return {
       subtotal: Math.round(sub * 100) / 100,
-      total: Math.round(total * 100) / 100,
+      discountAmount,
+      netHt,
+      taxAmount,
+      total,
     };
   }, [lines, discountRate, taxRate]);
 
@@ -251,6 +299,7 @@ export function StockInvoicesPanel({
     setEditingInvoice(null);
     setSourceInvoiceId('');
     setInvoiceType(defaultType);
+    setCustomNumber('');
     setStatus(defaultType === 'quote' ? 'brouillon' : 'envoyee');
     setSupplierId('');
     setClientId('');
@@ -283,6 +332,7 @@ export function StockInvoicesPanel({
     setEditingInvoice(inv);
     setSourceInvoiceId(inv.sourceInvoiceId || '');
     setInvoiceType(inv.invoiceType);
+    setCustomNumber(inv.invoiceNumber);
     setStatus(inv.status);
     setSupplierId(inv.supplierId || '');
     setClientId(inv.clientId || '');
@@ -313,10 +363,46 @@ export function StockInvoicesPanel({
     setFormOpen(true);
   };
 
+  const openDuplicateInvoice = (source: StockInvoice) => {
+    setEditingInvoice(null);
+    setSourceInvoiceId('');
+    setInvoiceType(source.invoiceType);
+    setCustomNumber('');
+    setStatus(source.invoiceType === 'quote' ? 'brouillon' : 'envoyee');
+    setSupplierId(source.supplierId || '');
+    setClientId(source.clientId || '');
+    setPartyName(source.partyName);
+    setPartyEmail(source.partyEmail || '');
+    setPartyPhone(source.partyPhone || '');
+    setPartyAddress(source.partyAddress || '');
+    setIssueDate(new Date().toISOString().slice(0, 10));
+    setDueDate('');
+    setDiscountRate(String(source.discountRate));
+    setTaxRate(String(source.taxRate));
+    setNotes(source.notes || '');
+    setApplyStock(source.invoiceType !== 'quote');
+    setRecordToFinance(false);
+    setSelectedWalletId(wallets[0]?.id || '');
+    setLines(
+      source.items.map((l, idx) => ({
+        key: `dup-${idx}-${Date.now()}`,
+        itemId: l.itemId || '',
+        sku: l.sku || '',
+        name: l.name,
+        unit: l.unit || 'unité',
+        quantity: String(l.quantity),
+        unitPrice: String(l.unitPrice),
+      }))
+    );
+    setFormError('');
+    setFormOpen(true);
+  };
+
   const openConvertToSale = (source: StockInvoice) => {
     setEditingInvoice(null);
     setSourceInvoiceId(source.id);
     setInvoiceType('sale');
+    setCustomNumber('');
     setStatus('envoyee');
     setSupplierId('');
     setClientId(source.clientId || '');
@@ -352,6 +438,7 @@ export function StockInvoicesPanel({
     setEditingInvoice(null);
     setSourceInvoiceId(source.id);
     setInvoiceType('credit_note');
+    setCustomNumber('');
     setStatus('payee');
     setSupplierId(source.supplierId || '');
     setClientId(source.clientId || '');
@@ -505,6 +592,7 @@ export function StockInvoicesPanel({
         recordToFinance && canSyncToFinance(invoiceType) && Boolean(selectedWalletId) && Boolean(onRecordFinanceEntry);
 
       const created = await createStockInvoice({
+        invoiceNumber: customNumber.trim() || undefined,
         invoiceType,
         status,
         supplierId: invoiceType === 'purchase' ? supplierId : '',
@@ -551,6 +639,7 @@ export function StockInvoicesPanel({
 
   const handleStatusChange = async (id: string, nextStatus: StockInvoiceStatus) => {
     await updateStockInvoiceStatus(id, nextStatus);
+    setPreviewInvoice((prev) => (prev && prev.id === id ? { ...prev, status: nextStatus } : prev));
     onNotify?.('Statut mis à jour.');
     await onChanged();
   };
@@ -683,6 +772,19 @@ export function StockInvoicesPanel({
                   {countsByStatus.envoyee}
                 </strong>
               </span>
+              {overdueCount > 0 && (
+                <button
+                  type="button"
+                  onClick={() => {
+                    setFilterType('all');
+                    setFilterStatus('envoyee');
+                  }}
+                  className="inline-flex items-center gap-1.5 whitespace-nowrap font-medium text-[#FBBF24] hover:underline tabular-nums"
+                >
+                  <AlertCircle className="h-3.5 w-3.5 shrink-0" strokeWidth={1.8} />
+                  <span>{overdueCount} en retard</span>
+                </button>
+              )}
               <span className="inline-flex items-center gap-1.5 whitespace-nowrap text-white/70 tabular-nums">
                 <FileText className="h-3.5 w-3.5 text-white/45" strokeWidth={1.6} />
                 <span>Devis</span>
@@ -777,21 +879,46 @@ export function StockInvoicesPanel({
         </div>
       </section>
 
-      {/* Toolbar: Filter + Download below KPI hero card and above invoice list */}
-      <div className="flex items-center justify-between gap-2">
-        <div className="flex min-w-0 items-center gap-1.5">
+      {/* Toolbar: Search + Filter + Download */}
+      <div className="flex flex-wrap items-center justify-between gap-2">
+        <div className="flex min-w-0 flex-1 items-center gap-1.5">
+          <div className="relative min-w-0 flex-1 sm:max-w-[260px]">
+            <Search
+              className="pointer-events-none absolute left-2.5 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-[#8E8E96]"
+              strokeWidth={1.75}
+            />
+            <input
+              type="text"
+              value={searchQuery}
+              onChange={(e) => setSearchQuery(e.target.value)}
+              placeholder="Rechercher N°, tiers, article…"
+              aria-label="Rechercher une facture"
+              className="h-9 w-full rounded-md border border-black/[0.08] bg-white pl-8 pr-7 text-[12px] text-[#111113] placeholder:text-[#8E8E96] focus:outline-none focus:ring-2 focus:ring-[var(--nb-accent)] dark:border-white/[0.09] dark:bg-[#121216] dark:text-[#F4F4F5]"
+            />
+            {searchQuery && (
+              <button
+                type="button"
+                onClick={() => setSearchQuery('')}
+                aria-label="Effacer la recherche"
+                className="absolute right-2 top-1/2 flex h-5 w-5 -translate-y-1/2 items-center justify-center rounded text-[#8E8E96] hover:text-[#111113] dark:hover:text-white"
+              >
+                <X className="h-3.5 w-3.5" />
+              </button>
+            )}
+          </div>
+
           <button
             type="button"
             onClick={() => setFilterModalOpen(true)}
             aria-expanded={filterModalOpen}
-            className={`nb-ring-accent inline-flex h-9 min-w-0 items-center gap-2 rounded-md border px-3 text-[12px] font-semibold transition-colors ${
+            className={`nb-ring-accent inline-flex h-9 shrink-0 items-center gap-1.5 rounded-md border px-2.5 text-[12px] font-semibold transition-colors sm:px-3 ${
               activeFilterCount > 0
                 ? 'nb-bg-accent-soft nb-text-accent border-transparent'
                 : 'border-black/[0.08] bg-white text-[#111113] hover:bg-[#FAFAFC] dark:border-white/[0.09] dark:bg-[#121216] dark:text-[#F4F4F5] dark:hover:bg-[#18181D]'
             }`}
           >
             <SlidersHorizontal className="h-3.5 w-3.5 shrink-0" strokeWidth={1.75} />
-            <span className="truncate">{filterSummaryLabel}</span>
+            <span className="hidden truncate sm:inline">{filterSummaryLabel}</span>
             <span className="shrink-0 font-mono text-[11px] font-semibold tabular-nums opacity-70">
               {filtered.length}
             </span>
@@ -822,11 +949,11 @@ export function StockInvoicesPanel({
             onNotify?.('Export documents généré.');
           }}
           aria-label="Exporter en tableur"
-          title="Télécharger"
-          className="inline-flex h-10 w-10 shrink-0 items-center justify-center gap-1.5 whitespace-nowrap rounded-lg border border-black/[0.06] bg-white text-[12px] font-semibold text-[#111113] transition-colors hover:bg-[#FAFAFC] disabled:opacity-45 dark:border-white/[0.06] dark:bg-[#141418] dark:text-[#F4F4F5] dark:hover:bg-[#1C1C22] sm:w-auto sm:px-3"
+          title="Télécharger CSV"
+          className="inline-flex h-9 shrink-0 items-center justify-center gap-1.5 whitespace-nowrap rounded-md border border-black/[0.08] bg-white px-2.5 text-[12px] font-semibold text-[#111113] transition-colors hover:bg-[#FAFAFC] disabled:opacity-45 dark:border-white/[0.09] dark:bg-[#141418] dark:text-[#F4F4F5] dark:hover:bg-[#1C1C22] sm:px-3"
         >
-          <Download className="h-4 w-4 shrink-0 sm:h-3.5 sm:w-3.5" />
-          <span className="hidden sm:inline">Télécharger</span>
+          <Download className="h-3.5 w-3.5 shrink-0" />
+          <span className="hidden sm:inline">CSV</span>
         </button>
       </div>
 
@@ -838,10 +965,14 @@ export function StockInvoicesPanel({
               <FileText className="h-5 w-5" />
             </div>
             <h3 className="mt-3 text-[13.5px] font-semibold text-[#111113] dark:text-[#F4F4F5]">
-              Pas encore de document
+              {searchQuery || activeFilterCount > 0
+                ? 'Aucun document correspondant'
+                : 'Pas encore de document'}
             </h3>
             <p className="mt-1 max-w-sm text-[11.5px] text-[#6E6E77] dark:text-[#A1A1AA]">
-              Préparez vos devis, bons de livraison, factures ou avoirs en quelques clics.
+              {searchQuery || activeFilterCount > 0
+                ? 'Modifiez votre recherche ou réinitialisez les filtres.'
+                : 'Préparez vos devis, bons de livraison, factures ou avoirs en quelques clics.'}
             </p>
           </div>
         ) : (
@@ -857,27 +988,43 @@ export function StockInvoicesPanel({
                   canSyncToFinance(inv.invoiceType) &&
                   Boolean(onRecordFinanceEntry) &&
                   wallets.length > 0;
+                const isOverdue = Boolean(
+                  inv.dueDate && inv.dueDate < todayKey && inv.status === 'envoyee'
+                );
                 return (
                   <div key={inv.id} className="space-y-2 p-3">
                     <div className="flex items-start justify-between gap-2">
-                      <div className="min-w-0">
-                        <div className="flex items-center gap-1.5">
-                          <span className="font-mono text-[12.5px] font-bold text-[#111113] dark:text-[#F4F4F5]">
+                      <button
+                        type="button"
+                        onClick={() => setPreviewInvoice(inv)}
+                        className="min-w-0 flex-1 text-left"
+                      >
+                        <div className="flex flex-wrap items-center gap-1.5">
+                          <span className="font-mono text-[12.5px] font-bold text-[#111113] underline-offset-2 hover:underline dark:text-[#F4F4F5]">
                             {inv.invoiceNumber}
                           </span>
-                          <span className={`text-[10.5px] font-semibold ${TYPE_BADGE_STYLE[inv.invoiceType]}`}>
+                          <span
+                            className={`text-[10.5px] font-semibold ${TYPE_BADGE_STYLE[inv.invoiceType]}`}
+                          >
                             {INVOICE_TYPE_LABELS[inv.invoiceType]}
                           </span>
+                          {isOverdue && (
+                            <span className="inline-flex items-center gap-0.5 text-[10.5px] font-semibold text-[#D97706] dark:text-[#FBBF24]">
+                              <AlertCircle className="h-3 w-3" />
+                              En retard
+                            </span>
+                          )}
                         </div>
                         <div className="truncate text-[12.5px] font-medium text-[#111113] dark:text-[#F4F4F5]">
                           {inv.partyName}
                         </div>
                         <div className="text-[10.5px] text-[#8E8E96]">
-                          {inv.issueDate}
+                          {formatInvoiceDateFr(inv.issueDate)}
+                          {inv.dueDate ? ` → ${formatInvoiceDateFr(inv.dueDate)}` : ''}
                           {inv.stockApplied ? ' · Stock maj' : ''}
                           {inv.financeSynced ? ' · Comptabilisé' : ''}
                         </div>
-                      </div>
+                      </button>
                       <div className="shrink-0 text-right">
                         <div className="font-mono text-[14px] font-bold tabular-nums text-[#111113] dark:text-[#F4F4F5]">
                           {inv.invoiceType === 'credit_note' ? '−' : ''}
@@ -906,7 +1053,7 @@ export function StockInvoicesPanel({
                         className="inline-flex h-8 items-center gap-1 rounded bg-[#F2F2F5] px-2.5 text-[11px] font-medium text-[#111113] dark:bg-[#22222A] dark:text-[#F4F4F5]"
                       >
                         <Printer className="h-3.5 w-3.5" />
-                        PDF
+                        Modèles / PDF
                       </button>
                       <button
                         type="button"
@@ -916,6 +1063,15 @@ export function StockInvoicesPanel({
                         className="flex h-8 w-8 items-center justify-center rounded bg-[#F2F2F5] text-[#111113] dark:bg-[#22222A] dark:text-[#F4F4F5]"
                       >
                         <Pencil className="h-3.5 w-3.5" />
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => openDuplicateInvoice(inv)}
+                        aria-label="Dupliquer"
+                        title="Dupliquer"
+                        className="flex h-8 w-8 items-center justify-center rounded bg-[#F2F2F5] text-[#111113] dark:bg-[#22222A] dark:text-[#F4F4F5]"
+                      >
+                        <Copy className="h-3.5 w-3.5" />
                       </button>
                       {canConvert && (
                         <button
@@ -966,13 +1122,13 @@ export function StockInvoicesPanel({
 
             {/* Desktop table */}
             <div className="hidden overflow-x-auto sm:block">
-              <table className="w-full min-w-[820px] border-collapse text-left text-[12px]">
+              <table className="w-full min-w-[860px] border-collapse text-left text-[12px]">
                 <thead>
                   <tr className="border-b border-black/[0.06] bg-[#FAFAFC] text-[11px] font-semibold text-[#6E6E77] dark:border-white/[0.06] dark:bg-[#19191E] dark:text-[#A1A1AA]">
                     <th className="px-3 py-2">N° Document</th>
                     <th className="px-3 py-2">Type</th>
                     <th className="px-3 py-2">Tiers</th>
-                    <th className="px-3 py-2">Date</th>
+                    <th className="px-3 py-2">Dates</th>
                     <th className="px-3 py-2 text-right">Total TTC</th>
                     <th className="px-3 py-2">Statut</th>
                     <th className="px-3 py-2 text-right">Actions</th>
@@ -991,13 +1147,23 @@ export function StockInvoicesPanel({
                     const srcNum = inv.sourceInvoiceId
                       ? invoiceById.get(inv.sourceInvoiceId)?.invoiceNumber
                       : '';
+                    const isOverdue = Boolean(
+                      inv.dueDate && inv.dueDate < todayKey && inv.status === 'envoyee'
+                    );
                     return (
                       <tr
                         key={inv.id}
                         className="transition-colors hover:bg-[#FAFAFC] dark:hover:bg-[#1A1A20]"
                       >
                         <td className="px-3 py-2 font-mono font-semibold text-[#111113] dark:text-[#F4F4F5]">
-                          {inv.invoiceNumber}
+                          <button
+                            type="button"
+                            onClick={() => setPreviewInvoice(inv)}
+                            className="text-left hover:underline"
+                            title="Ouvrir l’aperçu et les modèles d’impression"
+                          >
+                            {inv.invoiceNumber}
+                          </button>
                           <div className="mt-0.5 flex flex-wrap gap-x-2 font-sans text-[10px] font-medium">
                             {inv.stockApplied && (
                               <span className="text-[#047857] dark:text-[#34D399]">Stock maj</span>
@@ -1012,7 +1178,9 @@ export function StockInvoicesPanel({
                           </div>
                         </td>
                         <td className="px-3 py-2">
-                          <span className={`text-[11px] font-semibold ${TYPE_BADGE_STYLE[inv.invoiceType]}`}>
+                          <span
+                            className={`text-[11px] font-semibold ${TYPE_BADGE_STYLE[inv.invoiceType]}`}
+                          >
                             {INVOICE_TYPE_LABELS[inv.invoiceType]}
                           </span>
                         </td>
@@ -1020,10 +1188,28 @@ export function StockInvoicesPanel({
                           {inv.partyName}
                           <div className="text-[10.5px] font-normal text-[#8E8E96]">
                             {inv.items.length} ligne{inv.items.length > 1 ? 's' : ''}
+                            {inv.partyPhone ? ` · ${inv.partyPhone}` : ''}
                           </div>
                         </td>
-                        <td className="px-3 py-2 font-mono text-[11px] text-[#6E6E77] tabular-nums dark:text-[#A1A1AA]">
-                          {inv.issueDate}
+                        <td className="px-3 py-2 text-[11px] text-[#6E6E77] tabular-nums dark:text-[#A1A1AA]">
+                          <div className="font-medium text-[#111113] dark:text-[#E4E4E7]">
+                            {formatInvoiceDateFr(inv.issueDate)}
+                          </div>
+                          {inv.dueDate && (
+                            <div
+                              className={`mt-0.5 flex items-center gap-1 text-[10px] ${
+                                isOverdue
+                                  ? 'font-semibold text-[#D97706] dark:text-[#FBBF24]'
+                                  : 'text-[#8E8E96]'
+                              }`}
+                            >
+                              {isOverdue && <AlertCircle className="h-3 w-3 shrink-0" />}
+                              <span>
+                                {isOverdue ? 'En retard · ' : 'Éch. '}
+                                {formatInvoiceDateFr(inv.dueDate)}
+                              </span>
+                            </div>
+                          )}
                         </td>
                         <td className="px-3 py-2 text-right font-mono font-semibold tabular-nums text-[#111113] dark:text-[#F4F4F5]">
                           {inv.invoiceType === 'credit_note' ? '−' : ''}
@@ -1089,8 +1275,16 @@ export function StockInvoicesPanel({
                             </button>
                             <button
                               type="button"
+                              onClick={() => openDuplicateInvoice(inv)}
+                              title="Dupliquer ce document"
+                              className="flex h-7 w-7 items-center justify-center rounded text-[#52525B] hover:bg-[#F2F2F5] dark:text-[#A1A1AA] dark:hover:bg-[#22222A]"
+                            >
+                              <Copy className="h-3.5 w-3.5" />
+                            </button>
+                            <button
+                              type="button"
                               onClick={() => setPreviewInvoice(inv)}
-                              title="Aperçu / Imprimer PDF"
+                              title="Aperçu / Modèles / Imprimer PDF"
                               className="flex h-7 w-7 items-center justify-center rounded text-[#111113] hover:bg-[#F2F2F5] dark:text-[#F4F4F5] dark:hover:bg-[#22222A]"
                             >
                               <Printer className="h-3.5 w-3.5" />
@@ -1118,6 +1312,7 @@ export function StockInvoicesPanel({
       {/* Create / Edit Document Modal */}
       <BottomSheetModal
         open={formOpen}
+        size="xl"
         onClose={() => {
           setFormOpen(false);
           setEditingInvoice(null);
@@ -1128,7 +1323,7 @@ export function StockInvoicesPanel({
             : `Nouveau · ${INVOICE_TYPE_LABELS[invoiceType]}`
         }
       >
-        <form onSubmit={(e) => void handleSubmit(e)} className="space-y-3.5" noValidate>
+        <form onSubmit={(e) => void handleSubmit(e)} className="space-y-4" noValidate>
           {!editingInvoice && (
             <div className="grid grid-cols-5 gap-1 rounded-md bg-[#F2F2F5] p-1 dark:bg-[#1E1E24]">
               {(
@@ -1159,48 +1354,74 @@ export function StockInvoicesPanel({
             </div>
           )}
 
-          {invoiceType === 'purchase' && suppliers.length > 0 && (
-            <div>
-              <label className="mb-1 block text-[11px] font-medium text-[#6E6E77] dark:text-[#A1A1AA]">
-                Choisir un fournisseur enregistré
-              </label>
-              <select
-                value={supplierId}
-                onChange={(e) => handleSelectSupplier(e.target.value)}
-                className="h-10 w-full rounded-md bg-[#F2F2F5] px-3 text-[12.5px] text-[#111113] focus:outline-none dark:bg-[#1E1E24] dark:text-[#F4F4F5]"
-              >
-                <option value="">Saisie libre</option>
-                {suppliers.map((s) => (
-                  <option key={s.id} value={s.id}>
-                    {s.name}
-                  </option>
-                ))}
-              </select>
-            </div>
-          )}
+          {/* Counterparty Quick Selector + Optional Custom Invoice Number */}
+          <div className="grid grid-cols-1 gap-3 sm:grid-cols-12">
+            {invoiceType === 'purchase' && suppliers.length > 0 && (
+              <div className={editingInvoice ? 'sm:col-span-12' : 'sm:col-span-7'}>
+                <label className="mb-1 block text-[11px] font-medium text-[#6E6E77] dark:text-[#A1A1AA]">
+                  Choisir un fournisseur enregistré
+                </label>
+                <select
+                  value={supplierId}
+                  onChange={(e) => handleSelectSupplier(e.target.value)}
+                  className="h-10 w-full rounded-md bg-[#F2F2F5] px-3 text-[12.5px] text-[#111113] focus:outline-none dark:bg-[#1E1E24] dark:text-[#F4F4F5]"
+                >
+                  <option value="">Saisie libre</option>
+                  {suppliers.map((s) => (
+                    <option key={s.id} value={s.id}>
+                      {s.name}
+                    </option>
+                  ))}
+                </select>
+              </div>
+            )}
 
-          {invoiceType !== 'purchase' && clients.length > 0 && (
-            <div>
-              <label className="mb-1 block text-[11px] font-medium text-[#6E6E77] dark:text-[#A1A1AA]">
-                Choisir un client enregistré
-              </label>
-              <select
-                value={clientId}
-                onChange={(e) => handleSelectClient(e.target.value)}
-                className="h-10 w-full rounded-md bg-[#F2F2F5] px-3 text-[12.5px] text-[#111113] focus:outline-none dark:bg-[#1E1E24] dark:text-[#F4F4F5]"
-              >
-                <option value="">Saisie libre</option>
-                {clients.map((c) => (
-                  <option key={c.id} value={c.id}>
-                    {c.companyName ? `${c.name} (${c.companyName})` : c.name}
-                  </option>
-                ))}
-              </select>
-            </div>
-          )}
+            {invoiceType !== 'purchase' && clients.length > 0 && (
+              <div className={editingInvoice ? 'sm:col-span-12' : 'sm:col-span-7'}>
+                <label className="mb-1 block text-[11px] font-medium text-[#6E6E77] dark:text-[#A1A1AA]">
+                  Choisir un client enregistré
+                </label>
+                <select
+                  value={clientId}
+                  onChange={(e) => handleSelectClient(e.target.value)}
+                  className="h-10 w-full rounded-md bg-[#F2F2F5] px-3 text-[12.5px] text-[#111113] focus:outline-none dark:bg-[#1E1E24] dark:text-[#F4F4F5]"
+                >
+                  <option value="">Saisie libre</option>
+                  {clients.map((c) => (
+                    <option key={c.id} value={c.id}>
+                      {c.companyName ? `${c.name} (${c.companyName})` : c.name}
+                    </option>
+                  ))}
+                </select>
+              </div>
+            )}
 
+            {!editingInvoice && (
+              <div
+                className={
+                  (invoiceType === 'purchase' && suppliers.length > 0) ||
+                  (invoiceType !== 'purchase' && clients.length > 0)
+                    ? 'sm:col-span-5'
+                    : 'sm:col-span-12'
+                }
+              >
+                <label className="mb-1 block text-[11px] font-medium text-[#6E6E77] dark:text-[#A1A1AA]">
+                  N° document (optionnel)
+                </label>
+                <input
+                  type="text"
+                  value={customNumber}
+                  onChange={(e) => setCustomNumber(e.target.value)}
+                  placeholder="Auto (ex. FS-2026-0001)"
+                  className="h-10 w-full rounded-md bg-[#F2F2F5] px-3 font-mono text-[12px] text-[#111113] focus:outline-none dark:bg-[#1E1E24] dark:text-[#F4F4F5]"
+                />
+              </div>
+            )}
+          </div>
+
+          {/* Separate Party Identity, Phone, Email, Address */}
           <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
-            <div>
+            <div className="sm:col-span-2">
               <div className="mb-1 flex items-center justify-between gap-2">
                 <label className="text-[11px] font-medium text-[#6E6E77] dark:text-[#A1A1AA]">
                   {invoiceType === 'purchase' ? 'Nom du fournisseur *' : 'Nom du client *'}
@@ -1238,24 +1459,42 @@ export function StockInvoicesPanel({
                 className="h-10 w-full rounded-md bg-[#F2F2F5] px-3 text-[12.5px] text-[#111113] focus:outline-none focus:ring-2 focus:ring-[#111113] dark:bg-[#1E1E24] dark:text-[#F4F4F5]"
               />
             </div>
+
             <div>
               <label className="mb-1 block text-[11px] font-medium text-[#6E6E77] dark:text-[#A1A1AA]">
-                Téléphone / E-mail
+                Téléphone
+              </label>
+              <input
+                type="tel"
+                value={partyPhone}
+                onChange={(e) => setPartyPhone(e.target.value)}
+                placeholder="+225 07 00 00 00"
+                className="h-10 w-full rounded-md bg-[#F2F2F5] px-3 text-[12.5px] text-[#111113] focus:outline-none dark:bg-[#1E1E24] dark:text-[#F4F4F5]"
+              />
+            </div>
+
+            <div>
+              <label className="mb-1 block text-[11px] font-medium text-[#6E6E77] dark:text-[#A1A1AA]">
+                E-mail
+              </label>
+              <input
+                type="email"
+                value={partyEmail}
+                onChange={(e) => setPartyEmail(e.target.value)}
+                placeholder="facturation@client.com"
+                className="h-10 w-full rounded-md bg-[#F2F2F5] px-3 text-[12.5px] text-[#111113] focus:outline-none dark:bg-[#1E1E24] dark:text-[#F4F4F5]"
+              />
+            </div>
+
+            <div className="sm:col-span-2">
+              <label className="mb-1 block text-[11px] font-medium text-[#6E6E77] dark:text-[#A1A1AA]">
+                Adresse de facturation / livraison
               </label>
               <input
                 type="text"
-                value={partyEmail || partyPhone}
-                onChange={(e) => {
-                  const val = e.target.value;
-                  if (val.includes('@')) {
-                    setPartyEmail(val);
-                    setPartyPhone('');
-                  } else {
-                    setPartyPhone(val);
-                    setPartyEmail('');
-                  }
-                }}
-                placeholder="contact@client.com ou +225…"
+                value={partyAddress}
+                onChange={(e) => setPartyAddress(e.target.value)}
+                placeholder="Rue, quartier, ville…"
                 className="h-10 w-full rounded-md bg-[#F2F2F5] px-3 text-[12.5px] text-[#111113] focus:outline-none dark:bg-[#1E1E24] dark:text-[#F4F4F5]"
               />
             </div>
@@ -1274,9 +1513,27 @@ export function StockInvoicesPanel({
               />
             </div>
             <div>
-              <label className="mb-1 block text-[11px] font-medium text-[#6E6E77] dark:text-[#A1A1AA]">
-                {invoiceType === 'quote' ? 'Valable jusqu’au' : 'Échéance'}
-              </label>
+              <div className="mb-1 flex items-center justify-between gap-1">
+                <label className="text-[11px] font-medium text-[#6E6E77] dark:text-[#A1A1AA]">
+                  {invoiceType === 'quote' ? 'Valable jusqu’au' : 'Échéance'}
+                </label>
+                <div className="flex items-center gap-1">
+                  <button
+                    type="button"
+                    onClick={() => setDueDate(addDaysToIsoDate(issueDate, 15))}
+                    className="rounded bg-[#ECECF1] px-1.5 py-0.5 font-mono text-[9.5px] font-semibold text-[#52525B] hover:text-[#111113] dark:bg-[#262630] dark:text-[#A1A1AA] dark:hover:text-white"
+                  >
+                    +15j
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => setDueDate(addDaysToIsoDate(issueDate, 30))}
+                    className="rounded bg-[#ECECF1] px-1.5 py-0.5 font-mono text-[9.5px] font-semibold text-[#52525B] hover:text-[#111113] dark:bg-[#262630] dark:text-[#A1A1AA] dark:hover:text-white"
+                  >
+                    +30j
+                  </button>
+                </div>
+              </div>
               <input
                 type="date"
                 value={dueDate}
@@ -1302,86 +1559,133 @@ export function StockInvoicesPanel({
           </div>
 
           {/* Line items */}
-          <div className="space-y-2 border-t border-black/[0.06] pt-3 dark:border-white/[0.07]">
+          <div className="space-y-2.5 border-t border-black/[0.06] pt-3 dark:border-white/[0.07]">
             <div className="flex items-center justify-between">
               <span className="text-[11.5px] font-semibold text-[#111113] dark:text-[#F4F4F5]">
-                Lignes du document
+                Lignes du document ({lines.length})
               </span>
               <button
                 type="button"
                 onClick={() => setLines((prev) => [...prev, emptyDraftLine()])}
-                className="inline-flex items-center gap-1 text-[11.5px] font-semibold text-[#047857] dark:text-[#34D399]"
+                className="inline-flex h-8 items-center gap-1 rounded px-2 text-[11.5px] font-semibold text-[#047857] hover:bg-[#E7F4ED]/60 dark:text-[#34D399] dark:hover:bg-[#13221C]"
               >
                 <Plus className="h-3.5 w-3.5" />
                 Ajouter une ligne
               </button>
             </div>
 
-            {lines.map((line) => (
-              <div
-                key={line.key}
-                className="space-y-2 rounded-md border border-black/[0.06] bg-[#FAFAFC] p-2.5 dark:border-white/[0.07] dark:bg-[#1B1B22]"
-              >
-                <div className="flex items-center gap-2">
-                  <select
-                    value={line.itemId}
-                    onChange={(e) => handleLineItemSelect(line.key, e.target.value)}
-                    className="h-9 flex-1 rounded bg-white px-2.5 text-[12px] text-[#111113] dark:bg-[#121217] dark:text-[#F4F4F5]"
-                  >
-                    <option value="">Article libre (ou choisir dans le stock)</option>
-                    {items.map((item) => (
-                      <option key={item.id} value={item.id}>
-                        {item.name} ({item.quantity} {item.unit})
-                      </option>
-                    ))}
-                  </select>
-                  {lines.length > 1 && (
-                    <button
-                      type="button"
-                      onClick={() => setLines((prev) => prev.filter((l) => l.key !== line.key))}
-                      aria-label="Retirer la ligne"
-                      className="flex h-9 w-9 shrink-0 items-center justify-center rounded text-[#DC2626] hover:bg-[#FFF1F2] dark:text-[#FB7185]"
-                    >
-                      <Trash2 className="h-3.5 w-3.5" />
-                    </button>
-                  )}
-                </div>
+            {lines.map((line, idx) => {
+              const qtyNum = Number(line.quantity.replace(',', '.')) || 0;
+              const priceNum = Number(line.unitPrice.replace(',', '.')) || 0;
+              const lineTotal = Math.round(qtyNum * priceNum * 100) / 100;
+              const linkedStockItem = line.itemId ? items.find((i) => i.id === line.itemId) : undefined;
+              const showStockWarn =
+                !editingInvoice &&
+                applyStock &&
+                (invoiceType === 'sale' || invoiceType === 'delivery') &&
+                Boolean(linkedStockItem) &&
+                qtyNum > (linkedStockItem?.quantity ?? 0);
 
-                <div className="grid grid-cols-12 gap-2">
-                  <input
-                    type="text"
-                    placeholder="Désignation"
-                    value={line.name}
-                    onChange={(e) => updateLine(line.key, { name: e.target.value })}
-                    className="col-span-6 h-9 rounded bg-white px-2.5 text-[12px] text-[#111113] dark:bg-[#121217] dark:text-[#F4F4F5]"
-                  />
-                  <input
-                    type="number"
-                    step="any"
-                    min="0.01"
-                    placeholder="Qté"
-                    value={line.quantity}
-                    onChange={(e) => updateLine(line.key, { quantity: e.target.value })}
-                    className="col-span-3 h-9 rounded bg-white px-2 font-mono text-[12px] tabular-nums text-[#111113] dark:bg-[#121217] dark:text-[#F4F4F5]"
-                  />
-                  <input
-                    type="number"
-                    step="any"
-                    min="0"
-                    placeholder="PU"
-                    value={line.unitPrice}
-                    onChange={(e) => updateLine(line.key, { unitPrice: e.target.value })}
-                    className="col-span-3 h-9 rounded bg-white px-2 font-mono text-[12px] tabular-nums text-[#111113] dark:bg-[#121217] dark:text-[#F4F4F5]"
-                  />
+              return (
+                <div
+                  key={line.key}
+                  className="space-y-2 rounded-md border border-black/[0.06] bg-[#FAFAFC] p-2.5 dark:border-white/[0.07] dark:bg-[#1B1B22]"
+                >
+                  <div className="flex items-center gap-2">
+                    <span className="w-5 shrink-0 font-mono text-[10.5px] font-semibold text-[#8E8E96] tabular-nums">
+                      #{idx + 1}
+                    </span>
+                    <select
+                      value={line.itemId}
+                      onChange={(e) => handleLineItemSelect(line.key, e.target.value)}
+                      className="h-9 min-w-0 flex-1 rounded bg-white px-2.5 text-[12px] text-[#111113] dark:bg-[#121217] dark:text-[#F4F4F5]"
+                    >
+                      <option value="">Article libre (ou choisir dans le stock)</option>
+                      {items.map((item) => (
+                        <option key={item.id} value={item.id}>
+                          {item.name} ({item.quantity} {item.unit})
+                        </option>
+                      ))}
+                    </select>
+                    {lines.length > 1 && (
+                      <button
+                        type="button"
+                        onClick={() => setLines((prev) => prev.filter((l) => l.key !== line.key))}
+                        aria-label="Retirer la ligne"
+                        className="flex h-9 w-9 shrink-0 items-center justify-center rounded text-[#DC2626] hover:bg-[#FFF1F2] dark:text-[#FB7185] dark:hover:bg-[#4C0519]/40"
+                      >
+                        <Trash2 className="h-3.5 w-3.5" />
+                      </button>
+                    )}
+                  </div>
+
+                  <div className="grid grid-cols-12 gap-2">
+                    <div className="col-span-12 sm:col-span-5">
+                      <input
+                        type="text"
+                        placeholder="Désignation *"
+                        value={line.name}
+                        onChange={(e) => updateLine(line.key, { name: e.target.value })}
+                        className="h-9 w-full rounded bg-white px-2.5 text-[12px] text-[#111113] dark:bg-[#121217] dark:text-[#F4F4F5]"
+                      />
+                    </div>
+                    <div className="col-span-4 sm:col-span-2">
+                      <input
+                        type="number"
+                        step="any"
+                        min="0.01"
+                        placeholder="Qté"
+                        value={line.quantity}
+                        onChange={(e) => updateLine(line.key, { quantity: e.target.value })}
+                        className="h-9 w-full rounded bg-white px-2 font-mono text-[12px] tabular-nums text-[#111113] dark:bg-[#121217] dark:text-[#F4F4F5]"
+                      />
+                    </div>
+                    <div className="col-span-4 sm:col-span-2">
+                      <input
+                        type="text"
+                        placeholder="Unité"
+                        value={line.unit}
+                        onChange={(e) => updateLine(line.key, { unit: e.target.value })}
+                        className="h-9 w-full rounded bg-white px-2 text-[11.5px] text-[#52525B] dark:bg-[#121217] dark:text-[#D4D4D8]"
+                      />
+                    </div>
+                    <div className="col-span-4 sm:col-span-3">
+                      <input
+                        type="number"
+                        step="any"
+                        min="0"
+                        placeholder="PU HT"
+                        value={line.unitPrice}
+                        onChange={(e) => updateLine(line.key, { unitPrice: e.target.value })}
+                        className="h-9 w-full rounded bg-white px-2 font-mono text-[12px] tabular-nums text-[#111113] dark:bg-[#121217] dark:text-[#F4F4F5]"
+                      />
+                    </div>
+                  </div>
+
+                  <div className="flex flex-wrap items-center justify-between gap-2 text-[11px]">
+                    {showStockWarn && linkedStockItem ? (
+                      <span className="inline-flex items-center gap-1 font-medium text-[#D97706] dark:text-[#FBBF24]">
+                        <AlertCircle className="h-3.5 w-3.5 shrink-0" />
+                        Stock dispo : {linkedStockItem.quantity} {linkedStockItem.unit}
+                      </span>
+                    ) : (
+                      <span className="font-mono text-[10.5px] text-[#8E8E96]">
+                        {line.sku ? `Réf. ${line.sku}` : ''}
+                      </span>
+                    )}
+                    <span className="ml-auto font-mono font-semibold tabular-nums text-[#111113] dark:text-[#F4F4F5]">
+                      Ligne HT : {formatCurrency(lineTotal, currency)}
+                    </span>
+                  </div>
                 </div>
-              </div>
-            ))}
+              );
+            })}
           </div>
 
-          <div className="grid grid-cols-2 gap-3">
+          <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
             <div>
               <label className="mb-1 block text-[11px] font-medium text-[#6E6E77] dark:text-[#A1A1AA]">
-                Remise (%)
+                Remise globale (%)
               </label>
               <input
                 type="number"
@@ -1394,9 +1698,27 @@ export function StockInvoicesPanel({
               />
             </div>
             <div>
-              <label className="mb-1 block text-[11px] font-medium text-[#6E6E77] dark:text-[#A1A1AA]">
-                TVA (%)
-              </label>
+              <div className="mb-1 flex items-center justify-between gap-1">
+                <label className="text-[11px] font-medium text-[#6E6E77] dark:text-[#A1A1AA]">
+                  TVA (%)
+                </label>
+                <div className="flex items-center gap-1">
+                  {['0', '5.5', '10', '18', '20'].map((preset) => (
+                    <button
+                      key={preset}
+                      type="button"
+                      onClick={() => setTaxRate(preset)}
+                      className={`rounded px-1.5 py-0.5 font-mono text-[9.5px] font-semibold transition-colors ${
+                        taxRate === preset
+                          ? 'bg-[#111113] text-white dark:bg-white dark:text-[#111113]'
+                          : 'bg-[#ECECF1] text-[#52525B] hover:text-[#111113] dark:bg-[#262630] dark:text-[#A1A1AA] dark:hover:text-white'
+                      }`}
+                    >
+                      {preset}%
+                    </button>
+                  ))}
+                </div>
+              </div>
               <input
                 type="number"
                 step="any"
@@ -1411,13 +1733,13 @@ export function StockInvoicesPanel({
 
           <div>
             <label className="mb-1 block text-[11px] font-medium text-[#6E6E77] dark:text-[#A1A1AA]">
-              Notes / conditions
+              Notes / conditions de règlement
             </label>
             <input
               type="text"
               value={notes}
               onChange={(e) => setNotes(e.target.value)}
-              placeholder="Conditions de règlement, livraison…"
+              placeholder="Conditions de règlement, livraison, RIB…"
               className="h-9 w-full rounded-md bg-[#F2F2F5] px-3 text-[12px] text-[#111113] dark:bg-[#1E1E24] dark:text-[#F4F4F5]"
             />
           </div>
@@ -1471,12 +1793,27 @@ export function StockInvoicesPanel({
               </div>
             )}
 
-          <div className="flex items-center justify-between rounded-md bg-[#111113] px-4 py-3 text-white dark:bg-[#22222C]">
-            <div className="text-[11.5px] text-white/75">
-              Sous-total HT : {formatCurrency(draftTotals.subtotal, currency)}
-            </div>
-            <div className="font-mono text-[16px] font-bold tabular-nums">
-              {formatCurrency(draftTotals.total, currency)}
+          {/* Full Breakdown Totals Bar */}
+          <div className="rounded-md bg-[#111113] px-4 py-3 text-white dark:bg-[#22222C]">
+            <div className="flex flex-wrap items-center justify-between gap-2 text-[11px] text-white/70">
+              <div className="flex flex-wrap items-center gap-x-3 gap-y-1 font-mono tabular-nums">
+                <span>HT : {formatCurrency(draftTotals.subtotal, currency)}</span>
+                {draftTotals.discountAmount > 0 && (
+                  <span>Remise : −{formatCurrency(draftTotals.discountAmount, currency)}</span>
+                )}
+                {draftTotals.discountAmount > 0 && (
+                  <span>Net HT : {formatCurrency(draftTotals.netHt, currency)}</span>
+                )}
+                {draftTotals.taxAmount > 0 && (
+                  <span>TVA : {formatCurrency(draftTotals.taxAmount, currency)}</span>
+                )}
+              </div>
+              <div className="ml-auto flex items-baseline gap-2">
+                <span className="text-[11px] text-white/60">Total TTC</span>
+                <span className="font-mono text-[17px] font-bold tabular-nums text-white">
+                  {formatCurrency(draftTotals.total, currency)}
+                </span>
+              </div>
             </div>
           </div>
 
@@ -1565,6 +1902,9 @@ export function StockInvoicesPanel({
         currency={currency}
         sourceInvoiceNumber={previewSourceNumber}
         onClose={() => setPreviewInvoice(null)}
+        onEdit={(inv) => openEditModal(inv)}
+        onDuplicate={(inv) => openDuplicateInvoice(inv)}
+        onStatusChange={handleStatusChange}
       />
 
       <BottomSheetModal

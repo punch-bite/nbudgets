@@ -198,9 +198,18 @@ export async function ensureMicroservicesSchema(dbPool: Pool): Promise<void> {
           owner_email VARCHAR(160) NOT NULL DEFAULT '',
           member_count INTEGER NOT NULL DEFAULT 1,
           project_count INTEGER NOT NULL DEFAULT 0,
+          stock_access_enabled BOOLEAN NOT NULL DEFAULT TRUE,
+          stock_access_mode VARCHAR(16) NOT NULL DEFAULT 'write',
+          stock_workspace_id VARCHAR(64) NOT NULL DEFAULT '',
           updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
           created_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
         );
+      `);
+      await dbPool.query(`
+        ALTER TABLE agency_workspaces
+          ADD COLUMN IF NOT EXISTS stock_access_enabled BOOLEAN NOT NULL DEFAULT TRUE,
+          ADD COLUMN IF NOT EXISTS stock_access_mode VARCHAR(16) NOT NULL DEFAULT 'write',
+          ADD COLUMN IF NOT EXISTS stock_workspace_id VARCHAR(64) NOT NULL DEFAULT '';
       `);
       await dbPool.query(`
         CREATE TABLE IF NOT EXISTS agency_invitations (

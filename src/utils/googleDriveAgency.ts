@@ -4,6 +4,7 @@ const DRIVE_API_BASE = 'https://www.googleapis.com/drive/v3';
 const DRIVE_UPLOAD_BASE = 'https://www.googleapis.com/upload/drive/v3';
 const AGENCY_FOLDER_PREFIX = 'N Budget — Agence ';
 const MANIFEST_FILENAME = 'agency-manifest.json';
+export const AGENCY_STOCK_FILENAME = 'nbudget-stock-agency.json';
 const MAX_BUDGET_AMOUNT = 1_000_000_000_000;
 
 export type AgencyMemberRole = 'owner' | 'writer' | 'reader';
@@ -813,7 +814,7 @@ export async function listAgencyFiles(
   token: string,
   folderId: string
 ): Promise<AgencyFileItem[]> {
-  const q = `'${folderId}' in parents and name != '${MANIFEST_FILENAME}' and trashed=false`;
+  const q = `'${folderId}' in parents and name != '${MANIFEST_FILENAME}' and name != '${AGENCY_STOCK_FILENAME}' and trashed=false`;
   const fields =
     'files(id,name,mimeType,size,modifiedTime,createdTime,webViewLink,owners(emailAddress,displayName),lastModifyingUser(emailAddress,displayName))';
   const url = `${DRIVE_API_BASE}/files?q=${encodeURIComponent(q)}&fields=${encodeURIComponent(fields)}&pageSize=100&orderBy=modifiedTime desc&supportsAllDrives=true&includeItemsFromAllDrives=true`;
@@ -1165,3 +1166,144 @@ export async function deleteAgencyFolder(token: string, folderId: string): Promi
     { method: 'DELETE' }
   );
 }
+
+export interface AgencyDriveStockSnapshot {
+  version: 1;
+  agencyId: string;
+  workspaceId: string;
+  currency: CurrencyCode;
+  exportedAt: string;
+  exportedBy: string;
+  summary: {
+    totalItems: number;
+    totalUnits: number;
+    totalValue: number;
+    lowStockCount: number;
+    outOfStockCount: number;
+  };
+  items: Array<Record<string, unknown>>;
+  movements: Array<Record<string, unknown>>;
+  suppliers: Array<Record<string, unknown>>;
+  clients: Array<Record<string, unknown>>;
+  invoices: Array<Record<string, unknown>>;
+  company: Record<string, unknown> | null;
+}
+
+async function findFileIdInFolderByName(
+  token: string,
+  folderId: string,
+  fileName: string
+): Promise<string | null> {
+  const q = `'${folderId}' in parents and name = '${fileName}' and trashed=false`;
+  const url = `${DRIVE_API_BASE}/files?q=${encodeURIComponent(q)}&fields=files(id,name,modifiedTime)&pageSize=5&supportsAllDrives=true&includeItemsFromAllDrives=true`;
+  const res = await driveFetch(url, token);
+  const data = (await res.json()) as { files?: { id: string; name: string }[] };
+  return data.files?.[0]?.id || null;
+}
+
+export async function saveAgencyStockSnapshot(
+  token: string,
+  agency: AgencyDriveFolder,
+  snapshot: AgencyDriveStockSnapshot
+): Promise<{ fileId: string; exportedAt: string }> {
+  const cleanPayload: AgencyDriveStockSnapshot = {
+    ...snapshot,
+    version: 1,
+    agencyId: agency.manifest.id || agency.folderId,
+    exportedAt: snapshot.exportedAt || new Date().toISOString(),
+  };
+  const jsonContent = JSON.stringify(cleanPayload);
+  const existingId = await findFileIdInFolderByName(
+    token,
+    agency.folderId,
+    AGENCY_STOCK_FILENAME
+  );
+
+  if (existingId) {
+    try {
+      await driveFetch(
+        `${DRIVE_UPLOAD_BASE}/files/${encodeURIComponent(existingId)}?uploadType=media&supportsAllDrives=true`,
+        token,
+        {
+          method: 'PATCH',
+          headers: { 'Content-Type': 'application/json; charset=UTF-8' },
+          body: jsonContent,
+        }
+      );
+      return { fileId: existingId, exportedAt: cleanPayload.exportedAt };
+    } catch (err) {
+      if (isAuthExpiredError(err)) throw err;
+      const status = (err as { status?: number })?.status;
+      if (status !== 403 && status !== 404) throw err;
+      // If an existing file belonged to another creator and cannot be overwritten, upload a new copy below
+    }
+  }
+
+  const { body, contentTypeHeader } = buildMultipartBody(
+    {
+      name: AGENCY_STOCK_FILENAME,
+      parents: [agency.folderId],
+      mimeType: 'application/json',
+      description: `Données Gestion de Stock partagées pour l’agence ${agency.manifest.name}`,
+      appProperties: {
+        nbudgetType: 'stock_snapshot',
+        agencyId: agency.manifest.id || agency.folderId,
+      },
+    },
+    jsonContent
+  );
+
+  const res = await driveFetch(
+    `${DRIVE_UPLOAD_BASE}/files?uploadType=multipart&fields=id&supportsAllDrives=true`,
+    token,
+    {
+      method: 'POST',
+      headers: { 'Content-Type': contentTypeHeader },
+      body,
+    }
+  );
+  const created = (await res.json()) as { id: string };
+  return { fileId: created.id, exportedAt: cleanPayload.exportedAt };
+}
+
+export async function loadAgencyStockSnapshot(
+  token: string,
+  folderId: string
+): Promise<AgencyDriveStockSnapshot | null> {
+  const fileId = await findFileIdInFolderByName(token, folderId, AGENCY_STOCK_FILENAME);
+  if (!fileId) return null;
+
+  const res = await driveFetch(
+    `${DRIVE_API_BASE}/files/${encodeURIComponent(fileId)}?alt=media&supportsAllDrives=true`,
+    token
+  );
+  const parsed = (await res.json()) as Partial<AgencyDriveStockSnapshot>;
+  if (!parsed || typeof parsed !== 'object' || !Array.isArray(parsed.items)) {
+    return null;
+  }
+  return {
+    version: 1,
+    agencyId: typeof parsed.agencyId === 'string' ? parsed.agencyId : folderId,
+    workspaceId: typeof parsed.workspaceId === 'string' ? parsed.workspaceId : '',
+    currency:
+      typeof parsed.currency === 'string' && parsed.currency in CURRENCY_MAP
+        ? (parsed.currency as CurrencyCode)
+        : 'EUR',
+    exportedAt: typeof parsed.exportedAt === 'string' ? parsed.exportedAt : '',
+    exportedBy: typeof parsed.exportedBy === 'string' ? parsed.exportedBy : '',
+    summary: parsed.summary || {
+      totalItems: parsed.items.length,
+      totalUnits: 0,
+      totalValue: 0,
+      lowStockCount: 0,
+      outOfStockCount: 0,
+    },
+    items: parsed.items,
+    movements: Array.isArray(parsed.movements) ? parsed.movements : [],
+    suppliers: Array.isArray(parsed.suppliers) ? parsed.suppliers : [],
+    clients: Array.isArray(parsed.clients) ? parsed.clients : [],
+    invoices: Array.isArray(parsed.invoices) ? parsed.invoices : [],
+    company: parsed.company && typeof parsed.company === 'object' ? parsed.company : null,
+  };
+}
+

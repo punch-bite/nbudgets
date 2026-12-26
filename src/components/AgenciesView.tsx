@@ -80,7 +80,12 @@ import {
   recordAgencyInvitationToService,
   syncAgencyWorkspaceToService,
 } from '../services/agenciesClient';
-import { AgencySubTab, AgencyWorkspacePanel } from './AgencyWorkspacePanel';
+import { AgencyStockSection } from './AgencyStockSection';
+import {
+  AgencyStockQuickSummary,
+  AgencySubTab,
+  AgencyWorkspacePanel,
+} from './AgencyWorkspacePanel';
 import { BottomSheetModal } from './BottomSheetModal';
 import { CategoryIcon } from './CategoryIcon';
 import { SelectField } from './SelectField';
@@ -307,6 +312,7 @@ export function AgenciesView({
     [onSubTabChange]
   );
   const [manageSheetOpen, setManageSheetOpen] = useState(false);
+  const [stockQuickSummary, setStockQuickSummary] = useState<AgencyStockQuickSummary | null>(null);
 
   const mountedRef = useRef(true);
   useEffect(() => {
@@ -870,6 +876,7 @@ export function AgenciesView({
     setDriveSourceLabel('');
     setInviteError(null);
     setLastInvited(null);
+    setStockQuickSummary(null);
   }, [selectedFolderId]);
 
   const allCategories = useMemo(() => getAllCategories(customCategories), [customCategories]);
@@ -1418,6 +1425,11 @@ export function AgenciesView({
                         count: (selectedAgency.manifest.pooledBudgets || []).length,
                       },
                       {
+                        id: 'stock',
+                        label: 'Stock',
+                        count: stockQuickSummary?.enabled ? stockQuickSummary.totalItems : 0,
+                      },
+                      {
                         id: 'fichiers',
                         label: 'Fichiers',
                         count: files.length,
@@ -1471,6 +1483,20 @@ export function AgenciesView({
                 onSaveManifestPatch={handleSaveManifestPatch}
                 onExportCsv={handleExportAgencyCsv}
                 onNavigateTab={setActiveSubTab}
+                stockQuickSummary={stockQuickSummary}
+                stockNode={
+                  <AgencyStockSection
+                    agency={selectedAgency}
+                    accessToken={accessToken}
+                    authExpired={authExpired}
+                    currentUserEmail={googleUser?.email || ''}
+                    canWrite={canWrite}
+                    currency={currency}
+                    onNotify={notify}
+                    onAuthExpired={handleExpiredToken}
+                    onSummaryChange={setStockQuickSummary}
+                  />
+                }
                 monthlyBudgetNode={
                   <section className="rounded-md border border-black/[0.06] bg-white p-4 dark:border-white/[0.06] dark:bg-[#141418] sm:p-5">
                     <div className="flex flex-wrap items-start justify-between gap-3">

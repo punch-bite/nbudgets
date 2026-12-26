@@ -6,10 +6,23 @@ interface BottomSheetModalProps {
   open: boolean;
   onClose: () => void;
   title: string;
+  size?: 'md' | 'lg' | 'xl';
   children: ReactNode;
 }
 
-export function BottomSheetModal({ open, onClose, title, children }: BottomSheetModalProps) {
+const MODAL_SIZE_CLASS: Record<'md' | 'lg' | 'xl', string> = {
+  md: 'sm:max-w-[460px]',
+  lg: 'sm:max-w-[600px]',
+  xl: 'sm:max-w-[740px]',
+};
+
+export function BottomSheetModal({
+  open,
+  onClose,
+  title,
+  size = 'md',
+  children,
+}: BottomSheetModalProps) {
   const titleId = useId();
 
   useEffect(() => {
@@ -32,7 +45,7 @@ export function BottomSheetModal({ open, onClose, title, children }: BottomSheet
 
   return createPortal(
     <div
-      className="fixed inset-0 z-50 flex items-end justify-center sm:items-center"
+      className="fixed inset-0 z-50 flex items-end justify-center sm:items-center sm:p-4"
       role="dialog"
       aria-modal="true"
       aria-labelledby={titleId}
@@ -42,7 +55,9 @@ export function BottomSheetModal({ open, onClose, title, children }: BottomSheet
         onClick={onClose}
         aria-hidden="true"
       />
-      <div className="nb-modal-3d relative z-10 flex max-h-[92dvh] w-full flex-col rounded-t-lg bg-white shadow-[0_24px_64px_-16px_rgba(0,0,0,0.28)] dark:bg-[#16161A] sm:max-w-[460px] sm:rounded-lg">
+      <div
+        className={`nb-modal-3d relative z-10 flex max-h-[92dvh] w-full flex-col rounded-t-lg bg-white shadow-[0_24px_64px_-16px_rgba(0,0,0,0.28)] dark:bg-[#16161A] ${MODAL_SIZE_CLASS[size]} sm:rounded-lg`}
+      >
         <div className="mx-auto mt-2.5 h-1 w-9 rounded-full bg-[#D4D4D8] dark:bg-[#32323A] sm:hidden" />
         <div className="flex items-center justify-between px-5 pb-2 pt-4">
           <h2 id={titleId} className="text-[14px] font-semibold tracking-tight text-[#111113] dark:text-[#F4F4F5]">

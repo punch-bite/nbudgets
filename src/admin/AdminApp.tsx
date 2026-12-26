@@ -3,11 +3,14 @@ import { WireframeBlock, WireframeRegion } from '../components/Wireframe';
 import {
   Activity,
   ArrowLeft,
+  ArrowRight,
+  Building2,
   Database,
   Download,
   Laptop,
   LayoutDashboard,
   LogOut,
+  Package,
   RefreshCw,
   Search,
   Server,
@@ -18,30 +21,45 @@ import {
   Users,
 } from 'lucide-react';
 import {
+  AdminAgenciesPayload,
+  AdminAgencyWorkspaceRecord,
   AdminAuthStatus,
   AdminDeviceRecord,
   AdminDownloadsPayload,
   AdminEventRecord,
   AdminOverviewPayload,
   AdminServicesPayload,
+  AdminStockPayload,
   clearAdminToken,
   downloadAdminCsvExport,
+  fetchAdminAgencies,
   fetchAdminAuthStatus,
   fetchAdminDevices,
   fetchAdminDownloads,
   fetchAdminEvents,
   fetchAdminOverview,
   fetchAdminServices,
+  fetchAdminStock,
   fetchAdminUsers,
   loginAdmin,
   logoutAdmin,
   setupAdminPassword,
   syncAdminDatabase,
+  updateAdminAgencyStockAccess,
 } from '../services/adminClient';
 import { APP_VERSION } from '../../shared/version';
 import { NBudgetLogo } from '../components/NBudgetLogo';
+import { AdminAgenciesPanel, AdminStockPanel } from './AdminAgenciesStockPanels';
 
-type AdminTab = 'overview' | 'users' | 'devices' | 'downloads' | 'telemetry' | 'services';
+type AdminTab =
+  | 'overview'
+  | 'agencies'
+  | 'stock'
+  | 'users'
+  | 'devices'
+  | 'downloads'
+  | 'telemetry'
+  | 'services';
 
 interface AdminAppProps {
   onExitToApp: () => void;
@@ -91,10 +109,16 @@ export function AdminApp({ onExitToApp }: AdminAppProps) {
   const [downloads, setDownloads] = useState<AdminDownloadsPayload | null>(null);
   const [events, setEvents] = useState<AdminEventRecord[]>([]);
   const [servicesPayload, setServicesPayload] = useState<AdminServicesPayload | null>(null);
+  const [agenciesPayload, setAgenciesPayload] = useState<AdminAgenciesPayload | null>(null);
+  const [stockPayload, setStockPayload] = useState<AdminStockPayload | null>(null);
+  const [busyAgencyId, setBusyAgencyId] = useState<string | null>(null);
 
   const [userSearch, setUserSearch] = useState('');
   const [deviceFilter, setDeviceFilter] = useState<'' | 'mobile' | 'tablet' | 'desktop'>('');
   const [eventFilter, setEventFilter] = useState('');
+  const [stockWorkspaceFilter, setStockWorkspaceFilter] = useState('');
+  const [stockStatusFilter, setStockStatusFilter] = useState<'all' | 'alerts' | 'out' | 'low'>('all');
+  const [stockSearch, setStockSearch] = useState('');
   const [toast, setToast] = useState<string | null>(null);
 
   const showToast = (msg: string) => {
@@ -124,6 +148,16 @@ export function AdminApp({ onExitToApp }: AdminAppProps) {
       try {
         if (targetTab === 'overview') {
           setOverview(await fetchAdminOverview());
+        } else if (targetTab === 'agencies') {
+          setAgenciesPayload(await fetchAdminAgencies());
+        } else if (targetTab === 'stock') {
+          setStockPayload(
+            await fetchAdminStock({
+              workspaceId: stockWorkspaceFilter,
+              q: stockSearch,
+              status: stockStatusFilter,
+            })
+          );
         } else if (targetTab === 'users') {
           setUsers(await fetchAdminUsers(userSearch));
         } else if (targetTab === 'devices') {
@@ -146,7 +180,7 @@ export function AdminApp({ onExitToApp }: AdminAppProps) {
         setLoadingData(false);
       }
     },
-    [deviceFilter, eventFilter, tab, userSearch]
+    [deviceFilter, eventFilter, stockSearch, stockStatusFilter, stockWorkspaceFilter, tab, userSearch]
   );
 
   useEffect(() => {
@@ -205,7 +239,35 @@ export function AdminApp({ onExitToApp }: AdminAppProps) {
     setDownloads(null);
     setEvents([]);
     setServicesPayload(null);
+    setAgenciesPayload(null);
+    setStockPayload(null);
     setAuthStatus((prev) => (prev ? { ...prev, authenticated: false } : prev));
+  };
+
+  const handleAgencyStockPatch = async (
+    agency: AdminAgencyWorkspaceRecord,
+    patch: {
+      stockAccessEnabled?: boolean;
+      stockAccessMode?: 'read' | 'write';
+      stockWorkspaceId?: string;
+    },
+    successMsg: string
+  ) => {
+    setBusyAgencyId(agency.id);
+    try {
+      await updateAdminAgencyStockAccess(agency.id, patch);
+      showToast(successMsg);
+      setAgenciesPayload(await fetchAdminAgencies());
+    } catch (err) {
+      if (err instanceof Error && err.message === 'SESSION_EXPIRED') {
+        clearAdminToken();
+        setAuthStatus((prev) => (prev ? { ...prev, authenticated: false } : prev));
+      } else {
+        showToast(err instanceof Error ? err.message : 'Action impossible pour le moment.');
+      }
+    } finally {
+      setBusyAgencyId(null);
+    }
   };
 
   const handleExport = async () => {
@@ -363,6 +425,8 @@ export function AdminApp({ onExitToApp }: AdminAppProps) {
 
   const navItems: { id: AdminTab; label: string; icon: typeof LayoutDashboard }[] = [
     { id: 'overview', label: 'Vue d’ensemble', icon: LayoutDashboard },
+    { id: 'agencies', label: 'Agences & Accès', icon: Building2 },
+    { id: 'stock', label: 'Gestion de Stock', icon: Package },
     { id: 'users', label: 'Utilisateurs', icon: Users },
     { id: 'devices', label: 'Appareils', icon: Smartphone },
     { id: 'downloads', label: 'Téléchargements', icon: Download },
@@ -592,6 +656,98 @@ export function AdminApp({ onExitToApp }: AdminAppProps) {
                 </section>
               </div>
 
+              <div className="grid grid-cols-1 gap-4 lg:grid-cols-2">
+                <section className="rounded-lg border border-black/[0.07] bg-white p-5 dark:border-white/[0.08] dark:bg-[#14171D]">
+                  <div className="flex items-center justify-between gap-2">
+                    <div className="flex items-center gap-2">
+                      <Building2 className="h-4 w-4 text-[#059669] dark:text-[#34D399]" />
+                      <h2 className="text-[14px] font-semibold">Passerelle Agences &amp; Stock</h2>
+                    </div>
+                    <button
+                      type="button"
+                      onClick={() => setTab('agencies')}
+                      className="inline-flex items-center gap-1 text-[11.5px] font-semibold text-[#047857] hover:underline dark:text-[#34D399]"
+                    >
+                      <span>Gérer les accès</span>
+                      <ArrowRight className="h-3.5 w-3.5" />
+                    </button>
+                  </div>
+                  <div className="mt-4 grid grid-cols-3 gap-3 text-[12px]">
+                    <div className="rounded border border-black/[0.05] bg-[#FAFAFC] p-3 dark:border-white/[0.06] dark:bg-[#1A1D24]">
+                      <div className="text-[10.5px] text-[#6E6E77] dark:text-[#A1A1AA]">
+                        Agences actives
+                      </div>
+                      <div className="mt-1 font-mono text-[17px] font-bold tabular-nums">
+                        {overview.kpis.agencyWorkspaces}
+                      </div>
+                    </div>
+                    <div className="rounded border border-black/[0.05] bg-[#FAFAFC] p-3 dark:border-white/[0.06] dark:bg-[#1A1D24]">
+                      <div className="text-[10.5px] text-[#6E6E77] dark:text-[#A1A1AA]">
+                        Stock autorisé
+                      </div>
+                      <div className="mt-1 font-mono text-[17px] font-bold text-[#047857] tabular-nums dark:text-[#34D399]">
+                        {overview.kpis.agencyStockConnected ?? overview.kpis.agencyWorkspaces}
+                      </div>
+                    </div>
+                    <div className="rounded border border-black/[0.05] bg-[#FAFAFC] p-3 dark:border-white/[0.06] dark:bg-[#1A1D24]">
+                      <div className="text-[10.5px] text-[#6E6E77] dark:text-[#A1A1AA]">
+                        Invitations
+                      </div>
+                      <div className="mt-1 font-mono text-[17px] font-bold tabular-nums">
+                        {overview.kpis.agencyInvitations}
+                      </div>
+                    </div>
+                  </div>
+                </section>
+
+                <section className="rounded-lg border border-black/[0.07] bg-white p-5 dark:border-white/[0.08] dark:bg-[#14171D]">
+                  <div className="flex items-center justify-between gap-2">
+                    <div className="flex items-center gap-2">
+                      <Package className="h-4 w-4 text-[#059669] dark:text-[#34D399]" />
+                      <h2 className="text-[14px] font-semibold">Supervision Gestion de Stock</h2>
+                    </div>
+                    <button
+                      type="button"
+                      onClick={() => setTab('stock')}
+                      className="inline-flex items-center gap-1 text-[11.5px] font-semibold text-[#047857] hover:underline dark:text-[#34D399]"
+                    >
+                      <span>Ouvrir le stock</span>
+                      <ArrowRight className="h-3.5 w-3.5" />
+                    </button>
+                  </div>
+                  <div className="mt-4 grid grid-cols-3 gap-3 text-[12px]">
+                    <div className="rounded border border-black/[0.05] bg-[#FAFAFC] p-3 dark:border-white/[0.06] dark:bg-[#1A1D24]">
+                      <div className="text-[10.5px] text-[#6E6E77] dark:text-[#A1A1AA]">
+                        Articles
+                      </div>
+                      <div className="mt-1 font-mono text-[17px] font-bold tabular-nums">
+                        {overview.kpis.stockItems}
+                      </div>
+                    </div>
+                    <div className="rounded border border-black/[0.05] bg-[#FAFAFC] p-3 dark:border-white/[0.06] dark:bg-[#1A1D24]">
+                      <div className="text-[10.5px] text-[#6E6E77] dark:text-[#A1A1AA]">
+                        Valorisation
+                      </div>
+                      <div className="mt-1 truncate font-mono text-[15px] font-bold text-[#047857] tabular-nums dark:text-[#34D399]">
+                        {new Intl.NumberFormat('fr-FR', {
+                          style: 'currency',
+                          currency: 'EUR',
+                          maximumFractionDigits: 0,
+                        }).format(overview.kpis.stockTotalValue || 0)}
+                      </div>
+                    </div>
+                    <div className="rounded border border-black/[0.05] bg-[#FAFAFC] p-3 dark:border-white/[0.06] dark:bg-[#1A1D24]">
+                      <div className="text-[10.5px] text-[#6E6E77] dark:text-[#A1A1AA]">
+                        Alertes stock
+                      </div>
+                      <div className="mt-1 font-mono text-[17px] font-bold text-[#D97706] tabular-nums dark:text-[#FBBF24]">
+                        {overview.kpis.stockLowAlerts}
+                      </div>
+                    </div>
+                  </div>
+                </section>
+              </div>
+
               {(overview.firewall || overview.versioning) && (
                 <div className="grid grid-cols-1 gap-4 lg:grid-cols-2">
                   {overview.firewall && (
@@ -658,6 +814,56 @@ export function AdminApp({ onExitToApp }: AdminAppProps) {
                 </div>
               )}
             </>
+          )}
+
+          {/* AGENCIES & STOCK ACCESS */}
+          {tab === 'agencies' && agenciesPayload && (
+            <AdminAgenciesPanel
+              data={agenciesPayload}
+              busyAgencyId={busyAgencyId}
+              onToggleStockAccess={(ag) =>
+                void handleAgencyStockPatch(
+                  ag,
+                  { stockAccessEnabled: !ag.stockAccessEnabled },
+                  !ag.stockAccessEnabled
+                    ? `Accès au Stock activé pour « ${ag.name} ».`
+                    : `Accès au Stock suspendu pour « ${ag.name} ».`
+                )
+              }
+              onChangeStockMode={(ag, mode) =>
+                void handleAgencyStockPatch(
+                  ag,
+                  { stockAccessMode: mode },
+                  mode === 'write'
+                    ? `« ${ag.name} » peut consulter et modifier le Stock.`
+                    : `« ${ag.name} » est passée en lecture seule sur le Stock.`
+                )
+              }
+              onChangeStockWorkspace={(ag, workspaceId) =>
+                void handleAgencyStockPatch(
+                  ag,
+                  { stockWorkspaceId: workspaceId },
+                  `Espace Stock lié mis à jour pour « ${ag.name} ».`
+                )
+              }
+              onInspectWorkspaceStock={(workspaceId) => {
+                setStockWorkspaceFilter(workspaceId);
+                setTab('stock');
+              }}
+            />
+          )}
+
+          {/* STOCK SUPERVISION */}
+          {tab === 'stock' && stockPayload && (
+            <AdminStockPanel
+              data={stockPayload}
+              workspaceFilter={stockWorkspaceFilter}
+              statusFilter={stockStatusFilter}
+              searchQuery={stockSearch}
+              onWorkspaceFilterChange={setStockWorkspaceFilter}
+              onStatusFilterChange={setStockStatusFilter}
+              onSearchQueryChange={setStockSearch}
+            />
           )}
 
           {/* USERS */}

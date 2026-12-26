@@ -310,6 +310,22 @@ html.dark[data-accent="mono"] {
     display: none !important;
   }
 
+  body.nb-printing-invoice > *:not(.nb-print-portal) {
+    display: none !important;
+  }
+
+  body.nb-printing-invoice .nb-print-portal {
+    display: block !important;
+    position: static !important;
+    inset: auto !important;
+    width: 100% !important;
+    height: auto !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    background: #FFFFFF !important;
+    overflow: visible !important;
+  }
+
   .print-only-full {
     margin: 0 !important;
     padding: 0 !important;

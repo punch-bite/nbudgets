@@ -17,6 +17,7 @@ import {
   LogOut,
   Moon,
   MoreHorizontal,
+  Package,
   RefreshCw,
   ShieldCheck,
   Sun,
@@ -622,6 +623,7 @@ export function AgenciesApp() {
                 { id: 'apercu', label: 'Aperçu', icon: Building2 },
                 { id: 'projets', label: 'Projets', icon: FolderKanban },
                 { id: 'budgets', label: 'Budgets', icon: Wallet },
+                { id: 'stock', label: 'Stock & inventaire', icon: Package },
                 { id: 'fichiers', label: 'Fichiers', icon: FileText },
                 { id: 'membres', label: 'Membres', icon: Users },
               ] as const
@@ -1259,7 +1261,9 @@ export function AgenciesApp() {
               active:
                 moreMenuOpen ||
                 (section === 'workspaces' &&
-                  (workspaceSubTab === 'fichiers' || workspaceSubTab === 'membres')),
+                  (workspaceSubTab === 'stock' ||
+                    workspaceSubTab === 'fichiers' ||
+                    workspaceSubTab === 'membres')),
               onClick: () => setMoreMenuOpen((prev) => !prev),
             },
           ] as {
@@ -1384,6 +1388,12 @@ export function AgenciesApp() {
                     label: 'Budgets & cagnottes',
                     subtitle: 'Plafonds mensuels et budgets partagés',
                     icon: Wallet,
+                  },
+                  {
+                    id: 'stock' as AgencySubTab,
+                    label: 'Stock & inventaire',
+                    subtitle: 'Articles, alertes et mouvements du service Stock',
+                    icon: Package,
                   },
                   {
                     id: 'fichiers' as AgencySubTab,

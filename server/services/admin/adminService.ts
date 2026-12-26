@@ -1,7 +1,14 @@
 import crypto from 'crypto';
 import express, { NextFunction, Request, Response, Router } from 'express';
-import { getAgenciesSummaryForAdmin } from '../agencies/agencyService.ts';
-import { getGlobalStockStatsForAdmin } from '../stock/stockService.ts';
+import {
+  AgencyStockAccessMode,
+  getAgenciesSummaryForAdmin,
+  updateAgencyStockAccessForAdmin,
+} from '../agencies/agencyService.ts';
+import {
+  getGlobalStockDetailsForAdmin,
+  getGlobalStockStatsForAdmin,
+} from '../stock/stockService.ts';
 import {
   getAllTelemetryForAdmin,
   setTelemetrySyncListener,
@@ -22,6 +29,7 @@ import {
   getServiceMetricsSnapshot,
   getSharedPostgresPool,
   getStorageMode,
+  isValidUuid,
   recordServiceRequest,
   sanitizeText,
 } from '../shared/storage.ts';
@@ -508,6 +516,7 @@ export function createAdminServiceRouter(): Router {
         totalDownloads,
         agencyWorkspaces: agencies.totalWorkspaces,
         agencyInvitations: agencies.totalInvitations,
+        agencyStockConnected: agencies.workspaces.filter((w) => w.stockAccessEnabled).length,
         stockItems: stock.totalItems,
         stockLowAlerts: stock.lowStockCount + stock.outOfStockCount,
         stockTotalValue: stock.totalValue,
@@ -624,10 +633,152 @@ export function createAdminServiceRouter(): Router {
       agenciesSummary: {
         workspaces: agencies.totalWorkspaces,
         invitations: agencies.totalInvitations,
+        stockConnected: agencies.workspaces.filter((w) => w.stockAccessEnabled).length,
       },
       stockSummary: stock,
       firewall: getFirewallMetricsSnapshot(),
       versioning: buildVersionManifest(),
+    });
+  });
+
+  // Protected Agency supervision & stock access management
+  router.get('/agencies', requireAdminAuth, async (_req, res) => {
+    const [agencies, stockDetails] = await Promise.all([
+      getAgenciesSummaryForAdmin(),
+      getGlobalStockDetailsForAdmin(),
+    ]);
+    const stockMap = new Map(stockDetails.workspaces.map((w) => [w.workspaceId, w]));
+    const enrichedWorkspaces = agencies.workspaces.map((ws) => {
+      const targetId = ws.stockWorkspaceId || ws.ownerDeviceId;
+      const stats = stockMap.get(targetId);
+      return {
+        ...ws,
+        stockStats: stats
+          ? {
+              itemsCount: stats.itemsCount,
+              totalUnits: stats.totalUnits,
+              totalValue: stats.totalValue,
+              lowStockCount: stats.lowStockCount,
+              outOfStockCount: stats.outOfStockCount,
+            }
+          : {
+              itemsCount: 0,
+              totalUnits: 0,
+              totalValue: 0,
+              lowStockCount: 0,
+              outOfStockCount: 0,
+            },
+      };
+    });
+
+    res.json({
+      ok: true,
+      storage: getStorageMode(),
+      totalWorkspaces: agencies.totalWorkspaces,
+      totalInvitations: agencies.totalInvitations,
+      connectedToStockCount: agencies.workspaces.filter((w) => w.stockAccessEnabled).length,
+      workspaces: enrichedWorkspaces,
+      invitations: agencies.invitations,
+      stockWorkspaces: stockDetails.workspaces,
+    });
+  });
+
+  router.patch('/agencies/:id/stock-access', requireAdminAuth, async (req, res) => {
+    const id = sanitizeText(req.params.id, 128);
+    if (!id || !/^[a-zA-Z0-9_-]{3,128}$/.test(id)) {
+      res.status(400).json({ ok: false, error: 'Identifiant agence invalide.' });
+      return;
+    }
+
+    const body = (req.body && typeof req.body === 'object' ? req.body : {}) as Record<
+      string,
+      unknown
+    >;
+    const patch: {
+      stockAccessEnabled?: boolean;
+      stockAccessMode?: AgencyStockAccessMode;
+      stockWorkspaceId?: string;
+    } = {};
+
+    if (typeof body.stockAccessEnabled === 'boolean') {
+      patch.stockAccessEnabled = body.stockAccessEnabled;
+    }
+    if (body.stockAccessMode === 'read' || body.stockAccessMode === 'write') {
+      patch.stockAccessMode = body.stockAccessMode;
+    }
+    if (typeof body.stockWorkspaceId === 'string' && body.stockWorkspaceId.trim()) {
+      if (!isValidUuid(body.stockWorkspaceId)) {
+        res.status(400).json({ ok: false, error: 'Identifiant d’espace Stock invalide (UUID requis).' });
+        return;
+      }
+      patch.stockWorkspaceId = body.stockWorkspaceId.trim();
+    }
+
+    const updated = await updateAgencyStockAccessForAdmin(id, patch);
+    if (!updated) {
+      res.status(404).json({ ok: false, error: 'Agence introuvable.' });
+      return;
+    }
+    res.json({ ok: true, workspace: updated });
+  });
+
+  // Protected Stock service supervision
+  router.get('/stock', requireAdminAuth, async (req, res) => {
+    const workspaceId = sanitizeText(req.query.workspaceId, 64);
+    const q = sanitizeText(req.query.q, 80).toLowerCase();
+    const statusFilter = sanitizeText(req.query.status, 24);
+
+    if (workspaceId && !isValidUuid(workspaceId)) {
+      res.status(400).json({ ok: false, error: 'Identifiant d’espace Stock invalide.' });
+      return;
+    }
+
+    const [details, agencies] = await Promise.all([
+      getGlobalStockDetailsForAdmin(workspaceId),
+      getAgenciesSummaryForAdmin(),
+    ]);
+
+    let items = details.items;
+    if (statusFilter === 'alerts') {
+      items = items.filter(
+        (i) => i.quantity <= 0 || (i.minThreshold > 0 && i.quantity <= i.minThreshold)
+      );
+    } else if (statusFilter === 'out') {
+      items = items.filter((i) => i.quantity <= 0);
+    } else if (statusFilter === 'low') {
+      items = items.filter((i) => i.quantity > 0 && i.minThreshold > 0 && i.quantity <= i.minThreshold);
+    }
+
+    if (q) {
+      items = items.filter(
+        (i) =>
+          i.name.toLowerCase().includes(q) ||
+          i.sku.toLowerCase().includes(q) ||
+          i.category.toLowerCase().includes(q) ||
+          i.supplier.toLowerCase().includes(q) ||
+          i.location.toLowerCase().includes(q)
+      );
+    }
+
+    const agencyLabelsByWs = new Map<string, string[]>();
+    for (const ag of agencies.workspaces) {
+      const ws = ag.stockWorkspaceId || ag.ownerDeviceId;
+      const arr = agencyLabelsByWs.get(ws) || [];
+      arr.push(ag.name);
+      agencyLabelsByWs.set(ws, arr);
+    }
+
+    res.json({
+      ok: true,
+      storage: getStorageMode(),
+      summary: details.summary,
+      workspaces: details.workspaces.map((w) => ({
+        ...w,
+        linkedAgencies: agencyLabelsByWs.get(w.workspaceId) || [],
+      })),
+      items,
+      movements: details.movements,
+      invoices: details.invoices,
     });
   });
 
