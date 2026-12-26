@@ -1073,16 +1073,7 @@ export function StockInvoicesPanel({
                       >
                         <Copy className="h-3.5 w-3.5" />
                       </button>
-                      {canConvert && (
-                        <button
-                          type="button"
-                          onClick={() => openConvertToSale(inv)}
-                          className="inline-flex h-8 items-center gap-1 rounded bg-[#E7F4ED] px-2.5 text-[11px] font-semibold text-[#047857] dark:bg-[#13221C] dark:text-[#34D399]"
-                        >
-                          <ArrowRightLeft className="h-3.5 w-3.5" />
-                          Facturer
-                        </button>
-                      )}
+
                       {canCredit && (
                         <button
                           type="button"
@@ -1232,16 +1223,7 @@ export function StockInvoicesPanel({
                         </td>
                         <td className="px-3 py-2">
                           <div className="flex items-center justify-end gap-1">
-                            {canConvert && (
-                              <button
-                                type="button"
-                                onClick={() => openConvertToSale(inv)}
-                                title="Convertir en facture de vente"
-                                className="flex h-7 w-7 items-center justify-center rounded text-[#047857] hover:bg-[#E7F4ED] dark:text-[#34D399] dark:hover:bg-[#13221C]"
-                              >
-                                <ArrowRightLeft className="h-3.5 w-3.5" />
-                              </button>
-                            )}
+
                             {canCredit && (
                               <button
                                 type="button"
