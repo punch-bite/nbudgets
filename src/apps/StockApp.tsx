@@ -27,6 +27,7 @@ import {
   Truck,
   Users,
 } from 'lucide-react';
+import { APP_VERSION } from '../../shared/version';
 import { navigateBack, navigateToApp } from '../components/AppSwitcher';
 import { BottomSheetModal } from '../components/BottomSheetModal';
 import { useSecurity } from '../components/SecurityProvider';
@@ -715,7 +716,7 @@ export function StockApp() {
     <div className="min-h-dvh w-full overflow-x-clip bg-[#F2F2F5] text-[#111113] transition-colors duration-150 dark:bg-[#0C0C0E] dark:text-[#F4F4F5] lg:flex">
       {/* Desktop Sidebar — Budget Noir Unified Surface */}
       <aside className="no-print hidden lg:sticky lg:top-0 lg:flex lg:h-dvh lg:w-60 lg:shrink-0 lg:flex-col lg:bg-white/90 lg:backdrop-blur-md dark:lg:bg-[#141418]">
-        <div className="flex h-16 min-w-0 items-center gap-2.5 px-5">
+        <div className="flex min-h-16 min-w-0 items-center gap-2.5 px-5 py-2.5">
           <StockLogo size={28} />
           <div className="min-w-0 flex-1 leading-tight">
             <div
@@ -731,8 +732,8 @@ export function StockApp() {
                 </>
               )}
             </div>
-            <div className="nb-text-accent truncate text-[10px] font-medium">
-              Entrepôt &amp; facturation
+            <div className="text-[10px] font-medium text-[#8E8E96] tabular-nums dark:text-[#71717A]">
+              Version {APP_VERSION}
             </div>
           </div>
         </div>
@@ -906,9 +907,14 @@ export function StockApp() {
               <div className="shrink-0 lg:hidden">
                 <StockLogo size={28} />
               </div>
-              <span className="truncate font-[var(--font-display)] text-[17px] font-bold tracking-[-0.02em] text-[#111113] dark:text-[#F4F4F5] lg:text-[20px]">
-                {company?.companyName || 'Stock'}
-              </span>
+              <div className="min-w-0 leading-none">
+                <div className="truncate font-[var(--font-display)] text-[17px] font-bold tracking-[-0.02em] text-[#111113] dark:text-[#F4F4F5] lg:text-[20px]">
+                  {company?.companyName || 'Stock'}
+                </div>
+                <div className="mt-0.5 text-[10px] font-medium text-[#8E8E96] tabular-nums dark:text-[#71717A] lg:hidden">
+                  Version {APP_VERSION}
+                </div>
+              </div>
             </div>
             <div className="flex shrink-0 items-center gap-2">
               <button

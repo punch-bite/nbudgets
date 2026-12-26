@@ -25,6 +25,7 @@ import {
   Users,
   Wallet,
 } from 'lucide-react';
+import { APP_VERSION } from '../../shared/version';
 import { AgenciesView } from '../components/AgenciesView';
 import { AgencySubTab } from '../components/AgencyWorkspacePanel';
 import { navigateBack, navigateToApp } from '../components/AppSwitcher';
@@ -456,12 +457,17 @@ export function AgenciesApp() {
       <div className="flex min-h-dvh w-full flex-col bg-[#F2F2F5] text-[#111113] dark:bg-[#0C0C0E] dark:text-[#F4F4F5]">
         {/* Top utility bar */}
         <header className="flex h-[54px] items-center justify-between px-4 sm:px-6">
-          <div className="flex items-center gap-2">
+          <div className="flex items-center gap-2.5">
             <AgenciesLogo size={26} />
-            <span className="text-[13.5px] font-bold tracking-[-0.03em]">
-              <span>N</span>
-              <span className="ml-1 font-medium text-[#6E6E77] dark:text-[#A1A1AA]">Agences</span>
-            </span>
+            <div className="min-w-0 leading-tight">
+              <div className="text-[13.5px] font-bold tracking-[-0.03em]">
+                <span>N</span>
+                <span className="ml-1 font-medium text-[#6E6E77] dark:text-[#A1A1AA]">Agences</span>
+              </div>
+              <div className="text-[10px] font-medium text-[#8E8E96] tabular-nums dark:text-[#71717A]">
+                Version {APP_VERSION}
+              </div>
+            </div>
           </div>
           <div className="flex items-center gap-1.5">
             <button
@@ -570,12 +576,15 @@ export function AgenciesApp() {
     <div className="min-h-dvh w-full overflow-x-clip bg-[#F2F2F5] text-[#111113] transition-colors duration-150 dark:bg-[#0C0C0E] dark:text-[#F4F4F5] lg:flex">
       {/* Desktop Budget-Matched Sidebar */}
       <aside className="no-print hidden lg:sticky lg:top-0 lg:flex lg:h-dvh lg:w-60 lg:shrink-0 lg:flex-col lg:bg-white/90 lg:backdrop-blur-md dark:lg:bg-[#141418]">
-        <div className="flex h-16 min-w-0 items-center gap-2.5 px-5">
+        <div className="flex min-h-16 min-w-0 items-center gap-2.5 px-5 py-2.5">
           <AgenciesLogo size={28} />
           <div className="min-w-0 flex-1 leading-tight">
             <div className="whitespace-nowrap text-[14px] font-bold tracking-[-0.03em] text-[#111113] dark:text-[#F4F4F5]">
               <span>N</span>
               <span className="ml-1 font-medium text-[#6E6E77] dark:text-[#A1A1AA]">Agences</span>
+            </div>
+            <div className="text-[10px] font-medium text-[#8E8E96] tabular-nums dark:text-[#71717A]">
+              Version {APP_VERSION}
             </div>
             <div className="nb-text-accent truncate text-[10px] font-medium">
               {googleUser.email || 'Google Drive connecté'}
@@ -745,9 +754,14 @@ export function AgenciesApp() {
               <div className="shrink-0 lg:hidden">
                 <AgenciesLogo size={28} />
               </div>
-              <span className="truncate font-[var(--font-display)] text-[17px] font-bold tracking-[-0.02em] text-[#111113] dark:text-[#F4F4F5] lg:text-[20px]">
-                Agences
-              </span>
+              <div className="min-w-0 leading-none">
+                <div className="truncate font-[var(--font-display)] text-[17px] font-bold tracking-[-0.02em] text-[#111113] dark:text-[#F4F4F5] lg:text-[20px]">
+                  Agences
+                </div>
+                <div className="mt-0.5 text-[10px] font-medium text-[#8E8E96] tabular-nums dark:text-[#71717A] lg:hidden">
+                  Version {APP_VERSION}
+                </div>
+              </div>
             </div>
             <div className="flex shrink-0 items-center gap-2">
               <button

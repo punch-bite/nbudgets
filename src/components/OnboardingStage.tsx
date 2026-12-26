@@ -1,5 +1,6 @@
 import { PointerEvent, ReactNode, useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import {
+  AlertTriangle,
   ArrowDownLeft,
   ArrowLeft,
   ArrowRight,
@@ -15,15 +16,21 @@ import {
   Fingerprint,
   FolderKanban,
   History,
+  Layers,
   Lock,
   Mic,
+  Package,
   PiggyBank,
   Repeat,
+  ScanBarcode,
   ShieldCheck,
+  SlidersHorizontal,
   Smartphone,
   Users,
   Wallet,
 } from 'lucide-react';
+import { APP_VERSION } from '../../shared/version';
+import { StockItem, computeStockSummary, fetchStockData } from '../services/stockClient';
 import {
   BudgetProject,
   BudgetSettings,
@@ -71,7 +78,18 @@ interface SlideDefinition {
   visual: (activeKey: number) => ReactNode;
 }
 
-const SLIDE_COUNT = 9;
+const SLIDE_COUNT = 11;
+
+function readCachedStockItems(): StockItem[] {
+  try {
+    const raw = window.localStorage.getItem('nbudget_stock_items_cache_v1');
+    if (!raw) return [];
+    const parsed: unknown = JSON.parse(raw);
+    return Array.isArray(parsed) ? (parsed as StockItem[]) : [];
+  } catch {
+    return [];
+  }
+}
 
 export function OnboardingStage({
   onComplete,
@@ -90,8 +108,25 @@ export function OnboardingStage({
   const [dragOffset, setDragOffset] = useState(0);
   const [isDragging, setIsDragging] = useState(false);
   const [visitTick, setVisitTick] = useState(0);
+  const [stockItems, setStockItems] = useState<StockItem[]>(() => readCachedStockItems());
   const pointerStartX = useRef<number | null>(null);
   const stageRef = useRef<HTMLDivElement | null>(null);
+
+  useEffect(() => {
+    let cancelled = false;
+    void fetchStockData()
+      .then((res) => {
+        if (!cancelled && Array.isArray(res.items)) {
+          setStockItems(res.items);
+        }
+      })
+      .catch(() => {
+        // Ignore offline/cache-only errors during presentation
+      });
+    return () => {
+      cancelled = true;
+    };
+  }, []);
 
   // Compute live, real-time figures strictly from the user's local database (zero mock/simulation)
   const live = useMemo(() => {
@@ -223,6 +258,10 @@ export function OnboardingStage({
       ? featuredProject.tasks.filter((t) => t.done).length
       : 0;
 
+    const stockSummary = computeStockSummary(stockItems);
+    const featuredStockItem = stockItems[0] || null;
+    const stockAlertTotal = stockSummary.lowStockCount + stockSummary.outOfStockCount;
+
     return {
       year: curY,
       monthLabel: MONTH_NAMES_FR[curM],
@@ -250,8 +289,11 @@ export function OnboardingStage({
       featuredProjectPct,
       featuredTasksTotal,
       featuredTasksDone,
+      stockSummary,
+      featuredStockItem,
+      stockAlertTotal,
     };
-  }, [expenses, wallets, budgets, savingsGoal, reminders, invoices, projects, customCategories]);
+  }, [expenses, wallets, budgets, savingsGoal, reminders, invoices, projects, customCategories, stockItems]);
 
   const finishStage = useCallback(() => {
     if (exiting) return;
@@ -329,11 +371,11 @@ export function OnboardingStage({
   const slides: SlideDefinition[] = [
     {
       id: 'welcome',
-      kicker: 'Bienvenue dans N Budget',
-      title: 'Vos finances, vos projets et vos agences au même endroit.',
+      kicker: `Bienvenue dans N Budget · v${APP_VERSION}`,
+      title: 'Budget, finances, stock et agences dans une seule suite.',
       description:
-        'Suivez vos dépenses, vos comptes, vos projets et les budgets de votre équipe sur Google Drive, le tout dans une application rapide et privée.',
-      highlights: ['Tableau & Jour', 'Finances & Projets', 'Agences Drive', 'PDF A4 & PIN'],
+        'Pilotez vos dépenses quotidiennes, vos comptes unifiés, votre inventaire avec TVA et facturation, vos agences Google Drive et vos paramètres par service.',
+      highlights: ['Budget & Finances', 'Stock, TVA & Factures', 'Agences Drive', 'Pare-feu & API v1'],
       visual: (tick) => (
         <div
           key={`welcome-${tick}`}
@@ -359,27 +401,27 @@ export function OnboardingStage({
               <span className="ml-1.5 font-medium text-[#6E6E77] dark:text-[#A1A1AA]">Budget</span>
             </div>
             <div className="nb-slide-copy-3 mt-1.5 text-[11px] font-medium text-[#6E6E77] dark:text-[#A1A1AA]">
-              Noir Budget · Perso &amp; Agences
+              Suite Finances, Stock &amp; Agences · v{APP_VERSION}
             </div>
           </div>
 
-          <div className="nb-text-accent nb-slide-row-1 pointer-events-none absolute left-3 top-4 hidden h-10 w-10 items-center justify-center rounded-md bg-white shadow-[0_8px_20px_-8px_rgba(17,17,19,0.12)] dark:bg-[#18181D] sm:flex">
+          <div className="nb-text-accent nb-slide-row-1 pointer-events-none absolute left-3 top-4 hidden h-10 w-10 items-center justify-center rounded-md border border-black/[0.06] bg-white shadow-[0_8px_20px_-8px_rgba(17,17,19,0.12)] dark:border-white/[0.08] dark:bg-[#18181D] sm:flex">
             <BarChart3 className="h-4 w-4" strokeWidth={2} />
           </div>
-          <div className="nb-slide-row-2 pointer-events-none absolute right-4 top-5 hidden h-10 w-10 items-center justify-center rounded-md bg-white text-[#2563EB] shadow-[0_8px_20px_-8px_rgba(17,17,19,0.12)] dark:bg-[#18181D] dark:text-[#60A5FA] sm:flex">
+          <div className="nb-slide-row-2 pointer-events-none absolute right-4 top-5 hidden h-10 w-10 items-center justify-center rounded-md border border-black/[0.06] bg-white text-[#2563EB] shadow-[0_8px_20px_-8px_rgba(17,17,19,0.12)] dark:border-white/[0.08] dark:bg-[#18181D] dark:text-[#60A5FA] sm:flex">
             <Wallet className="h-4 w-4" strokeWidth={2} />
           </div>
-          <div className="nb-slide-row-2 pointer-events-none absolute left-0 top-1/2 hidden h-10 w-10 -translate-y-1/2 items-center justify-center rounded-md bg-white text-[#7C3AED] shadow-[0_8px_20px_-8px_rgba(17,17,19,0.12)] dark:bg-[#18181D] dark:text-[#A78BFA] sm:flex">
-            <FolderKanban className="h-4 w-4" strokeWidth={2} />
+          <div className="nb-slide-row-2 pointer-events-none absolute left-0 top-1/2 hidden h-10 w-10 -translate-y-1/2 items-center justify-center rounded-md border border-black/[0.06] bg-white text-[#7C3AED] shadow-[0_8px_20px_-8px_rgba(17,17,19,0.12)] dark:border-white/[0.08] dark:bg-[#18181D] dark:text-[#A78BFA] sm:flex">
+            <Package className="h-4 w-4" strokeWidth={2} />
           </div>
-          <div className="nb-slide-row-3 pointer-events-none absolute right-0 top-1/2 hidden h-10 w-10 -translate-y-1/2 items-center justify-center rounded-md bg-white text-[#059669] shadow-[0_8px_20px_-8px_rgba(17,17,19,0.12)] dark:bg-[#18181D] dark:text-[#34D399] sm:flex">
+          <div className="nb-slide-row-3 pointer-events-none absolute right-0 top-1/2 hidden h-10 w-10 -translate-y-1/2 items-center justify-center rounded-md border border-black/[0.06] bg-white text-[#059669] shadow-[0_8px_20px_-8px_rgba(17,17,19,0.12)] dark:border-white/[0.08] dark:bg-[#18181D] dark:text-[#34D399] sm:flex">
             <Building2 className="h-4 w-4" strokeWidth={2} />
           </div>
-          <div className="nb-slide-row-2 pointer-events-none absolute bottom-5 left-7 hidden h-10 w-10 items-center justify-center rounded-md bg-white text-[#D97706] shadow-[0_8px_20px_-8px_rgba(17,17,19,0.12)] dark:bg-[#18181D] dark:text-[#FBBF24] sm:flex">
+          <div className="nb-slide-row-2 pointer-events-none absolute bottom-5 left-7 hidden h-10 w-10 items-center justify-center rounded-md border border-black/[0.06] bg-white text-[#D97706] shadow-[0_8px_20px_-8px_rgba(17,17,19,0.12)] dark:border-white/[0.08] dark:bg-[#18181D] dark:text-[#FBBF24] sm:flex">
             <Bell className="h-4 w-4" strokeWidth={2} />
           </div>
-          <div className="nb-slide-row-3 pointer-events-none absolute bottom-4 right-7 hidden h-10 w-10 items-center justify-center rounded-md bg-white text-[#111113] shadow-[0_8px_20px_-8px_rgba(17,17,19,0.12)] dark:bg-[#18181D] dark:text-[#F4F4F5] sm:flex">
-            <FileText className="h-4 w-4" strokeWidth={2} />
+          <div className="nb-slide-row-3 pointer-events-none absolute bottom-4 right-7 hidden h-10 w-10 items-center justify-center rounded-md border border-black/[0.06] bg-white text-[#111113] shadow-[0_8px_20px_-8px_rgba(17,17,19,0.12)] dark:border-white/[0.08] dark:bg-[#18181D] dark:text-[#F4F4F5] sm:flex">
+            <SlidersHorizontal className="h-4 w-4" strokeWidth={2} />
           </div>
         </div>
       ),
@@ -547,11 +589,11 @@ export function OnboardingStage({
     },
     {
       id: 'wallets',
-      kicker: '03 · Comptes & Épargne',
-      title: 'Séparez vos comptes et suivez votre épargne.',
+      kicker: '03 · Finances & Épargne',
+      title: 'Consolidez vos comptes, plafonds et épargne.',
       description:
-        'Gardez un œil sur vos soldes Cash, Banque et Mobile Money, et fixez un montant d’épargne mensuel.',
-      highlights: ['Cash · Banque · Mobile Money', 'Plafonds par catégorie', 'Objectif d’épargne'],
+        'Accédez à l’espace Finances pour suivre vos soldes Cash, Banque et Mobile Money, piloter vos budgets par catégorie et atteindre votre objectif d’épargne.',
+      highlights: ['Espace Finances dédié', 'Cash · Banque · Mobile', 'Plafonds & épargne'],
       visual: (tick) => (
         <div key={`wallets-${tick}`} className="mx-auto w-full max-w-[360px] space-y-3">
           <div className="grid grid-cols-3 gap-2.5">
@@ -774,8 +816,87 @@ export function OnboardingStage({
       ),
     },
     {
+      id: 'stock',
+      kicker: '06 · Stock, TVA & Factures',
+      title: 'Articles avec photos, impôts et alertes en direct.',
+      description:
+        'Enregistrez vos articles avec image produit et taux de TVA, scannez les codes-barres à la caméra, suivez les seuils avec alertes animées et facturez clients ou fournisseurs.',
+      highlights: ['Photos & impôts (TVA %)', 'Scan code-barres', 'Alertes stock faible', 'Facturation A4'],
+      visual: (tick) => (
+        <div key={`stock-${tick}`} className="mx-auto w-full max-w-[360px] space-y-3">
+          <div className="nb-slide-stage-card rounded-lg border border-white/10 bg-[linear-gradient(145deg,#1C1C21_0%,#101013_100%)] p-5 text-white shadow-[0_20px_44px_-18px_rgba(17,17,19,0.48)]">
+            <div className="flex items-center justify-between gap-2">
+              <div className="flex items-center gap-2.5">
+                <span className="nb-text-accent-bright flex h-9 w-9 items-center justify-center rounded-md bg-white/10">
+                  <Package className="h-4 w-4" strokeWidth={2} />
+                </span>
+                <div>
+                  <div className="text-[12.5px] font-semibold">Module Stock &amp; TVA</div>
+                  <div className="text-[10.5px] text-white/55 tabular-nums">
+                    {live.stockSummary.totalItems > 0
+                      ? `${live.stockSummary.totalItems} article${live.stockSummary.totalItems > 1 ? 's' : ''} · ${live.stockSummary.totalUnits} unités`
+                      : 'Catalogue · Clients · Fournisseurs'}
+                  </div>
+                </div>
+              </div>
+              <span className="nb-stock-alert-badge inline-flex items-center gap-1 rounded-full border border-amber-400/35 bg-amber-500/15 px-2 py-0.5 font-mono text-[10px] font-semibold text-amber-300 tabular-nums">
+                <AlertTriangle className="nb-stock-alert-icon h-3 w-3 shrink-0" />
+                {live.stockAlertTotal > 0 ? `${live.stockAlertTotal} alerte${live.stockAlertTotal > 1 ? 's' : ''}` : 'Alertes live'}
+              </span>
+            </div>
+
+            <div className="mt-4 flex items-baseline justify-between gap-3 border-t border-white/10 pt-3">
+              <span className="text-[10.5px] text-white/60">Valeur catalogue HT</span>
+              <span className="nb-text-accent-bright font-mono text-[17px] font-bold tracking-[-0.03em] tabular-nums">
+                {formatCurrency(live.stockSummary.totalValue, currency, true)}
+              </span>
+            </div>
+          </div>
+
+          <div className="nb-slide-row-1 flex items-center justify-between gap-3 rounded-lg border border-black/[0.06] bg-white p-3.5 shadow-[0_10px_28px_-14px_rgba(17,17,19,0.1)] dark:border-white/[0.08] dark:bg-[#17171C] dark:shadow-none">
+            <div className="flex min-w-0 items-center gap-3">
+              {live.featuredStockItem?.imageDataUrl ? (
+                <img
+                  src={live.featuredStockItem.imageDataUrl}
+                  alt={live.featuredStockItem.name}
+                  className="h-10 w-10 shrink-0 rounded-md border border-black/[0.07] object-cover dark:border-white/[0.1]"
+                />
+              ) : (
+                <span className="nb-bg-accent-soft nb-text-accent flex h-10 w-10 shrink-0 items-center justify-center rounded-md">
+                  <ScanBarcode className="h-4 w-4" strokeWidth={2} />
+                </span>
+              )}
+              <div className="min-w-0">
+                <div className="truncate text-[12px] font-semibold text-[#111113] dark:text-[#F4F4F5]">
+                  {live.featuredStockItem ? live.featuredStockItem.name : 'Fiches articles avec photo & code-barres'}
+                </div>
+                <div className="truncate text-[10.5px] text-[#6E6E77] tabular-nums dark:text-[#A1A1AA]">
+                  {live.featuredStockItem
+                    ? `${live.featuredStockItem.sku || live.featuredStockItem.category} · TVA ${live.featuredStockItem.taxRate ?? 0}%`
+                    : 'Scan caméra · Impôts % · Seuils minimaux'}
+                </div>
+              </div>
+            </div>
+            <span className="shrink-0 font-mono text-[11px] font-bold text-[#111113] tabular-nums dark:text-[#F4F4F5]">
+              {live.featuredStockItem
+                ? `${live.featuredStockItem.quantity} ${live.featuredStockItem.unit}`
+                : 'TVA %'}
+            </span>
+          </div>
+
+          <div className="nb-slide-row-2 flex items-center justify-between gap-3 rounded-lg border border-black/[0.06] bg-white px-3.5 py-3 shadow-[0_8px_22px_-12px_rgba(17,17,19,0.08)] dark:border-white/[0.08] dark:bg-[#17171C] dark:shadow-none">
+            <div className="flex min-w-0 items-center gap-2.5 text-[11px] font-medium text-[#52525B] dark:text-[#A1A1AA]">
+              <FileText className="nb-text-accent h-3.5 w-3.5 shrink-0" />
+              <span className="truncate">Devis, factures A4 &amp; mouvements d’entrée/sortie</span>
+            </div>
+            <Check className="nb-text-accent h-3.5 w-3.5 shrink-0" strokeWidth={2.4} />
+          </div>
+        </div>
+      ),
+    },
+    {
       id: 'reminders',
-      kicker: '06 · Rappels & Alarmes',
+      kicker: '07 · Rappels & Alarmes',
       title: 'N’oubliez plus vos dépenses habituelles.',
       description:
         'Réglez des rappels pour vos repas, transports ou factures. Quand le rappel sonne, notez la dépense tout de suite.',
@@ -804,7 +925,7 @@ export function OnboardingStage({
               live.activeReminders.map((rem, idx) => (
                 <div
                   key={rem.id}
-                  className={`${idx === 0 ? 'nb-slide-row-1' : 'nb-slide-row-2'} flex items-center justify-between gap-3 rounded-lg bg-white px-4 py-3 shadow-[0_8px_22px_-12px_rgba(17,17,19,0.1)] dark:bg-[#17171C] dark:shadow-none`}
+                  className={`${idx === 0 ? 'nb-slide-row-1' : 'nb-slide-row-2'} flex items-center justify-between gap-3 rounded-lg border border-black/[0.06] bg-white px-4 py-3 shadow-[0_8px_22px_-12px_rgba(17,17,19,0.1)] dark:border-white/[0.08] dark:bg-[#17171C] dark:shadow-none`}
                 >
                   <div className="flex min-w-0 items-center gap-3">
                     <span className="nb-text-accent shrink-0 font-mono text-[11px] font-bold tabular-nums">
@@ -818,7 +939,7 @@ export function OnboardingStage({
                 </div>
               ))
             ) : (
-              <div className="nb-slide-row-1 rounded-lg bg-white px-4 py-4 text-center shadow-[0_8px_22px_-12px_rgba(17,17,19,0.1)] dark:bg-[#17171C] dark:shadow-none">
+              <div className="nb-slide-row-1 rounded-lg border border-black/[0.06] bg-white px-4 py-4 text-center shadow-[0_8px_22px_-12px_rgba(17,17,19,0.1)] dark:border-white/[0.08] dark:bg-[#17171C] dark:shadow-none">
                 <div className="text-[12px] font-semibold text-[#111113] dark:text-[#F4F4F5]">
                   Aucun rappel actif
                 </div>
@@ -833,14 +954,14 @@ export function OnboardingStage({
     },
     {
       id: 'reports',
-      kicker: '07 · Journal & Factures PDF',
+      kicker: '08 · Journal & Factures PDF',
       title: 'Retrouvez votre historique et imprimez en A4.',
       description:
         'Cherchez n’importe quelle dépense en un instant, archivez vos factures et exportez vos bilans en PDF ou tableur.',
       highlights: ['Historique filtrable', 'Numérotation suivie', 'Impression A4 PDF'],
       visual: (tick) => (
         <div key={`reports-${tick}`} className="mx-auto w-full max-w-[320px]">
-          <div className="nb-slide-stage-card nb-slide-float rounded-lg bg-white p-5 shadow-[0_22px_48px_-18px_rgba(17,17,19,0.18)] dark:bg-[#17171C] dark:shadow-[0_22px_48px_-18px_rgba(0,0,0,0.65)]">
+          <div className="nb-slide-stage-card nb-slide-float rounded-lg border border-black/[0.06] bg-white p-5 shadow-[0_22px_48px_-18px_rgba(17,17,19,0.18)] dark:border-white/[0.08] dark:bg-[#17171C] dark:shadow-[0_22px_48px_-18px_rgba(0,0,0,0.65)]">
             <div className="flex items-start justify-between gap-2 pb-3">
               <div className="flex items-center gap-2.5">
                 <NBudgetLogo size={26} />
@@ -898,12 +1019,78 @@ export function OnboardingStage({
       ),
     },
     {
-      id: 'security',
-      kicker: '08 · Sécurité & Partage',
-      title: 'Vos chiffres restent privés sur votre appareil.',
+      id: 'services',
+      kicker: '09 · Services & Paramètres',
+      title: 'Accès rapide aux services et réglages ciblés.',
       description:
-        'Verrouillez l’application par code PIN ou empreinte, complétez vos infos pour vos factures et partagez N Budget.',
-      highlights: ['Code PIN & empreinte', 'Profil personnel', 'Installable sur mobile'],
+        'Passez d’un module à l’autre depuis le menu Services, ajustez uniquement les paramètres du service actif et gardez votre application à jour.',
+      highlights: ['Menu Services unifié', 'Paramètres par module', `Version ${APP_VERSION}`],
+      visual: (tick) => (
+        <div key={`services-${tick}`} className="mx-auto w-full max-w-[360px] space-y-3">
+          <div className="nb-slide-stage-card overflow-hidden rounded-lg border border-black/[0.07] bg-white shadow-[0_14px_34px_-16px_rgba(17,17,19,0.12)] dark:border-white/[0.09] dark:bg-[#17171C] dark:shadow-none">
+            <div className="flex items-center justify-between border-b border-black/[0.06] px-4 py-2.5 dark:border-white/[0.07]">
+              <span className="inline-flex items-center gap-2 text-[11px] font-semibold text-[#111113] dark:text-[#F4F4F5]">
+                <Layers className="nb-text-accent h-3.5 w-3.5" />
+                Suite de microservices
+              </span>
+              <span className="font-mono text-[10px] font-semibold text-[#6E6E77] tabular-nums dark:text-[#A1A1AA]">
+                v{APP_VERSION}
+              </span>
+            </div>
+            <div className="grid grid-cols-2 divide-x divide-y divide-black/[0.06] dark:divide-white/[0.07]">
+              {[
+                { label: 'Budget', sub: 'Journal & Projets', icon: BarChart3 },
+                { label: 'Finances', sub: 'Comptes & Épargne', icon: Wallet },
+                { label: 'Stock', sub: 'TVA, Photos & Scan', icon: Package },
+                { label: 'Agences', sub: 'Google Drive', icon: Building2 },
+              ].map((svc, idx) => {
+                const Icon = svc.icon;
+                return (
+                  <div
+                    key={svc.label}
+                    className={`${idx < 2 ? 'nb-slide-row-1' : 'nb-slide-row-2'} flex items-center gap-2.5 px-3.5 py-3`}
+                  >
+                    <span className="nb-bg-accent-soft nb-text-accent flex h-8 w-8 shrink-0 items-center justify-center rounded-md">
+                      <Icon className="h-3.5 w-3.5" strokeWidth={2} />
+                    </span>
+                    <div className="min-w-0">
+                      <div className="truncate text-[11.5px] font-semibold text-[#111113] dark:text-[#F4F4F5]">
+                        {svc.label}
+                      </div>
+                      <div className="truncate text-[10px] text-[#6E6E77] dark:text-[#A1A1AA]">
+                        {svc.sub}
+                      </div>
+                    </div>
+                  </div>
+                );
+              })}
+            </div>
+          </div>
+
+          <div className="nb-slide-row-3 flex items-center justify-between gap-3 rounded-lg bg-[#111113] px-4 py-3.5 text-white dark:bg-[#202028]">
+            <div className="flex min-w-0 items-center gap-2.5">
+              <SlidersHorizontal className="nb-text-accent-bright h-4 w-4 shrink-0" strokeWidth={2} />
+              <div className="min-w-0">
+                <div className="truncate text-[11.5px] font-semibold">
+                  Paramètres contextuels &amp; mises à jour
+                </div>
+                <div className="truncate text-[10px] text-white/60">
+                  Réglages adaptés au service actif
+                </div>
+              </div>
+            </div>
+            <Check className="nb-text-accent-bright h-4 w-4 shrink-0" strokeWidth={2.4} />
+          </div>
+        </div>
+      ),
+    },
+    {
+      id: 'security',
+      kicker: '10 · Sécurité & Pare-feu',
+      title: 'PIN, empreinte et pare-feu applicatif actif.',
+      description:
+        'Verrouillez l’application par code PIN ou empreinte, bénéficiez d’un pare-feu applicatif avec versionnement API v1 et partagez N Budget sur mobile.',
+      highlights: ['Code PIN & empreinte', 'Pare-feu & API v1', 'Installable sur mobile'],
       visual: (tick) => (
         <div
           key={`security-${tick}`}
@@ -923,19 +1110,19 @@ export function OnboardingStage({
             {[0, 1, 2, 3].map((dot) => (
               <span
                 key={dot}
-                className="flex h-11 w-11 items-center justify-center rounded-md bg-white shadow-[0_8px_20px_-10px_rgba(17,17,19,0.12)] dark:bg-[#17171C] dark:shadow-none"
+                className="flex h-11 w-11 items-center justify-center rounded-md border border-black/[0.06] bg-white shadow-[0_8px_20px_-10px_rgba(17,17,19,0.12)] dark:border-white/[0.08] dark:bg-[#17171C] dark:shadow-none"
               >
                 <span className="nb-fill-accent h-2.5 w-2.5 rounded-full" />
               </span>
             ))}
-            <span className="nb-bg-accent-soft nb-text-accent flex h-11 w-11 items-center justify-center rounded-md">
+            <span className="nb-bg-accent-soft nb-text-accent flex h-11 w-11 items-center justify-center rounded-md border border-black/[0.06] dark:border-white/[0.08]">
               <Fingerprint className="h-5 w-5" strokeWidth={2} />
             </span>
           </div>
 
           <div className="nb-slide-row-2 flex items-center gap-2 text-[11px] font-medium text-[#6E6E77] dark:text-[#A1A1AA]">
-            <Lock className="nb-text-accent h-3.5 w-3.5" />
-            <span>Code PIN &amp; empreinte · Vos données restent sur cet appareil</span>
+            <Lock className="nb-text-accent h-3.5 w-3.5 shrink-0" />
+            <span>Pare-feu actif · PIN &amp; empreinte · v{APP_VERSION}</span>
           </div>
         </div>
       ),
@@ -1065,7 +1252,7 @@ export function OnboardingStage({
       {/* Bottom Navigation with Guaranteed Additive Safe-Area Padding */}
       <footer className="relative z-10 shrink-0 pb-[calc(1.25rem+env(safe-area-inset-bottom))] pl-[calc(1rem+env(safe-area-inset-left))] pr-[calc(1rem+env(safe-area-inset-right))] pt-3 sm:pb-[calc(1.75rem+env(safe-area-inset-bottom))] sm:pl-[calc(2rem+env(safe-area-inset-left))] sm:pr-[calc(2rem+env(safe-area-inset-right))]">
         <div className="mx-auto flex max-w-5xl items-center justify-between gap-4">
-          <div className="flex items-center gap-1.5" role="tablist" aria-label="Diapositives">
+          <div className="flex items-center gap-1" role="tablist" aria-label="Diapositives">
             {slides.map((s, idx) => {
               const active = idx === activeIndex;
               return (
@@ -1076,19 +1263,19 @@ export function OnboardingStage({
                   aria-selected={active}
                   aria-label={`Aller à la diapositive ${idx + 1} sur ${SLIDE_COUNT}`}
                   onClick={() => goToSlide(idx)}
-                  className="flex h-10 items-center px-0.5 focus-visible:outline-none"
+                  className="flex h-9 items-center px-0.5 focus-visible:outline-none"
                 >
                   <span
-                    className={`block h-1.5 rounded-full transition-all duration-300 ${
+                    className={`block h-1 rounded-full transition-all duration-300 ${
                       active
-                        ? 'nb-fill-accent w-7'
-                        : 'w-2 bg-[#111113]/20 hover:bg-[#111113]/40 dark:bg-white/20 dark:hover:bg-white/40'
+                        ? 'nb-fill-accent w-3.5'
+                        : 'w-1 bg-[#111113]/20 hover:bg-[#111113]/40 dark:bg-white/20 dark:hover:bg-white/40'
                     }`}
                   />
                 </button>
               );
             })}
-            <span className="ml-2 hidden font-mono text-[10.5px] font-medium text-[#6E6E77] tabular-nums dark:text-[#8E8E96] sm:inline">
+            <span className="ml-2 hidden font-mono text-[10px] font-medium text-[#6E6E77] tabular-nums dark:text-[#8E8E96] sm:inline">
               {String(activeIndex + 1).padStart(2, '0')} / {String(SLIDE_COUNT).padStart(2, '0')}
             </span>
           </div>

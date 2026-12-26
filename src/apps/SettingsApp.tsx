@@ -21,6 +21,7 @@ import {
   SlidersHorizontal,
   Sun,
 } from 'lucide-react';
+import { APP_VERSION } from '../../shared/version';
 import { navigateBack, navigateToApp } from '../components/AppSwitcher';
 import { BottomSheetModal } from '../components/BottomSheetModal';
 import { SettingsLogo } from '../components/MicroserviceLogos';
@@ -464,11 +465,14 @@ export function SettingsApp() {
         <div>
           <div className="flex items-center gap-3 px-2 mb-6">
             <SettingsLogo size={36} />
-            <div className="min-w-0">
-              <p className="text-[14px] font-bold tracking-tight text-[#111113] dark:text-[#F4F4F6] leading-tight">
+            <div className="min-w-0 leading-tight">
+              <p className="text-[14px] font-bold tracking-tight text-[#111113] dark:text-[#F4F4F6]">
                 Paramètres
               </p>
-              <p className="text-[11px] text-[#7A7A85] dark:text-[#8E8E98] truncate">
+              <p className="text-[10px] font-medium text-[#8E8E96] tabular-nums dark:text-[#71717A]">
+                Version {APP_VERSION}
+              </p>
+              <p className="text-[10.5px] text-[#7A7A85] dark:text-[#8E8E98] truncate">
                 Affecté · {currentTargetMeta.shortLabel}
               </p>
             </div>
@@ -585,12 +589,12 @@ export function SettingsApp() {
             <div className="lg:hidden shrink-0">
               <SettingsLogo size={28} />
             </div>
-            <div className="min-w-0">
-              <p className="font-[var(--font-display)] text-[17px] lg:text-[20px] font-bold tracking-[-0.02em] text-[#111113] dark:text-[#F4F4F5] leading-none truncate">
+            <div className="min-w-0 leading-none">
+              <p className="font-[var(--font-display)] text-[17px] lg:text-[20px] font-bold tracking-[-0.02em] text-[#111113] dark:text-[#F4F4F5] truncate">
                 Paramètres
               </p>
-              <p className="text-[11px] font-medium text-[#6E6E77] dark:text-[#8E8E98] leading-tight mt-0.5 truncate lg:hidden">
-                {currentTargetMeta.shortLabel}
+              <p className="text-[10px] font-medium text-[#8E8E96] tabular-nums dark:text-[#71717A] mt-0.5 truncate lg:hidden">
+                Version {APP_VERSION} · {currentTargetMeta.shortLabel}
               </p>
             </div>
           </div>

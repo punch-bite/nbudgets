@@ -19,6 +19,7 @@ import {
   UserCheck,
   Wallet,
 } from 'lucide-react';
+import { APP_VERSION } from '../../shared/version';
 import { navigateBack, navigateToApp } from '../components/AppSwitcher';
 import { BottomSheetModal } from '../components/BottomSheetModal';
 import { GlobalSuiteLogo, ProfileLogo } from '../components/MicroserviceLogos';
@@ -215,9 +216,14 @@ export function ProfileApp() {
       <aside className="no-print hidden lg:sticky lg:top-0 lg:flex lg:h-dvh lg:w-60 lg:shrink-0 lg:flex-col lg:bg-white/95 lg:backdrop-blur-md dark:lg:bg-[#141418]">
         <div className="flex h-16 min-w-0 items-center gap-2.5 px-5">
           <GlobalSuiteLogo size={28} />
-          <span className="truncate font-[var(--font-display)] text-[14.5px] font-bold tracking-[-0.02em]">
-            N Suite
-          </span>
+          <div className="min-w-0 leading-tight">
+            <div className="truncate font-[var(--font-display)] text-[14.5px] font-bold tracking-[-0.02em]">
+              N Suite
+            </div>
+            <div className="text-[10px] font-medium text-[#8E8E96] tabular-nums dark:text-[#71717A]">
+              Version {APP_VERSION}
+            </div>
+          </div>
         </div>
 
         <nav className="flex-1 space-y-1 px-3 py-2" aria-label="Navigation principale">
@@ -311,9 +317,14 @@ export function ProfileApp() {
               <div className="shrink-0 lg:hidden">
                 <ProfileLogo size={28} variant="tile" />
               </div>
-              <h1 className="truncate font-[var(--font-display)] text-[17px] font-bold tracking-[-0.02em] sm:text-[20px]">
-                Profil
-              </h1>
+              <div className="min-w-0 leading-none">
+                <h1 className="truncate font-[var(--font-display)] text-[17px] font-bold tracking-[-0.02em] sm:text-[20px]">
+                  Profil
+                </h1>
+                <div className="mt-0.5 text-[10px] font-medium text-[#8E8E96] tabular-nums dark:text-[#71717A] lg:hidden">
+                  Version {APP_VERSION}
+                </div>
+              </div>
             </div>
 
             <div className="flex shrink-0 items-center gap-2">

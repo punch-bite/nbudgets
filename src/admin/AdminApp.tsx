@@ -38,6 +38,7 @@ import {
   setupAdminPassword,
   syncAdminDatabase,
 } from '../services/adminClient';
+import { APP_VERSION } from '../../shared/version';
 import { NBudgetLogo } from '../components/NBudgetLogo';
 
 type AdminTab = 'overview' | 'users' | 'devices' | 'downloads' | 'telemetry' | 'services';
@@ -383,8 +384,8 @@ export function AdminApp({ onExitToApp }: AdminAppProps) {
             <NBudgetLogo size={28} />
             <div className="leading-tight">
               <div className="text-[13.5px] font-bold tracking-[-0.02em]">N Budget Admin</div>
-              <div className="text-[10.5px] text-[#6E6E77] dark:text-[#A1A1AA]">
-                Console de contrôle
+              <div className="text-[10px] font-medium text-[#8E8E96] tabular-nums dark:text-[#71717A]">
+                Version {APP_VERSION} · Console de contrôle
               </div>
             </div>
           </div>
