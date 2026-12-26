@@ -20,7 +20,7 @@ interface InteractiveBarChartProps {
 export function InteractiveBarChart({
   data,
   currency,
-  emptyText = 'Aucune dépense sur cette période.',
+  emptyText = 'Rien noté sur cette période.',
 }: InteractiveBarChartProps) {
   const [selectedKey, setSelectedKey] = useState<string | null>(null);
 
@@ -186,7 +186,7 @@ export function CategoryDonutChart({
   onHover,
   onSelect,
   centerLabel = 'Total dépenses',
-  emptyText = 'Aucune dépense',
+  emptyText = 'Rien noté',
 }: CategoryDonutChartProps) {
   const size = 188;
   const strokeWidth = 22;
@@ -301,7 +301,7 @@ interface DailyPeakLineChartProps {
 export function DailyPeakLineChart({
   data,
   currency,
-  emptyText = 'Aucune dépense sur ce mois.',
+  emptyText = 'Rien noté ce mois-ci.',
 }: DailyPeakLineChartProps) {
   const [selectedDay, setSelectedDay] = useState<number | null>(null);
 

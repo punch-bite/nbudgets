@@ -3,10 +3,13 @@ import {
   AlertTriangle,
   ArrowDownLeft,
   ArrowLeft,
+  ArrowRightLeft,
   ArrowUpRight,
   BellPlus,
   Boxes,
+  Building2,
   Download,
+  FileText,
   ImagePlus,
   Package,
   Pencil,
@@ -16,7 +19,9 @@ import {
   Search,
   SlidersHorizontal,
   Trash2,
+  Truck,
   Upload,
+  Users,
   X,
 } from 'lucide-react';
 import {
@@ -460,10 +465,10 @@ export function StockView({
           </button>
           <div className="min-w-0">
             <h1 className="truncate whitespace-nowrap text-[19px] font-bold tracking-[-0.03em] text-[#111113] dark:text-[#F4F4F5] sm:text-[22px]">
-              Gestion de stock
+              Votre stock
             </h1>
-            <p className="truncate text-[12px] text-[#6E6E77] dark:text-[#A1A1AA]">
-              Articles, scanner, clients, fournisseurs, facturation et entreprise.
+            <p className="hidden truncate text-[12px] text-[#6E6E77] dark:text-[#A1A1AA] sm:block">
+              Vos articles, vos clients, vos fournisseurs et vos factures.
             </p>
           </div>
         </div>
@@ -473,6 +478,7 @@ export function StockView({
             type="button"
             onClick={() => void loadData()}
             aria-label="Actualiser"
+            title="Actualiser"
             className="flex h-10 w-10 items-center justify-center rounded-md border border-black/[0.07] bg-white text-[#52525B] transition-colors hover:text-[#111113] dark:border-white/[0.09] dark:bg-[#16161A] dark:text-[#A1A1AA] dark:hover:text-[#F4F4F5]"
           >
             <RefreshCw className={`h-4 w-4 ${loading ? 'animate-spin' : ''}`} />
@@ -481,7 +487,8 @@ export function StockView({
             type="button"
             onClick={() => setScannerOpen(true)}
             aria-label="Scanner un code-barres"
-            className="inline-flex h-10 items-center gap-1.5 whitespace-nowrap rounded-md border border-black/[0.07] bg-white px-3 text-[12px] font-medium text-[#111113] transition-colors hover:bg-[#FAFAFC] dark:border-white/[0.09] dark:bg-[#16161A] dark:text-[#F4F4F5] dark:hover:bg-[#1F1F26]"
+            title="Scanner un code-barres"
+            className="inline-flex h-10 w-10 items-center justify-center gap-1.5 whitespace-nowrap rounded-md border border-black/[0.07] bg-white text-[12px] font-medium text-[#111113] transition-colors hover:bg-[#FAFAFC] dark:border-white/[0.09] dark:bg-[#16161A] dark:text-[#F4F4F5] dark:hover:bg-[#1F1F26] sm:w-auto sm:px-3"
           >
             <ScanBarcode className="h-4 w-4 text-[#047857] dark:text-[#34D399]" />
             <span className="hidden sm:inline">Scanner</span>
@@ -501,10 +508,11 @@ export function StockView({
           <button
             type="button"
             onClick={() => openCreateModal()}
-            className="nb-btn-accent inline-flex h-10 items-center gap-1.5 whitespace-nowrap rounded-md px-3.5 text-[12.5px] font-semibold sm:px-4"
+            aria-label="Nouvel article"
+            title="Nouvel article"
+            className="nb-btn-accent inline-flex h-10 w-10 items-center justify-center gap-1.5 whitespace-nowrap rounded-md text-[12.5px] font-semibold sm:w-auto sm:px-4"
           >
             <Plus className="h-4 w-4" />
-            <span className="sm:hidden">Article</span>
             <span className="hidden sm:inline">Nouvel article</span>
           </button>
         </div>
@@ -516,7 +524,7 @@ export function StockView({
       <div className="no-print grid grid-cols-2 gap-3 lg:grid-cols-4">
         <div className="min-w-0 overflow-hidden rounded-lg border border-black/[0.07] bg-white p-4 dark:border-white/[0.08] dark:bg-[#16161A]">
           <div className="truncate text-[11px] font-medium text-[#6E6E77] dark:text-[#A1A1AA]">
-            Articles enregistrés
+            Articles
           </div>
           <div className="mt-1.5 truncate font-mono text-[22px] font-bold tracking-tight text-[#111113] tabular-nums dark:text-[#F4F4F5] sm:text-[24px]">
             {summary.totalItems}
@@ -524,7 +532,7 @@ export function StockView({
         </div>
         <div className="min-w-0 overflow-hidden rounded-lg border border-black/[0.07] bg-white p-4 dark:border-white/[0.08] dark:bg-[#16161A]">
           <div className="truncate text-[11px] font-medium text-[#6E6E77] dark:text-[#A1A1AA]">
-            Pièces en stock
+            En stock
           </div>
           <div className="mt-1.5 truncate font-mono text-[22px] font-bold tracking-tight text-[#111113] tabular-nums dark:text-[#F4F4F5] sm:text-[24px]">
             {summary.totalUnits.toLocaleString('fr-FR')}
@@ -610,10 +618,12 @@ export function StockView({
               <button
                 type="button"
                 onClick={() => onCreateRestockReminder(alertItems)}
-                className="inline-flex h-7 items-center gap-1.5 rounded-md bg-[#E11D48] px-2.5 text-[11px] font-semibold text-white hover:bg-[#BE123C]"
+                aria-label="Programmer un rappel"
+                title="Programmer un rappel"
+                className="inline-flex h-7 w-8 items-center justify-center gap-1.5 rounded-md bg-[#E11D48] text-[11px] font-semibold text-white hover:bg-[#BE123C] sm:w-auto sm:px-2.5"
               >
                 <BellPlus className="h-3.5 w-3.5" />
-                Programmer un rappel
+                <span className="hidden sm:inline">Programmer un rappel</span>
               </button>
             )}
           </div>
@@ -626,27 +636,40 @@ export function StockView({
         <div className="inline-flex overflow-x-auto rounded-md border border-black/[0.06] bg-white p-0.5 dark:border-white/[0.06] dark:bg-[#141418]">
           {(
             [
-              ['catalogue', `Catalogue (${items.length})`],
-              ['mouvements', `Mouvements (${movements.length})`],
-              ['clients', `Clients (${clients.length})`],
-              ['fournisseurs', `Fournisseurs (${suppliers.length})`],
-              ['factures', `Facturation (${invoices.length})`],
-              ['entreprise', 'Entreprise'],
-            ] as [StockSubTab, string][]
-          ).map(([id, label]) => (
-            <button
-              key={id}
-              type="button"
-              onClick={() => setSubTab(id)}
-              className={`h-8 shrink-0 whitespace-nowrap rounded px-2.5 text-[11.5px] font-medium transition-colors ${
-                subTab === id
-                  ? 'bg-[#111113] text-white dark:bg-[#F4F4F5] dark:text-[#0C0C0E]'
-                  : 'text-[#6E6E77] hover:text-[#111113] dark:text-[#A1A1AA] dark:hover:text-[#F4F4F5]'
-              }`}
-            >
-              {label}
-            </button>
-          ))}
+              { id: 'catalogue', label: 'Catalogue', count: items.length, icon: Package },
+              { id: 'mouvements', label: 'Mouvements', count: movements.length, icon: ArrowRightLeft },
+              { id: 'clients', label: 'Clients', count: clients.length, icon: Users },
+              { id: 'fournisseurs', label: 'Fournisseurs', count: suppliers.length, icon: Truck },
+              { id: 'factures', label: 'Facturation', count: invoices.length, icon: FileText },
+              { id: 'entreprise', label: 'Entreprise', count: null, icon: Building2 },
+            ] as const
+          ).map((item) => {
+            const Icon = item.icon;
+            const active = subTab === item.id;
+            return (
+              <button
+                key={item.id}
+                type="button"
+                onClick={() => setSubTab(item.id)}
+                aria-label={item.count !== null ? `${item.label} (${item.count})` : item.label}
+                title={item.count !== null ? `${item.label} (${item.count})` : item.label}
+                className={`inline-flex h-8 shrink-0 items-center justify-center gap-1.5 whitespace-nowrap rounded px-2.5 text-[11.5px] font-medium transition-colors ${
+                  active
+                    ? 'bg-[#111113] text-white dark:bg-[#F4F4F5] dark:text-[#0C0C0E]'
+                    : 'text-[#6E6E77] hover:text-[#111113] dark:text-[#A1A1AA] dark:hover:text-[#F4F4F5]'
+                }`}
+              >
+                <Icon className="h-3.5 w-3.5 shrink-0" strokeWidth={1.9} />
+                <span className="hidden sm:inline">{item.label}</span>
+                {item.count !== null && (
+                  <span className="font-mono text-[10.5px] tabular-nums opacity-75">
+                    <span className="hidden sm:inline">({item.count})</span>
+                    <span className="sm:hidden">{item.count}</span>
+                  </span>
+                )}
+              </button>
+            );
+          })}
         </div>
         ) : (
           <div />
@@ -706,13 +729,13 @@ export function StockView({
               </div>
               <h2 className="mt-3 text-[13.5px] font-semibold text-[#111113] dark:text-[#F4F4F5]">
                 {items.length === 0
-                  ? 'Aucun article en stock pour le moment'
-                  : 'Aucun article ne correspond à votre filtre'}
+                  ? 'Votre rayon est encore vide'
+                  : 'Rien ne correspond à votre recherche'}
               </h2>
               <p className="mt-1 max-w-sm text-[11.5px] text-[#6E6E77] dark:text-[#A1A1AA]">
                 {items.length === 0
-                  ? 'Ajoutez vos produits, consommables ou équipements pour suivre les quantités, seuils et mouvements.'
-                  : 'Modifiez votre recherche ou réinitialisez le filtre de statut.'}
+                  ? 'Ajoutez vos premiers articles pour suivre vos quantités et vos seuils.'
+                  : 'Essayez un autre mot ou changez de filtre.'}
               </p>
               {items.length === 0 && (
                 <button
@@ -997,10 +1020,10 @@ export function StockView({
             <div className="flex flex-col items-center justify-center px-4 py-8 text-center">
               <Package className="h-7 w-7 text-[#8E8E96]" />
               <p className="mt-2.5 text-[13px] font-medium text-[#111113] dark:text-[#F4F4F5]">
-                Aucun mouvement enregistré
+                Pas encore de mouvement
               </p>
               <p className="mt-1 text-[11.5px] text-[#6E6E77] dark:text-[#A1A1AA]">
-                Les entrées, sorties et ajustements d’inventaire apparaîtront ici.
+                Vos entrées, sorties et ajustements s’afficheront ici.
               </p>
             </div>
           ) : (

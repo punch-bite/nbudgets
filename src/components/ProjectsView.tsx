@@ -806,11 +806,12 @@ export function ProjectsView({
         <button
           type="button"
           onClick={openCreateModal}
-          className="nb-btn-accent nb-nav-item inline-flex h-10 shrink-0 items-center gap-1.5 whitespace-nowrap rounded-lg px-3.5 text-[13px] font-semibold transition-all active:scale-[0.985] sm:px-4"
+          aria-label="Nouveau projet"
+          title="Nouveau projet"
+          className="nb-btn-accent nb-nav-item inline-flex h-10 w-10 shrink-0 items-center justify-center gap-1.5 whitespace-nowrap rounded-lg text-[13px] font-semibold transition-all active:scale-[0.985] sm:w-auto sm:px-4"
         >
           <Plus className="h-4 w-4 shrink-0" strokeWidth={2.3} />
-          <span>Nouveau</span>
-          <span className="hidden sm:inline">projet</span>
+          <span className="hidden sm:inline">Nouveau projet</span>
         </button>
       </div>
 
@@ -906,7 +907,7 @@ export function ProjectsView({
         >
           <FolderKanban className="h-7 w-7 text-[#A1A1AA]" strokeWidth={1.7} />
           <h2 className="mt-3 text-[15px] font-semibold text-[#111113] dark:text-[#F4F4F5]">
-            {projects.length === 0 ? 'Aucun projet budgétaire' : 'Aucun projet dans ce filtre'}
+            {projects.length === 0 ? 'Pas encore de projet' : 'Rien dans ce filtre'}
           </h2>
           <p className="mt-1.5 max-w-sm text-[13px] leading-relaxed text-[#6E6E77] dark:text-[#A1A1AA]">
             Créez un projet (voyage, travaux, événement, équipement) pour suivre son enveloppe et ses dépenses associées.

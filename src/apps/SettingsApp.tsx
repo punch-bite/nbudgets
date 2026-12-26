@@ -449,7 +449,7 @@ export function SettingsApp() {
     shortLabel: string;
     icon: typeof SlidersHorizontal;
   }[] = [
-    { id: 'service', label: `Service · ${currentTargetMeta.shortLabel}`, shortLabel: 'Service', icon: SlidersHorizontal },
+    { id: 'service', label: `Réglages · ${currentTargetMeta.shortLabel}`, shortLabel: 'Espace', icon: SlidersHorizontal },
     { id: 'apparence', label: 'Apparence & Devise', shortLabel: 'Apparence', icon: Palette },
     { id: 'securite', label: 'Sécurité & PIN', shortLabel: 'Sécurité', icon: ShieldCheck },
     { id: 'donnees', label: 'Données & Sauvegardes', shortLabel: 'Données', icon: Database },
@@ -473,7 +473,7 @@ export function SettingsApp() {
                 Version {APP_VERSION}
               </p>
               <p className="text-[10.5px] text-[#7A7A85] dark:text-[#8E8E98] truncate">
-                Affecté · {currentTargetMeta.shortLabel}
+                Espace · {currentTargetMeta.shortLabel}
               </p>
             </div>
           </div>
@@ -502,7 +502,7 @@ export function SettingsApp() {
 
           <div className="mt-5 pt-4 space-y-1">
             <p className="px-3 pb-1 text-[10px] font-semibold uppercase tracking-[0.06em] text-[#8E8E98]">
-              Modules affectés
+              Aller vers
             </p>
             {returnTo && (
               <button
@@ -511,7 +511,7 @@ export function SettingsApp() {
                 className="w-full flex items-center gap-2.5 px-3 py-2 rounded-lg text-[12.5px] font-semibold nb-text-accent hover:bg-[#F5F5F7] dark:hover:bg-[#1C1C22] transition-colors cursor-pointer"
               >
                 <ArrowLeft className="h-3.5 w-3.5 shrink-0" />
-                <span className="truncate">Retour au service</span>
+                <span className="truncate">Revenir à l’espace</span>
               </button>
             )}
             <button
@@ -531,7 +531,7 @@ export function SettingsApp() {
               className="w-full flex items-center gap-2.5 px-3 py-2 rounded-lg text-[12.5px] font-medium text-[#6E6E77] dark:text-[#9898A3] hover:text-[#111113] dark:hover:text-[#F4F4F6] hover:bg-[#F5F5F7] dark:hover:bg-[#1C1C22] transition-colors cursor-pointer"
             >
               <LayoutGrid className="h-4 w-4 shrink-0" />
-              <span className="truncate">Tableau global</span>
+              <span className="truncate">Accueil</span>
             </button>
             <button
               type="button"
@@ -539,7 +539,7 @@ export function SettingsApp() {
               className="w-full flex items-center gap-2.5 px-3 py-2 rounded-lg text-[12.5px] font-medium text-[#6E6E77] dark:text-[#9898A3] hover:text-[#111113] dark:hover:text-[#F4F4F6] hover:bg-[#F5F5F7] dark:hover:bg-[#1C1C22] transition-colors cursor-pointer"
             >
               <Layers className="h-4 w-4 shrink-0" />
-              <span className="truncate">Tous les services</span>
+              <span className="truncate">Services</span>
             </button>
           </div>
         </div>
@@ -1144,19 +1144,21 @@ export function SettingsApp() {
               <button
                 key={item.id}
                 type="button"
+                aria-label={item.shortLabel}
+                title={item.label}
                 onClick={() => setSection(item.id)}
                 className={`flex flex-col items-center justify-center gap-0.5 py-1.5 rounded-lg transition-colors cursor-pointer ${
                   active ? 'nb-text-accent' : 'text-[#6E6E77] dark:text-[#9898A3]'
                 }`}
               >
                 <span
-                  className={`h-7 px-3 rounded-lg flex items-center justify-center transition-colors ${
+                  className={`flex h-7 items-center justify-center rounded-lg px-3 transition-colors ${
                     active ? 'nb-btn-accent shadow-xs' : ''
                   }`}
                 >
                   <Icon className="h-[18px] w-[18px]" strokeWidth={active ? 2.25 : 1.75} />
                 </span>
-                <span className="text-[10.5px] font-semibold tracking-tight leading-none truncate">
+                <span className="max-w-full truncate text-[10.5px] font-semibold leading-none tracking-tight">
                   {item.shortLabel}
                 </span>
               </button>
@@ -1165,15 +1167,17 @@ export function SettingsApp() {
 
           <button
             type="button"
+            aria-label="Menu"
+            title="Plus"
             onClick={() => setMoreMenuOpen(true)}
             className={`flex flex-col items-center justify-center gap-0.5 py-1.5 rounded-lg transition-colors cursor-pointer ${
               moreMenuOpen ? 'nb-text-accent' : 'text-[#6E6E77] dark:text-[#9898A3]'
             }`}
           >
-            <span className="h-7 px-3 rounded-lg flex items-center justify-center">
+            <span className="flex h-7 items-center justify-center rounded-lg px-3">
               <MoreHorizontal className="h-[18px] w-[18px]" strokeWidth={2} />
             </span>
-            <span className="text-[10.5px] font-semibold tracking-tight leading-none">Plus</span>
+            <span className="text-[10.5px] font-semibold leading-none tracking-tight">Plus</span>
           </button>
         </div>
       </nav>
@@ -1182,12 +1186,12 @@ export function SettingsApp() {
       <BottomSheetModal
         open={moreMenuOpen}
         onClose={() => setMoreMenuOpen(false)}
-        title="Paramètres · Affectation & Suite"
+        title="Réglages de l'espace"
       >
         <div className="space-y-4">
           <div className="space-y-1.5">
             <p className="text-[11px] font-semibold uppercase tracking-[0.06em] text-[#7A7A85] dark:text-[#8E8E98]">
-              Affecter Paramètres à un service
+              Choisir l’espace à régler
             </p>
             <div className="grid grid-cols-2 gap-2">
               {ALL_TARGETS.map((itemTarget) => {

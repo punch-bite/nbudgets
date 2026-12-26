@@ -402,14 +402,17 @@ export function ReportView({
           <button
             type="button"
             onClick={() => setViewMode((v) => (v === 'editor' ? 'history' : 'editor'))}
-            className={`inline-flex h-10 shrink-0 items-center gap-1.5 whitespace-nowrap rounded-md px-3.5 text-[12px] font-semibold transition-colors ${
+            aria-label={`Historique (${invoices.length})`}
+            title={`Historique (${invoices.length})`}
+            className={`inline-flex h-10 shrink-0 items-center justify-center gap-1.5 whitespace-nowrap rounded-md px-2.5 text-[12px] font-semibold transition-colors sm:px-3.5 ${
               viewMode === 'history'
                 ? 'bg-[#111113] text-white dark:bg-[#F4F4F5] dark:text-[#0C0C0E]'
                 : 'bg-white text-[#111113] shadow-[0_2px_10px_-4px_rgba(17,17,19,0.08)] hover:bg-[#FAFAFC] dark:bg-[#16161A] dark:text-[#F4F4F5] dark:shadow-none dark:hover:bg-[#1F1F26]'
             }`}
           >
             <History className="h-4 w-4 shrink-0" />
-            <span>Historique ({invoices.length})</span>
+            <span className="hidden sm:inline">Historique ({invoices.length})</span>
+            <span className="font-mono text-[11px] tabular-nums sm:hidden">{invoices.length}</span>
           </button>
 
           {viewMode === 'editor' && (
@@ -418,10 +421,12 @@ export function ReportView({
                 <button
                   type="button"
                   onClick={handleSaveRecord}
-                  className="inline-flex h-10 shrink-0 items-center gap-1.5 whitespace-nowrap rounded-md bg-[#E7F4ED] px-3.5 text-[12px] font-semibold text-[#047857] transition-colors hover:bg-[#D1EAD9] dark:bg-[#13221C] dark:text-[#6EE7B7] dark:hover:bg-[#192E26]"
+                  aria-label={savedFlash ? 'Archivé' : 'Archiver'}
+                  title={savedFlash ? 'Archivé' : 'Archiver'}
+                  className="inline-flex h-10 w-10 shrink-0 items-center justify-center gap-1.5 whitespace-nowrap rounded-md bg-[#E7F4ED] text-[12px] font-semibold text-[#047857] transition-colors hover:bg-[#D1EAD9] dark:bg-[#13221C] dark:text-[#6EE7B7] dark:hover:bg-[#192E26] sm:w-auto sm:px-3.5"
                 >
                   <BookmarkCheck className="h-4 w-4 shrink-0" />
-                  <span>{savedFlash ? 'Archivé' : 'Archiver'}</span>
+                  <span className="hidden sm:inline">{savedFlash ? 'Archivé' : 'Archiver'}</span>
                 </button>
               )}
 
@@ -429,28 +434,34 @@ export function ReportView({
                 type="button"
                 onClick={() => exportExpensesToCsv(report.expenses, currency, customCategories)}
                 disabled={report.expenses.length === 0}
-                className="inline-flex h-10 shrink-0 items-center gap-1.5 whitespace-nowrap rounded-md bg-white px-3 text-[12px] font-semibold text-[#111113] shadow-[0_2px_10px_-4px_rgba(17,17,19,0.08)] transition-colors hover:bg-[#FAFAFC] disabled:cursor-not-allowed disabled:opacity-40 dark:bg-[#16161A] dark:text-[#F4F4F5] dark:shadow-none dark:hover:bg-[#1F1F26]"
+                aria-label="Exporter en tableur"
+                title="Tableur"
+                className="inline-flex h-10 w-10 shrink-0 items-center justify-center gap-1.5 whitespace-nowrap rounded-md bg-white text-[12px] font-semibold text-[#111113] shadow-[0_2px_10px_-4px_rgba(17,17,19,0.08)] transition-colors hover:bg-[#FAFAFC] disabled:cursor-not-allowed disabled:opacity-40 dark:bg-[#16161A] dark:text-[#F4F4F5] dark:shadow-none dark:hover:bg-[#1F1F26] sm:w-auto sm:px-3"
               >
                 <Download className="h-4 w-4 shrink-0" />
-                <span>Tableur</span>
+                <span className="hidden sm:inline">Tableur</span>
               </button>
 
               <button
                 type="button"
                 onClick={handleDownloadHtml}
-                className="inline-flex h-10 shrink-0 items-center gap-1.5 whitespace-nowrap rounded-md bg-white px-3 text-[12px] font-semibold text-[#111113] shadow-[0_2px_10px_-4px_rgba(17,17,19,0.08)] transition-colors hover:bg-[#FAFAFC] dark:bg-[#16161A] dark:text-[#F4F4F5] dark:shadow-none dark:hover:bg-[#1F1F26]"
+                aria-label="Télécharger en fiche web"
+                title="Fiche web"
+                className="inline-flex h-10 w-10 shrink-0 items-center justify-center gap-1.5 whitespace-nowrap rounded-md bg-white text-[12px] font-semibold text-[#111113] shadow-[0_2px_10px_-4px_rgba(17,17,19,0.08)] transition-colors hover:bg-[#FAFAFC] dark:bg-[#16161A] dark:text-[#F4F4F5] dark:shadow-none dark:hover:bg-[#1F1F26] sm:w-auto sm:px-3"
               >
                 <FileCode2 className="h-4 w-4 shrink-0" />
-                <span>Fiche web</span>
+                <span className="hidden sm:inline">Fiche web</span>
               </button>
 
               <button
                 type="button"
                 onClick={handlePrint}
-                className="inline-flex h-10 shrink-0 items-center gap-1.5 whitespace-nowrap rounded-md bg-[#111113] px-4 text-[12px] font-semibold text-white transition-colors hover:bg-[#27272A] dark:bg-[#F4F4F5] dark:text-[#0C0C0E] dark:hover:bg-white"
+                aria-label="Imprimer en PDF"
+                title="Imprimer en PDF"
+                className="inline-flex h-10 w-10 shrink-0 items-center justify-center gap-1.5 whitespace-nowrap rounded-md bg-[#111113] text-[12px] font-semibold text-white transition-colors hover:bg-[#27272A] dark:bg-[#F4F4F5] dark:text-[#0C0C0E] dark:hover:bg-white sm:w-auto sm:px-4"
               >
                 <Printer className="h-4 w-4 shrink-0" />
-                <span>PDF</span>
+                <span className="hidden sm:inline">PDF</span>
               </button>
             </>
           )}
@@ -469,10 +480,10 @@ export function ReportView({
           {invoices.length === 0 ? (
             <div className="px-6 py-14 text-center">
               <p className="text-[12.5px] font-semibold text-[#111113] dark:text-[#F4F4F5]">
-                Aucune archive pour le moment
+                Pas encore d’archive
               </p>
               <p className="mt-1 text-[12px] text-[#6E6E77] dark:text-[#A1A1AA]">
-                Cliquez sur &laquo; Archiver &raquo; pour enregistrer une facture numérotée.
+                Appuyez sur &laquo; Archiver &raquo; pour garder une facture de côté.
               </p>
             </div>
           ) : (

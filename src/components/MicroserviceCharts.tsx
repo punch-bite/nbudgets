@@ -45,7 +45,7 @@ export function GroupedBarChart({
   secondaryDotClass,
   formatValue,
   formatShort = defaultShortFormat,
-  emptyText = 'Aucune donnée sur cette période.',
+  emptyText = 'Rien à afficher sur cette période.',
   loading = false,
 }: GroupedBarChartProps) {
   const [selectedKey, setSelectedKey] = useState<string | null>(null);
@@ -68,7 +68,7 @@ export function GroupedBarChart({
 
   if (!hasData) {
     return (
-      <div className="flex h-56 items-center justify-center rounded-md bg-black/[0.025] px-4 text-center text-[12.5px] text-[#6E6E77] dark:bg-white/[0.03] dark:text-[#A1A1AA]">
+      <div className="flex h-56 w-full items-center justify-center rounded-md bg-black/[0.025] px-4 text-center text-[12.5px] text-[#6E6E77] dark:bg-white/[0.03] dark:text-[#A1A1AA]">
         {emptyText}
       </div>
     );
@@ -213,7 +213,7 @@ export function TrendAreaChart({
   fillId,
   fillColor,
   formatValue,
-  emptyText = 'Aucune variation à afficher sur cette période.',
+  emptyText = 'Pas encore de mouvement ici.',
   loading = false,
 }: TrendAreaChartProps) {
   const [selectedIdx, setSelectedIdx] = useState<number | null>(null);
@@ -233,7 +233,7 @@ export function TrendAreaChart({
 
   if (!stats || data.every((d) => d.value === 0)) {
     return (
-      <div className="flex h-56 items-center justify-center rounded-md bg-black/[0.025] px-4 text-center text-[12.5px] text-[#6E6E77] dark:bg-white/[0.03] dark:text-[#A1A1AA]">
+      <div className="flex h-56 w-full items-center justify-center rounded-md bg-black/[0.025] px-4 text-center text-[12.5px] text-[#6E6E77] dark:bg-white/[0.03] dark:text-[#A1A1AA]">
         {emptyText}
       </div>
     );
@@ -379,7 +379,7 @@ export function BreakdownDonutChart({
   segments,
   formatValue,
   centerLabel,
-  emptyText = 'Aucune répartition disponible pour le moment.',
+  emptyText = 'Ajoutez une opération pour voir le détail.',
   loading = false,
 }: BreakdownDonutChartProps) {
   const [activeId, setActiveId] = useState<string | null>(null);
@@ -395,7 +395,7 @@ export function BreakdownDonutChart({
 
   if (total <= 0 || segments.length === 0) {
     return (
-      <div className="flex h-48 items-center justify-center rounded-md bg-black/[0.025] px-4 text-center text-[12.5px] text-[#6E6E77] dark:bg-white/[0.03] dark:text-[#A1A1AA]">
+      <div className="flex h-48 w-full items-center justify-center rounded-md bg-black/[0.025] px-4 text-center text-[12.5px] text-[#6E6E77] dark:bg-white/[0.03] dark:text-[#A1A1AA]">
         {emptyText}
       </div>
     );
@@ -420,9 +420,9 @@ export function BreakdownDonutChart({
   const activeSeg = arcs.find((a) => a.id === activeId) ?? null;
 
   return (
-    <div className="flex min-w-0 flex-col items-center gap-5 sm:flex-row sm:items-center">
+    <div className="flex w-full min-w-0 flex-col items-center justify-center gap-5 sm:flex-row sm:items-center">
       {/* Donut ring */}
-      <div className="relative flex h-[148px] w-[148px] shrink-0 items-center justify-center">
+      <div className="relative mx-auto flex h-[148px] w-[148px] shrink-0 items-center justify-center sm:mx-0">
         <svg viewBox={`0 0 ${size} ${size}`} className="h-full w-full -rotate-90">
           <circle
             cx={size / 2}
@@ -523,7 +523,7 @@ interface HorizontalBarListProps {
 
 export function HorizontalBarList({
   items,
-  emptyText = 'Aucun élément à afficher pour le moment.',
+  emptyText = 'Rien à afficher pour l’instant.',
   trackClass = 'bg-black/[0.06] dark:bg-white/[0.08]',
   loading = false,
 }: HorizontalBarListProps) {

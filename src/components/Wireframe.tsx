@@ -776,13 +776,48 @@ export function HubDashboardWireframe() {
 
 export function ProfilePageWireframe() {
   return (
-    <WireframeRegion label="Chargement du profil" className="grid grid-cols-1 gap-4 lg:grid-cols-12 lg:gap-5">
-      <div className="lg:col-span-8">
-        <FormCardWireframe fields={4} />
-      </div>
-      <div className="space-y-4 lg:col-span-4">
-        <ListCardWireframe rows={3} withHeader />
-        <ListCardWireframe rows={2} withHeader />
+    <WireframeRegion label="Chargement du profil" className="space-y-5">
+      <section
+        aria-hidden="true"
+        className="overflow-hidden rounded-2xl border border-black/[0.07] bg-white dark:border-white/[0.08] dark:bg-[#121216]"
+      >
+        <div className="h-24 w-full bg-[#EAEAEF] dark:bg-[#1A1A22] sm:h-28" />
+        <div className="px-5 pb-5 sm:px-6 sm:pb-6">
+          <div className="-mt-10 flex flex-col gap-4 sm:-mt-12 sm:flex-row sm:items-end sm:justify-between">
+            <div className="flex items-end gap-4">
+              <WireframeCircle
+                size={84}
+                className="ring-4 ring-white dark:ring-[#121216]"
+              />
+              <div className="space-y-2 pb-1">
+                <WireframeBlock className="h-6 w-44 max-w-full" />
+                <WireframeBlock className="h-3.5 w-56 max-w-full opacity-70" />
+              </div>
+            </div>
+            <div className="flex gap-2">
+              <WireframeBlock className="h-10 w-10 !rounded-xl sm:w-32" />
+            </div>
+          </div>
+        </div>
+        <div className="grid grid-cols-3 divide-x divide-black/[0.07] border-t border-black/[0.07] dark:divide-white/[0.08] dark:border-white/[0.08]">
+          {Array.from({ length: 3 }).map((_, idx) => (
+            <div key={idx} className="space-y-1.5 px-4 py-3.5 sm:px-5">
+              <WireframeBlock className="h-2.5 w-16 opacity-70" />
+              <WireframeBlock className="h-4 w-24 max-w-full" />
+            </div>
+          ))}
+        </div>
+      </section>
+
+      <div className="grid grid-cols-1 gap-5 lg:grid-cols-12">
+        <div className="space-y-5 lg:col-span-7">
+          <FormCardWireframe fields={2} />
+          <ListCardWireframe rows={4} withHeader withAvatar />
+        </div>
+        <div className="space-y-5 lg:col-span-5">
+          <ListCardWireframe rows={3} withHeader />
+          <ListCardWireframe rows={2} withHeader />
+        </div>
       </div>
     </WireframeRegion>
   );

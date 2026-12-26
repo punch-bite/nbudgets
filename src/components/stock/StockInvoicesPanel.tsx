@@ -821,10 +821,12 @@ export function StockInvoicesPanel({
             exportStockInvoicesToCsv(invoices);
             onNotify?.('Export documents généré.');
           }}
-          className="inline-flex h-10 shrink-0 items-center gap-1.5 whitespace-nowrap rounded-lg border border-black/[0.06] bg-white px-3 text-[12px] font-semibold text-[#111113] transition-colors hover:bg-[#FAFAFC] disabled:opacity-45 dark:border-white/[0.06] dark:bg-[#141418] dark:text-[#F4F4F5] dark:hover:bg-[#1C1C22]"
+          aria-label="Exporter en tableur"
+          title="Télécharger"
+          className="inline-flex h-10 w-10 shrink-0 items-center justify-center gap-1.5 whitespace-nowrap rounded-lg border border-black/[0.06] bg-white text-[12px] font-semibold text-[#111113] transition-colors hover:bg-[#FAFAFC] disabled:opacity-45 dark:border-white/[0.06] dark:bg-[#141418] dark:text-[#F4F4F5] dark:hover:bg-[#1C1C22] sm:w-auto sm:px-3"
         >
-          <Download className="h-3.5 w-3.5 shrink-0" />
-          <span>Télécharger</span>
+          <Download className="h-4 w-4 shrink-0 sm:h-3.5 sm:w-3.5" />
+          <span className="hidden sm:inline">Télécharger</span>
         </button>
       </div>
 
@@ -836,10 +838,10 @@ export function StockInvoicesPanel({
               <FileText className="h-5 w-5" />
             </div>
             <h3 className="mt-3 text-[13.5px] font-semibold text-[#111113] dark:text-[#F4F4F5]">
-              Aucun document enregistré
+              Pas encore de document
             </h3>
             <p className="mt-1 max-w-sm text-[11.5px] text-[#6E6E77] dark:text-[#A1A1AA]">
-              Créez des devis, bons de livraison, factures de vente/achat ou avoirs liés à votre stock et vos portefeuilles.
+              Préparez vos devis, bons de livraison, factures ou avoirs en quelques clics.
             </p>
           </div>
         ) : (
@@ -909,10 +911,11 @@ export function StockInvoicesPanel({
                       <button
                         type="button"
                         onClick={() => openEditModal(inv)}
-                        className="inline-flex h-8 items-center gap-1 rounded bg-[#F2F2F5] px-2.5 text-[11px] font-medium text-[#111113] dark:bg-[#22222A] dark:text-[#F4F4F5]"
+                        aria-label="Modifier"
+                        title="Modifier"
+                        className="flex h-8 w-8 items-center justify-center rounded bg-[#F2F2F5] text-[#111113] dark:bg-[#22222A] dark:text-[#F4F4F5]"
                       >
                         <Pencil className="h-3.5 w-3.5" />
-                        Modifier
                       </button>
                       {canConvert && (
                         <button

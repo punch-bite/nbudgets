@@ -1951,6 +1951,8 @@ export default function App() {
               key={item.key}
               type="button"
               onClick={item.onClick}
+              aria-label={item.label}
+              title={item.label}
               aria-expanded={item.key === 'plus' ? moreMenuOpen : undefined}
               style={item.active && !item.isAdd ? { color: 'var(--nb-accent-text)' } : undefined}
               className={`nb-nav-item flex min-h-[44px] min-w-0 flex-col items-center justify-center gap-0.5 transition-colors focus-visible:outline-none ${
@@ -1961,7 +1963,7 @@ export default function App() {
             >
               {item.isAdd ? (
                 <span
-                  className={`flex h-8 w-8 items-center justify-center rounded transition-colors ${
+                  className={`flex h-8 w-8 items-center justify-center rounded-lg transition-colors ${
                     item.active
                       ? 'nb-btn-accent'
                       : 'bg-[#F4F4F5] text-[#111113] dark:bg-[#222228] dark:text-[#F4F4F5]'
@@ -1973,7 +1975,7 @@ export default function App() {
                 <Icon className="h-5 w-5" strokeWidth={item.active ? 2.2 : 1.8} />
               )}
               <span
-                className={`max-w-full truncate whitespace-nowrap text-[10px] font-medium ${
+                className={`max-w-full truncate whitespace-nowrap text-[10px] font-medium leading-tight ${
                   item.isAdd ? 'mt-0.5' : ''
                 }`}
               >
@@ -1988,7 +1990,7 @@ export default function App() {
       <BottomSheetModal
         open={moreMenuOpen}
         onClose={() => setMoreMenuOpen(false)}
-        title="Plus de menus"
+        title="Menu"
       >
         <div className="space-y-4">
           <div className="space-y-1.5">
@@ -2023,7 +2025,7 @@ export default function App() {
                       Tableau de bord
                     </span>
                     <span className="block truncate text-[11px] text-[#6E6E77] dark:text-[#A1A1AA]">
-                      Synthèse mensuelle, soldes et graphiques
+                      Votre mois, vos comptes et vos courbes
                     </span>
                   </span>
                 </span>

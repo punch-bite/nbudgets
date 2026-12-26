@@ -419,7 +419,7 @@ export function HubApp({ initialView = 'dashboard' }: HubAppProps) {
           {[
             {
               id: 'dashboard',
-              label: 'Vue d’ensemble',
+              label: 'Accueil',
               icon: LayoutGrid,
               active: view === 'dashboard',
               onClick: () => navigateToApp('/'),
@@ -543,7 +543,7 @@ export function HubApp({ initialView = 'dashboard' }: HubAppProps) {
               </div>
               <div className="min-w-0 leading-none">
                 <h1 className="truncate font-[var(--font-display)] text-[17px] font-bold tracking-[-0.02em] sm:text-[20px]">
-                  {legalOpen ? 'Mentions légales' : view === 'services' ? 'Services' : 'Vue d’ensemble'}
+                  {legalOpen ? 'Mentions légales' : view === 'services' ? 'Services' : 'Accueil'}
                 </h1>
                 <div className="mt-0.5 text-[10px] font-medium text-[#8E8E96] tabular-nums dark:text-[#71717A] lg:hidden">
                   Version {APP_VERSION}
@@ -586,7 +586,7 @@ export function HubApp({ initialView = 'dashboard' }: HubAppProps) {
             <div className="nb-page-enter min-w-0 space-y-6">
               {/* Single flat 4-column hairline KPI strip */}
               <section
-                aria-label="Indicateurs globaux"
+                aria-label="L'essentiel"
                 className="nb-card-enter grid grid-cols-2 divide-x divide-y divide-black/[0.07] overflow-hidden rounded-md border border-black/[0.07] bg-white dark:divide-white/[0.08] dark:border-white/[0.08] dark:bg-[#121216] lg:grid-cols-4 lg:divide-y-0"
               >
                 <div className="min-w-0 px-4 py-3.5 sm:px-5 sm:py-4">
@@ -679,8 +679,12 @@ export function HubApp({ initialView = 'dashboard' }: HubAppProps) {
                       {stats.totalAlerts}
                     </span>
                     {stats.criticalStockCount > 0 && (
-                      <span className="nb-stock-alert-badge shrink-0 rounded border border-[#DC2626]/25 bg-[#FFF1F2] px-1.5 py-0.5 text-[10px] font-semibold text-[#BE123C] dark:border-[#FB7185]/30 dark:bg-[#4C0519]/40 dark:text-[#FB7185]">
-                        Stock bas
+                      <span
+                        title="Stock bas"
+                        className="nb-stock-alert-badge shrink-0 rounded border border-[#DC2626]/25 bg-[#FFF1F2] px-1.5 py-0.5 text-[10px] font-semibold text-[#BE123C] dark:border-[#FB7185]/30 dark:bg-[#4C0519]/40 dark:text-[#FB7185]"
+                      >
+                        <span className="hidden sm:inline">Stock bas</span>
+                        <span className="sm:hidden">Bas</span>
                       </span>
                     )}
                   </div>
@@ -695,15 +699,18 @@ export function HubApp({ initialView = 'dashboard' }: HubAppProps) {
               <section className="space-y-2.5">
                 <div className="flex items-center justify-between gap-2">
                   <h2 className="font-[var(--font-display)] text-[13px] font-semibold tracking-[-0.01em] text-[#111113] dark:text-[#F4F4F5]">
-                    Vos services
+                    Vos espaces
                   </h2>
                   <div className="flex items-center gap-1.5">
                     <button
                       type="button"
                       onClick={() => navigateToApp('/services')}
-                      className="mr-1 cursor-pointer text-[12px] font-medium text-[#6E6E77] transition-colors hover:text-[#111113] dark:text-[#A1A1AA] dark:hover:text-[#F4F4F5]"
+                      aria-label="Voir tous les services"
+                      title="Tous les services"
+                      className="inline-flex h-8 cursor-pointer items-center gap-1 rounded-md px-2 text-[12px] font-medium text-[#6E6E77] transition-colors hover:text-[#111113] dark:text-[#A1A1AA] dark:hover:text-[#F4F4F5]"
                     >
-                      Tout voir
+                      <span className="hidden sm:inline">Tout voir</span>
+                      <ChevronRight className="h-4 w-4 shrink-0 sm:hidden" strokeWidth={1.8} />
                     </button>
                     <button
                       type="button"
@@ -770,7 +777,7 @@ export function HubApp({ initialView = 'dashboard' }: HubAppProps) {
                 <div className="flex min-w-0 flex-col p-4 sm:p-5 xl:col-span-7">
                   <div className="mb-3 flex items-center justify-between gap-2">
                     <h2 className="font-[var(--font-display)] text-[13.5px] font-semibold">
-                      Entrées et sorties
+                      Ce qui rentre et sort
                     </h2>
                     <span className="text-[11px] text-[#8E8E96] tabular-nums dark:text-[#71717A]">
                       6 derniers mois
@@ -787,7 +794,7 @@ export function HubApp({ initialView = 'dashboard' }: HubAppProps) {
                       secondaryDotClass="bg-[#111113]/55 dark:bg-[#F4F4F5]/55"
                       formatValue={(v) => formatCurrency(v, currency)}
                       formatShort={(v) => formatShortNumber(v, currency)}
-                      emptyText="Aucune opération enregistrée pour le moment."
+                      emptyText="Rien noté pour l'instant."
                     />
                   </div>
                 </div>
@@ -795,7 +802,7 @@ export function HubApp({ initialView = 'dashboard' }: HubAppProps) {
                 <div className="flex min-w-0 flex-col p-4 sm:p-5 xl:col-span-5">
                   <div className="mb-3 flex items-center justify-between gap-2">
                     <h2 className="font-[var(--font-display)] text-[13.5px] font-semibold">
-                      Répartition des dépenses
+                      Où part votre budget
                     </h2>
                   </div>
                   <div className="flex flex-1 items-center">
@@ -803,7 +810,7 @@ export function HubApp({ initialView = 'dashboard' }: HubAppProps) {
                       segments={stats.donutSegments}
                       formatValue={(v) => formatCurrency(v, currency, true)}
                       centerLabel="Total"
-                      emptyText="Ajoutez une dépense pour afficher la répartition."
+                      emptyText="Ajoutez un premier achat pour voir la répartition."
                     />
                   </div>
                 </div>
@@ -813,7 +820,7 @@ export function HubApp({ initialView = 'dashboard' }: HubAppProps) {
               <section className="border-t border-black/[0.07] pt-5 dark:border-white/[0.08]">
                 <div className="mb-3 flex items-center justify-between gap-2">
                   <h2 className="font-[var(--font-display)] text-[13.5px] font-semibold">
-                    Poids par espace
+                    Répartition par espace
                   </h2>
                   <span className="text-[11px] text-[#8E8E96] tabular-nums dark:text-[#71717A]">
                     {stockMovements.length} mouvement{stockMovements.length > 1 ? 's' : ''}
@@ -822,7 +829,7 @@ export function HubApp({ initialView = 'dashboard' }: HubAppProps) {
                 <HorizontalBarList
                   items={stats.serviceBars}
                   trackClass="bg-black/[0.06] dark:bg-white/[0.08]"
-                  emptyText="Aucune activité pour l’instant."
+                  emptyText="Pas encore d'activité ici."
                 />
               </section>
             </div>
@@ -837,10 +844,12 @@ export function HubApp({ initialView = 'dashboard' }: HubAppProps) {
                 <button
                   type="button"
                   onClick={() => navigateToApp('/')}
-                  className="inline-flex min-h-[36px] cursor-pointer items-center gap-1.5 rounded-md border border-black/[0.08] bg-white px-3 text-[12px] font-medium text-[#111113] transition-colors hover:bg-[#FAFAFC] dark:border-white/[0.1] dark:bg-[#121216] dark:text-[#F4F4F5] dark:hover:bg-[#1B1B22]"
+                  aria-label="Retour à l'accueil"
+                  title="Accueil"
+                  className="inline-flex min-h-[36px] cursor-pointer items-center gap-1.5 rounded-md border border-black/[0.08] bg-white px-2.5 text-[12px] font-medium text-[#111113] transition-colors hover:bg-[#FAFAFC] dark:border-white/[0.1] dark:bg-[#121216] dark:text-[#F4F4F5] dark:hover:bg-[#1B1B22] sm:px-3"
                 >
-                  <LayoutGrid className="h-3.5 w-3.5 shrink-0" strokeWidth={1.7} />
-                  <span>Synthèse</span>
+                  <LayoutGrid className="h-4 w-4 shrink-0 sm:h-3.5 sm:w-3.5" strokeWidth={1.7} />
+                  <span className="hidden sm:inline">Accueil</span>
                 </button>
               </div>
 
@@ -955,6 +964,8 @@ export function HubApp({ initialView = 'dashboard' }: HubAppProps) {
               key={item.key}
               type="button"
               onClick={item.onClick}
+              aria-label={item.label}
+              title={item.label}
               aria-expanded={item.key === 'plus' ? moreMenuOpen : undefined}
               style={item.active ? { color: 'var(--nb-accent-text)' } : undefined}
               className={`nb-nav-item flex min-h-[44px] min-w-0 flex-col items-center justify-center gap-0.5 transition-colors focus-visible:outline-none ${
@@ -964,7 +975,9 @@ export function HubApp({ initialView = 'dashboard' }: HubAppProps) {
               }`}
             >
               <Icon className="h-5 w-5" strokeWidth={item.active ? 2.2 : 1.8} />
-              <span className="max-w-full truncate text-[10px] font-medium">{item.label}</span>
+              <span className="max-w-full truncate text-[10px] font-medium leading-tight">
+                {item.label}
+              </span>
             </button>
           );
         })}
@@ -974,7 +987,7 @@ export function HubApp({ initialView = 'dashboard' }: HubAppProps) {
       <BottomSheetModal
         open={moreMenuOpen}
         onClose={() => setMoreMenuOpen(false)}
-        title="Tous les services"
+        title="Vos espaces"
       >
         <div className="space-y-4">
           <div className="overflow-hidden rounded-xl bg-[#F7F7FA] dark:bg-[#1C1C22]">

@@ -1179,6 +1179,7 @@ export function AgenciesView({
               onClick={() => void handleRefresh()}
               disabled={loadingAgencies || loadingDetails || authExpired}
               aria-label="Actualiser les agences"
+              title="Actualiser"
               className="flex h-9 w-9 shrink-0 items-center justify-center rounded-md border border-black/[0.06] bg-white text-[#52525B] transition-colors hover:text-[#111113] disabled:opacity-50 dark:border-white/[0.06] dark:bg-[#141418] dark:text-[#A1A1AA] dark:hover:text-[#F4F4F5]"
             >
               <RefreshCw
@@ -1188,10 +1189,12 @@ export function AgenciesView({
             <button
               type="button"
               onClick={() => setManageSheetOpen(true)}
-              className="inline-flex h-9 shrink-0 items-center gap-1.5 whitespace-nowrap rounded-md border border-black/[0.06] bg-white px-3 text-[12px] font-medium text-[#111113] transition-colors hover:bg-[#FAFAFC] dark:border-white/[0.06] dark:bg-[#141418] dark:text-[#F4F4F5] dark:hover:bg-[#1E1E24]"
+              aria-label="Gérer les agences"
+              title="Gérer les agences"
+              className="inline-flex h-9 w-9 shrink-0 items-center justify-center gap-1.5 whitespace-nowrap rounded-md border border-black/[0.06] bg-white text-[12px] font-medium text-[#111113] transition-colors hover:bg-[#FAFAFC] dark:border-white/[0.06] dark:bg-[#141418] dark:text-[#F4F4F5] dark:hover:bg-[#1E1E24] sm:w-auto sm:px-3"
             >
-              <Settings2 className="h-3.5 w-3.5 text-[#6E6E77] dark:text-[#A1A1AA]" />
-              <span>Gérer</span>
+              <Settings2 className="h-4 w-4 text-[#6E6E77] dark:text-[#A1A1AA] sm:h-3.5 sm:w-3.5" />
+              <span className="hidden sm:inline">Gérer</span>
             </button>
           </div>
         )}

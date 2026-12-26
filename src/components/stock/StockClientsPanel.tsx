@@ -221,7 +221,9 @@ export function StockClientsPanel({
               exportClientsToCsv(clients);
               onNotify?.('Export clients généré.');
             }}
-            className="inline-flex h-9 items-center gap-1.5 rounded-md border border-black/[0.06] bg-white px-2.5 text-[11.5px] font-medium text-[#111113] hover:bg-[#FAFAFC] disabled:opacity-45 dark:border-white/[0.06] dark:bg-[#141418] dark:text-[#F4F4F5]"
+            aria-label="Exporter en tableur"
+            title="Tableur"
+            className="inline-flex h-9 w-9 items-center justify-center gap-1.5 rounded-md border border-black/[0.06] bg-white text-[11.5px] font-medium text-[#111113] hover:bg-[#FAFAFC] disabled:opacity-45 dark:border-white/[0.06] dark:bg-[#141418] dark:text-[#F4F4F5] sm:w-auto sm:px-2.5"
           >
             <Download className="h-3.5 w-3.5" />
             <span className="hidden sm:inline">Tableur</span>
@@ -229,10 +231,12 @@ export function StockClientsPanel({
           <button
             type="button"
             onClick={openCreate}
-            className="nb-btn-accent inline-flex h-9 items-center gap-1.5 rounded-md px-3 text-[11.5px] font-semibold"
+            aria-label="Nouveau client"
+            title="Nouveau client"
+            className="nb-btn-accent inline-flex h-9 w-9 items-center justify-center gap-1.5 rounded-md text-[11.5px] font-semibold sm:w-auto sm:px-3"
           >
-            <Plus className="h-3.5 w-3.5" />
-            <span>Nouveau client</span>
+            <Plus className="h-4 w-4 sm:h-3.5 sm:w-3.5" />
+            <span className="hidden sm:inline">Nouveau client</span>
           </button>
         </div>
       </div>
@@ -244,7 +248,7 @@ export function StockClientsPanel({
               <Users className="h-5 w-5" />
             </div>
             <h3 className="mt-3 text-[13.5px] font-semibold text-[#111113] dark:text-[#F4F4F5]">
-              {clients.length === 0 ? 'Aucun client enregistré' : 'Aucun client trouvé'}
+              {clients.length === 0 ? 'Pas encore de client' : 'Aucun client ne correspond'}
             </h3>
             <p className="mt-1 max-w-sm text-[11.5px] text-[#6E6E77] dark:text-[#A1A1AA]">
               {clients.length === 0

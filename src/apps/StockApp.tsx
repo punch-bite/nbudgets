@@ -805,7 +805,7 @@ export function StockApp() {
 
           <div className="space-y-1">
             <p className="px-3 text-[11px] font-semibold text-[#8E8E96] dark:text-[#71717A]">
-              Modules affectés
+              Raccourcis
             </p>
             <button
               type="button"
@@ -814,7 +814,7 @@ export function StockApp() {
             >
               <span className="inline-flex min-w-0 items-center gap-3">
                 <Landmark className="h-4 w-4 shrink-0" strokeWidth={1.9} />
-                <span className="truncate">Finances · Stock</span>
+                <span className="truncate">Finances du stock</span>
               </span>
               <ChevronRight className="h-3.5 w-3.5 shrink-0 opacity-50" />
             </button>
@@ -948,11 +948,11 @@ export function StockApp() {
               {/* Clean Title Row */}
               <div className="flex items-center justify-between gap-3">
                 <div className="min-w-0 flex-1">
-                  <p className="nb-text-accent truncate text-[11px] font-medium">
-                    {company?.companyName ? `${company.companyName} · ` : 'N Stock · '}Articles et ventes
+                  <p className="nb-text-accent hidden truncate text-[11px] font-medium sm:block">
+                    {company?.companyName ? `${company.companyName} · ` : 'N Stock · '}Vos articles et ventes
                   </p>
                   <h1 className="mt-0.5 break-words font-[var(--font-display)] text-[19px] font-bold tracking-[-0.03em] [text-wrap:balance] sm:text-[22px]">
-                    Aperçu du stock
+                    Votre stock
                   </h1>
                 </div>
 
@@ -961,18 +961,21 @@ export function StockApp() {
                     type="button"
                     onClick={() => openModuleWithAction('catalogue', 'scan')}
                     aria-label="Scanner un article"
-                    className="inline-flex h-9 shrink-0 items-center justify-center gap-1.5 whitespace-nowrap rounded-md border border-black/[0.08] bg-white px-2.5 text-[12px] font-medium transition-colors hover:bg-[#F7F7F9] dark:border-white/[0.09] dark:bg-[#121216] dark:hover:bg-[#18181D] sm:px-3"
+                    title="Scanner"
+                    className="inline-flex h-9 w-9 shrink-0 items-center justify-center gap-1.5 whitespace-nowrap rounded-md border border-black/[0.08] bg-white text-[12px] font-medium transition-colors hover:bg-[#F7F7F9] dark:border-white/[0.09] dark:bg-[#121216] dark:hover:bg-[#18181D] sm:w-auto sm:px-3"
                   >
-                    <ScanBarcode className="nb-text-accent h-3.5 w-3.5 shrink-0" strokeWidth={1.75} />
+                    <ScanBarcode className="nb-text-accent h-4 w-4 shrink-0 sm:h-3.5 sm:w-3.5" strokeWidth={1.75} />
                     <span className="hidden sm:inline">Scanner</span>
                   </button>
                   <button
                     type="button"
                     onClick={() => openModuleWithAction('catalogue', 'new-item')}
-                    className="nb-btn-accent inline-flex h-9 shrink-0 items-center gap-1.5 whitespace-nowrap rounded-md px-3.5 text-[12px] font-semibold transition-colors"
+                    aria-label="Ajouter un article"
+                    title="Ajouter"
+                    className="nb-btn-accent inline-flex h-9 w-9 shrink-0 items-center justify-center gap-1.5 whitespace-nowrap rounded-md text-[12px] font-semibold transition-colors sm:w-auto sm:px-3.5"
                   >
-                    <Plus className="h-3.5 w-3.5 shrink-0" strokeWidth={2} />
-                    <span>Ajouter</span>
+                    <Plus className="h-4 w-4 shrink-0 sm:h-3.5 sm:w-3.5" strokeWidth={2} />
+                    <span className="hidden sm:inline">Ajouter</span>
                   </button>
                 </div>
               </div>
@@ -1373,7 +1376,7 @@ export function StockApp() {
                       Ce que vaut chaque catégorie en stock
                     </p>
                   </div>
-                  <div className="flex flex-1 items-center">
+                  <div className="flex w-full flex-1 items-center justify-center">
                     <BreakdownDonutChart
                       segments={analytics.categoryDonut}
                       formatValue={(v) => formatCurrency(v, currency, true)}
@@ -1410,7 +1413,7 @@ export function StockApp() {
                       </button>
                     )}
                   </div>
-                  <div className="flex flex-1 items-center">
+                  <div className="flex w-full flex-1 items-center justify-center">
                     <BreakdownDonutChart
                       segments={analytics.stockHealthDonut}
                       formatValue={(v) => `${v} art.`}
@@ -1835,6 +1838,8 @@ export function StockApp() {
               key={item.key}
               type="button"
               onClick={item.onClick}
+              aria-label={item.label}
+              title={item.label}
               aria-expanded={item.key === 'plus' ? moreMenuOpen : undefined}
               style={item.active && !item.isCenter ? { color: 'var(--nb-accent-text)' } : undefined}
               className={`nb-nav-item flex min-h-[44px] min-w-0 flex-col items-center justify-center gap-0.5 transition-colors focus-visible:outline-none ${
@@ -1844,13 +1849,13 @@ export function StockApp() {
               }`}
             >
               {item.isCenter ? (
-                <span className="nb-btn-accent flex h-8 w-8 items-center justify-center rounded">
+                <span className="nb-btn-accent flex h-8 w-8 items-center justify-center rounded-lg">
                   <Icon className="h-[18px] w-[18px]" strokeWidth={2.2} />
                 </span>
               ) : (
                 <Icon className="h-5 w-5" strokeWidth={item.active ? 2.2 : 1.8} />
               )}
-              <span className={`max-w-full truncate text-[10px] font-medium ${item.isCenter ? 'mt-0.5' : ''}`}>
+              <span className={`max-w-full truncate text-[10px] font-medium leading-tight ${item.isCenter ? 'mt-0.5' : ''}`}>
                 {item.label}
               </span>
             </button>
@@ -1862,7 +1867,7 @@ export function StockApp() {
       <BottomSheetModal
         open={moreMenuOpen}
         onClose={() => setMoreMenuOpen(false)}
-        title="Plus de menus"
+        title="Menu"
       >
         <div className="space-y-4">
           <div className="space-y-1.5">

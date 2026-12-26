@@ -487,6 +487,8 @@ export function FinancesView({
                 type="button"
                 role="tab"
                 aria-selected={active}
+                aria-label={item.full}
+                title={item.full}
                 onClick={() => setTab(item.id)}
                 className={`nb-nav-item flex h-10 items-center justify-center gap-1.5 whitespace-nowrap rounded px-2 text-[11px] font-semibold transition-all sm:text-[12px] ${
                   active
@@ -494,8 +496,7 @@ export function FinancesView({
                     : 'text-[#6E6E77] hover:text-[#111113] dark:text-[#A1A1AA] dark:hover:text-[#F4F4F5]'
                 }`}
               >
-                <Icon className="h-3.5 w-3.5 shrink-0" strokeWidth={2} />
-                <span className="sm:hidden">{item.label}</span>
+                <Icon className="h-4 w-4 shrink-0 sm:h-3.5 sm:w-3.5" strokeWidth={2} />
                 <span className="hidden sm:inline">{item.full}</span>
               </button>
             );
@@ -508,12 +509,12 @@ export function FinancesView({
         <div key="tab-portefeuilles" className="nb-subtab-enter space-y-4">
           <Tilt3DCard maxTilt={3.5} className="nb-card-enter nb-stagger-1 rounded-lg">
             <section className="rounded-lg bg-[linear-gradient(145deg,#1C1C21_0%,#101013_100%)] p-5 text-white shadow-[0_14px_32px_-18px_rgba(17,17,19,0.45)] sm:p-6">
-              <div className="text-[11px] font-medium text-white/55">Solde total cumulé</div>
+              <div className="text-[11px] font-medium text-white/55">Ce que vous avez</div>
               <div className="nb-text-reveal-delay mt-1.5 font-mono text-[25px] font-bold leading-none tracking-[-0.04em] tabular-nums sm:text-[32px]">
                 {formatCurrency(totalNetWorth, currency)}
               </div>
               <div className="mt-2 text-[11px] text-white/55">
-                {wallets.length} {wallets.length > 1 ? 'portefeuilles actifs' : 'portefeuille actif'} · Calculé localement
+                {wallets.length} {wallets.length > 1 ? 'comptes suivis' : 'compte suivi'} · À jour sur cet appareil
               </div>
             </section>
           </Tilt3DCard>
@@ -725,7 +726,7 @@ export function FinancesView({
                   </strong>
                 </span>
                 <span className="text-[11px] text-[#8E8E96] dark:text-[#71717A]">
-                  Aucun objectif défini
+                  Pas encore d’objectif
                 </span>
               </div>
             )}
@@ -1241,7 +1242,7 @@ export function FinancesView({
 
             {recurringRules.length === 0 ? (
               <div className="px-6 py-10 text-center text-[12px] text-[#6E6E77] dark:text-[#A1A1AA]">
-                Aucune opération récurrente configurée.
+                Rien de prévu en automatique pour l’instant.
               </div>
             ) : (
               <div className="divide-y divide-[#F2F2F5] dark:divide-[#202028]">
@@ -1424,7 +1425,7 @@ export function FinancesView({
             </h2>
             {customCategories.length === 0 ? (
               <p className="text-[12px] text-[#6E6E77] dark:text-[#A1A1AA]">
-                Aucune catégorie personnalisée pour le moment.
+                Pas encore de catégorie perso.
               </p>
             ) : (
               <div className="grid grid-cols-1 gap-2 sm:grid-cols-2 lg:grid-cols-3">

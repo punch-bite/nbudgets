@@ -605,7 +605,8 @@ export function DashboardView({
               type="button"
               onClick={onOpenReport}
               aria-label="Facture et rapport annuel"
-              className="nb-nav-item inline-flex h-10 shrink-0 items-center gap-1.5 whitespace-nowrap rounded-md bg-white px-3.5 text-[12px] font-semibold text-[#111113] shadow-[0_2px_10px_-4px_rgba(17,17,19,0.08)] transition-colors hover:bg-[#FAFAFC] dark:bg-[#16161A] dark:text-[#F4F4F5] dark:shadow-none dark:hover:bg-[#1F1F26] sm:px-4"
+              title="Facture et rapport"
+              className="nb-nav-item inline-flex h-10 w-10 shrink-0 items-center justify-center gap-1.5 whitespace-nowrap rounded-md bg-white text-[12px] font-semibold text-[#111113] shadow-[0_2px_10px_-4px_rgba(17,17,19,0.08)] transition-colors hover:bg-[#FAFAFC] dark:bg-[#16161A] dark:text-[#F4F4F5] dark:shadow-none dark:hover:bg-[#1F1F26] sm:w-auto sm:px-4"
             >
               <FileText className="h-4 w-4 shrink-0" strokeWidth={2} />
               <span className="hidden sm:inline">Rapport</span>
@@ -614,10 +615,12 @@ export function DashboardView({
           <button
             type="button"
             onClick={onAddClick}
-            className="nb-btn-accent nb-nav-item inline-flex h-10 shrink-0 items-center gap-1.5 whitespace-nowrap rounded-md px-4 text-[12px] font-semibold shadow-[0_6px_18px_-10px_rgba(17,17,19,0.45)] transition-all active:scale-[0.985] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 dark:shadow-none"
+            aria-label="Ajouter une opération"
+            title="Ajouter une opération"
+            className="nb-btn-accent nb-nav-item inline-flex h-10 w-10 shrink-0 items-center justify-center gap-1.5 whitespace-nowrap rounded-md text-[12px] font-semibold shadow-[0_6px_18px_-10px_rgba(17,17,19,0.45)] transition-all active:scale-[0.985] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 dark:shadow-none sm:w-auto sm:px-4"
           >
             <Plus className="h-4 w-4 shrink-0" strokeWidth={2.3} />
-            <span>Ajouter</span>
+            <span className="hidden sm:inline">Ajouter</span>
           </button>
         </div>
       </div>

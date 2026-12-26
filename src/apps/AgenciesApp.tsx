@@ -615,7 +615,7 @@ export function AgenciesApp() {
 
           <div className="space-y-1">
             <p className="px-3 text-[11px] font-semibold text-[#8E8E96] dark:text-[#71717A]">
-              Espaces Google Drive
+              Vos dossiers Drive
             </p>
             {(
               [
@@ -651,7 +651,7 @@ export function AgenciesApp() {
 
           <div className="space-y-1">
             <p className="px-3 text-[11px] font-semibold text-[#8E8E96] dark:text-[#71717A]">
-              Modules affectés
+              Raccourcis
             </p>
             <button
               type="button"
@@ -660,7 +660,7 @@ export function AgenciesApp() {
             >
               <span className="inline-flex min-w-0 items-center gap-3">
                 <Landmark className="h-4 w-4 shrink-0" strokeWidth={1.9} />
-                <span className="truncate">Finances · Agences</span>
+                <span className="truncate">Finances des agences</span>
               </span>
               <ChevronRight className="h-3.5 w-3.5 shrink-0 opacity-50" />
             </button>
@@ -1277,6 +1277,8 @@ export function AgenciesApp() {
               key={item.key}
               type="button"
               onClick={item.onClick}
+              aria-label={item.label}
+              title={item.label}
               aria-expanded={item.key === 'plus' ? moreMenuOpen : undefined}
               style={item.active && !item.isCenter ? { color: 'var(--nb-accent-text)' } : undefined}
               className={`nb-nav-item flex min-h-[44px] min-w-0 flex-col items-center justify-center gap-0.5 transition-colors focus-visible:outline-none ${
@@ -1287,7 +1289,7 @@ export function AgenciesApp() {
             >
               {item.isCenter ? (
                 <span
-                  className={`flex h-8 w-8 items-center justify-center rounded transition-colors ${
+                  className={`flex h-8 w-8 items-center justify-center rounded-lg transition-colors ${
                     item.active
                       ? 'nb-btn-accent'
                       : 'nb-text-accent bg-[#F4F4F5] dark:bg-[#222228]'
@@ -1299,7 +1301,7 @@ export function AgenciesApp() {
                 <Icon className="h-5 w-5" strokeWidth={item.active ? 2.2 : 1.8} />
               )}
               <span
-                className={`max-w-full truncate text-[10px] font-medium ${
+                className={`max-w-full truncate text-[10px] font-medium leading-tight ${
                   item.isCenter ? 'mt-0.5' : ''
                 }`}
               >
@@ -1314,7 +1316,7 @@ export function AgenciesApp() {
       <BottomSheetModal
         open={moreMenuOpen}
         onClose={() => setMoreMenuOpen(false)}
-        title="Plus de menus"
+        title="Menu"
       >
         <div className="space-y-4">
           <div className="space-y-1.5">

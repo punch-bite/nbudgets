@@ -176,21 +176,21 @@ export function UserGravatarDropdown({
       {open && (
         <div
           role="menu"
-          className="nb-subtab-enter absolute right-0 top-[calc(100%+8px)] z-50 w-64 origin-top-right rounded-md border border-black/[0.08] bg-white p-1 shadow-[0_12px_32px_-12px_rgba(17,17,19,0.18)] dark:border-white/[0.09] dark:bg-[#121216] dark:shadow-[0_16px_38px_-12px_rgba(0,0,0,0.65)]"
+          className="nb-subtab-enter absolute right-0 top-[calc(100%+8px)] z-50 w-64 origin-top-right rounded-2xl border border-black/[0.08] bg-white p-1.5 shadow-[0_12px_32px_-12px_rgba(17,17,19,0.18)] dark:border-white/[0.09] dark:bg-[#121216] dark:shadow-[0_16px_38px_-12px_rgba(0,0,0,0.65)]"
         >
-          <div className="flex items-center gap-2.5 border-b border-black/[0.07] px-2.5 pb-2.5 pt-2 dark:border-white/[0.08]">
-            {renderAvatarCircle('h-9 w-9', 'text-[12px]')}
+          <div className="flex items-center gap-3 border-b border-black/[0.06] px-2.5 pb-3 pt-2 dark:border-white/[0.07]">
+            {renderAvatarCircle('h-10 w-10', 'text-[12.5px]')}
             <div className="min-w-0 flex-1">
-              <p className="truncate text-[13px] font-semibold text-[#111113] dark:text-[#F4F4F5]">
+              <p className="truncate font-[var(--font-display)] text-[13.5px] font-bold text-[#111113] dark:text-[#F4F4F5]">
                 {displayName}
               </p>
-              <p className="truncate text-[11px] text-[#6E6E77] dark:text-[#A1A1AA]">
+              <p className="truncate text-[11.5px] text-[#6E6E77] dark:text-[#A1A1AA]">
                 {displayEmail}
               </p>
             </div>
           </div>
 
-          <div className="space-y-0.5 py-1">
+          <div className="space-y-0.5 py-1.5">
             <button
               type="button"
               role="menuitem"
@@ -198,9 +198,18 @@ export function UserGravatarDropdown({
                 setOpen(false);
                 navigateToApp('/services');
               }}
-              className="flex min-h-[40px] w-full items-center gap-2.5 rounded-md px-2.5 py-2 text-left text-[12.5px] font-medium text-[#27272A] transition-colors hover:bg-[#F7F7F9] dark:text-[#E4E4E7] dark:hover:bg-[#1B1B22]"
+              className={`flex min-h-[44px] w-full items-center gap-2.5 rounded-xl px-2.5 py-2 text-left text-[12.5px] transition-colors ${
+                currentPath === '/services'
+                  ? 'nb-bg-accent-soft nb-text-accent font-semibold'
+                  : 'font-medium text-[#27272A] hover:bg-[#F5F5F8] dark:text-[#E4E4E7] dark:hover:bg-[#1B1B22]'
+              }`}
             >
-              <Layers className="h-4 w-4 shrink-0 text-[#6E6E77] dark:text-[#A1A1AA]" strokeWidth={1.7} />
+              <Layers
+                className={`h-4 w-4 shrink-0 ${
+                  currentPath === '/services' ? 'nb-text-accent' : 'text-[#6E6E77] dark:text-[#A1A1AA]'
+                }`}
+                strokeWidth={1.75}
+              />
               <span className="truncate">Services</span>
             </button>
 
@@ -211,9 +220,18 @@ export function UserGravatarDropdown({
                 setOpen(false);
                 navigateToApp('/profile');
               }}
-              className="flex min-h-[40px] w-full items-center gap-2.5 rounded-md px-2.5 py-2 text-left text-[12.5px] font-medium text-[#27272A] transition-colors hover:bg-[#F7F7F9] dark:text-[#E4E4E7] dark:hover:bg-[#1B1B22]"
+              className={`flex min-h-[44px] w-full items-center gap-2.5 rounded-xl px-2.5 py-2 text-left text-[12.5px] transition-colors ${
+                currentPath === '/profile'
+                  ? 'nb-bg-accent-soft nb-text-accent font-semibold'
+                  : 'font-medium text-[#27272A] hover:bg-[#F5F5F8] dark:text-[#E4E4E7] dark:hover:bg-[#1B1B22]'
+              }`}
             >
-              <User className="h-4 w-4 shrink-0 text-[#6E6E77] dark:text-[#A1A1AA]" strokeWidth={1.7} />
+              <User
+                className={`h-4 w-4 shrink-0 ${
+                  currentPath === '/profile' ? 'nb-text-accent' : 'text-[#6E6E77] dark:text-[#A1A1AA]'
+                }`}
+                strokeWidth={1.75}
+              />
               <span className="truncate">Profil</span>
             </button>
 
@@ -224,9 +242,9 @@ export function UserGravatarDropdown({
                 setOpen(false);
                 navigateToApp(buildSettingsPath(settingsTarget, currentPath));
               }}
-              className="flex min-h-[40px] w-full items-center gap-2.5 rounded-md px-2.5 py-2 text-left text-[12.5px] font-medium text-[#27272A] transition-colors hover:bg-[#F7F7F9] dark:text-[#E4E4E7] dark:hover:bg-[#1B1B22]"
+              className="flex min-h-[44px] w-full items-center gap-2.5 rounded-xl px-2.5 py-2 text-left text-[12.5px] font-medium text-[#27272A] transition-colors hover:bg-[#F5F5F8] dark:text-[#E4E4E7] dark:hover:bg-[#1B1B22]"
             >
-              <Settings className="h-4 w-4 shrink-0 text-[#6E6E77] dark:text-[#A1A1AA]" strokeWidth={1.7} />
+              <Settings className="h-4 w-4 shrink-0 text-[#6E6E77] dark:text-[#A1A1AA]" strokeWidth={1.75} />
               <span className="truncate">Paramètres</span>
             </button>
 
@@ -236,13 +254,13 @@ export function UserGravatarDropdown({
               onClick={() => {
                 void toggleTheme();
               }}
-              className="flex min-h-[40px] w-full items-center justify-between gap-2.5 rounded-md px-2.5 py-2 text-left text-[12.5px] font-medium text-[#27272A] transition-colors hover:bg-[#F7F7F9] dark:text-[#E4E4E7] dark:hover:bg-[#1B1B22]"
+              className="flex min-h-[44px] w-full items-center justify-between gap-2.5 rounded-xl px-2.5 py-2 text-left text-[12.5px] font-medium text-[#27272A] transition-colors hover:bg-[#F5F5F8] dark:text-[#E4E4E7] dark:hover:bg-[#1B1B22]"
             >
               <span className="flex min-w-0 items-center gap-2.5">
                 {theme === 'dark' ? (
-                  <Sun className="h-4 w-4 shrink-0 text-[#6E6E77] dark:text-[#A1A1AA]" strokeWidth={1.7} />
+                  <Sun className="h-4 w-4 shrink-0 text-[#6E6E77] dark:text-[#A1A1AA]" strokeWidth={1.75} />
                 ) : (
-                  <Moon className="h-4 w-4 shrink-0 text-[#6E6E77] dark:text-[#A1A1AA]" strokeWidth={1.7} />
+                  <Moon className="h-4 w-4 shrink-0 text-[#6E6E77] dark:text-[#A1A1AA]" strokeWidth={1.75} />
                 )}
                 <span className="truncate">{theme === 'dark' ? 'Thème clair' : 'Thème sombre'}</span>
               </span>
@@ -250,7 +268,7 @@ export function UserGravatarDropdown({
           </div>
 
           {hasSecurity && (
-            <div className="mt-1 border-t border-black/[0.06] pt-1 dark:border-white/[0.08]">
+            <div className="border-t border-black/[0.06] pt-1.5 dark:border-white/[0.07]">
               <button
                 type="button"
                 role="menuitem"
@@ -258,7 +276,7 @@ export function UserGravatarDropdown({
                   setOpen(false);
                   lockApp();
                 }}
-                className="flex min-h-[40px] w-full items-center gap-2.5 rounded-lg px-2.5 py-2 text-left text-[12.5px] font-medium text-[#BE123C] transition-colors hover:bg-[#BE123C]/10 dark:text-[#FB7185]"
+                className="flex min-h-[44px] w-full items-center gap-2.5 rounded-xl px-2.5 py-2 text-left text-[12.5px] font-medium text-[#BE123C] transition-colors hover:bg-[#BE123C]/10 dark:text-[#FB7185]"
               >
                 <Lock className="h-4 w-4 shrink-0" />
                 <span className="truncate">Verrouiller</span>

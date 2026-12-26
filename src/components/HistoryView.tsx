@@ -150,10 +150,11 @@ export function HistoryView({
               type="button"
               onClick={onOpenReport}
               aria-label="Ouvrir le rapport annuel"
-              className="nb-btn-accent inline-flex h-10 shrink-0 items-center justify-center gap-1.5 whitespace-nowrap rounded-md px-3.5 text-[12px] font-semibold transition-colors sm:px-4"
+              title="Rapport"
+              className="nb-btn-accent inline-flex h-10 w-10 shrink-0 items-center justify-center gap-1.5 whitespace-nowrap rounded-md text-[12px] font-semibold transition-colors sm:w-auto sm:px-4"
             >
               <FileText className="h-4 w-4 shrink-0" />
-              <span>Rapport</span>
+              <span className="hidden sm:inline">Rapport</span>
             </button>
           )}
           <button
@@ -161,11 +162,11 @@ export function HistoryView({
             onClick={() => exportExpensesToCsv(filteredExpenses, currency, customCategories)}
             disabled={filteredExpenses.length === 0}
             aria-label="Exporter en tableur"
-            className="inline-flex h-10 shrink-0 items-center justify-center gap-1.5 whitespace-nowrap rounded-md bg-white px-3.5 text-[12px] font-semibold text-[#111113] shadow-[0_2px_10px_-4px_rgba(17,17,19,0.08)] transition-colors hover:bg-[#FAFAFC] disabled:cursor-not-allowed disabled:opacity-40 dark:bg-[#16161A] dark:text-[#F4F4F5] dark:shadow-none dark:hover:bg-[#1F1F26] sm:px-4"
+            title="Exporter en tableur"
+            className="inline-flex h-10 w-10 shrink-0 items-center justify-center gap-1.5 whitespace-nowrap rounded-md bg-white text-[12px] font-semibold text-[#111113] shadow-[0_2px_10px_-4px_rgba(17,17,19,0.08)] transition-colors hover:bg-[#FAFAFC] disabled:cursor-not-allowed disabled:opacity-40 dark:bg-[#16161A] dark:text-[#F4F4F5] dark:shadow-none dark:hover:bg-[#1F1F26] sm:w-auto sm:px-4"
           >
             <Download className="h-4 w-4 shrink-0" />
             <span className="hidden sm:inline">Exporter tableur</span>
-            <span className="sm:hidden">Tableur</span>
           </button>
         </div>
       </div>
@@ -333,7 +334,7 @@ export function HistoryView({
             <History className="h-5 w-5" strokeWidth={1.8} />
           </div>
           <h2 className="mt-3 whitespace-nowrap text-[13.5px] font-semibold tracking-tight text-[#111113] dark:text-[#F4F4F5]">
-            {expenses.length === 0 ? 'Journal vide' : 'Aucun résultat'}
+            {expenses.length === 0 ? 'Rien noté pour le moment' : 'Rien ne correspond'}
           </h2>
           {expenses.length === 0 && (
             <button

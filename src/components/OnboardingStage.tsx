@@ -28,6 +28,7 @@ import {
   Smartphone,
   Users,
   Wallet,
+  X,
 } from 'lucide-react';
 import { APP_VERSION } from '../../shared/version';
 import { StockItem, computeStockSummary, fetchStockData } from '../services/stockClient';
@@ -371,11 +372,11 @@ export function OnboardingStage({
   const slides: SlideDefinition[] = [
     {
       id: 'welcome',
-      kicker: `Bienvenue dans N Budget · v${APP_VERSION}`,
-      title: 'Budget, finances, stock et agences dans une seule suite.',
+      kicker: 'Bienvenue sur N Budget',
+      title: 'Votre argent, vos projets et votre stock au même endroit.',
       description:
-        'Pilotez vos dépenses quotidiennes, vos comptes unifiés, votre inventaire avec TVA et facturation, vos agences Google Drive et vos paramètres par service.',
-      highlights: ['Budget & Finances', 'Stock, TVA & Factures', 'Agences Drive', 'Pare-feu & API v1'],
+        'Suivez vos dépenses de tous les jours, vos comptes, votre stock avec photos et TVA, vos dossiers partagés sur Google Drive et vos réglages.',
+      highlights: ['Budget & Finances', 'Stock & Factures', 'Agences Drive', 'Protection active'],
       visual: (tick) => (
         <div
           key={`welcome-${tick}`}
@@ -401,7 +402,7 @@ export function OnboardingStage({
               <span className="ml-1.5 font-medium text-[#6E6E77] dark:text-[#A1A1AA]">Budget</span>
             </div>
             <div className="nb-slide-copy-3 mt-1.5 text-[11px] font-medium text-[#6E6E77] dark:text-[#A1A1AA]">
-              Suite Finances, Stock &amp; Agences · v{APP_VERSION}
+              Vos finances, votre stock &amp; vos équipes · v{APP_VERSION}
             </div>
           </div>
 
@@ -831,7 +832,7 @@ export function OnboardingStage({
                   <Package className="h-4 w-4" strokeWidth={2} />
                 </span>
                 <div>
-                  <div className="text-[12.5px] font-semibold">Module Stock &amp; TVA</div>
+                  <div className="text-[12.5px] font-semibold">Votre stock &amp; TVA</div>
                   <div className="text-[10.5px] text-white/55 tabular-nums">
                     {live.stockSummary.totalItems > 0
                       ? `${live.stockSummary.totalItems} article${live.stockSummary.totalItems > 1 ? 's' : ''} · ${live.stockSummary.totalUnits} unités`
@@ -941,7 +942,7 @@ export function OnboardingStage({
             ) : (
               <div className="nb-slide-row-1 rounded-lg border border-black/[0.06] bg-white px-4 py-4 text-center shadow-[0_8px_22px_-12px_rgba(17,17,19,0.1)] dark:border-white/[0.08] dark:bg-[#17171C] dark:shadow-none">
                 <div className="text-[12px] font-semibold text-[#111113] dark:text-[#F4F4F5]">
-                  Aucun rappel actif
+                  Aucune alarme prévue
                 </div>
                 <div className="mt-0.5 text-[10.5px] text-[#6E6E77] dark:text-[#A1A1AA]">
                   Créez une alarme personnalisée depuis l’onglet Rappels.
@@ -1020,18 +1021,18 @@ export function OnboardingStage({
     },
     {
       id: 'services',
-      kicker: '09 · Services & Paramètres',
-      title: 'Accès rapide aux services et réglages ciblés.',
+      kicker: '09 · Vos espaces & réglages',
+      title: 'Passez d’un espace à l’autre en un geste.',
       description:
-        'Passez d’un module à l’autre depuis le menu Services, ajustez uniquement les paramètres du service actif et gardez votre application à jour.',
-      highlights: ['Menu Services unifié', 'Paramètres par module', `Version ${APP_VERSION}`],
+        'Retrouvez chaque outil depuis le menu Services, ajustez seulement ce dont vous avez besoin et gardez l’application à jour.',
+      highlights: ['Menu Services simple', 'Réglages ciblés', `Version ${APP_VERSION}`],
       visual: (tick) => (
         <div key={`services-${tick}`} className="mx-auto w-full max-w-[360px] space-y-3">
           <div className="nb-slide-stage-card overflow-hidden rounded-lg border border-black/[0.07] bg-white shadow-[0_14px_34px_-16px_rgba(17,17,19,0.12)] dark:border-white/[0.09] dark:bg-[#17171C] dark:shadow-none">
             <div className="flex items-center justify-between border-b border-black/[0.06] px-4 py-2.5 dark:border-white/[0.07]">
               <span className="inline-flex items-center gap-2 text-[11px] font-semibold text-[#111113] dark:text-[#F4F4F5]">
                 <Layers className="nb-text-accent h-3.5 w-3.5" />
-                Suite de microservices
+                Vos espaces
               </span>
               <span className="font-mono text-[10px] font-semibold text-[#6E6E77] tabular-nums dark:text-[#A1A1AA]">
                 v{APP_VERSION}
@@ -1072,10 +1073,10 @@ export function OnboardingStage({
               <SlidersHorizontal className="nb-text-accent-bright h-4 w-4 shrink-0" strokeWidth={2} />
               <div className="min-w-0">
                 <div className="truncate text-[11.5px] font-semibold">
-                  Paramètres contextuels &amp; mises à jour
+                  Réglages adaptés &amp; mises à jour
                 </div>
                 <div className="truncate text-[10px] text-white/60">
-                  Réglages adaptés au service actif
+                  Ce qui compte pour l’espace ouvert
                 </div>
               </div>
             </div>
@@ -1086,11 +1087,11 @@ export function OnboardingStage({
     },
     {
       id: 'security',
-      kicker: '10 · Sécurité & Pare-feu',
-      title: 'PIN, empreinte et pare-feu applicatif actif.',
+      kicker: '10 · Sécurité & protection',
+      title: 'Code PIN, empreinte et pare-feu toujours actifs.',
       description:
-        'Verrouillez l’application par code PIN ou empreinte, bénéficiez d’un pare-feu applicatif avec versionnement API v1 et partagez N Budget sur mobile.',
-      highlights: ['Code PIN & empreinte', 'Pare-feu & API v1', 'Installable sur mobile'],
+        'Protégez vos comptes avec un code PIN ou votre empreinte, profitez d’un pare-feu intégré et gardez N Budget sur votre téléphone.',
+      highlights: ['Code PIN & empreinte', 'Pare-feu actif', 'Installable sur mobile'],
       visual: (tick) => (
         <div
           key={`security-${tick}`}
@@ -1122,7 +1123,7 @@ export function OnboardingStage({
 
           <div className="nb-slide-row-2 flex items-center gap-2 text-[11px] font-medium text-[#6E6E77] dark:text-[#A1A1AA]">
             <Lock className="nb-text-accent h-3.5 w-3.5 shrink-0" />
-            <span>Pare-feu actif · PIN &amp; empreinte · v{APP_VERSION}</span>
+            <span>Pare-feu actif · Code PIN &amp; empreinte · v{APP_VERSION}</span>
           </div>
         </div>
       ),
@@ -1167,9 +1168,12 @@ export function OnboardingStage({
           <button
             type="button"
             onClick={finishStage}
-            className="inline-flex h-10 items-center whitespace-nowrap rounded-md px-3 text-[12px] font-medium text-[#6E6E77] transition-colors hover:bg-black/[0.05] hover:text-[#111113] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#111113] dark:text-[#A1A1AA] dark:hover:bg-white/[0.08] dark:hover:text-[#F4F4F5] dark:focus-visible:ring-[#F4F4F5]"
+            aria-label={isLast ? 'Fermer' : 'Passer la présentation'}
+            title={isLast ? 'Fermer' : 'Passer'}
+            className="inline-flex h-10 w-10 items-center justify-center whitespace-nowrap rounded-md text-[12px] font-medium text-[#6E6E77] transition-colors hover:bg-black/[0.05] hover:text-[#111113] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#111113] dark:text-[#A1A1AA] dark:hover:bg-white/[0.08] dark:hover:text-[#F4F4F5] dark:focus-visible:ring-[#F4F4F5] sm:w-auto sm:px-3"
           >
-            {isLast ? 'Fermer' : 'Passer'}
+            <X className="h-4 w-4 sm:hidden" />
+            <span className="hidden sm:inline">{isLast ? 'Fermer' : 'Passer'}</span>
           </button>
         </div>
       </header>

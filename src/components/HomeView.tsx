@@ -320,7 +320,7 @@ export function HomeView({
             <div className="flex flex-col items-center px-6 py-14 text-center">
               <ReceiptText className="h-6 w-6 text-[#A1A1AA]" strokeWidth={1.7} />
               <p className="mt-3 text-[13.5px] font-medium text-[#111113] dark:text-[#F4F4F5]">
-                Aucune opération ce jour
+                Rien noté aujourd’hui
               </p>
               <p className="mt-1 max-w-xs text-[12.5px] text-[#6E6E77] dark:text-[#A1A1AA]">
                 Ajoutez vos achats ou revenus du quotidien pour suivre votre budget.

@@ -5,6 +5,7 @@ import {
   BellRing,
   Check,
   Clock,
+  List,
   Plus,
   Receipt,
   Volume2,
@@ -89,11 +90,11 @@ export function RemindersView({
       });
   }, [reminders, filter, todayKey]);
 
-  const filterTabs: { id: ReminderFilter; label: string }[] = [
-    { id: 'tout', label: 'Tout' },
-    { id: 'a_faire', label: 'À faire' },
-    { id: 'faites', label: 'Faites' },
-    { id: 'pauses', label: 'Pauses' },
+  const filterTabs: { id: ReminderFilter; label: string; icon: typeof List }[] = [
+    { id: 'tout', label: 'Tout', icon: List },
+    { id: 'a_faire', label: 'À faire', icon: Bell },
+    { id: 'faites', label: 'Faites', icon: Check },
+    { id: 'pauses', label: 'Pauses', icon: Clock },
   ];
 
   const notifLabel =
@@ -130,10 +131,12 @@ export function RemindersView({
           <button
             type="button"
             onClick={onNewReminder}
-            className="nb-btn-accent nb-nav-item inline-flex h-10 items-center gap-1.5 whitespace-nowrap rounded-md px-4 text-[12px] font-semibold transition-all active:scale-[0.985]"
+            aria-label="Nouveau rappel"
+            title="Nouveau rappel"
+            className="nb-btn-accent nb-nav-item inline-flex h-10 w-10 items-center justify-center gap-1.5 whitespace-nowrap rounded-md text-[12px] font-semibold transition-all active:scale-[0.985] sm:w-auto sm:px-4"
           >
             <Plus className="h-4 w-4 shrink-0" strokeWidth={2.2} />
-            <span>Nouveau</span>
+            <span className="hidden sm:inline">Nouveau</span>
           </button>
         </div>
       </div>
@@ -150,7 +153,7 @@ export function RemindersView({
                   ? `Prochaine · ${formatTimeDisplay(stats.nextReminder.time)}`
                   : stats.activeCount > 0
                     ? 'Toutes les alarmes du jour sont passées'
-                    : 'Aucune alarme active'}
+                    : 'Aucune alarme prévue'}
               </span>
             </div>
             <div className="mt-1.5 truncate text-[18px] font-bold leading-tight tracking-[-0.03em] text-white sm:text-[21px]">
@@ -213,20 +216,24 @@ export function RemindersView({
       >
         {filterTabs.map((tab) => {
           const active = filter === tab.id;
+          const Icon = tab.icon;
           return (
             <button
               key={tab.id}
               type="button"
               role="tab"
               aria-selected={active}
+              aria-label={tab.label}
+              title={tab.label}
               onClick={() => setFilter(tab.id)}
-              className={`flex h-9 items-center justify-center whitespace-nowrap rounded px-3 text-[11px] font-medium transition-all sm:px-4 sm:text-[12px] ${
+              className={`flex h-9 items-center justify-center gap-1.5 whitespace-nowrap rounded px-3 text-[11px] font-medium transition-all sm:px-4 sm:text-[12px] ${
                 active
                   ? 'bg-[#111113] text-white dark:bg-[#F4F4F5] dark:text-[#0C0C0E]'
                   : 'text-[#6E6E77] hover:text-[#111113] dark:text-[#A1A1AA] dark:hover:text-[#F4F4F5]'
               }`}
             >
-              {tab.label}
+              <Icon className="h-4 w-4 shrink-0 sm:h-3.5 sm:w-3.5" strokeWidth={2} />
+              <span className="hidden sm:inline">{tab.label}</span>
             </button>
           );
         })}
@@ -239,7 +246,7 @@ export function RemindersView({
             <Bell className="h-5 w-5" strokeWidth={1.8} />
           </div>
           <h2 className="mt-3.5 whitespace-nowrap text-[14px] font-semibold text-[#111113] dark:text-[#F4F4F5]">
-            {reminders.length === 0 ? 'Aucun rappel programmé' : 'Rien dans ce filtre'}
+            {reminders.length === 0 ? 'Pas encore de rappel' : 'Rien dans ce filtre'}
           </h2>
           <p className="mt-1 max-w-sm text-[12px] text-[#6E6E77] dark:text-[#A1A1AA]">
             {reminders.length === 0

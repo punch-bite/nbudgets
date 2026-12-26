@@ -834,7 +834,7 @@ export function SettingsView({
                   Mises à jour
                 </h2>
                 <span className="font-mono text-[10.5px] text-[#8E8E96] tabular-nums dark:text-[#71717A]">
-                  v{appUpdates.localInfo.version} · API {appUpdates.apiVersion}
+                  Version {appUpdates.localInfo.version}
                 </span>
               </div>
 
@@ -1077,7 +1077,7 @@ export function SettingsView({
               </h2>
               {!backupTimestamp ? (
                 <span className="text-[10.5px] text-[#8E8E96] dark:text-[#71717A]">
-                  Aucune sauvegarde
+                  Pas encore de sauvegarde
                 </span>
               ) : (
                 <span className="text-[10.5px] text-[#8E8E96] tabular-nums dark:text-[#71717A]">
@@ -1242,7 +1242,7 @@ export function SettingsView({
                 className="flex h-11 w-full items-center justify-center gap-2 whitespace-nowrap rounded-md bg-[#FFF1F2] px-3 text-[11.5px] font-semibold text-[#E11D48] transition-colors hover:bg-[#FFE4E6] disabled:cursor-not-allowed disabled:opacity-40 dark:bg-[#4C0519]/30 dark:text-[#FB7185] dark:hover:bg-[#4C0519]/45"
               >
                 <Trash2 className="h-4 w-4 shrink-0" />
-                <span>Effacer toutes les opérations locales</span>
+                <span>Tout effacer sur cet appareil</span>
               </button>
             )}
           </section>
