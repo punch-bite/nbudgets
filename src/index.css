@@ -310,11 +310,17 @@ html.dark[data-accent="mono"] {
     display: none !important;
   }
 
-  body.nb-printing-invoice > *:not(.nb-print-portal) {
+  #root {
     display: none !important;
   }
 
-  body.nb-printing-invoice .nb-print-portal {
+  body.nb-printing-invoice > *:not(.nb-print-portal),
+  #root {
+    display: none !important;
+  }
+
+  body.nb-printing-invoice .nb-print-portal,
+  .nb-print-portal {
     display: block !important;
     position: static !important;
     inset: auto !important;
