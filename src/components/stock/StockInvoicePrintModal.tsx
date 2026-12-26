@@ -92,10 +92,24 @@ export function StockInvoicePrintModal({
   if (!invoice || typeof document === 'undefined') return null;
 
   const { discountAmount, netHt, taxAmount } = computeInvoiceAmounts(invoice);
-  const accent = prefs.accentHex || '#111113';
-  const isModern = prefs.templateId === 'moderne';
+  const accent =
+    prefs.templateId === 'emerald_corp'
+      ? '#047857'
+      : prefs.templateId === 'ocean_teal'
+        ? '#0E7490'
+        : prefs.templateId === 'vibrant_purple'
+          ? '#6D28D9'
+          : prefs.templateId === 'executif'
+            ? '#B45309'
+            : prefs.accentHex || '#111113';
+
+  const isModern = prefs.templateId === 'moderne' || prefs.templateId === 'executif';
   const isMinimal = prefs.templateId === 'minimal';
   const isBordereau = prefs.templateId === 'bordereau';
+  const isColoredHeader =
+    prefs.templateId === 'emerald_corp' ||
+    prefs.templateId === 'ocean_teal' ||
+    prefs.templateId === 'vibrant_purple';
 
   const initials = (company?.companyName || 'NB')
     .split(/\s+/)
@@ -327,19 +341,19 @@ export function StockInvoicePrintModal({
           {/* Header according to selected template */}
           <div
             className={`print-header-row flex flex-col justify-between gap-6 sm:flex-row sm:items-start ${
-              isModern
-                ? 'rounded-md bg-[#141418] p-5 text-white sm:p-6'
-                : isMinimal
-                  ? 'border-b border-[#E4E4E7] pb-5'
-                  : 'pb-6'
+              isColoredHeader
+                ? 'rounded-md p-5 text-white sm:p-6'
+                : isModern
+                  ? 'rounded-md bg-[#141418] p-5 text-white sm:p-6'
+                  : isMinimal
+                    ? 'border-b border-[#E4E4E7] pb-5'
+                    : 'pb-6'
             }`}
-            style={
-              isModern
-                ? { borderBottom: `4px solid ${accent}` }
-                : !isMinimal
-                  ? { borderBottom: `2px solid ${accent}` }
-                  : undefined
-            }
+            style={{
+              ...(isColoredHeader ? { backgroundColor: accent, borderBottom: '4px solid rgba(0,0,0,0.15)' } : {}),
+              ...(isModern ? { borderBottom: `4px solid ${accent}` } : {}),
+              ...(!isMinimal && !isColoredHeader ? { borderBottom: `2px solid ${accent}` } : {}),
+            }}
           >
             <div className="flex items-start gap-3.5">
               {company?.logoDataUrl ? (
