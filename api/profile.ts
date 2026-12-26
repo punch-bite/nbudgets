@@ -8,6 +8,8 @@ import {
   upsertUserProfileInPostgres,
 } from '../server/postgresProfile.ts';
 
+import { API_CURRENT_VERSION, APP_VERSION } from '../shared/version.ts';
+
 interface VercelRequest extends IncomingMessage {
   query?: Record<string, string | string[] | undefined>;
   body?: unknown;
@@ -49,6 +51,9 @@ async function readBody(req: VercelRequest): Promise<Record<string, unknown>> {
 
 export default async function handler(req: VercelRequest, res: VercelResponse) {
   res.setHeader('Cache-Control', 'no-store');
+  res.setHeader('X-Content-Type-Options', 'nosniff');
+  res.setHeader('X-App-Version', APP_VERSION);
+  res.setHeader('X-API-Version', API_CURRENT_VERSION);
 
   if (!isPostgresConfigured()) {
     res.status(503).json({

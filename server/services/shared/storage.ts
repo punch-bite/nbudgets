@@ -352,7 +352,7 @@ export async function ensureMicroservicesSchema(dbPool: Pool): Promise<void> {
           os_name VARCHAR(60) NOT NULL DEFAULT 'Inconnu',
           browser_name VARCHAR(60) NOT NULL DEFAULT 'Inconnu',
           app_mode VARCHAR(24) NOT NULL DEFAULT 'web',
-          app_version VARCHAR(32) NOT NULL DEFAULT '1.0.0',
+          app_version VARCHAR(32) NOT NULL DEFAULT '2.0.0',
           screen_size VARCHAR(32) NOT NULL DEFAULT '',
           language VARCHAR(24) NOT NULL DEFAULT '',
           timezone VARCHAR(64) NOT NULL DEFAULT '',
@@ -374,7 +374,7 @@ export async function ensureMicroservicesSchema(dbPool: Pool): Promise<void> {
           user_email VARCHAR(160) NOT NULL DEFAULT '',
           device_model VARCHAR(120) NOT NULL DEFAULT '',
           platform VARCHAR(40) NOT NULL DEFAULT '',
-          app_version VARCHAR(32) NOT NULL DEFAULT '1.0.0',
+          app_version VARCHAR(32) NOT NULL DEFAULT '2.0.0',
           detail VARCHAR(200) NOT NULL DEFAULT '',
           created_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
         );
@@ -396,7 +396,7 @@ export async function ensureMicroservicesSchema(dbPool: Pool): Promise<void> {
           os_name VARCHAR(60) NOT NULL DEFAULT 'Inconnu',
           browser_name VARCHAR(60) NOT NULL DEFAULT 'Inconnu',
           app_mode VARCHAR(24) NOT NULL DEFAULT 'web',
-          app_version VARCHAR(32) NOT NULL DEFAULT '1.0.0',
+          app_version VARCHAR(32) NOT NULL DEFAULT '2.0.0',
           screen_size VARCHAR(32) NOT NULL DEFAULT '',
           language VARCHAR(24) NOT NULL DEFAULT '',
           timezone VARCHAR(64) NOT NULL DEFAULT '',

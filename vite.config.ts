@@ -15,8 +15,10 @@ export default defineConfig(() => {
     builtAt.replace(/[-:TZ.]/g, '').slice(0, 12);
   const appBuildInfo = {
     name: 'N Budget',
-    version: pkg.version || '1.0.0',
-    versionCode: Number(process.env.ANDROID_VERSION_CODE || 1) || 1,
+    version: pkg.version || '2.0.0',
+    versionCode: Number(process.env.ANDROID_VERSION_CODE || 2) || 2,
+    apiVersion: 'v1',
+    supportedApiVersions: ['v1'],
     buildId,
     builtAt,
     channel: process.env.VERCEL ? 'vercel' : 'local',

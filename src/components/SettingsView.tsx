@@ -834,7 +834,7 @@ export function SettingsView({
                   Mises à jour
                 </h2>
                 <span className="font-mono text-[10.5px] text-[#8E8E96] tabular-nums dark:text-[#71717A]">
-                  v{appUpdates.localInfo.version}
+                  v{appUpdates.localInfo.version} · API {appUpdates.apiVersion}
                 </span>
               </div>
 
@@ -981,6 +981,19 @@ export function SettingsView({
                   >
                     Modifier l’adresse de mise à jour
                   </button>
+                )}
+
+                {appUpdates.releaseNotes && appUpdates.releaseNotes.length > 0 && (
+                  <div className="border-t border-black/[0.06] pt-2 dark:border-white/[0.07]">
+                    <div className="text-[10.5px] font-semibold text-[#52525B] dark:text-[#D4D4D8]">
+                      Nouveautés v{appUpdates.localInfo.version}
+                    </div>
+                    <ul className="mt-1 space-y-0.5 text-[10.5px] text-[#6E6E77] dark:text-[#A1A1AA]">
+                      {appUpdates.releaseNotes.map((note) => (
+                        <li key={note}>· {note}</li>
+                      ))}
+                    </ul>
+                  </div>
                 )}
               </div>
             </section>

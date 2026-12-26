@@ -15,6 +15,8 @@ import {
   runAdminDataCollection,
   upsertAdminDirectoryRecord,
 } from './adminCollector.ts';
+import { APP_VERSION, buildVersionManifest } from '../../../shared/version.ts';
+import { getFirewallMetricsSnapshot } from '../../middleware/firewall.ts';
 import {
   ensureMicroservicesSchema,
   getServiceMetricsSnapshot,
@@ -294,7 +296,7 @@ function mergeUsers(
         osName: 'Inconnu',
         browserName: 'Inconnu',
         appMode: 'web',
-        appVersion: '1.0.0',
+        appVersion: APP_VERSION,
         screenSize: '',
         language: '',
         timezone: '',
@@ -513,6 +515,8 @@ export function createAdminServiceRouter(): Router {
       platformBreakdown,
       dailyActivity: buildDailyConnections(telemetry.events),
       services: getServiceMetricsSnapshot(),
+      firewall: getFirewallMetricsSnapshot(),
+      versioning: buildVersionManifest(),
       lastSyncAt: getLastAdminSyncMeta().lastSyncAt,
     });
   });
@@ -622,6 +626,8 @@ export function createAdminServiceRouter(): Router {
         invitations: agencies.totalInvitations,
       },
       stockSummary: stock,
+      firewall: getFirewallMetricsSnapshot(),
+      versioning: buildVersionManifest(),
     });
   });
 

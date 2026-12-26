@@ -1,3 +1,4 @@
+import { APP_VERSION } from '../../shared/version';
 import { LOCAL_BUILD_INFO } from '../hooks/useAppUpdates';
 import { isNativeApp } from '../utils/native';
 import { getOrCreateProfileDeviceId } from '../utils/profileSync';
@@ -40,7 +41,7 @@ export function detectClientDeviceInfo(): ClientDeviceInfo {
       osName: 'Inconnu',
       browserName: 'Inconnu',
       appMode: 'web',
-      appVersion: LOCAL_BUILD_INFO.version || '1.0.0',
+      appVersion: LOCAL_BUILD_INFO.version || APP_VERSION,
       screenSize: '',
       language: 'fr',
       timezone: '',
@@ -123,7 +124,7 @@ export function detectClientDeviceInfo(): ClientDeviceInfo {
     osName,
     browserName,
     appMode,
-    appVersion: LOCAL_BUILD_INFO.version || '1.0.0',
+    appVersion: LOCAL_BUILD_INFO.version || APP_VERSION,
     screenSize,
     language: (navigator.language || 'fr').slice(0, 24),
     timezone: timezone.slice(0, 64),

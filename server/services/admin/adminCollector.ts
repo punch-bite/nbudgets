@@ -118,7 +118,7 @@ export function normalizeDirectoryInput(
   const deviceModel = sanitizeText(raw.deviceModel, 120) || 'Appareil inconnu';
   const osName = sanitizeText(raw.osName, 60) || 'Inconnu';
   const browserName = sanitizeText(raw.browserName, 60) || 'Inconnu';
-  const appVersion = sanitizeText(raw.appVersion, 32) || '1.0.0';
+  const appVersion = sanitizeText(raw.appVersion, 32) || '2.0.0';
   const screenSize = sanitizeText(raw.screenSize, 32);
   const language = sanitizeText(raw.language, 24);
   const timezone = sanitizeText(raw.timezone, 64);
@@ -211,7 +211,7 @@ function mapDirectoryRow(r: Record<string, unknown>): AdminDirectoryRecord {
     osName: String(r.os_name || 'Inconnu'),
     browserName: String(r.browser_name || 'Inconnu'),
     appMode: normalizeAppMode(r.app_mode),
-    appVersion: String(r.app_version || '1.0.0'),
+    appVersion: String(r.app_version || '2.0.0'),
     screenSize: String(r.screen_size || ''),
     language: String(r.language || ''),
     timezone: String(r.timezone || ''),

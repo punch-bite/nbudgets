@@ -1091,11 +1091,87 @@ html.dark[data-accent="mono"] {
   );
 }
 
+/* --- Low-Stock Alert Badge & Icon Attention Motion --- */
+@keyframes nb-stock-alert-pulse {
+  0%, 100% {
+    opacity: 1;
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+  45% {
+    opacity: 0.88;
+    transform: translate3d(0, 0, 0) scale(1.045);
+  }
+  70% {
+    opacity: 1;
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+}
+
+@keyframes nb-stock-alert-nudge {
+  0%, 58%, 100% {
+    transform: rotate(0deg) scale(1);
+  }
+  65% {
+    transform: rotate(-9deg) scale(1.1);
+  }
+  73% {
+    transform: rotate(8deg) scale(1.1);
+  }
+  81% {
+    transform: rotate(-5deg) scale(1.04);
+  }
+  89% {
+    transform: rotate(0deg) scale(1);
+  }
+}
+
+@keyframes nb-stock-alert-ring {
+  0% {
+    opacity: 0.65;
+    transform: scale(0.85);
+  }
+  75%, 100% {
+    opacity: 0;
+    transform: scale(1.85);
+  }
+}
+
+.nb-stock-alert-badge {
+  animation: nb-stock-alert-pulse 2.6s cubic-bezier(0.22, 1, 0.36, 1) infinite;
+  will-change: transform, opacity;
+}
+
+.nb-stock-alert-icon {
+  transform-origin: center;
+  animation: nb-stock-alert-nudge 3.2s cubic-bezier(0.22, 1, 0.36, 1) infinite;
+  will-change: transform;
+}
+
+.nb-stock-alert-ring {
+  position: relative;
+}
+
+.nb-stock-alert-ring::after {
+  content: '';
+  position: absolute;
+  inset: -2px;
+  border-radius: 9999px;
+  border: 1.5px solid currentColor;
+  animation: nb-stock-alert-ring 2.4s cubic-bezier(0.16, 1, 0.3, 1) infinite;
+  pointer-events: none;
+}
+
 @media (prefers-reduced-motion: reduce) {
   .nb-wireframe::after,
-  .nb-wireframe-dark::after {
+  .nb-wireframe-dark::after,
+  .nb-stock-alert-ring::after {
     animation: none !important;
     display: none !important;
+  }
+
+  .nb-stock-alert-badge,
+  .nb-stock-alert-icon {
+    animation: none !important;
   }
 
   *,

@@ -11,6 +11,7 @@ import {
   RefreshCw,
   Search,
   Server,
+  ShieldAlert,
   ShieldCheck,
   Smartphone,
   Tablet,
@@ -589,6 +590,72 @@ export function AdminApp({ onExitToApp }: AdminAppProps) {
                   </div>
                 </section>
               </div>
+
+              {(overview.firewall || overview.versioning) && (
+                <div className="grid grid-cols-1 gap-4 lg:grid-cols-2">
+                  {overview.firewall && (
+                    <section className="rounded-lg border border-black/[0.07] bg-white p-5 dark:border-white/[0.08] dark:bg-[#14171D]">
+                      <div className="flex items-center justify-between gap-2">
+                        <h2 className="flex items-center gap-2 text-[14px] font-semibold">
+                          <ShieldCheck className="h-4 w-4 text-[#059669] dark:text-[#34D399]" />
+                          <span>Pare-feu applicatif</span>
+                        </h2>
+                        <span className="text-[11px] font-semibold text-[#047857] dark:text-[#34D399]">
+                          Actif ({overview.firewall.rulesCount} règles)
+                        </span>
+                      </div>
+                      <div className="mt-4 grid grid-cols-3 gap-3 text-[12px]">
+                        <div className="rounded border border-black/[0.05] bg-[#FAFAFC] p-3 dark:border-white/[0.06] dark:bg-[#1A1D24]">
+                          <div className="text-[10.5px] text-[#6E6E77] dark:text-[#A1A1AA]">
+                            Inspectées
+                          </div>
+                          <div className="mt-1 font-mono text-[17px] font-bold tabular-nums">
+                            {overview.firewall.totalInspected}
+                          </div>
+                        </div>
+                        <div className="rounded border border-black/[0.05] bg-[#FAFAFC] p-3 dark:border-white/[0.06] dark:bg-[#1A1D24]">
+                          <div className="text-[10.5px] text-[#6E6E77] dark:text-[#A1A1AA]">
+                            Bloquées
+                          </div>
+                          <div className="mt-1 font-mono text-[17px] font-bold text-[#DC2626] tabular-nums dark:text-[#FB7185]">
+                            {overview.firewall.blockedRequests}
+                          </div>
+                        </div>
+                        <div className="rounded border border-black/[0.05] bg-[#FAFAFC] p-3 dark:border-white/[0.06] dark:bg-[#1A1D24]">
+                          <div className="text-[10.5px] text-[#6E6E77] dark:text-[#A1A1AA]">
+                            Débit limité
+                          </div>
+                          <div className="mt-1 font-mono text-[17px] font-bold text-[#D97706] tabular-nums dark:text-[#FBBF24]">
+                            {overview.firewall.rateLimitedRequests}
+                          </div>
+                        </div>
+                      </div>
+                    </section>
+                  )}
+
+                  {overview.versioning && (
+                    <section className="rounded-lg border border-black/[0.07] bg-white p-5 dark:border-white/[0.08] dark:bg-[#14171D]">
+                      <div className="flex items-center justify-between gap-2">
+                        <h2 className="text-[14px] font-semibold">Versionnement &amp; Mise à jour</h2>
+                        <span className="font-mono text-[11.5px] font-semibold text-[#111113] dark:text-[#F4F4F5]">
+                          v{overview.versioning.version} · API {overview.versioning.apiVersion}
+                        </span>
+                      </div>
+                      <p className="mt-1.5 text-[11.5px] text-[#6E6E77] dark:text-[#A1A1AA]">
+                        Build {overview.versioning.versionCode} · Canal {overview.versioning.channel} · Publiée le{' '}
+                        {overview.versioning.releaseDate}
+                      </p>
+                      <ul className="mt-3 space-y-1 text-[11.5px] text-[#3F3F46] dark:text-[#D4D4D8]">
+                        {overview.versioning.releaseNotes.slice(0, 3).map((note) => (
+                          <li key={note} className="truncate">
+                            · {note}
+                          </li>
+                        ))}
+                      </ul>
+                    </section>
+                  )}
+                </div>
+              )}
             </>
           )}
 
@@ -974,7 +1041,75 @@ export function AdminApp({ onExitToApp }: AdminAppProps) {
                 <strong className="font-mono text-[#111113] dark:text-[#F4F4F5]">
                   {servicesPayload.stockSummary.totalMovements}
                 </strong>
+                {servicesPayload.versioning && (
+                  <>
+                    {' '}
+                    · Version :{' '}
+                    <strong className="font-mono text-[#111113] dark:text-[#F4F4F5]">
+                      v{servicesPayload.versioning.version} ({servicesPayload.versioning.apiVersion})
+                    </strong>
+                  </>
+                )}
               </div>
+
+              {servicesPayload.firewall && (
+                <section className="rounded-lg border border-black/[0.07] bg-white p-5 dark:border-white/[0.08] dark:bg-[#14171D]">
+                  <div className="flex flex-wrap items-center justify-between gap-2">
+                    <div className="flex items-center gap-2">
+                      <ShieldAlert className="h-4 w-4 text-[#059669] dark:text-[#34D399]" />
+                      <h3 className="text-[14px] font-semibold">
+                        Journal du pare-feu &amp; limitation de débit
+                      </h3>
+                    </div>
+                    <span className="font-mono text-[11px] text-[#6E6E77] dark:text-[#A1A1AA]">
+                      Lecture {servicesPayload.firewall.rateLimits.readPerMin}/min · Écriture{' '}
+                      {servicesPayload.firewall.rateLimits.writePerMin}/min · Auth{' '}
+                      {servicesPayload.firewall.rateLimits.authPerMin}/min
+                    </span>
+                  </div>
+
+                  {servicesPayload.firewall.recentBlocked.length === 0 ? (
+                    <p className="mt-3 text-[12px] text-[#6E6E77] dark:text-[#A1A1AA]">
+                      Aucune requête suspecte interceptée depuis le démarrage du serveur.
+                    </p>
+                  ) : (
+                    <div className="mt-3 overflow-x-auto border-t border-black/[0.06] dark:border-white/[0.07]">
+                      <table className="w-full min-w-[600px] border-collapse text-left text-[12px]">
+                        <thead>
+                          <tr className="border-b border-black/[0.06] text-[10.5px] font-semibold text-[#6E6E77] dark:border-white/[0.07] dark:text-[#A1A1AA]">
+                            <th className="py-2.5 pr-3">Heure</th>
+                            <th className="py-2.5 pr-3">Catégorie</th>
+                            <th className="py-2.5 pr-3">Méthode &amp; Chemin</th>
+                            <th className="py-2.5 pr-3">Règle</th>
+                            <th className="py-2.5 text-right">Client</th>
+                          </tr>
+                        </thead>
+                        <tbody className="divide-y divide-black/[0.05] dark:divide-white/[0.06]">
+                          {servicesPayload.firewall.recentBlocked.slice(0, 12).map((evt) => (
+                            <tr key={evt.id}>
+                              <td className="py-2 pr-3 font-mono text-[11px] text-[#6E6E77] tabular-nums dark:text-[#A1A1AA]">
+                                {formatDateTime(evt.timestamp)}
+                              </td>
+                              <td className="py-2 pr-3 font-semibold uppercase text-[10.5px] text-[#DC2626] dark:text-[#FB7185]">
+                                {evt.category}
+                              </td>
+                              <td className="py-2 pr-3 font-mono text-[11px]">
+                                {evt.method} {evt.path}
+                              </td>
+                              <td className="py-2 pr-3 text-[#52525B] dark:text-[#D4D4D8]">
+                                {evt.rule}
+                              </td>
+                              <td className="py-2 text-right font-mono text-[11px] text-[#6E6E77] dark:text-[#A1A1AA]">
+                                {evt.clientIpMasked}
+                              </td>
+                            </tr>
+                          ))}
+                        </tbody>
+                      </table>
+                    </div>
+                  )}
+                </section>
+              )}
             </div>
           )}
         </main>

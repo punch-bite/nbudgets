@@ -53,6 +53,45 @@ export interface AdminServiceMetric {
   lastActivityAt: number | null;
 }
 
+export interface AdminFirewallBlockedEvent {
+  id: string;
+  timestamp: number;
+  category: string;
+  rule: string;
+  method: string;
+  path: string;
+  clientIpMasked: string;
+}
+
+export interface AdminFirewallSnapshot {
+  enabled: boolean;
+  mode: 'enforce';
+  startedAt: number;
+  uptimeSeconds: number;
+  rulesCount: number;
+  totalInspected: number;
+  blockedRequests: number;
+  rateLimitedRequests: number;
+  blockedByCategory: Record<string, number>;
+  rateLimits: {
+    readPerMin: number;
+    writePerMin: number;
+    authPerMin: number;
+  };
+  recentBlocked: AdminFirewallBlockedEvent[];
+}
+
+export interface AdminVersionManifest {
+  name: string;
+  version: string;
+  versionCode: number;
+  apiVersion: string;
+  supportedApiVersions: string[];
+  releaseDate: string;
+  channel: string;
+  releaseNotes: string[];
+}
+
 export interface AdminOverviewPayload {
   storage: 'postgres' | 'memory';
   kpis: {
@@ -71,6 +110,8 @@ export interface AdminOverviewPayload {
   platformBreakdown: Record<string, number>;
   dailyActivity: { label: string; connections: number; downloads: number }[];
   services: AdminServiceMetric[];
+  firewall?: AdminFirewallSnapshot;
+  versioning?: AdminVersionManifest;
   lastSyncAt?: number | null;
 }
 
@@ -108,6 +149,8 @@ export interface AdminServicesPayload {
     outOfStockCount: number;
     totalMovements: number;
   };
+  firewall?: AdminFirewallSnapshot;
+  versioning?: AdminVersionManifest;
 }
 
 function authHeaders(): Record<string, string> {

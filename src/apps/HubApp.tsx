@@ -640,24 +640,41 @@ export function HubApp({ initialView = 'dashboard' }: HubAppProps) {
                 <div className="min-w-0 px-4 py-3.5 sm:px-5 sm:py-4">
                   <div className="flex items-center justify-between gap-2 text-[#6E6E77] dark:text-[#A1A1AA]">
                     <span className="truncate text-[11.5px] font-medium">À surveiller</span>
-                    <AlertTriangle
-                      className={`h-3.5 w-3.5 shrink-0 ${
-                        stats.totalAlerts > 0
-                          ? 'text-[#BE123C] dark:text-[#FB7185]'
-                          : 'text-[#8E8E96] dark:text-[#71717A]'
+                    <span
+                      className={`inline-flex h-5 w-5 shrink-0 items-center justify-center rounded-full ${
+                        stats.criticalStockCount > 0
+                          ? 'nb-stock-alert-ring text-[#BE123C] dark:text-[#FB7185]'
+                          : ''
                       }`}
-                      strokeWidth={1.7}
-                    />
+                    >
+                      <AlertTriangle
+                        className={`h-3.5 w-3.5 shrink-0 ${
+                          stats.criticalStockCount > 0
+                            ? 'nb-stock-alert-icon text-[#BE123C] dark:text-[#FB7185]'
+                            : stats.totalAlerts > 0
+                              ? 'text-[#BE123C] dark:text-[#FB7185]'
+                              : 'text-[#8E8E96] dark:text-[#71717A]'
+                        }`}
+                        strokeWidth={1.7}
+                      />
+                    </span>
                   </div>
-                  <div
-                    className={`mt-1.5 truncate font-mono text-[17px] font-semibold tracking-[-0.02em] tabular-nums sm:text-[20px] ${
-                      stats.totalAlerts > 0 ? 'text-[#BE123C] dark:text-[#FB7185]' : ''
-                    }`}
-                  >
-                    {stats.totalAlerts}
+                  <div className="mt-1.5 flex items-center gap-2">
+                    <span
+                      className={`truncate font-mono text-[17px] font-semibold tracking-[-0.02em] tabular-nums sm:text-[20px] ${
+                        stats.totalAlerts > 0 ? 'text-[#BE123C] dark:text-[#FB7185]' : ''
+                      }`}
+                    >
+                      {stats.totalAlerts}
+                    </span>
+                    {stats.criticalStockCount > 0 && (
+                      <span className="nb-stock-alert-badge shrink-0 rounded border border-[#DC2626]/25 bg-[#FFF1F2] px-1.5 py-0.5 text-[10px] font-semibold text-[#BE123C] dark:border-[#FB7185]/30 dark:bg-[#4C0519]/40 dark:text-[#FB7185]">
+                        Stock bas
+                      </span>
+                    )}
                   </div>
                   <div className="mt-1 truncate text-[11px] text-[#8E8E96] tabular-nums dark:text-[#71717A]">
-                    {stats.criticalStockCount} rupture{stats.criticalStockCount > 1 ? 's' : ''} ·{' '}
+                    {stats.criticalStockCount} alerte{stats.criticalStockCount > 1 ? 's' : ''} stock ·{' '}
                     {stats.dueTodayCount} rappel{stats.dueTodayCount > 1 ? 's' : ''}
                   </div>
                 </div>

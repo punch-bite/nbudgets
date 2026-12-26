@@ -1,5 +1,11 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { registerSW } from 'virtual:pwa-register';
+import {
+  API_CURRENT_VERSION,
+  APP_RELEASE_NOTES,
+  APP_VERSION,
+  APP_VERSION_CODE,
+} from '../../shared/version';
 import type { AppBuildInfo } from '../vite-env';
 import { isNativeApp } from '../utils/native';
 
@@ -26,8 +32,10 @@ export const LOCAL_BUILD_INFO: AppBuildInfo =
     ? __APP_BUILD_INFO__
     : {
         name: 'N Budget',
-        version: '1.0.0',
-        versionCode: 1,
+        version: APP_VERSION,
+        versionCode: APP_VERSION_CODE,
+        apiVersion: API_CURRENT_VERSION,
+        supportedApiVersions: [API_CURRENT_VERSION],
         buildId: 'dev',
         builtAt: new Date().toISOString(),
         channel: 'local',
@@ -282,6 +290,8 @@ export function useAppUpdates() {
           const parsedRemote: AppBuildInfo = {
             name: typeof data.name === 'string' ? data.name : 'N Budget',
             version: data.version,
+            versionCode: typeof data.versionCode === 'number' ? data.versionCode : APP_VERSION_CODE,
+            apiVersion: typeof data.apiVersion === 'string' ? data.apiVersion : API_CURRENT_VERSION,
             buildId: data.buildId,
             builtAt: typeof data.builtAt === 'string' ? data.builtAt : '',
             channel: data.channel === 'vercel' ? 'vercel' : 'local',
@@ -297,10 +307,12 @@ export function useAppUpdates() {
 
           setRemoteInfo(parsedRemote);
 
+          const hasVersionDiff = parsedRemote.version !== LOCAL_BUILD_INFO.version;
           const hasRemoteDiff =
-            parsedRemote.buildId !== LOCAL_BUILD_INFO.buildId &&
-            parsedRemote.buildId !== 'dev' &&
-            LOCAL_BUILD_INFO.buildId !== 'dev';
+            hasVersionDiff ||
+            (parsedRemote.buildId !== LOCAL_BUILD_INFO.buildId &&
+              parsedRemote.buildId !== 'dev' &&
+              LOCAL_BUILD_INFO.buildId !== 'dev');
 
           if (hasRemoteDiff || swWaitingRef.current) {
             setUpdateAvailable(true);
@@ -370,6 +382,8 @@ export function useAppUpdates() {
   return {
     localInfo: LOCAL_BUILD_INFO,
     remoteInfo,
+    apiVersion: LOCAL_BUILD_INFO.apiVersion || API_CURRENT_VERSION,
+    releaseNotes: APP_RELEASE_NOTES,
     effectiveServerOrigin,
     customServerUrl,
     isNative: native,

@@ -1,8 +1,15 @@
 import 'dotenv/config';
 import fs from 'fs';
 import path from 'path';
-import express from 'express';
+import express, { NextFunction, Request, Response } from 'express';
 import { createServer as createViteServer } from 'vite';
+import {
+  apiFirewallInspectMiddleware,
+  apiFirewallPreMiddleware,
+  getPublicFirewallStatus,
+  securityHeadersMiddleware,
+} from './server/middleware/firewall.ts';
+import { apiVersioningMiddleware } from './server/middleware/versioning.ts';
 import {
   getUserProfileFromPostgres,
   isPostgresConfigured,
@@ -23,19 +30,61 @@ import {
   createTelemetryServiceRouter,
   recordTelemetrySignal,
 } from './server/services/telemetry/telemetryService.ts';
+import {
+  API_CURRENT_VERSION,
+  API_SUPPORTED_VERSIONS,
+  APP_VERSION,
+  APP_VERSION_CODE,
+  buildVersionManifest,
+} from './shared/version.ts';
 
 async function startServer() {
   const app = express();
   const port = Number(process.env.PORT) || 3000;
 
+  app.disable('x-powered-by');
   app.set('trust proxy', 1);
-  app.use(express.json({ limit: '64kb' }));
+
+  // Global security headers & API firewall + v1 versioning pipeline
+  app.use(securityHeadersMiddleware);
+  app.use('/api', apiFirewallPreMiddleware);
+  app.use(apiVersioningMiddleware);
+
+  // Larger JSON allowance only for stock image/logo uploads; strict 128KB elsewhere
+  app.use('/api/services/stock', express.json({ limit: '512kb' }));
+  app.use(express.json({ limit: '128kb' }));
+  app.use((err: unknown, _req: Request, res: Response, next: NextFunction) => {
+    if (err && typeof err === 'object' && 'type' in err && (err as { type?: string }).type === 'entity.too.large') {
+      res.status(413).json({ ok: false, error: 'Charge utile trop volumineuse.' });
+      return;
+    }
+    if (err instanceof SyntaxError && err && typeof err === 'object' && 'status' in err && (err as { status?: number }).status === 400) {
+      res.status(400).json({ ok: false, error: 'Format JSON invalide.' });
+      return;
+    }
+    next(err);
+  });
+  app.use('/api', apiFirewallInspectMiddleware);
+
+  // Version & release discovery endpoint (available at /api/version and /api/v1/version)
+  app.get('/api/version', (_req, res) => {
+    res.json({
+      ok: true,
+      ...buildVersionManifest(),
+      firewall: getPublicFirewallStatus(),
+    });
+  });
 
   // Gateway health & microservice discovery endpoint
   app.get('/api/health', (_req, res) => {
     res.json({
       ok: true,
       gateway: 'nbudget-api-gateway',
+      version: APP_VERSION,
+      versionCode: APP_VERSION_CODE,
+      apiVersion: API_CURRENT_VERSION,
+      supportedApiVersions: API_SUPPORTED_VERSIONS,
+      firewall: getPublicFirewallStatus(),
       storage: getStorageMode(),
       postgresConfigured: isPostgresConfigured(),
       services: getServiceMetricsSnapshot().map((s) => ({

@@ -1,3 +1,4 @@
+import { APP_VERSION, APP_VERSION_CODE } from '../../shared/version';
 import { LOCAL_BUILD_INFO } from '../hooks/useAppUpdates';
 import { checkBiometricSupport } from './biometric';
 import { getNotificationPermission } from './alarm';
@@ -37,8 +38,8 @@ export const ANDROID_APP_IDENTITY = {
   name: 'N Budget',
   fullName: 'N Budget — Noir Budget',
   packageId: 'com.nbudget.app',
-  version: LOCAL_BUILD_INFO.version || '1.0.0',
-  versionCode: LOCAL_BUILD_INFO.versionCode ?? 1,
+  version: LOCAL_BUILD_INFO.version || APP_VERSION,
+  versionCode: LOCAL_BUILD_INFO.versionCode ?? APP_VERSION_CODE,
   publisher: 'Ilions Digitale',
   contactEmail: 'ilionsdigitale@gmail.com',
   category: 'Finance & Productivité',

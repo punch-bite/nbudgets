@@ -828,9 +828,18 @@ export function StockApp() {
           <div className="mt-0.5 truncate font-mono text-[14px] font-bold tabular-nums">
             {formatCurrency(summary.totalValue, currency)}
           </div>
-          <div className="mt-0.5 text-[10.5px] text-[#8E8E96] tabular-nums dark:text-[#71717A]">
-            {summary.totalUnits.toLocaleString('fr-FR')} pièces · {criticalItems.length} alerte
-            {criticalItems.length > 1 ? 's' : ''}
+          <div className="mt-0.5 flex items-center gap-1.5 text-[10.5px] text-[#8E8E96] tabular-nums dark:text-[#71717A]">
+            <span>{summary.totalUnits.toLocaleString('fr-FR')} pièces</span>
+            <span>·</span>
+            <span
+              className={
+                criticalItems.length > 0
+                  ? 'nb-stock-alert-badge inline-flex items-center rounded bg-[#FFF1F2] px-1.5 py-0.5 font-semibold text-[#DC2626] dark:bg-[#4C0519]/45 dark:text-[#FB7185]'
+                  : ''
+              }
+            >
+              {criticalItems.length} alerte{criticalItems.length > 1 ? 's' : ''}
+            </span>
           </div>
         </div>
 
@@ -1165,15 +1174,31 @@ export function StockApp() {
                         criticalItems.length > 0 ? 'text-[#FDA4AF]' : 'text-white/50'
                       }`}
                     >
-                      <AlertTriangle className="h-3.5 w-3.5 shrink-0" strokeWidth={1.6} />
+                      <span
+                        className={`inline-flex h-4 w-4 shrink-0 items-center justify-center rounded-full ${
+                          criticalItems.length > 0 ? 'nb-stock-alert-ring text-[#FB7185]' : ''
+                        }`}
+                      >
+                        <AlertTriangle
+                          className={`h-3.5 w-3.5 shrink-0 ${
+                            criticalItems.length > 0 ? 'nb-stock-alert-icon' : ''
+                          }`}
+                          strokeWidth={1.6}
+                        />
+                      </span>
                       <span>À recommander</span>
                     </span>
                     <span
-                      className={`mt-1 w-full truncate whitespace-nowrap font-mono text-[13.5px] font-semibold tracking-tight tabular-nums sm:text-[15.5px] ${
+                      className={`mt-1 flex items-center gap-2 font-mono text-[13.5px] font-semibold tracking-tight tabular-nums sm:text-[15.5px] ${
                         criticalItems.length > 0 ? 'text-[#FECDD3]' : 'text-white'
                       }`}
                     >
-                      {criticalItems.length}
+                      <span>{criticalItems.length}</span>
+                      {criticalItems.length > 0 && (
+                        <span className="nb-stock-alert-badge rounded border border-[#FB7185]/35 bg-[#BE123C]/35 px-1.5 py-0.5 font-sans text-[9.5px] font-semibold text-[#FECDD3]">
+                          Alerte
+                        </span>
+                      )}
                     </span>
                     <span className="mt-0.5 w-full truncate text-[10px] text-white/50 tabular-nums">
                       {summary.outOfStockCount} épuisé{summary.outOfStockCount > 1 ? 's' : ''} ·{' '}
@@ -1494,12 +1519,13 @@ export function StockApp() {
                               </div>
                             </div>
                             <span
-                              className={`shrink-0 font-mono text-[11px] font-semibold tabular-nums ${
+                              className={`nb-stock-alert-badge inline-flex shrink-0 items-center gap-1 rounded border px-2 py-0.5 font-mono text-[10.5px] font-semibold tabular-nums ${
                                 isOut
-                                  ? 'text-[#BE123C] dark:text-[#FB7185]'
-                                  : 'text-[#D97706] dark:text-[#FBBF24]'
+                                  ? 'border-[#DC2626]/25 bg-[#FFF1F2] text-[#BE123C] dark:border-[#FB7185]/30 dark:bg-[#4C0519]/40 dark:text-[#FB7185]'
+                                  : 'border-[#D97706]/30 bg-[#FEF3C7]/80 text-[#B45309] dark:border-[#FBBF24]/30 dark:bg-[#451A03]/45 dark:text-[#FBBF24]'
                               }`}
                             >
+                              <AlertTriangle className="nb-stock-alert-icon h-3 w-3 shrink-0" />
                               {isOut ? 'Épuisé' : 'Bientôt vide'} · {item.quantity} {item.unit}
                             </span>
                           </div>

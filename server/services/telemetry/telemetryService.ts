@@ -1,5 +1,6 @@
 import crypto from 'crypto';
 import express, { Request, Router } from 'express';
+import { APP_VERSION } from '../../../shared/version.ts';
 import {
   ensureMicroservicesSchema,
   getSharedPostgresPool,
@@ -120,7 +121,7 @@ function mapDeviceRow(r: Record<string, unknown>): TelemetryDeviceRecord {
     osName: String(r.os_name || 'Inconnu'),
     browserName: String(r.browser_name || 'Inconnu'),
     appMode,
-    appVersion: String(r.app_version || '1.0.0'),
+    appVersion: String(r.app_version || APP_VERSION),
     screenSize: String(r.screen_size || ''),
     language: String(r.language || ''),
     timezone: String(r.timezone || ''),
@@ -147,7 +148,7 @@ function mapEventRow(r: Record<string, unknown>): TelemetryEventRecord {
     userEmail: String(r.user_email || ''),
     deviceModel: String(r.device_model || ''),
     platform: String(r.platform || ''),
-    appVersion: String(r.app_version || '1.0.0'),
+    appVersion: String(r.app_version || APP_VERSION),
     detail: String(r.detail || ''),
     createdAt: new Date(String(r.created_at)).getTime(),
   };
@@ -188,7 +189,7 @@ export async function recordTelemetrySignal(input: {
     input.appMode === 'ios'
       ? input.appMode
       : 'web';
-  const appVersion = sanitizeText(input.appVersion, 32) || '1.0.0';
+  const appVersion = sanitizeText(input.appVersion, 32) || APP_VERSION;
   const screenSize = sanitizeText(input.screenSize, 32);
   const language = sanitizeText(input.language, 24);
   const timezone = sanitizeText(input.timezone, 64);
@@ -425,7 +426,7 @@ export function createTelemetryServiceRouter(): Router {
       osName: typeof body.osName === 'string' ? body.osName : '',
       browserName: typeof body.browserName === 'string' ? body.browserName : '',
       appMode: typeof body.appMode === 'string' ? body.appMode : 'web',
-      appVersion: typeof body.appVersion === 'string' ? body.appVersion : '1.0.0',
+      appVersion: typeof body.appVersion === 'string' ? body.appVersion : APP_VERSION,
       screenSize: typeof body.screenSize === 'string' ? body.screenSize : '',
       language: typeof body.language === 'string' ? body.language : '',
       timezone: typeof body.timezone === 'string' ? body.timezone : '',

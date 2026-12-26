@@ -542,8 +542,16 @@ export function StockView({
           </div>
         </div>
         <div className="min-w-0 overflow-hidden rounded-lg border border-black/[0.07] bg-white p-4 dark:border-white/[0.08] dark:bg-[#16161A]">
-          <div className="truncate text-[11px] font-medium text-[#6E6E77] dark:text-[#A1A1AA]">
-            À recommander
+          <div className="flex items-center justify-between gap-2">
+            <span className="truncate text-[11px] font-medium text-[#6E6E77] dark:text-[#A1A1AA]">
+              À recommander
+            </span>
+            {alertCount > 0 && (
+              <span className="nb-stock-alert-badge inline-flex items-center gap-1 rounded px-1.5 py-0.5 text-[10px] font-semibold text-[#DC2626] bg-[#FFF1F2] dark:bg-[#4C0519]/45 dark:text-[#FB7185]">
+                <AlertTriangle className="nb-stock-alert-icon h-3 w-3 shrink-0" />
+                Alerte
+              </span>
+            )}
           </div>
           <div
             className={`mt-1.5 truncate font-mono text-[22px] font-bold tracking-tight tabular-nums sm:text-[24px] ${
@@ -561,17 +569,22 @@ export function StockView({
       {/* Automatic Low / Out-of-Stock Alert Banner */}
       {alertItems.length > 0 && (
         <div className="no-print flex flex-col justify-between gap-2.5 rounded-md border border-[#DC2626]/20 bg-[#FFF1F2]/75 px-3.5 py-2.5 dark:border-[#FB7185]/25 dark:bg-[#4C0519]/25 sm:flex-row sm:items-center">
-          <div className="flex min-w-0 items-start gap-2">
-            <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0 text-[#DC2626] dark:text-[#FB7185]" />
+          <div className="flex min-w-0 items-start gap-2.5">
+            <span className="nb-stock-alert-ring mt-0.5 flex h-5 w-5 shrink-0 items-center justify-center rounded-full text-[#DC2626] dark:text-[#FB7185]">
+              <AlertTriangle className="nb-stock-alert-icon h-4 w-4 shrink-0" />
+            </span>
             <div className="min-w-0">
-              <div className="text-[12px] font-semibold text-[#9F1239] dark:text-[#FDA4AF]">
-                {summary.outOfStockCount > 0
-                  ? `${summary.outOfStockCount} rupture${summary.outOfStockCount > 1 ? 's' : ''}`
-                  : ''}
-                {summary.outOfStockCount > 0 && summary.lowStockCount > 0 ? ' · ' : ''}
-                {summary.lowStockCount > 0
-                  ? `${summary.lowStockCount} stock${summary.lowStockCount > 1 ? 's' : ''} bas`
-                  : ''}
+              <div className="flex flex-wrap items-center gap-1.5 text-[12px] font-semibold text-[#9F1239] dark:text-[#FDA4AF]">
+                {summary.outOfStockCount > 0 && (
+                  <span className="nb-stock-alert-badge inline-flex items-center rounded border border-[#DC2626]/25 bg-white/80 px-1.5 py-0.5 text-[10.5px] font-semibold text-[#DC2626] dark:border-[#FB7185]/30 dark:bg-black/30 dark:text-[#FB7185]">
+                    {summary.outOfStockCount} rupture{summary.outOfStockCount > 1 ? 's' : ''}
+                  </span>
+                )}
+                {summary.lowStockCount > 0 && (
+                  <span className="nb-stock-alert-badge inline-flex items-center rounded border border-[#D97706]/30 bg-[#FEF3C7]/85 px-1.5 py-0.5 text-[10.5px] font-semibold text-[#B45309] dark:border-[#FBBF24]/30 dark:bg-[#451A03]/45 dark:text-[#FBBF24]">
+                    {summary.lowStockCount} stock{summary.lowStockCount > 1 ? 's' : ''} bas
+                  </span>
+                )}
               </div>
               <p className="mt-0.5 truncate text-[11px] text-[#881337]/85 dark:text-[#FECDD3]/80">
                 {alertItems
@@ -762,11 +775,13 @@ export function StockView({
                             {item.quantity.toLocaleString('fr-FR')} {item.unit}
                           </div>
                           {status === 'out' ? (
-                            <span className="text-[10.5px] font-semibold text-[#DC2626] dark:text-[#FB7185]">
+                            <span className="nb-stock-alert-badge mt-0.5 inline-flex items-center gap-1 rounded border border-[#DC2626]/25 bg-[#FFF1F2] px-1.5 py-0.5 text-[10px] font-semibold text-[#DC2626] dark:border-[#FB7185]/30 dark:bg-[#4C0519]/40 dark:text-[#FB7185]">
+                              <AlertTriangle className="nb-stock-alert-icon h-3 w-3 shrink-0" />
                               Rupture
                             </span>
                           ) : status === 'low' ? (
-                            <span className="text-[10.5px] font-semibold text-[#D97706] dark:text-[#FBBF24]">
+                            <span className="nb-stock-alert-badge mt-0.5 inline-flex items-center gap-1 rounded border border-[#D97706]/30 bg-[#FEF3C7]/85 px-1.5 py-0.5 text-[10px] font-semibold text-[#B45309] dark:border-[#FBBF24]/30 dark:bg-[#451A03]/45 dark:text-[#FBBF24]">
+                              <AlertTriangle className="nb-stock-alert-icon h-3 w-3 shrink-0" />
                               Stock bas
                             </span>
                           ) : (
@@ -904,13 +919,13 @@ export function StockView({
                           </td>
                           <td className="px-3 py-2">
                             {status === 'out' ? (
-                              <span className="inline-flex items-center gap-1 text-[11px] font-semibold text-[#DC2626] dark:text-[#FB7185]">
-                                <AlertTriangle className="h-3.5 w-3.5" />
+                              <span className="nb-stock-alert-badge inline-flex items-center gap-1 rounded border border-[#DC2626]/25 bg-[#FFF1F2] px-2 py-0.5 text-[11px] font-semibold text-[#DC2626] dark:border-[#FB7185]/30 dark:bg-[#4C0519]/40 dark:text-[#FB7185]">
+                                <AlertTriangle className="nb-stock-alert-icon h-3.5 w-3.5 shrink-0" />
                                 Rupture
                               </span>
                             ) : status === 'low' ? (
-                              <span className="inline-flex items-center gap-1 text-[11px] font-semibold text-[#D97706] dark:text-[#FBBF24]">
-                                <AlertTriangle className="h-3.5 w-3.5" />
+                              <span className="nb-stock-alert-badge inline-flex items-center gap-1 rounded border border-[#D97706]/30 bg-[#FEF3C7]/85 px-2 py-0.5 text-[11px] font-semibold text-[#B45309] dark:border-[#FBBF24]/30 dark:bg-[#451A03]/45 dark:text-[#FBBF24]">
+                                <AlertTriangle className="nb-stock-alert-icon h-3.5 w-3.5 shrink-0" />
                                 Stock bas
                               </span>
                             ) : (
