@@ -247,37 +247,9 @@ export function StockInvoicePrintModal({
 
         {/* Reusable Print Templates Control Strip */}
         <div className="flex flex-wrap items-center justify-between gap-2.5 border-t border-white/[0.08] bg-[#18181D] px-4 py-2 sm:px-6">
-          <div className="flex min-w-0 flex-wrap items-center gap-1.5">
-            <span className="mr-1 inline-flex items-center gap-1.5 text-[11px] font-medium text-[#A1A1AA]">
-              <LayoutTemplate className="h-3.5 w-3.5" />
-              <span className="hidden sm:inline">Modèle :</span>
-            </span>
-            <div
-              className="inline-flex flex-wrap items-center gap-1 rounded-md border border-white/10 bg-black/30 p-0.5"
-              role="radiogroup"
-              aria-label="Modèle d’impression"
-            >
-              {INVOICE_TEMPLATES.map((tpl) => {
-                const active = prefs.templateId === tpl.id;
-                return (
-                  <button
-                    key={tpl.id}
-                    type="button"
-                    role="radio"
-                    aria-checked={active}
-                    title={tpl.description}
-                    onClick={() => updatePrefs({ templateId: tpl.id as InvoiceTemplateId })}
-                    className={`h-7 rounded px-2.5 text-[11px] font-semibold transition-colors ${
-                      active
-                        ? 'bg-white text-[#111113]'
-                        : 'text-[#A1A1AA] hover:text-white'
-                    }`}
-                  >
-                    {tpl.label}
-                  </button>
-                );
-              })}
-            </div>
+          <div className="flex min-w-0 items-center gap-2 text-[11.5px] font-medium text-white/80">
+            <LayoutTemplate className="h-3.5 w-3.5 text-white/60" />
+            <span>Modèle actif : <strong className="text-white capitalize">{INVOICE_TEMPLATES.find(t => t.id === prefs.templateId)?.label || prefs.templateId}</strong></span>
           </div>
 
           <div className="flex flex-wrap items-center gap-3">
@@ -754,6 +726,75 @@ export function StockInvoicePrintModal({
             </div>
           )}
         </article>
+
+        {/* Carousel of Reusable Template Presets (hidden on print) */}
+        <div className="no-print mx-auto mt-6 max-w-[210mm] space-y-2.5 pb-8">
+          <div className="flex items-center justify-between px-1">
+            <span className="text-[12px] font-semibold text-[#A1A1AA]">
+              Modèles de factures réutilisables ({INVOICE_TEMPLATES.length})
+            </span>
+            <span className="text-[11px] text-[#71717A]">
+              Cliquez sur un modèle pour l’appliquer instantanément
+            </span>
+          </div>
+
+          <div
+            className="flex gap-3 overflow-x-auto pb-2 pt-1 scrollbar-none"
+            style={{ scrollbarWidth: 'none', msOverflowStyle: 'none' }}
+            role="region"
+            aria-label="Carrousel des modèles de factures"
+          >
+            {INVOICE_TEMPLATES.map((tpl) => {
+              const active = prefs.templateId === tpl.id;
+              return (
+                <button
+                  key={tpl.id}
+                  type="button"
+                  onClick={() => updatePrefs({ templateId: tpl.id as InvoiceTemplateId })}
+                  className={`group relative flex w-[180px] shrink-0 flex-col overflow-hidden rounded-lg border text-left transition-all hover:scale-[1.02] ${
+                    active
+                      ? 'border-white bg-[#1C1C24] shadow-lg ring-2 ring-white/40'
+                      : 'border-white/10 bg-[#141418] hover:border-white/25 hover:bg-[#1A1A22]'
+                  }`}
+                >
+                  {/* Miniature Top Banner */}
+                  <div
+                    className="h-10 w-full p-2.5 flex items-center justify-between text-white"
+                    style={{ backgroundColor: tpl.previewBg }}
+                  >
+                    <span className="font-mono text-[10px] font-bold uppercase tracking-wider opacity-90">
+                      {tpl.badge}
+                    </span>
+                    <div className="h-2 w-5 rounded-full bg-white/20" />
+                  </div>
+
+                  {/* Body Content */}
+                  <div className="flex flex-col justify-between p-3 flex-1 text-white">
+                    <div>
+                      <div className="text-[12.5px] font-bold group-hover:text-white">
+                        {tpl.label}
+                      </div>
+                      <div className="mt-1 line-clamp-2 text-[10.5px] text-[#A1A1AA]">
+                        {tpl.description}
+                      </div>
+                    </div>
+
+                    <div className="mt-3 flex items-center justify-between border-t border-white/10 pt-2 text-[10px]">
+                      <span className={active ? 'font-semibold text-white' : 'text-[#8E8E96]'}>
+                        {active ? 'Actif' : 'Sélectionner'}
+                      </span>
+                      {active && (
+                        <span className="flex h-4 w-4 items-center justify-center rounded-full bg-white text-[9px] font-bold text-[#111113]">
+                          ✓
+                        </span>
+                      )}
+                    </div>
+                  </div>
+                </button>
+              );
+            })}
+          </div>
+        </div>
       </div>
     </div>,
     document.body

@@ -6,12 +6,22 @@ import {
 import { CurrencyCode } from '../../types/expense';
 import { formatCurrency } from '../../utils/format';
 
-export type InvoiceTemplateId = 'classique' | 'moderne' | 'minimal' | 'bordereau';
+export type InvoiceTemplateId =
+  | 'classique'
+  | 'moderne'
+  | 'minimal'
+  | 'bordereau'
+  | 'executif'
+  | 'emerald_corp'
+  | 'ocean_teal'
+  | 'vibrant_purple';
 
 export interface InvoiceTemplateDefinition {
   id: InvoiceTemplateId;
   label: string;
   description: string;
+  badge: string;
+  previewBg: string;
 }
 
 export const INVOICE_TEMPLATES: InvoiceTemplateDefinition[] = [
@@ -19,21 +29,57 @@ export const INVOICE_TEMPLATES: InvoiceTemplateDefinition[] = [
     id: 'classique',
     label: 'Classique',
     description: 'En-tête structuré, filets nets et total encadré',
+    badge: 'Standard',
+    previewBg: '#111113',
   },
   {
     id: 'moderne',
     label: 'Moderne',
     description: 'Bandeau sombre contrasté et accent couleur',
+    badge: 'Tendance',
+    previewBg: '#18181B',
+  },
+  {
+    id: 'executif',
+    label: 'Exécutif Gold',
+    description: 'Inspiré des factures haut de gamme noir & ambre',
+    badge: 'Prestige',
+    previewBg: '#1C1917',
+  },
+  {
+    id: 'emerald_corp',
+    label: 'Émeraude Corp',
+    description: 'Design corporatif frais avec en-tête vert émeraude',
+    badge: 'Pro',
+    previewBg: '#047857',
+  },
+  {
+    id: 'ocean_teal',
+    label: 'Bleu Océan',
+    description: 'Style teal épuré, idéal pour les services et conseils',
+    badge: 'Élégant',
+    previewBg: '#0E7490',
+  },
+  {
+    id: 'vibrant_purple',
+    label: 'Pourpre Exécutif',
+    description: 'Bandeau violet profond et tableaux alternés',
+    badge: 'Créatif',
+    previewBg: '#6D28D9',
   },
   {
     id: 'minimal',
-    label: 'Épuré',
+    label: 'Épuré Suisse',
     description: 'Grille typographique aérée, économe à l’impression',
+    badge: 'Minimal',
+    previewBg: '#52525B',
   },
   {
     id: 'bordereau',
-    label: 'Bordereau',
-    description: 'Tableau commercial cadré et cases formalisées',
+    label: 'Bordereau Cadré',
+    description: 'Tableau commercial grillagé et cases formalisées',
+    badge: 'Technique',
+    previewBg: '#334155',
   },
 ];
 
@@ -49,6 +95,7 @@ export const INVOICE_ACCENT_OPTIONS: InvoiceAccentOption[] = [
   { id: 'navy', label: 'Bleu nuit', hex: '#1D4ED8' },
   { id: 'amber', label: 'Ambre', hex: '#B45309' },
   { id: 'crimson', label: 'Bordeaux', hex: '#9F1239' },
+  { id: 'purple', label: 'Pourpre', hex: '#7C3AED' },
 ];
 
 export interface InvoicePrintPreferences {
@@ -58,7 +105,7 @@ export interface InvoicePrintPreferences {
   showSkuColumn: boolean;
 }
 
-const PREFS_STORAGE_KEY = 'nbudget_stock_invoice_print_prefs_v1';
+const PREFS_STORAGE_KEY = 'nbudget_stock_invoice_print_prefs_v2';
 
 export function getDefaultPrintPreferences(): InvoicePrintPreferences {
   return {
@@ -160,7 +207,17 @@ export function buildStandaloneInvoiceHtml(
   sourceInvoiceNumber?: string
 ): string {
   const { discountAmount, netHt, taxAmount } = computeInvoiceAmounts(invoice);
-  const accent = prefs.accentHex || '#111113';
+  const accent =
+    prefs.templateId === 'emerald_corp'
+      ? '#047857'
+      : prefs.templateId === 'ocean_teal'
+        ? '#0E7490'
+        : prefs.templateId === 'vibrant_purple'
+          ? '#6D28D9'
+          : prefs.templateId === 'executif'
+            ? '#B45309'
+            : prefs.accentHex || '#111113';
+
   const title = `${INVOICE_DOC_HEADER_LABELS[invoice.invoiceType]} ${invoice.invoiceNumber}`;
   const companyName = company?.companyName || 'N Budget · Stock';
   const partyLabel =
@@ -190,9 +247,13 @@ export function buildStandaloneInvoiceHtml(
     .filter(Boolean)
     .join(' · ');
 
-  const isModern = prefs.templateId === 'moderne';
+  const isModern = prefs.templateId === 'moderne' || prefs.templateId === 'executif';
   const isMinimal = prefs.templateId === 'minimal';
   const isBordereau = prefs.templateId === 'bordereau';
+  const isColoredHeader =
+    prefs.templateId === 'emerald_corp' ||
+    prefs.templateId === 'ocean_teal' ||
+    prefs.templateId === 'vibrant_purple';
 
   const rowsHtml = invoice.items
     .map(
@@ -210,7 +271,14 @@ export function buildStandaloneInvoiceHtml(
     )
     .join('');
 
-  const headerClass = isModern ? 'header modern' : isMinimal ? 'header minimal' : 'header';
+  const headerClass = isColoredHeader
+    ? 'header colored'
+    : isModern
+      ? 'header modern'
+      : isMinimal
+        ? 'header minimal'
+        : 'header';
+
   const tableClass = isBordereau ? 'table bordered' : isMinimal ? 'table minimal' : 'table';
 
   return `<!DOCTYPE html>
@@ -225,9 +293,10 @@ export function buildStandaloneInvoiceHtml(
     .sheet { max-width: 210mm; margin: 0 auto; padding: 28px 32px; }
     .header { display: flex; justify-content: space-between; align-items: flex-start; gap: 24px; border-bottom: 2px solid ${escapeHtml(accent)}; padding-bottom: 20px; }
     .header.modern { background: #141418; color: #ffffff; padding: 22px 24px; border-radius: 6px; border-bottom: 4px solid ${escapeHtml(accent)}; }
-    .header.modern .muted { color: #D4D4D8; }
-    .header.modern .doc-type { color: #D4D4D8; }
-    .header.modern .status { border-color: rgba(255,255,255,0.28); color: #ffffff; background: rgba(255,255,255,0.1); }
+    .header.colored { background: ${escapeHtml(accent)}; color: #ffffff; padding: 22px 24px; border-radius: 6px; border-bottom: 4px solid rgba(0,0,0,0.15); }
+    .header.modern .muted, .header.colored .muted { color: #E4E4E7; }
+    .header.modern .doc-type, .header.colored .doc-type { color: #E4E4E7; }
+    .header.modern .status, .header.colored .status { border-color: rgba(255,255,255,0.3); color: #ffffff; background: rgba(255,255,255,0.12); }
     .header.minimal { border-bottom: 1px solid #E4E4E7; padding-bottom: 18px; }
     .brand { display: flex; gap: 14px; align-items: flex-start; }
     .logo { width: 52px; height: 52px; border-radius: 6px; border: 1px solid rgba(0,0,0,0.1); object-fit: contain; padding: 3px; background: #fff; }
