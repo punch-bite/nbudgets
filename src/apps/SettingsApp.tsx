@@ -21,12 +21,13 @@ import {
   SlidersHorizontal,
   Sun,
 } from 'lucide-react';
-import { navigateToApp } from '../components/AppSwitcher';
+import { navigateBack, navigateToApp } from '../components/AppSwitcher';
 import { BottomSheetModal } from '../components/BottomSheetModal';
 import { SettingsLogo } from '../components/MicroserviceLogos';
 import { useSecurity } from '../components/SecurityProvider';
 import { SelectField } from '../components/SelectField';
 import { SettingsView } from '../components/SettingsView';
+import { UserGravatarDropdown } from '../components/UserGravatarDropdown';
 import { UserProfileModal } from '../components/UserProfileModal';
 import { useAppUpdates } from '../hooks/useAppUpdates';
 import { buildStockBackupPayload } from '../services/stockClient';
@@ -454,7 +455,10 @@ export function SettingsApp() {
   ];
 
   return (
-    <div className="min-h-screen bg-[#F5F5F7] dark:bg-[#0D0D10] text-[#111113] dark:text-[#F4F4F6] flex flex-col lg:flex-row">
+    <div
+      data-accent={accent}
+      className="min-h-dvh bg-[#F2F2F5] dark:bg-[#0C0C0E] text-[#111113] dark:text-[#F4F4F5] flex flex-col lg:flex-row"
+    >
       {/* Desktop Left Sidebar */}
       <aside className="hidden lg:flex lg:w-60 lg:flex-col lg:shrink-0 bg-white/90 dark:bg-[#141418] lg:sticky lg:top-0 lg:h-screen lg:px-4 lg:py-5 lg:justify-between">
         <div>
@@ -575,50 +579,36 @@ export function SettingsApp() {
 
       {/* Main Column */}
       <div className="flex-1 min-w-0 flex flex-col">
-        {/* Mobile Header */}
-        <header className="lg:hidden sticky top-0 z-30 h-[54px] bg-[#F5F5F7]/90 dark:bg-[#0D0D10]/90 backdrop-blur-md px-4 flex items-center justify-between">
+        {/* Unified Header (Mobile & Desktop) */}
+        <header className="sticky top-0 z-30 h-[56px] lg:h-16 border-b border-black/[0.06] dark:border-white/[0.07] bg-[#F2F2F5]/90 dark:bg-[#0C0C0E]/90 backdrop-blur-md px-4 lg:px-8 flex items-center justify-between gap-3">
           <div className="flex items-center gap-2.5 min-w-0">
-            <SettingsLogo size={30} />
+            <div className="lg:hidden shrink-0">
+              <SettingsLogo size={28} />
+            </div>
             <div className="min-w-0">
-              <p className="text-[14px] font-bold tracking-tight text-[#111113] dark:text-[#F4F4F6] leading-none truncate">
+              <p className="font-[var(--font-display)] text-[17px] lg:text-[20px] font-bold tracking-[-0.02em] text-[#111113] dark:text-[#F4F4F5] leading-none truncate">
                 Paramètres
               </p>
-              <p className="text-[10.5px] font-medium text-[#6E6E77] dark:text-[#8E8E98] leading-tight mt-0.5 truncate">
+              <p className="text-[11px] font-medium text-[#6E6E77] dark:text-[#8E8E98] leading-tight mt-0.5 truncate lg:hidden">
                 {currentTargetMeta.shortLabel}
               </p>
             </div>
           </div>
 
-          <div className="flex items-center gap-1 shrink-0">
-            {returnTo && (
-              <button
-                type="button"
-                onClick={handleReturnToSource}
-                aria-label="Retour au microservice"
-                title="Retour au microservice"
-                className="h-10 w-10 flex items-center justify-center rounded-lg nb-text-accent hover:bg-black/[0.04] dark:hover:bg-white/[0.06] cursor-pointer"
-              >
-                <ArrowLeft className="h-[18px] w-[18px]" />
-              </button>
-            )}
+          <div className="flex items-center gap-2 shrink-0">
             <button
               type="button"
-              onClick={() => void toggleTheme()}
-              aria-label="Basculer le thème"
-              className="h-10 w-10 flex items-center justify-center rounded-lg text-[#52525B] dark:text-[#A1A1AA] hover:bg-black/[0.04] dark:hover:bg-white/[0.06] cursor-pointer"
+              onClick={() => (returnTo ? handleReturnToSource() : navigateBack('/'))}
+              aria-label="Retour"
+              title="Retour"
+              className="flex h-10 w-10 shrink-0 cursor-pointer items-center justify-center rounded-full bg-white text-[#52525B] shadow-[0_1px_2px_rgba(0,0,0,0.05)] transition-colors hover:text-[#111113] dark:bg-[#1A1A20] dark:text-[#A1A1AA] dark:shadow-none dark:hover:text-[#F4F4F5]"
             >
-              {theme === 'dark' ? <Sun className="h-[18px] w-[18px]" /> : <Moon className="h-[18px] w-[18px]" />}
+              <ArrowLeft className="h-[18px] w-[18px]" strokeWidth={2} />
             </button>
-            {hasSecurity && (
-              <button
-                type="button"
-                onClick={lockApp}
-                aria-label="Verrouiller"
-                className="h-10 w-10 flex items-center justify-center rounded-lg text-[#52525B] dark:text-[#A1A1AA] hover:bg-black/[0.04] dark:hover:bg-white/[0.06] cursor-pointer"
-              >
-                <Lock className="h-[18px] w-[18px]" />
-              </button>
-            )}
+            <UserGravatarDropdown
+              currentPath={returnTo || '/'}
+              settingsTarget={target}
+            />
           </div>
         </header>
 
@@ -682,7 +672,7 @@ export function SettingsApp() {
                       Règles affectées · {currentTargetMeta.label}
                     </h2>
                     <p className="text-[11.5px] text-[#7A7A85] dark:text-[#8E8E98]">
-                      Ces réglages s’appliquent immédiatement au microservice sélectionné.
+                      Ces réglages s’appliquent immédiatement au service sélectionné.
                     </p>
                   </div>
 
@@ -1026,7 +1016,7 @@ export function SettingsApp() {
                 </section>
               )}
 
-              {/* Quick Shared Theme Bar (live sync across all microservices) */}
+              {/* Quick Shared Theme Bar (live sync across all services) */}
               <section className="bg-white dark:bg-[#141418] rounded-lg p-4 sm:p-5 shadow-[0_1px_2px_rgba(0,0,0,0.03)] space-y-3">
                 <div className="flex flex-wrap items-center justify-between gap-2">
                   <div>
@@ -1034,7 +1024,7 @@ export function SettingsApp() {
                       Thème unifié de toute la suite
                     </h3>
                     <p className="text-[11px] text-[#7A7A85] dark:text-[#8E8E98]">
-                      Le mode et l’accentuation choisis s’appliquent instantanément sur tous les microservices.
+                      Le mode et l’accentuation choisis s’appliquent instantanément sur tous vos services.
                     </p>
                   </div>
                   <button
@@ -1236,7 +1226,7 @@ export function SettingsApp() {
               >
                 <span className="flex items-center gap-2.5">
                   <ArrowLeft className="h-4 w-4" />
-                  <span>Retour au microservice source</span>
+                  <span>Retour au service source</span>
                 </span>
                 <ChevronRight className="h-4 w-4" />
               </button>
@@ -1255,30 +1245,6 @@ export function SettingsApp() {
               </span>
               <ChevronRight className="h-4 w-4 text-[#9CA3AF]" />
             </button>
-            <div className="grid grid-cols-2 gap-2">
-              <button
-                type="button"
-                onClick={() => {
-                  setMoreMenuOpen(false);
-                  navigateToApp('/');
-                }}
-                className="h-11 px-3 rounded-lg bg-[#F5F5F7] dark:bg-[#1C1C22] flex items-center justify-center gap-2 text-[12.5px] font-semibold text-[#111113] dark:text-[#F4F4F6] cursor-pointer"
-              >
-                <LayoutGrid className="h-4 w-4 nb-text-accent" />
-                <span>Accueil</span>
-              </button>
-              <button
-                type="button"
-                onClick={() => {
-                  setMoreMenuOpen(false);
-                  navigateToApp('/services');
-                }}
-                className="h-11 px-3 rounded-lg bg-[#F5F5F7] dark:bg-[#1C1C22] flex items-center justify-center gap-2 text-[12.5px] font-semibold text-[#111113] dark:text-[#F4F4F6] cursor-pointer"
-              >
-                <Layers className="h-4 w-4 nb-text-accent" />
-                <span>Services</span>
-              </button>
-            </div>
           </div>
         </div>
       </BottomSheetModal>

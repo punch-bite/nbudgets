@@ -1,4 +1,4 @@
-import { FormEvent, useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { ChangeEvent, FormEvent, useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import {
   AlertTriangle,
   ArrowDownLeft,
@@ -7,6 +7,7 @@ import {
   BellPlus,
   Boxes,
   Download,
+  ImagePlus,
   Package,
   Pencil,
   Plus,
@@ -15,6 +16,8 @@ import {
   Search,
   SlidersHorizontal,
   Trash2,
+  Upload,
+  X,
 } from 'lucide-react';
 import {
   StockClient,
@@ -41,6 +44,7 @@ import { StockCompanyPanel } from './stock/StockCompanyPanel';
 import { StockInvoicesPanel } from './stock/StockInvoicesPanel';
 import { StockScannerModal } from './stock/StockScannerModal';
 import { StockSuppliersPanel } from './stock/StockSuppliersPanel';
+import { TableWireframe, WireframeRegion } from './Wireframe';
 
 export type StockStatusFilter = 'all' | 'ok' | 'low' | 'out';
 export type StockSubTab =
@@ -64,7 +68,7 @@ interface StockViewProps {
   hideSubTabBar?: boolean;
   hideKpiStrip?: boolean;
   initialStatusFilter?: StockStatusFilter;
-  triggerAction?: { type: 'new-item' | 'scan'; nonce: number } | null;
+  triggerAction?: { type: 'new-item' | 'scan' | 'new-invoice'; nonce: number } | null;
   onDataChanged?: () => void;
 }
 
@@ -78,6 +82,45 @@ const DEFAULT_CATEGORIES = [
 ];
 
 const DEFAULT_UNITS = ['unité', 'kg', 'g', 'L', 'm', 'boîte', 'lot', 'carton'];
+const TAX_RATE_PRESETS = [0, 5.5, 10, 18, 20];
+
+function resizeArticleImageToDataUrl(file: File): Promise<string> {
+  return new Promise((resolve, reject) => {
+    const reader = new FileReader();
+    reader.onerror = () => reject(new Error('Lecture de l’image impossible.'));
+    reader.onload = () => {
+      const img = new Image();
+      img.onerror = () => reject(new Error('Format d’image non pris en charge.'));
+      img.onload = () => {
+        const maxDim = 360;
+        const scale = Math.min(1, maxDim / Math.max(img.width, img.height));
+        const width = Math.max(1, Math.round(img.width * scale));
+        const height = Math.max(1, Math.round(img.height * scale));
+        const canvas = document.createElement('canvas');
+        canvas.width = width;
+        canvas.height = height;
+        const ctx = canvas.getContext('2d');
+        if (!ctx) {
+          reject(new Error('Traitement image indisponible.'));
+          return;
+        }
+        ctx.drawImage(img, 0, 0, width, height);
+        const mime = file.type === 'image/png' ? 'image/png' : 'image/jpeg';
+        let dataUrl = canvas.toDataURL(mime, 0.84);
+        if (dataUrl.length > 210_000) {
+          dataUrl = canvas.toDataURL('image/jpeg', 0.72);
+        }
+        if (dataUrl.length > 215_000) {
+          reject(new Error('Image trop volumineuse. Choisissez une photo plus légère.'));
+          return;
+        }
+        resolve(dataUrl);
+      };
+      img.src = String(reader.result || '');
+    };
+    reader.readAsDataURL(file);
+  });
+}
 
 function getStockStatus(item: StockItem): 'ok' | 'low' | 'out' {
   if (item.quantity <= 0) return 'out';
@@ -145,10 +188,14 @@ export function StockView({
   const [formThreshold, setFormThreshold] = useState('5');
   const [formUnit, setFormUnit] = useState('unité');
   const [formPrice, setFormPrice] = useState('0');
+  const [formTaxRate, setFormTaxRate] = useState('0');
+  const [formImageDataUrl, setFormImageDataUrl] = useState('');
   const [formSupplier, setFormSupplier] = useState('');
   const [formLocation, setFormLocation] = useState('');
   const [formError, setFormError] = useState('');
   const [savingItem, setSavingItem] = useState(false);
+  const [previewItem, setPreviewItem] = useState<StockItem | null>(null);
+  const itemImageInputRef = useRef<HTMLInputElement>(null);
 
   // Movement modal state
   const [movTarget, setMovTarget] = useState<StockItem | null>(null);
@@ -207,12 +254,14 @@ export function StockView({
       setFormThreshold('5');
       setFormUnit('unité');
       setFormPrice('0');
+      setFormTaxRate(company?.defaultTaxRate ? String(company.defaultTaxRate) : '0');
+      setFormImageDataUrl('');
       setFormSupplier('');
       setFormLocation('');
       setFormError('');
       setItemModalOpen(true);
     }
-  }, [triggerAction]);
+  }, [triggerAction, company?.defaultTaxRate]);
 
   const filteredItems = useMemo(() => {
     const q = search.trim().toLowerCase();
@@ -239,6 +288,8 @@ export function StockView({
     setFormThreshold('5');
     setFormUnit('unité');
     setFormPrice('0');
+    setFormTaxRate(company?.defaultTaxRate ? String(company.defaultTaxRate) : '0');
+    setFormImageDataUrl('');
     setFormSupplier('');
     setFormLocation('');
     setFormError('');
@@ -254,10 +305,26 @@ export function StockView({
     setFormThreshold(String(item.minThreshold));
     setFormUnit(item.unit);
     setFormPrice(String(item.unitPrice));
+    setFormTaxRate(String(item.taxRate ?? 0));
+    setFormImageDataUrl(item.imageDataUrl || '');
     setFormSupplier(item.supplier);
     setFormLocation(item.location);
     setFormError('');
     setItemModalOpen(true);
+  };
+
+  const handleArticleImageChange = async (event: ChangeEvent<HTMLInputElement>) => {
+    const file = event.target.files?.[0];
+    if (!file) return;
+    setFormError('');
+    try {
+      const dataUrl = await resizeArticleImageToDataUrl(file);
+      setFormImageDataUrl(dataUrl);
+    } catch (err) {
+      setFormError(err instanceof Error ? err.message : 'Import de l’image impossible.');
+    } finally {
+      event.target.value = '';
+    }
   };
 
   const handleSaveItem = async (event: FormEvent<HTMLFormElement>) => {
@@ -270,8 +337,13 @@ export function StockView({
     const qty = Number(formQty.replace(',', '.')) || 0;
     const threshold = Number(formThreshold.replace(',', '.')) || 0;
     const price = Number(formPrice.replace(',', '.')) || 0;
+    const taxRate = Number(formTaxRate.replace(',', '.')) || 0;
     if (qty < 0 || threshold < 0 || price < 0) {
       setFormError('Les valeurs numériques doivent être positives.');
+      return;
+    }
+    if (taxRate < 0 || taxRate > 100) {
+      setFormError('Le taux d’impôt / TVA doit être compris entre 0 et 100 %.');
       return;
     }
 
@@ -286,6 +358,8 @@ export function StockView({
           minThreshold: threshold,
           unit: formUnit,
           unitPrice: price,
+          taxRate: Math.round(taxRate * 100) / 100,
+          imageDataUrl: formImageDataUrl,
           supplier: formSupplier,
           location: formLocation,
         });
@@ -299,6 +373,8 @@ export function StockView({
           minThreshold: threshold,
           unit: formUnit,
           unitPrice: price,
+          taxRate: Math.round(taxRate * 100) / 100,
+          imageDataUrl: formImageDataUrl,
           supplier: formSupplier,
           location: formLocation,
         });
@@ -606,12 +682,10 @@ export function StockView({
       {/* Main Content Area */}
       {subTab === 'catalogue' ? (
         <div className="overflow-hidden rounded-md border border-black/[0.06] bg-white dark:border-white/[0.06] dark:bg-[#141418]">
-          {loading ? (
-            <div className="space-y-2.5 p-4">
-              <div className="h-10 animate-pulse rounded bg-[#F2F2F5] dark:bg-[#22222A]" />
-              <div className="h-10 animate-pulse rounded bg-[#F2F2F5] dark:bg-[#2222A]" />
-              <div className="h-10 animate-pulse rounded bg-[#F2F2F5] dark:bg-[#2222A]" />
-            </div>
+          {loading && items.length === 0 ? (
+            <WireframeRegion label="Chargement du catalogue">
+              <TableWireframe rows={6} cols={6} />
+            </WireframeRegion>
           ) : filteredItems.length === 0 ? (
             <div className="flex flex-col items-center justify-center px-4 py-8 text-center">
               <div className="flex h-10 w-10 items-center justify-center rounded-md bg-[#F2F2F5] text-[#6E6E77] dark:bg-[#1E1E26] dark:text-[#A1A1AA]">
@@ -647,13 +721,40 @@ export function StockView({
                   const totalVal = item.quantity * item.unitPrice;
                   return (
                     <div key={item.id} className="space-y-2 p-3">
-                      <div className="flex items-start justify-between gap-2">
-                        <div className="min-w-0">
-                          <div className="truncate text-[13px] font-semibold text-[#111113] dark:text-[#F4F4F5]">
-                            {item.name}
-                          </div>
-                          <div className="truncate text-[11px] text-[#6E6E77] dark:text-[#A1A1AA]">
-                            {[item.sku, item.category, item.supplier].filter(Boolean).join(' · ') || '-'}
+                      <div className="flex items-start justify-between gap-2.5">
+                        <div className="flex min-w-0 flex-1 items-center gap-2.5">
+                          {item.imageDataUrl ? (
+                            <button
+                              type="button"
+                              onClick={() => setPreviewItem(item)}
+                              className="h-10 w-10 shrink-0 overflow-hidden rounded-md border border-black/[0.08] bg-[#F7F7F9] dark:border-white/[0.09] dark:bg-[#18181D]"
+                              aria-label={`Voir l’image de ${item.name}`}
+                            >
+                              <img
+                                src={item.imageDataUrl}
+                                alt={item.name}
+                                className="h-full w-full object-cover"
+                              />
+                            </button>
+                          ) : (
+                            <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-md border border-black/[0.07] bg-[#F7F7F9] text-[#8E8E96] dark:border-white/[0.08] dark:bg-[#18181D] dark:text-[#71717A]">
+                              <Package className="h-4 w-4" strokeWidth={1.6} />
+                            </div>
+                          )}
+                          <div className="min-w-0 flex-1">
+                            <div className="truncate text-[13px] font-semibold text-[#111113] dark:text-[#F4F4F5]">
+                              {item.name}
+                            </div>
+                            <div className="truncate text-[11px] text-[#6E6E77] dark:text-[#A1A1AA]">
+                              {[
+                                item.sku,
+                                item.category,
+                                (item.taxRate || 0) > 0 ? `Impôt ${item.taxRate}%` : '',
+                                item.supplier,
+                              ]
+                                .filter(Boolean)
+                                .join(' · ') || '-'}
+                            </div>
                           </div>
                         </div>
                         <div className="shrink-0 text-right">
@@ -722,8 +823,8 @@ export function StockView({
                       <th className="px-3 py-2">Article</th>
                       <th className="px-3 py-2">Catégorie</th>
                       <th className="px-3 py-2 text-right">Quantité</th>
-                      <th className="px-3 py-2 text-right">Prix unit.</th>
-                      <th className="px-3 py-2 text-right">Valeur</th>
+                      <th className="px-3 py-2 text-right">Prix / Impôt</th>
+                      <th className="px-3 py-2 text-right">Valeur HT</th>
                       <th className="px-3 py-2">État</th>
                       <th className="px-3 py-2 text-right">Actions</th>
                     </tr>
@@ -732,27 +833,51 @@ export function StockView({
                     {filteredItems.map((item) => {
                       const status = getStockStatus(item);
                       const totalVal = item.quantity * item.unitPrice;
+                      const taxPct = Number(item.taxRate) || 0;
+                      const priceTtc = item.unitPrice * (1 + taxPct / 100);
                       return (
                         <tr
                           key={item.id}
                           className="transition-colors hover:bg-[#FAFAFC] dark:hover:bg-[#1A1A20]"
                         >
                           <td className="px-3 py-2">
-                            <div className="font-semibold text-[#111113] dark:text-[#F4F4F5]">
-                              {item.name}
-                            </div>
-                            <div className="mt-0.5 flex flex-wrap items-center gap-1.5 text-[10.5px] text-[#6E6E77] dark:text-[#A1A1AA]">
-                              {item.sku && <span className="font-mono">{item.sku}</span>}
-                              {item.sku && (item.supplier || item.location) && (
-                                <span aria-hidden="true">·</span>
+                            <div className="flex items-center gap-2.5">
+                              {item.imageDataUrl ? (
+                                <button
+                                  type="button"
+                                  onClick={() => setPreviewItem(item)}
+                                  className="h-9 w-9 shrink-0 overflow-hidden rounded-md border border-black/[0.08] bg-[#F7F7F9] dark:border-white/[0.09] dark:bg-[#18181D]"
+                                  aria-label={`Agrandir l’image de ${item.name}`}
+                                >
+                                  <img
+                                    src={item.imageDataUrl}
+                                    alt={item.name}
+                                    className="h-full w-full object-cover"
+                                  />
+                                </button>
+                              ) : (
+                                <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-md border border-black/[0.07] bg-[#F7F7F9] text-[#8E8E96] dark:border-white/[0.08] dark:bg-[#18181D] dark:text-[#71717A]">
+                                  <Package className="h-4 w-4" strokeWidth={1.6} />
+                                </div>
                               )}
-                              {item.supplier && <span>{item.supplier}</span>}
-                              {item.location && (
-                                <>
-                                  {item.supplier && <span aria-hidden="true">·</span>}
-                                  <span>{item.location}</span>
-                                </>
-                              )}
+                              <div className="min-w-0">
+                                <div className="font-semibold text-[#111113] dark:text-[#F4F4F5]">
+                                  {item.name}
+                                </div>
+                                <div className="mt-0.5 flex flex-wrap items-center gap-1.5 text-[10.5px] text-[#6E6E77] dark:text-[#A1A1AA]">
+                                  {item.sku && <span className="font-mono">{item.sku}</span>}
+                                  {item.sku && (item.supplier || item.location) && (
+                                    <span aria-hidden="true">·</span>
+                                  )}
+                                  {item.supplier && <span>{item.supplier}</span>}
+                                  {item.location && (
+                                    <>
+                                      {item.supplier && <span aria-hidden="true">·</span>}
+                                      <span>{item.location}</span>
+                                    </>
+                                  )}
+                                </div>
+                              </div>
                             </div>
                           </td>
                           <td className="px-3 py-2 text-[#52525B] dark:text-[#D4D4D8]">
@@ -767,7 +892,12 @@ export function StockView({
                             )}
                           </td>
                           <td className="px-3 py-2 text-right font-mono text-[#52525B] tabular-nums dark:text-[#D4D4D8]">
-                            {formatCurrency(item.unitPrice, currency)}
+                            <div>{formatCurrency(item.unitPrice, currency)}</div>
+                            {taxPct > 0 && (
+                              <div className="text-[10px] text-[#8E8E96] dark:text-[#71717A]">
+                                Impôt {taxPct}% · TTC {formatCurrency(priceTtc, currency)}
+                              </div>
+                            )}
                           </td>
                           <td className="px-3 py-2 text-right font-mono font-semibold text-[#111113] tabular-nums dark:text-[#F4F4F5]">
                             {formatCurrency(totalVal, currency)}
@@ -844,7 +974,11 @@ export function StockView({
         </div>
       ) : subTab === 'mouvements' ? (
         <div className="overflow-hidden rounded-md border border-black/[0.06] bg-white dark:border-white/[0.06] dark:bg-[#141418]">
-          {movements.length === 0 ? (
+          {loading && movements.length === 0 ? (
+            <WireframeRegion label="Chargement des mouvements">
+              <TableWireframe rows={6} cols={5} />
+            </WireframeRegion>
+          ) : movements.length === 0 ? (
             <div className="flex flex-col items-center justify-center px-4 py-8 text-center">
               <Package className="h-7 w-7 text-[#8E8E96]" />
               <p className="mt-2.5 text-[13px] font-medium text-[#111113] dark:text-[#F4F4F5]">
@@ -981,9 +1115,13 @@ export function StockView({
           wallets={wallets}
           company={company}
           currency={currency}
+          loading={loading}
           onChanged={loadData}
           onRecordFinanceEntry={onRecordFinanceEntry}
           onNotify={onNotify}
+          createTriggerNonce={
+            triggerAction?.type === 'new-invoice' ? triggerAction.nonce : undefined
+          }
         />
       ) : (
         <StockCompanyPanel
@@ -1001,6 +1139,63 @@ export function StockView({
         title={editingItem ? 'Modifier l’article' : 'Nouvel article de stock'}
       >
         <form onSubmit={(e) => void handleSaveItem(e)} className="space-y-3.5" noValidate>
+          {/* Image Upload Section */}
+          <div className="flex items-center gap-3.5 rounded-md border border-black/[0.07] bg-[#F7F7F9] p-3 dark:border-white/[0.08] dark:bg-[#18181D]">
+            {formImageDataUrl ? (
+              <div className="relative h-16 w-16 shrink-0 overflow-hidden rounded-md border border-black/[0.08] bg-white dark:border-white/[0.09] dark:bg-[#121216]">
+                <img
+                  src={formImageDataUrl}
+                  alt={formName || 'Aperçu de l’article'}
+                  className="h-full w-full object-cover"
+                />
+              </div>
+            ) : (
+              <button
+                type="button"
+                onClick={() => itemImageInputRef.current?.click()}
+                className="flex h-16 w-16 shrink-0 items-center justify-center rounded-md border border-dashed border-black/[0.14] bg-white text-[#8E8E96] transition-colors hover:text-[#111113] dark:border-white/[0.16] dark:bg-[#121216] dark:text-[#71717A] dark:hover:text-[#F4F4F5]"
+                aria-label="Ajouter une image"
+              >
+                <ImagePlus className="h-5 w-5" strokeWidth={1.6} />
+              </button>
+            )}
+            <div className="min-w-0 flex-1">
+              <div className="text-[12px] font-semibold text-[#111113] dark:text-[#F4F4F5]">
+                Image de l’article
+              </div>
+              <p className="mt-0.5 text-[10.5px] text-[#6E6E77] dark:text-[#A1A1AA]">
+                Photo produit PNG, JPG ou WebP (redimensionnée automatiquement).
+              </p>
+              <div className="mt-2 flex flex-wrap items-center gap-1.5">
+                <input
+                  ref={itemImageInputRef}
+                  type="file"
+                  accept="image/png,image/jpeg,image/webp"
+                  onChange={(e) => void handleArticleImageChange(e)}
+                  className="hidden"
+                />
+                <button
+                  type="button"
+                  onClick={() => itemImageInputRef.current?.click()}
+                  className="inline-flex h-8 items-center gap-1.5 rounded-md border border-black/[0.08] bg-white px-2.5 text-[11px] font-semibold text-[#111113] transition-colors hover:bg-[#FAFAFC] dark:border-white/[0.09] dark:bg-[#121216] dark:text-[#F4F4F5] dark:hover:bg-[#1E1E24]"
+                >
+                  <Upload className="h-3.5 w-3.5" strokeWidth={1.75} />
+                  <span>{formImageDataUrl ? 'Changer' : 'Choisir une image'}</span>
+                </button>
+                {formImageDataUrl && (
+                  <button
+                    type="button"
+                    onClick={() => setFormImageDataUrl('')}
+                    className="inline-flex h-8 items-center gap-1 rounded-md border border-black/[0.08] bg-white px-2.5 text-[11px] font-medium text-[#DC2626] transition-colors hover:bg-[#FFF1F2] dark:border-white/[0.09] dark:bg-[#121216] dark:text-[#FB7185] dark:hover:bg-[#4C0519]/30"
+                  >
+                    <X className="h-3.5 w-3.5" strokeWidth={1.75} />
+                    <span>Retirer</span>
+                  </button>
+                )}
+              </div>
+            </div>
+          </div>
+
           <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
             <div className="sm:col-span-2">
               <label className="mb-1 block text-[11px] font-medium text-[#6E6E77] dark:text-[#A1A1AA]">
@@ -1064,7 +1259,7 @@ export function StockView({
             </div>
           </div>
 
-          <div className={`grid gap-3 ${editingItem ? 'grid-cols-2' : 'grid-cols-3'}`}>
+          <div className={`grid gap-3 ${editingItem ? 'grid-cols-3' : 'grid-cols-2 sm:grid-cols-4'}`}>
             {!editingItem && (
               <div>
                 <label className="mb-1 block text-[11px] font-medium text-[#6E6E77] dark:text-[#A1A1AA]">
@@ -1095,7 +1290,7 @@ export function StockView({
             </div>
             <div>
               <label className="mb-1 block text-[11px] font-medium text-[#6E6E77] dark:text-[#A1A1AA]">
-                Prix unitaire
+                Prix unitaire HT
               </label>
               <input
                 type="number"
@@ -1105,6 +1300,55 @@ export function StockView({
                 onChange={(e) => setFormPrice(e.target.value)}
                 className="h-10 w-full rounded-md bg-[#F2F2F5] px-3 font-mono text-[13px] text-[#111113] tabular-nums focus:outline-none dark:bg-[#1E1E24] dark:text-[#F4F4F5]"
               />
+            </div>
+            <div>
+              <label className="mb-1 block text-[11px] font-medium text-[#6E6E77] dark:text-[#A1A1AA]">
+                Impôt / TVA (%)
+              </label>
+              <input
+                type="number"
+                step="any"
+                min="0"
+                max="100"
+                value={formTaxRate}
+                onChange={(e) => setFormTaxRate(e.target.value)}
+                placeholder="0"
+                className="h-10 w-full rounded-md bg-[#F2F2F5] px-3 font-mono text-[13px] text-[#111113] tabular-nums focus:outline-none dark:bg-[#1E1E24] dark:text-[#F4F4F5]"
+              />
+            </div>
+          </div>
+
+          {/* Tax Presets & Live TTC Preview */}
+          <div className="flex flex-wrap items-center justify-between gap-2 rounded-md border border-black/[0.07] bg-[#F7F7F9] px-3 py-2 dark:border-white/[0.08] dark:bg-[#18181D]">
+            <div className="flex flex-wrap items-center gap-1">
+              <span className="mr-1 text-[10.5px] font-medium text-[#6E6E77] dark:text-[#A1A1AA]">
+                Taux rapides :
+              </span>
+              {TAX_RATE_PRESETS.map((rate) => {
+                const active = (Number(formTaxRate.replace(',', '.')) || 0) === rate;
+                return (
+                  <button
+                    key={rate}
+                    type="button"
+                    onClick={() => setFormTaxRate(String(rate))}
+                    className={`h-6 rounded px-2 font-mono text-[10.5px] font-semibold transition-colors ${
+                      active
+                        ? 'nb-btn-accent'
+                        : 'border border-black/[0.08] bg-white text-[#52525B] hover:text-[#111113] dark:border-white/[0.09] dark:bg-[#121216] dark:text-[#A1A1AA] dark:hover:text-[#F4F4F5]'
+                    }`}
+                  >
+                    {rate}%
+                  </button>
+                );
+              })}
+            </div>
+            <div className="font-mono text-[11px] font-semibold text-[#111113] tabular-nums dark:text-[#F4F4F5]">
+              Prix TTC :{' '}
+              {formatCurrency(
+                (Number(formPrice.replace(',', '.')) || 0) *
+                  (1 + (Number(formTaxRate.replace(',', '.')) || 0) / 100),
+                currency
+              )}
             </div>
           </div>
 
@@ -1288,6 +1532,34 @@ export function StockView({
               >
                 Supprimer
               </button>
+            </div>
+          </div>
+        )}
+      </BottomSheetModal>
+
+      {/* Image Preview Modal */}
+      <BottomSheetModal
+        open={Boolean(previewItem)}
+        onClose={() => setPreviewItem(null)}
+        title={previewItem?.name || 'Aperçu'}
+      >
+        {previewItem?.imageDataUrl && (
+          <div className="space-y-3">
+            <div className="overflow-hidden rounded-md border border-black/[0.08] bg-[#F7F7F9] dark:border-white/[0.09] dark:bg-[#18181D]">
+              <img
+                src={previewItem.imageDataUrl}
+                alt={previewItem.name}
+                className="mx-auto max-h-72 w-full object-contain"
+              />
+            </div>
+            <div className="flex items-center justify-between text-[12px] text-[#6E6E77] dark:text-[#A1A1AA]">
+              <span>
+                {[previewItem.sku, previewItem.category].filter(Boolean).join(' · ') || 'Article'}
+              </span>
+              <span className="font-mono font-semibold text-[#111113] tabular-nums dark:text-[#F4F4F5]">
+                {formatCurrency(previewItem.unitPrice, currency)}
+                {(previewItem.taxRate || 0) > 0 ? ` · Impôt ${previewItem.taxRate}%` : ''}
+              </span>
             </div>
           </div>
         )}

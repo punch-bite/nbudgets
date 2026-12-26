@@ -1,8 +1,9 @@
-import { FormEvent, useMemo, useState } from 'react';
+import { FormEvent, useEffect, useMemo, useRef, useState } from 'react';
 import {
   ArrowRightLeft,
   CheckCircle2,
   ChevronDown,
+  Clock,
   Download,
   FileText,
   Pencil,
@@ -11,6 +12,8 @@ import {
   RotateCcw,
   SlidersHorizontal,
   Trash2,
+  TrendingDown,
+  TrendingUp,
   Wallet,
   X,
 } from 'lucide-react';
@@ -34,6 +37,7 @@ import {
 import { CurrencyCode, WalletAccount } from '../../types/expense';
 import { formatCurrency } from '../../utils/format';
 import { BottomSheetModal } from '../BottomSheetModal';
+import { StockInvoicesWireframe } from '../Wireframe';
 import { ContactImportButton } from './ContactImportButton';
 import { StockInvoicePrintModal } from './StockInvoicePrintModal';
 
@@ -45,9 +49,11 @@ interface StockInvoicesPanelProps {
   wallets: WalletAccount[];
   company: StockCompanyProfile | null;
   currency: CurrencyCode;
+  loading?: boolean;
   onChanged: () => Promise<void>;
   onRecordFinanceEntry?: (entry: { invoice: StockInvoice; walletId: string }) => void;
   onNotify?: (message: string) => void;
+  createTriggerNonce?: number;
 }
 
 const STATUS_STYLE: Record<StockInvoiceStatus, string> = {
@@ -99,9 +105,11 @@ export function StockInvoicesPanel({
   wallets,
   company,
   currency,
+  loading = false,
   onChanged,
   onRecordFinanceEntry,
   onNotify,
+  createTriggerNonce,
 }: StockInvoicesPanelProps) {
   const [filterType, setFilterType] = useState<'all' | StockInvoiceType>('all');
   const [filterStatus, setFilterStatus] = useState<'all' | StockInvoiceStatus>('all');
@@ -204,6 +212,7 @@ export function StockInvoicesPanel({
   const totals = useMemo(() => {
     let sales = 0;
     let purchases = 0;
+    let pending = 0;
     for (const inv of invoices) {
       if (inv.status === 'annulee' || inv.invoiceType === 'quote' || inv.invoiceType === 'delivery') {
         continue;
@@ -211,10 +220,15 @@ export function StockInvoicesPanel({
       if (inv.invoiceType === 'sale') sales += inv.total;
       else if (inv.invoiceType === 'purchase') purchases += inv.total;
       else if (inv.invoiceType === 'credit_note') sales -= inv.total;
+
+      if (inv.status === 'envoyee' && inv.invoiceType === 'sale') {
+        pending += inv.total;
+      }
     }
     return {
       sales: Math.round(sales * 100) / 100,
       purchases: Math.round(purchases * 100) / 100,
+      pending: Math.round(pending * 100) / 100,
     };
   }, [invoices]);
 
@@ -256,6 +270,14 @@ export function StockInvoicesPanel({
     setFormError('');
     setFormOpen(true);
   };
+
+  const lastHandledNonceRef = useRef<number | undefined>(undefined);
+  useEffect(() => {
+    if (!createTriggerNonce || createTriggerNonce === lastHandledNonceRef.current) return;
+    lastHandledNonceRef.current = createTriggerNonce;
+    openCreateModal('sale');
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [createTriggerNonce]);
 
   const openEditModal = (inv: StockInvoice) => {
     setEditingInvoice(inv);
@@ -400,6 +422,13 @@ export function StockInvoicesPanel({
             : { ...line, itemId: '' }
       )
     );
+    if (found && (found.taxRate ?? 0) > 0) {
+      const currentTax = Number(taxRate.replace(',', '.')) || 0;
+      const defaultCompanyTax = company?.defaultTaxRate ?? 0;
+      if (currentTax === 0 || currentTax === defaultCompanyTax) {
+        setTaxRate(String(found.taxRate));
+      }
+    }
   };
 
   const updateLine = (key: string, patch: Partial<DraftLine>) => {
@@ -538,67 +567,232 @@ export function StockInvoicesPanel({
     ? invoiceById.get(previewInvoice.sourceInvoiceId)?.invoiceNumber
     : undefined;
 
-  return (
-    <div className="space-y-3.5">
-      {/* Mini Summary */}
-      <div className="grid grid-cols-2 gap-2.5 sm:grid-cols-3">
-        <div className="min-w-0 overflow-hidden rounded-md border border-black/[0.06] bg-white px-3.5 py-3 dark:border-white/[0.06] dark:bg-[#141418]">
-          <div className="truncate text-[11px] font-medium text-[#6E6E77] dark:text-[#A1A1AA]">
-            Ventes (hors devis)
-          </div>
-          <div
-            title={formatCurrency(totals.sales, currency)}
-            className="mt-1 truncate font-mono text-[15.5px] font-bold tabular-nums text-[#047857] dark:text-[#34D399] sm:text-[17.5px]"
-          >
-            {formatCurrency(totals.sales, currency)}
-          </div>
-        </div>
-        <div className="min-w-0 overflow-hidden rounded-md border border-black/[0.06] bg-white px-3.5 py-3 dark:border-white/[0.06] dark:bg-[#141418]">
-          <div className="truncate text-[11px] font-medium text-[#6E6E77] dark:text-[#A1A1AA]">
-            Achats fournisseurs
-          </div>
-          <div
-            title={formatCurrency(totals.purchases, currency)}
-            className="mt-1 truncate font-mono text-[15.5px] font-bold tabular-nums text-[#111113] dark:text-[#F4F4F5] sm:text-[17.5px]"
-          >
-            {formatCurrency(totals.purchases, currency)}
-          </div>
-        </div>
-        <div className="col-span-2 min-w-0 overflow-hidden rounded-md border border-black/[0.06] bg-white px-3.5 py-3 dark:border-white/[0.06] dark:bg-[#141418] sm:col-span-1">
-          <div className="truncate text-[11px] font-medium text-[#6E6E77] dark:text-[#A1A1AA]">
-            Différence ventes − achats
-          </div>
-          <div
-            title={formatCurrency(totals.sales - totals.purchases, currency)}
-            className="mt-1 truncate font-mono text-[15.5px] font-bold tabular-nums text-[#111113] dark:text-[#F4F4F5] sm:text-[17.5px]"
-          >
-            {formatCurrency(totals.sales - totals.purchases, currency)}
-          </div>
-        </div>
-      </div>
+  const netBalance = Math.round((totals.sales - totals.purchases) * 100) / 100;
+  const totalVolume = Math.max(0, totals.sales) + Math.max(0, totals.purchases);
+  const salesSharePct =
+    totalVolume > 0 ? Math.min(100, Math.max(0, (Math.max(0, totals.sales) / totalVolume) * 100)) : 0;
 
-      {/* Filters & Actions */}
-      <div className="flex flex-col gap-2 lg:flex-row lg:items-center lg:justify-between">
-        <div className="flex flex-wrap items-center gap-1.5">
+  const heroSubCards = [
+    {
+      id: 'sale' as const,
+      label: 'Ventes',
+      fullLabel: 'Ventes (hors devis)',
+      value: totals.sales,
+      icon: TrendingUp,
+      active: filterType === 'sale' && filterStatus === 'all',
+      onClick: () => {
+        setFilterStatus('all');
+        setFilterType((prev) => (prev === 'sale' ? 'all' : 'sale'));
+      },
+    },
+    {
+      id: 'purchase' as const,
+      label: 'Achats',
+      fullLabel: 'Achats fournisseurs',
+      value: totals.purchases,
+      icon: TrendingDown,
+      active: filterType === 'purchase' && filterStatus === 'all',
+      onClick: () => {
+        setFilterStatus('all');
+        setFilterType((prev) => (prev === 'purchase' ? 'all' : 'purchase'));
+      },
+    },
+    {
+      id: 'pending' as const,
+      label: 'En attente',
+      fullLabel: 'À encaisser',
+      value: totals.pending,
+      icon: Clock,
+      active: filterStatus === 'envoyee',
+      onClick: () => {
+        setFilterType('all');
+        setFilterStatus((prev) => (prev === 'envoyee' ? 'all' : 'envoyee'));
+      },
+    },
+  ];
+
+  if (loading && invoices.length === 0) {
+    return <StockInvoicesWireframe />;
+  }
+
+  return (
+    <div className="space-y-4">
+      {/* Signature Flat Dark Hero Band — adapted to active theme (--nb-accent) */}
+      <section className="nb-card-enter nb-stagger-1 relative overflow-hidden rounded-md border border-white/[0.08] bg-[linear-gradient(160deg,#16161B_0%,#0E0E12_100%)] text-white">
+        {/* Subtle theme-tinted radial accent */}
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute inset-0 opacity-15"
+          style={{
+            background:
+              'radial-gradient(circle at 92% 8%, var(--nb-accent) 0%, transparent 58%)',
+          }}
+        />
+
+        {/* Focal Metric Row */}
+        <div className="relative flex flex-col gap-5 px-5 py-5 sm:px-6 sm:py-6 lg:flex-row lg:items-end lg:justify-between">
+          <div className="min-w-0 flex-1">
+            <div className="flex flex-wrap items-center gap-2 text-[11.5px] font-medium text-white/55">
+              <span className="whitespace-nowrap">Solde net facturé</span>
+              <span className="whitespace-nowrap text-[11px] text-white/40 tabular-nums">
+                · {invoices.length} doc.
+              </span>
+            </div>
+
+            <div
+              title={formatCurrency(netBalance, currency)}
+              style={
+                netBalance > 0
+                  ? { color: 'var(--nb-accent-bright)' }
+                  : undefined
+              }
+              className={`nb-text-reveal-delay mt-2 truncate whitespace-nowrap font-mono text-[28px] font-bold leading-none tracking-[-0.04em] tabular-nums sm:text-[36px] lg:text-[40px] ${
+                netBalance < 0 ? 'text-[#FDA4AF]' : netBalance === 0 ? 'text-white' : ''
+              }`}
+            >
+              {formatCurrency(netBalance, currency)}
+            </div>
+
+            {totalVolume > 0 && (
+              <div className="mt-3 max-w-md">
+                <div className="h-[3px] w-full overflow-hidden rounded-full bg-white/10">
+                  <div
+                    className="h-full rounded-full transition-all duration-300"
+                    style={{
+                      width: `${Math.min(Math.max(salesSharePct, 2), 100)}%`,
+                      backgroundColor:
+                        netBalance < 0 ? '#FB7185' : 'var(--nb-accent-bright)',
+                    }}
+                  />
+                </div>
+              </div>
+            )}
+
+            <div className="mt-3 flex flex-wrap items-center gap-x-4 gap-y-1.5 text-[11.5px]">
+              <span className="inline-flex items-center gap-1.5 whitespace-nowrap text-white/70 tabular-nums">
+                <CheckCircle2 className="h-3.5 w-3.5 text-white/45" strokeWidth={1.6} />
+                <span>Payées</span>
+                <strong className="font-mono font-semibold text-white">
+                  {countsByStatus.payee}
+                </strong>
+              </span>
+              <span className="inline-flex items-center gap-1.5 whitespace-nowrap text-white/70 tabular-nums">
+                <Clock className="h-3.5 w-3.5 text-white/45" strokeWidth={1.6} />
+                <span>En attente</span>
+                <strong className="font-mono font-semibold text-white">
+                  {countsByStatus.envoyee}
+                </strong>
+              </span>
+              <span className="inline-flex items-center gap-1.5 whitespace-nowrap text-white/70 tabular-nums">
+                <FileText className="h-3.5 w-3.5 text-white/45" strokeWidth={1.6} />
+                <span>Devis</span>
+                <strong className="font-mono font-semibold text-white">
+                  {countsByType.quote}
+                </strong>
+              </span>
+              {totalVolume > 0 && (
+                <span
+                  className="whitespace-nowrap font-mono font-semibold tabular-nums"
+                  style={{ color: 'var(--nb-accent-bright)' }}
+                >
+                  {salesSharePct.toFixed(0)}% ventes
+                </span>
+              )}
+            </div>
+          </div>
+
+          {/* Right Quick Filter Switcher (Desktop) */}
+          <div
+            className="hidden shrink-0 items-center gap-0.5 rounded-md border border-white/[0.08] bg-white/[0.04] p-0.5 lg:inline-flex"
+            role="tablist"
+            aria-label="Filtre rapide"
+          >
+            {(
+              [
+                ['all', 'Tous'],
+                ['sale', 'Ventes'],
+                ['purchase', 'Achats'],
+              ] as const
+            ).map(([key, label]) => {
+              const active = filterType === key && filterStatus === 'all';
+              return (
+                <button
+                  key={key}
+                  type="button"
+                  role="tab"
+                  aria-selected={active}
+                  onClick={() => {
+                    setFilterStatus('all');
+                    setFilterType(key);
+                  }}
+                  className={`h-7 rounded px-3 text-[11px] font-semibold transition-colors ${
+                    active
+                      ? 'bg-white text-[#111113]'
+                      : 'text-white/60 hover:text-white'
+                  }`}
+                >
+                  {label}
+                </button>
+              );
+            })}
+          </div>
+        </div>
+
+        {/* Bottom Hairline-Divided 3-Column Strip */}
+        <div
+          className="relative grid grid-cols-3 divide-x divide-white/[0.08] border-t border-white/[0.08]"
+          role="group"
+          aria-label="Synthèse facturation"
+        >
+          {heroSubCards.map((item) => {
+            const Icon = item.icon;
+            return (
+              <button
+                key={item.id}
+                type="button"
+                onClick={item.onClick}
+                className={`flex min-w-0 flex-col items-start px-3.5 py-3 text-left transition-colors focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-inset focus-visible:ring-white sm:px-5 sm:py-3.5 ${
+                  item.active ? 'bg-white/[0.09]' : 'hover:bg-white/[0.04]'
+                }`}
+              >
+                <span
+                  style={item.active ? { color: 'var(--nb-accent-bright)' } : undefined}
+                  className={`flex items-center gap-1.5 whitespace-nowrap text-[10.5px] font-medium sm:text-[11px] ${
+                    item.active ? '' : 'text-white/50'
+                  }`}
+                >
+                  <Icon className="h-3.5 w-3.5 shrink-0" strokeWidth={1.6} />
+                  <span className="sm:hidden">{item.label}</span>
+                  <span className="hidden sm:inline">{item.fullLabel}</span>
+                </span>
+                <span
+                  title={formatCurrency(item.value, currency)}
+                  className="mt-1 w-full truncate whitespace-nowrap font-mono text-[13px] font-semibold tracking-tight text-white tabular-nums sm:text-[15.5px]"
+                >
+                  {formatCurrency(item.value, currency, true)}
+                </span>
+              </button>
+            );
+          })}
+        </div>
+      </section>
+
+      {/* Toolbar: Filter + Download below KPI hero card and above invoice list */}
+      <div className="flex items-center justify-between gap-2">
+        <div className="flex min-w-0 items-center gap-1.5">
           <button
             type="button"
             onClick={() => setFilterModalOpen(true)}
             aria-expanded={filterModalOpen}
-            className={`inline-flex h-9 shrink-0 items-center gap-2 rounded-md border px-3 text-[12px] font-semibold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#B45309] dark:focus-visible:ring-[#F59E0B] ${
+            className={`nb-ring-accent inline-flex h-9 min-w-0 items-center gap-2 rounded-md border px-3 text-[12px] font-semibold transition-colors ${
               activeFilterCount > 0
-                ? 'border-[#B45309]/35 bg-[#FEF3C7]/65 text-[#92400E] dark:border-[#F59E0B]/40 dark:bg-[#78350F]/30 dark:text-[#FBBF24]'
-                : 'border-black/[0.06] bg-white text-[#111113] hover:bg-[#FAFAFC] dark:border-white/[0.06] dark:bg-[#141418] dark:text-[#F4F4F5] dark:hover:bg-[#1C1C22]'
+                ? 'nb-bg-accent-soft nb-text-accent border-transparent'
+                : 'border-black/[0.08] bg-white text-[#111113] hover:bg-[#FAFAFC] dark:border-white/[0.09] dark:bg-[#121216] dark:text-[#F4F4F5] dark:hover:bg-[#18181D]'
             }`}
           >
-            <SlidersHorizontal className="h-3.5 w-3.5 shrink-0" />
-            <span>{filterSummaryLabel}</span>
-            <span
-              className={`rounded px-1.5 py-0.5 font-mono text-[10.5px] font-bold tabular-nums ${
-                activeFilterCount > 0
-                  ? 'bg-[#B45309] text-white dark:bg-[#D97706] dark:text-[#111113]'
-                  : 'bg-[#F2F2F5] text-[#6E6E77] dark:bg-[#222228] dark:text-[#A1A1AA]'
-              }`}
-            >
+            <SlidersHorizontal className="h-3.5 w-3.5 shrink-0" strokeWidth={1.75} />
+            <span className="truncate">{filterSummaryLabel}</span>
+            <span className="shrink-0 font-mono text-[11px] font-semibold tabular-nums opacity-70">
               {filtered.length}
             </span>
             <ChevronDown className="h-3.5 w-3.5 shrink-0 opacity-65" />
@@ -612,60 +806,26 @@ export function StockInvoicesPanel({
                 setFilterStatus('all');
               }}
               aria-label="Réinitialiser les filtres"
-              className="inline-flex h-9 shrink-0 items-center gap-1.5 rounded-md bg-[#F2F2F5] px-2.5 text-[11.5px] font-medium text-[#6E6E77] transition-colors hover:text-[#111113] dark:bg-[#1C1C22] dark:text-[#A1A1AA] dark:hover:text-[#F4F4F5]"
+              title="Réinitialiser les filtres"
+              className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-md border border-black/[0.08] bg-[#F7F7F9] text-[#52525B] transition-colors hover:text-[#111113] dark:border-white/[0.09] dark:bg-[#18181D] dark:text-[#A1A1AA] dark:hover:text-[#F4F4F5]"
             >
-              <X className="h-3.5 w-3.5" />
-              <span>Réinitialiser</span>
+              <X className="h-4 w-4" strokeWidth={1.75} />
             </button>
           )}
         </div>
 
-        <div className="flex flex-wrap items-center gap-1.5">
-          <button
-            type="button"
-            disabled={invoices.length === 0}
-            onClick={() => {
-              exportStockInvoicesToCsv(invoices);
-              onNotify?.('Export documents généré.');
-            }}
-            className="inline-flex h-9 items-center gap-1.5 rounded-md border border-black/[0.06] bg-white px-2.5 text-[11.5px] font-medium text-[#111113] hover:bg-[#FAFAFC] disabled:opacity-45 dark:border-white/[0.06] dark:bg-[#141418] dark:text-[#F4F4F5]"
-          >
-            <Download className="h-3.5 w-3.5" />
-            <span className="hidden sm:inline">Tableur</span>
-          </button>
-          <button
-            type="button"
-            onClick={() => openCreateModal('quote')}
-            className="inline-flex h-9 items-center gap-1 rounded-md border border-black/[0.06] bg-white px-2.5 text-[11.5px] font-semibold text-[#111113] hover:bg-[#FAFAFC] dark:border-white/[0.06] dark:bg-[#141418] dark:text-[#F4F4F5]"
-          >
-            <Plus className="h-3.5 w-3.5" />
-            Devis
-          </button>
-          <button
-            type="button"
-            onClick={() => openCreateModal('delivery')}
-            className="inline-flex h-9 items-center gap-1 rounded-md border border-black/[0.06] bg-white px-2.5 text-[11.5px] font-semibold text-[#111113] hover:bg-[#FAFAFC] dark:border-white/[0.06] dark:bg-[#141418] dark:text-[#F4F4F5]"
-          >
-            <Plus className="h-3.5 w-3.5" />
-            BL
-          </button>
-          <button
-            type="button"
-            onClick={() => openCreateModal('purchase')}
-            className="inline-flex h-9 items-center gap-1 rounded-md border border-black/[0.06] bg-white px-2.5 text-[11.5px] font-semibold text-[#111113] hover:bg-[#FAFAFC] dark:border-white/[0.06] dark:bg-[#141418] dark:text-[#F4F4F5]"
-          >
-            <Plus className="h-3.5 w-3.5" />
-            Achat
-          </button>
-          <button
-            type="button"
-            onClick={() => openCreateModal('sale')}
-            className="nb-btn-accent inline-flex h-9 items-center gap-1 rounded-md px-3 text-[11.5px] font-semibold"
-          >
-            <Plus className="h-3.5 w-3.5" />
-            Facture vente
-          </button>
-        </div>
+        <button
+          type="button"
+          disabled={invoices.length === 0}
+          onClick={() => {
+            exportStockInvoicesToCsv(invoices);
+            onNotify?.('Export documents généré.');
+          }}
+          className="inline-flex h-10 shrink-0 items-center gap-1.5 whitespace-nowrap rounded-lg border border-black/[0.06] bg-white px-3 text-[12px] font-semibold text-[#111113] transition-colors hover:bg-[#FAFAFC] disabled:opacity-45 dark:border-white/[0.06] dark:bg-[#141418] dark:text-[#F4F4F5] dark:hover:bg-[#1C1C22]"
+        >
+          <Download className="h-3.5 w-3.5 shrink-0" />
+          <span>Télécharger</span>
+        </button>
       </div>
 
       {/* List */}

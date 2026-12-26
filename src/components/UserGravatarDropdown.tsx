@@ -1,136 +1,267 @@
-import { useEffect, useState, useRef } from 'react';
-import {
-  User,
-  Settings,
-  Shield,
-  LogOut,
-  ChevronDown,
-  Lock,
-  ExternalLink,
-} from 'lucide-react';
-import { navigateToApp } from './AppSwitcher';
+import { useEffect, useRef, useState } from 'react';
+import { ChevronDown, Layers, Lock, Moon, Settings, Sun, User } from 'lucide-react';
 import { UserProfile } from '../types/expense';
 import { getUserProfileLocal, initLocalHiveDb } from '../utils/hiveDb';
+import { computeGravatarUrl } from '../utils/profileSync';
+import {
+  MicroserviceScope,
+  PROFILE_UPDATED_EVENT,
+  buildSettingsPath,
+  useUnifiedPrefs,
+} from '../utils/unifiedTheme';
+import { navigateToApp } from './AppSwitcher';
 import { useSecurity } from './SecurityProvider';
-import { buildSettingsPath } from '../utils/unifiedTheme';
 
 interface UserGravatarDropdownProps {
+  /** Path to return to when exiting Settings or Profile */
   currentPath?: string;
+  /** Optional target scope to pre-select in Settings */
+  settingsTarget?: MicroserviceScope;
+  /** Show compact avatar-only button on tight headers */
+  compact?: boolean;
   className?: string;
 }
 
-export function UserGravatarDropdown({ currentPath = '/', className = '' }: UserGravatarDropdownProps) {
+export function UserGravatarDropdown({
+  currentPath = '/',
+  settingsTarget = 'global',
+  compact = false,
+  className = '',
+}: UserGravatarDropdownProps) {
   const { hasSecurity, lockApp } = useSecurity();
+  const { theme, toggleTheme } = useUnifiedPrefs();
   const [open, setOpen] = useState(false);
   const [profile, setProfile] = useState<UserProfile>({ name: '', email: '', updatedAt: 0 });
+  const [avatarUrl, setAvatarUrl] = useState<string | null>(null);
+  const [avatarFailed, setAvatarFailed] = useState(false);
   const dropdownRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
     let active = true;
-    async function load() {
+    const loadProfile = async () => {
       try {
         await initLocalHiveDb();
-        const p = await getUserProfileLocal();
-        if (active && p) setProfile(p);
-      } catch (err) {
-        console.error('Failed to load profile for gravatar:', err);
+        const stored = await getUserProfileLocal();
+        if (active && stored) {
+          setProfile(stored);
+        }
+      } catch {
+        // Silent fallback to initials
       }
-    }
-    void load();
+    };
+
+    const onProfileEvent = (ev: Event) => {
+      const detail = (ev as CustomEvent<UserProfile | undefined>).detail;
+      if (detail && active) {
+        setProfile(detail);
+      } else {
+        void loadProfile();
+      }
+    };
+
+    const onStorage = (ev: StorageEvent) => {
+      if (ev.key === 'nbudget_user_profile_v1') {
+        void loadProfile();
+      }
+    };
+
+    void loadProfile();
+    window.addEventListener(PROFILE_UPDATED_EVENT, onProfileEvent);
+    window.addEventListener('storage', onStorage);
     return () => {
       active = false;
+      window.removeEventListener(PROFILE_UPDATED_EVENT, onProfileEvent);
+      window.removeEventListener('storage', onStorage);
     };
   }, []);
 
-  // Close on outside click
   useEffect(() => {
-    const handleClickOutside = (e: MouseEvent) => {
+    let cancelled = false;
+    setAvatarFailed(false);
+    if (!profile.email) {
+      setAvatarUrl(null);
+      return;
+    }
+    void computeGravatarUrl(profile.email, 96).then((url) => {
+      if (!cancelled) {
+        setAvatarUrl(url);
+      }
+    });
+    return () => {
+      cancelled = true;
+    };
+  }, [profile.email]);
+
+  useEffect(() => {
+    if (!open) return;
+    const onOutsideClick = (e: MouseEvent) => {
       if (dropdownRef.current && !dropdownRef.current.contains(e.target as Node)) {
         setOpen(false);
       }
     };
-    document.addEventListener('mousedown', handleClickOutside);
-    return () => document.removeEventListener('mousedown', handleClickOutside);
-  }, []);
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') setOpen(false);
+    };
+    document.addEventListener('mousedown', onOutsideClick);
+    document.addEventListener('keydown', onKeyDown);
+    return () => {
+      document.removeEventListener('mousedown', onOutsideClick);
+      document.removeEventListener('keydown', onKeyDown);
+    };
+  }, [open]);
 
-  const initials = profile.name
+  const displayName = profile.name.trim() || 'Mon compte';
+  const displayEmail = profile.email.trim() || 'Aucun e-mail enregistré';
+  const initials = profile.name.trim()
     ? profile.name
-        .split(' ')
-        .map((n) => n[0])
+        .trim()
+        .split(/\s+/)
+        .map((part) => part[0])
         .join('')
         .slice(0, 2)
         .toUpperCase()
-    : profile.email
-      ? profile.email[0].toUpperCase()
-      : 'U';
+    : profile.email.trim()
+      ? profile.email.trim()[0].toUpperCase()
+      : '';
+
+  const showImage = Boolean(avatarUrl && !avatarFailed);
+
+  const renderAvatarCircle = (sizeClass: string, textClass: string) => (
+    <span
+      className={`relative flex ${sizeClass} shrink-0 items-center justify-center overflow-hidden rounded-full bg-[#111113] font-semibold text-white dark:bg-[#2A2A34] dark:text-[#F4F4F5]`}
+    >
+      {showImage ? (
+        <img
+          src={avatarUrl!}
+          alt={displayName}
+          referrerPolicy="no-referrer"
+          onError={() => setAvatarFailed(true)}
+          className="h-full w-full object-cover"
+        />
+      ) : initials ? (
+        <span className={textClass}>{initials}</span>
+      ) : (
+        <User className="h-4 w-4" strokeWidth={1.9} />
+      )}
+    </span>
+  );
 
   return (
-    <div className={`relative inline-block text-left ${className}`} ref={dropdownRef}>
+    <div className={`relative inline-flex shrink-0 text-left ${className}`} ref={dropdownRef}>
       <button
         type="button"
         onClick={() => setOpen((prev) => !prev)}
         aria-expanded={open}
-        aria-label="Menu utilisateur et paramètres"
-        className="flex items-center gap-2 rounded-full bg-[#111113] p-1 pr-2.5 text-white shadow-[0_2px_6px_rgba(17,17,19,0.15)] transition-transform hover:scale-[1.02] active:scale-[0.98] dark:bg-[#2A2A32] dark:text-[#F4F4F5]"
+        aria-haspopup="menu"
+        aria-label="Menu du compte"
+        className={`flex min-h-[40px] items-center gap-2 rounded-full bg-white text-[#111113] shadow-[0_1px_2px_rgba(0,0,0,0.06)] transition-colors hover:bg-[#FAFAFC] focus-visible:outline-2 focus-visible:outline-offset-2 dark:bg-[#1A1A20] dark:text-[#F4F4F5] dark:shadow-none dark:hover:bg-[#23232B] ${
+          compact ? 'p-1' : 'p-1 pr-2.5'
+        }`}
       >
-        <span className="flex h-7 w-7 items-center justify-center rounded-full bg-white text-[11px] font-bold text-[#111113] dark:bg-[#16161A] dark:text-[#F4F4F5]">
-          {profile.name || profile.email ? initials : <User className="h-3.5 w-3.5" />}
-        </span>
-        <span className="hidden sm:inline-block max-w-[100px] truncate text-xs font-semibold">
-          {profile.name || 'Mon Compte'}
-        </span>
-        <ChevronDown className={`h-3 w-3 transition-transform ${open ? 'rotate-180' : ''}`} />
+        {renderAvatarCircle('h-8 w-8', 'text-[11px]')}
+        {!compact && (
+          <>
+            <span className="hidden max-w-[110px] truncate text-[12px] font-semibold sm:inline">
+              {displayName}
+            </span>
+            <ChevronDown
+              className={`hidden h-3.5 w-3.5 shrink-0 text-[#6E6E77] transition-transform duration-150 dark:text-[#A1A1AA] sm:block ${
+                open ? 'rotate-180' : ''
+              }`}
+            />
+          </>
+        )}
       </button>
 
       {open && (
-        <div className="absolute right-0 mt-2 w-64 origin-top-right rounded-xl bg-white p-2 shadow-[0_10px_30px_rgba(0,0,0,0.12)] ring-1 ring-black/5 dark:bg-[#16161A] dark:ring-white/10 z-50 nb-page-enter">
-          <div className="border-b border-black/[0.06] px-3 pb-3 pt-2 dark:border-white/[0.08]">
-            <p className="truncate text-xs font-bold text-[#111113] dark:text-[#F4F4F5]">
-              {profile.name || 'Utilisateur'}
-            </p>
-            <p className="truncate text-[11px] text-[#6E6E77] dark:text-[#A1A1AA]">
-              {profile.email || 'Aucun e-mail configuré'}
-            </p>
+        <div
+          role="menu"
+          className="nb-subtab-enter absolute right-0 top-[calc(100%+8px)] z-50 w-64 origin-top-right rounded-md border border-black/[0.08] bg-white p-1 shadow-[0_12px_32px_-12px_rgba(17,17,19,0.18)] dark:border-white/[0.09] dark:bg-[#121216] dark:shadow-[0_16px_38px_-12px_rgba(0,0,0,0.65)]"
+        >
+          <div className="flex items-center gap-2.5 border-b border-black/[0.07] px-2.5 pb-2.5 pt-2 dark:border-white/[0.08]">
+            {renderAvatarCircle('h-9 w-9', 'text-[12px]')}
+            <div className="min-w-0 flex-1">
+              <p className="truncate text-[13px] font-semibold text-[#111113] dark:text-[#F4F4F5]">
+                {displayName}
+              </p>
+              <p className="truncate text-[11px] text-[#6E6E77] dark:text-[#A1A1AA]">
+                {displayEmail}
+              </p>
+            </div>
           </div>
 
-          <div className="py-1 space-y-0.5">
+          <div className="space-y-0.5 py-1">
             <button
               type="button"
+              role="menuitem"
+              onClick={() => {
+                setOpen(false);
+                navigateToApp('/services');
+              }}
+              className="flex min-h-[40px] w-full items-center gap-2.5 rounded-md px-2.5 py-2 text-left text-[12.5px] font-medium text-[#27272A] transition-colors hover:bg-[#F7F7F9] dark:text-[#E4E4E7] dark:hover:bg-[#1B1B22]"
+            >
+              <Layers className="h-4 w-4 shrink-0 text-[#6E6E77] dark:text-[#A1A1AA]" strokeWidth={1.7} />
+              <span className="truncate">Services</span>
+            </button>
+
+            <button
+              type="button"
+              role="menuitem"
               onClick={() => {
                 setOpen(false);
                 navigateToApp('/profile');
               }}
-              className="flex w-full items-center gap-2.5 rounded-lg px-3 py-2 text-left text-xs font-medium text-[#3F3F46] transition-colors hover:bg-black/[0.04] dark:text-[#D4D4D8] dark:hover:bg-white/[0.05]"
+              className="flex min-h-[40px] w-full items-center gap-2.5 rounded-md px-2.5 py-2 text-left text-[12.5px] font-medium text-[#27272A] transition-colors hover:bg-[#F7F7F9] dark:text-[#E4E4E7] dark:hover:bg-[#1B1B22]"
             >
-              <User className="h-4 w-4 text-[#8E8E96]" />
-              <span>Profil Utilisateur</span>
+              <User className="h-4 w-4 shrink-0 text-[#6E6E77] dark:text-[#A1A1AA]" strokeWidth={1.7} />
+              <span className="truncate">Profil</span>
             </button>
 
             <button
               type="button"
+              role="menuitem"
               onClick={() => {
                 setOpen(false);
-                navigateToApp(buildSettingsPath('global', currentPath));
+                navigateToApp(buildSettingsPath(settingsTarget, currentPath));
               }}
-              className="flex w-full items-center gap-2.5 rounded-lg px-3 py-2 text-left text-xs font-medium text-[#3F3F46] transition-colors hover:bg-black/[0.04] dark:text-[#D4D4D8] dark:hover:bg-white/[0.05]"
+              className="flex min-h-[40px] w-full items-center gap-2.5 rounded-md px-2.5 py-2 text-left text-[12.5px] font-medium text-[#27272A] transition-colors hover:bg-[#F7F7F9] dark:text-[#E4E4E7] dark:hover:bg-[#1B1B22]"
             >
-              <Settings className="h-4 w-4 text-[#8E8E96]" />
-              <span>Paramètres généraux</span>
+              <Settings className="h-4 w-4 shrink-0 text-[#6E6E77] dark:text-[#A1A1AA]" strokeWidth={1.7} />
+              <span className="truncate">Paramètres</span>
+            </button>
+
+            <button
+              type="button"
+              role="menuitem"
+              onClick={() => {
+                void toggleTheme();
+              }}
+              className="flex min-h-[40px] w-full items-center justify-between gap-2.5 rounded-md px-2.5 py-2 text-left text-[12.5px] font-medium text-[#27272A] transition-colors hover:bg-[#F7F7F9] dark:text-[#E4E4E7] dark:hover:bg-[#1B1B22]"
+            >
+              <span className="flex min-w-0 items-center gap-2.5">
+                {theme === 'dark' ? (
+                  <Sun className="h-4 w-4 shrink-0 text-[#6E6E77] dark:text-[#A1A1AA]" strokeWidth={1.7} />
+                ) : (
+                  <Moon className="h-4 w-4 shrink-0 text-[#6E6E77] dark:text-[#A1A1AA]" strokeWidth={1.7} />
+                )}
+                <span className="truncate">{theme === 'dark' ? 'Thème clair' : 'Thème sombre'}</span>
+              </span>
             </button>
           </div>
 
           {hasSecurity && (
-            <div className="border-t border-black/[0.06] pt-1 mt-1 dark:border-white/[0.08]">
+            <div className="mt-1 border-t border-black/[0.06] pt-1 dark:border-white/[0.08]">
               <button
                 type="button"
+                role="menuitem"
                 onClick={() => {
                   setOpen(false);
                   lockApp();
                 }}
-                className="flex w-full items-center gap-2.5 rounded-lg px-3 py-2 text-left text-xs font-medium text-[#E11D48] transition-colors hover:bg-[#E11D48]/10 dark:text-[#FB7185]"
+                className="flex min-h-[40px] w-full items-center gap-2.5 rounded-lg px-2.5 py-2 text-left text-[12.5px] font-medium text-[#BE123C] transition-colors hover:bg-[#BE123C]/10 dark:text-[#FB7185]"
               >
-                <Lock className="h-4 w-4" />
-                <span>Verrouiller l’application</span>
+                <Lock className="h-4 w-4 shrink-0" />
+                <span className="truncate">Verrouiller</span>
               </button>
             </div>
           )}

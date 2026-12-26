@@ -206,7 +206,7 @@ export function HomeView({
       </div>
 
       {/* Single flat 4-column horizon KPI strip */}
-      <section className="nb-card-3d nb-card-enter nb-stagger-1 grid grid-cols-2 divide-x divide-y divide-black/[0.06] rounded-xl border border-black/[0.06] bg-white dark:divide-white/[0.07] dark:border-white/[0.07] dark:bg-[#16161A] sm:grid-cols-4 sm:divide-y-0">
+      <section className="nb-card-3d nb-card-enter nb-stagger-1 grid grid-cols-2 divide-x divide-y divide-black/[0.07] rounded-md border border-black/[0.07] bg-white dark:divide-white/[0.08] dark:border-white/[0.08] dark:bg-[#121216] sm:grid-cols-4 sm:divide-y-0">
         <div className="p-4 sm:p-5">
           <p className="text-[12px] text-[#6E6E77] dark:text-[#A1A1AA]">Dépenses du jour</p>
           <p className="mt-1.5 truncate font-mono text-[19px] font-bold tracking-[-0.025em] text-[#111113] tabular-nums dark:text-[#F4F4F5] sm:text-[21px]">
@@ -244,7 +244,7 @@ export function HomeView({
         <button
           type="button"
           onClick={onOpenDashboard}
-          className="p-4 text-left transition-colors hover:bg-[#FAFAFC] dark:hover:bg-[#1C1C22] sm:rounded-r-xl sm:p-5"
+          className="p-4 text-left transition-colors hover:bg-[#FAFAFC] dark:hover:bg-[#18181D] sm:rounded-r-md sm:p-5"
         >
           <p className="text-[12px] text-[#6E6E77] dark:text-[#A1A1AA]">Année {curYear}</p>
           <p className="mt-1.5 truncate font-mono text-[19px] font-bold tracking-[-0.025em] text-[#111113] tabular-nums dark:text-[#F4F4F5] sm:text-[21px]">
@@ -255,7 +255,7 @@ export function HomeView({
 
       {/* Single flat 7-day strip */}
       <div
-        className="nb-card-enter nb-stagger-2 flex gap-1 overflow-x-auto rounded-xl border border-black/[0.06] bg-white p-1.5 no-scrollbar dark:border-white/[0.07] dark:bg-[#16161A]"
+        className="nb-card-enter nb-stagger-2 flex gap-1 overflow-x-auto rounded-md border border-black/[0.07] bg-white p-1 no-scrollbar dark:border-white/[0.08] dark:bg-[#121216]"
         role="tablist"
         aria-label="Sélection du jour"
       >

@@ -15,6 +15,8 @@ export interface StockItem {
   minThreshold: number;
   unit: string;
   unitPrice: number;
+  taxRate?: number;
+  imageDataUrl?: string;
   supplier: string;
   location: string;
   createdAt: number;
@@ -50,6 +52,8 @@ export interface StockItemInput {
   minThreshold: number;
   unit: string;
   unitPrice: number;
+  taxRate?: number;
+  imageDataUrl?: string;
   supplier?: string;
   location?: string;
 }
@@ -212,6 +216,8 @@ export async function createStockItem(input: StockItemInput): Promise<StockItem>
     minThreshold: Math.max(0, input.minThreshold || 0),
     unit: input.unit.trim() || 'unité',
     unitPrice: Math.max(0, input.unitPrice || 0),
+    taxRate: Math.min(100, Math.max(0, input.taxRate || 0)),
+    imageDataUrl: (input.imageDataUrl || '').trim(),
     supplier: (input.supplier || '').trim(),
     location: (input.location || '').trim(),
     createdAt: now,
@@ -272,6 +278,8 @@ export async function updateStockItem(id: string, input: Omit<StockItemInput, 'q
     minThreshold: Math.max(0, input.minThreshold || 0),
     unit: input.unit.trim() || 'unité',
     unitPrice: Math.max(0, input.unitPrice || 0),
+    taxRate: Math.min(100, Math.max(0, input.taxRate || 0)),
+    imageDataUrl: (input.imageDataUrl || '').trim(),
     supplier: (input.supplier || '').trim(),
     location: (input.location || '').trim(),
     updatedAt: Date.now(),
@@ -385,13 +393,17 @@ export function exportStockToCsv(items: StockItem[]): void {
     'Quantité',
     'Seuil alerte',
     'Unité',
-    'Prix unitaire',
-    'Valeur',
+    'Prix unitaire HT',
+    'Impôt / TVA (%)',
+    'Prix unitaire TTC',
+    'Valeur HT',
     'Fournisseur',
     'Emplacement',
   ];
-  const rows = items.map((i) =>
-    [
+  const rows = items.map((i) => {
+    const tax = Number(i.taxRate) || 0;
+    const priceTtc = Math.round(i.unitPrice * (1 + tax / 100) * 100) / 100;
+    return [
       i.sku || '-',
       i.name,
       i.category,
@@ -399,13 +411,15 @@ export function exportStockToCsv(items: StockItem[]): void {
       i.minThreshold,
       i.unit,
       i.unitPrice,
+      tax,
+      priceTtc,
       Math.round(i.quantity * i.unitPrice * 100) / 100,
       i.supplier || '-',
       i.location || '-',
     ]
       .map(esc)
-      .join(',')
-  );
+      .join(',');
+  });
   const blob = new Blob([`\uFEFF${[headers.join(','), ...rows].join('\n')}`], {
     type: 'text/csv;charset=utf-8;',
   });

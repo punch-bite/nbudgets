@@ -145,13 +145,13 @@ html.dark[data-accent="mono"] {
   html {
     font-family: var(--font-sans);
     -webkit-tap-highlight-color: transparent;
-    background-color: #F2F2F5;
+    background-color: #F7F7F9;
     color-scheme: light;
     overscroll-behavior-y: none;
   }
 
   html.dark {
-    background-color: #0C0C0E;
+    background-color: #0A0A0D;
     color-scheme: dark;
   }
 
@@ -159,7 +159,7 @@ html.dark[data-accent="mono"] {
     overflow-x: hidden;
     overscroll-behavior-y: none;
     font-size: 13px;
-    letter-spacing: -0.005em;
+    letter-spacing: -0.006em;
     color: #111113;
   }
 
@@ -989,22 +989,23 @@ html.dark[data-accent="mono"] {
 .nb-stagger-6 { animation-delay: 235ms; }
 
 .nb-card-3d {
-  transform: perspective(1100px) translate3d(0, 0, 0) rotateX(0deg) rotateY(0deg);
   transition:
-    transform 240ms cubic-bezier(0.22, 1, 0.36, 1),
-    box-shadow 240ms cubic-bezier(0.22, 1, 0.36, 1),
-    background-color 180ms ease;
-  will-change: transform;
+    border-color 160ms cubic-bezier(0.16, 1, 0.3, 1),
+    background-color 160ms cubic-bezier(0.16, 1, 0.3, 1),
+    transform 160ms cubic-bezier(0.16, 1, 0.3, 1);
 }
 
 @media (hover: hover) {
   .nb-card-3d:hover {
-    transform: perspective(1100px) translate3d(0, -2.5px, 10px) rotateX(1deg);
+    border-color: rgba(17, 17, 19, 0.16);
+  }
+  .dark .nb-card-3d:hover {
+    border-color: rgba(255, 255, 255, 0.18);
   }
 }
 
 .nb-card-3d:active {
-  transform: perspective(1100px) translate3d(0, 0, 0) scale(0.988);
+  transform: scale(0.992);
 }
 
 .nb-card-3d:has(input:focus, select:focus, textarea:focus, input:active, select:active, textarea:active),
@@ -1026,7 +1027,77 @@ html.dark[data-accent="mono"] {
   transform: scale(0.96);
 }
 
+/* --- Unified Wireframe / Skeleton Loading System --- */
+@keyframes nb-wireframe-sweep {
+  0% {
+    transform: translate3d(-100%, 0, 0);
+  }
+  100% {
+    transform: translate3d(100%, 0, 0);
+  }
+}
+
+.nb-wireframe,
+.nb-wireframe-dark {
+  position: relative;
+  overflow: hidden;
+  border-radius: 0.25rem;
+}
+
+.nb-wireframe {
+  background-color: #E8E8EE;
+}
+
+.dark .nb-wireframe {
+  background-color: #23232B;
+}
+
+.nb-wireframe-dark {
+  background-color: rgba(255, 255, 255, 0.09);
+}
+
+.nb-wireframe::after,
+.nb-wireframe-dark::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  transform: translate3d(-100%, 0, 0);
+  background: linear-gradient(
+    90deg,
+    transparent 0%,
+    rgba(255, 255, 255, 0.55) 50%,
+    transparent 100%
+  );
+  animation: nb-wireframe-sweep 1.45s cubic-bezier(0.22, 1, 0.36, 1) infinite;
+  will-change: transform;
+  pointer-events: none;
+}
+
+.dark .nb-wireframe::after {
+  background: linear-gradient(
+    90deg,
+    transparent 0%,
+    rgba(255, 255, 255, 0.07) 50%,
+    transparent 100%
+  );
+}
+
+.nb-wireframe-dark::after {
+  background: linear-gradient(
+    90deg,
+    transparent 0%,
+    rgba(255, 255, 255, 0.12) 50%,
+    transparent 100%
+  );
+}
+
 @media (prefers-reduced-motion: reduce) {
+  .nb-wireframe::after,
+  .nb-wireframe-dark::after {
+    animation: none !important;
+    display: none !important;
+  }
+
   *,
   *::before,
   *::after {

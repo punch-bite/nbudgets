@@ -55,32 +55,75 @@ function getApiBaseUrl(): string {
   return base.replace(/\/+$/, '');
 }
 
+let inFlightSyncSig: string | null = null;
+let inFlightSyncPromise: Promise<{ synced: boolean }> | null = null;
+let lastSyncedSig: string | null = null;
+
+export async function computeGravatarUrl(email: string, size = 80): Promise<string | null> {
+  const normalized = email.trim().toLowerCase();
+  if (!isValidUserEmail(normalized)) return null;
+  if (typeof crypto === 'undefined' || !crypto.subtle) return null;
+  try {
+    const encoded = new TextEncoder().encode(normalized);
+    const digest = await crypto.subtle.digest('SHA-256', encoded);
+    const hash = Array.from(new Uint8Array(digest))
+      .map((b) => b.toString(16).padStart(2, '0'))
+      .join('');
+    return `https://www.gravatar.com/avatar/${hash}?d=404&s=${size}`;
+  } catch {
+    return null;
+  }
+}
+
 export async function syncUserProfileRemote(
-  profile: UserProfile
+  profile: UserProfile,
+  options?: { force?: boolean }
 ): Promise<{ synced: boolean }> {
-  if (!isValidUserEmail(profile.email)) {
+  const normalizedEmail = profile.email.trim().toLowerCase();
+  const normalizedName = profile.name.trim();
+  if (!isValidUserEmail(normalizedEmail)) {
     return { synced: false };
   }
   if (typeof navigator !== 'undefined' && navigator.onLine === false) {
     return { synced: false };
   }
 
-  try {
-    const deviceId = getOrCreateProfileDeviceId();
-    const res = await fetch(`${getApiBaseUrl()}/api/profile`, {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({
-        deviceId,
-        name: profile.name,
-        email: profile.email,
-      }),
-    });
-    if (!res.ok) return { synced: false };
+  const sig = `${normalizedName}|${normalizedEmail}`;
+  if (!options?.force && lastSyncedSig === sig) {
     return { synced: true };
-  } catch {
-    return { synced: false };
   }
+  if (inFlightSyncSig === sig && inFlightSyncPromise) {
+    return inFlightSyncPromise;
+  }
+
+  const req = (async () => {
+    try {
+      const deviceId = getOrCreateProfileDeviceId();
+      const res = await fetch(`${getApiBaseUrl()}/api/profile`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          deviceId,
+          name: normalizedName,
+          email: normalizedEmail,
+        }),
+      });
+      if (!res.ok) return { synced: false };
+      lastSyncedSig = sig;
+      return { synced: true };
+    } catch {
+      return { synced: false };
+    } finally {
+      if (inFlightSyncSig === sig) {
+        inFlightSyncSig = null;
+        inFlightSyncPromise = null;
+      }
+    }
+  })();
+
+  inFlightSyncSig = sig;
+  inFlightSyncPromise = req;
+  return req;
 }
 
 export async function fetchUserProfileRemote(): Promise<UserProfile | null> {

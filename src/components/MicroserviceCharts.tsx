@@ -1,4 +1,10 @@
 import { useMemo, useState } from 'react';
+import {
+  DonutChartWireframe,
+  GroupedBarChartWireframe,
+  HorizontalBarListWireframe,
+  TrendAreaChartWireframe,
+} from './Wireframe';
 
 export interface GroupedSeriesDatum {
   key: string;
@@ -19,6 +25,7 @@ interface GroupedBarChartProps {
   formatValue: (value: number) => string;
   formatShort?: (value: number) => string;
   emptyText?: string;
+  loading?: boolean;
 }
 
 function defaultShortFormat(value: number): string {
@@ -39,6 +46,7 @@ export function GroupedBarChart({
   formatValue,
   formatShort = defaultShortFormat,
   emptyText = 'Aucune donnée sur cette période.',
+  loading = false,
 }: GroupedBarChartProps) {
   const [selectedKey, setSelectedKey] = useState<string | null>(null);
 
@@ -46,6 +54,10 @@ export function GroupedBarChart({
     () => Math.max(...data.flatMap((d) => [d.primary, d.secondary]), 0),
     [data]
   );
+
+  if (loading) {
+    return <GroupedBarChartWireframe bars={Math.max(4, Math.min(data.length || 6, 8))} />;
+  }
 
   const hasData = maxValue > 0;
   const activeDatum =
@@ -192,6 +204,7 @@ interface TrendAreaChartProps {
   fillColor: string;
   formatValue: (value: number) => string;
   emptyText?: string;
+  loading?: boolean;
 }
 
 export function TrendAreaChart({
@@ -201,6 +214,7 @@ export function TrendAreaChart({
   fillColor,
   formatValue,
   emptyText = 'Aucune variation à afficher sur cette période.',
+  loading = false,
 }: TrendAreaChartProps) {
   const [selectedIdx, setSelectedIdx] = useState<number | null>(null);
 
@@ -212,6 +226,10 @@ export function TrendAreaChart({
     const span = Math.max(1, maxVal - minVal);
     return { minVal, maxVal, span };
   }, [data]);
+
+  if (loading) {
+    return <TrendAreaChartWireframe />;
+  }
 
   if (!stats || data.every((d) => d.value === 0)) {
     return (
@@ -354,6 +372,7 @@ interface BreakdownDonutChartProps {
   formatValue: (value: number) => string;
   centerLabel: string;
   emptyText?: string;
+  loading?: boolean;
 }
 
 export function BreakdownDonutChart({
@@ -361,6 +380,7 @@ export function BreakdownDonutChart({
   formatValue,
   centerLabel,
   emptyText = 'Aucune répartition disponible pour le moment.',
+  loading = false,
 }: BreakdownDonutChartProps) {
   const [activeId, setActiveId] = useState<string | null>(null);
 
@@ -368,6 +388,10 @@ export function BreakdownDonutChart({
     () => segments.reduce((sum, s) => sum + Math.max(0, s.value), 0),
     [segments]
   );
+
+  if (loading) {
+    return <DonutChartWireframe rows={Math.max(3, Math.min(segments.length || 4, 5))} />;
+  }
 
   if (total <= 0 || segments.length === 0) {
     return (
@@ -494,13 +518,19 @@ interface HorizontalBarListProps {
   items: RankedBarItem[];
   emptyText?: string;
   trackClass?: string;
+  loading?: boolean;
 }
 
 export function HorizontalBarList({
   items,
   emptyText = 'Aucun élément à afficher pour le moment.',
   trackClass = 'bg-black/[0.06] dark:bg-white/[0.08]',
+  loading = false,
 }: HorizontalBarListProps) {
+  if (loading) {
+    return <HorizontalBarListWireframe rows={4} />;
+  }
+
   if (items.length === 0) {
     return (
       <div className="flex min-h-[140px] items-center justify-center rounded-md bg-black/[0.025] px-4 text-center text-[12.5px] text-[#6E6E77] dark:bg-white/[0.03] dark:text-[#A1A1AA]">

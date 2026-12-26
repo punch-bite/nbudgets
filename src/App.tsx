@@ -5,11 +5,11 @@
 
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import {
+  ArrowLeft,
   BarChart3,
   Bell,
   CheckCircle2,
   ChevronRight,
-  Compass,
   FileJson,
   FileText,
   FolderKanban,
@@ -25,15 +25,12 @@ import {
   MoreHorizontal,
   Plus,
   RefreshCw,
-  Scale,
-  Settings,
-  Share2,
   Sun,
   Wallet,
   X,
 } from 'lucide-react';
 import { AlarmModal } from './components/AlarmModal';
-import { navigateToApp } from './components/AppSwitcher';
+import { navigateBack, navigateToApp } from './components/AppSwitcher';
 import { BottomSheetModal } from './components/BottomSheetModal';
 import { DashboardView } from './components/DashboardView';
 import { ExpenseForm, ExpenseFormValues } from './components/ExpenseForm';
@@ -52,8 +49,10 @@ import { useSecurity } from './components/SecurityProvider';
 import { SettingsView } from './components/SettingsView';
 import { ShareAppModal } from './components/ShareAppModal';
 import { SplashScreen } from './components/SplashScreen';
+import { UserGravatarDropdown } from './components/UserGravatarDropdown';
 import { UserProfileModal } from './components/UserProfileModal';
 import { VoiceAssistantModal } from './components/VoiceAssistantModal';
+import { BudgetDashboardWireframe } from './components/Wireframe';
 import { VoiceEntryKind } from './utils/voiceParser';
 import {
   AccentColor,
@@ -151,7 +150,6 @@ import { emitTelemetryEvent } from './services/telemetryClient';
 import { useAppUpdates } from './hooks/useAppUpdates';
 import {
   buildFinancesPath,
-  buildSettingsPath,
   updateUnifiedAccent,
   updateUnifiedCurrency,
   updateUnifiedTheme,
@@ -244,6 +242,23 @@ export default function App() {
   const [onboardingKey, setOnboardingKey] = useState(0);
   const [showSplash, setShowSplash] = useState<boolean>(false);
   const [splashKey, setSplashKey] = useState(0);
+
+  useEffect(() => {
+    if (typeof window === 'undefined') return;
+    try {
+      const params = new URLSearchParams(window.location.search);
+      if (params.get('onboarding') === '1') {
+        setOnboardingKey((k) => k + 1);
+        setShowOnboarding(true);
+        params.delete('onboarding');
+        const nextSearch = params.toString();
+        const nextUrl = `${window.location.pathname}${nextSearch ? `?${nextSearch}` : ''}${window.location.hash}`;
+        window.history.replaceState(window.history.state, '', nextUrl);
+      }
+    } catch {
+      // ignore invalid URL search params
+    }
+  }, []);
 
   const [activeTab, setActiveTab] = useState<ActiveTab>(() => readInitialShortcutTab());
   const [financesInitialTab, setFinancesInitialTab] = useState<FinancesSubTab>('portefeuilles');
@@ -1435,17 +1450,6 @@ export default function App() {
               </span>
               <ChevronRight className="h-3.5 w-3.5 opacity-50" />
             </button>
-            <button
-              type="button"
-              onClick={() => navigateToApp(buildSettingsPath('budget', '/budget'))}
-              className="nb-nav-item flex h-10 w-full items-center justify-between whitespace-nowrap rounded-md px-3.5 text-[12.5px] font-medium text-[#62626B] transition-colors hover:bg-[#F2F2F5] hover:text-[#111113] dark:text-[#A1A1AA] dark:hover:bg-[#1E1E24] dark:hover:text-[#F4F4F5]"
-            >
-              <span className="inline-flex items-center gap-3">
-                <Settings className="h-4 w-4 shrink-0" strokeWidth={1.9} />
-                <span>Paramètres · Budget</span>
-              </span>
-              <ChevronRight className="h-3.5 w-3.5 opacity-50" />
-            </button>
           </div>
         </nav>
 
@@ -1500,32 +1504,6 @@ export default function App() {
             </span>
           </button>
 
-          <button
-            type="button"
-            onClick={() => setActiveTab('parametres')}
-            className={`nb-nav-item flex h-10 w-full items-center justify-between rounded-md px-3.5 text-[12px] font-medium transition-colors ${
-              activeTab === 'parametres'
-                ? 'nb-btn-accent'
-                : 'text-[#62626B] hover:bg-[#F2F2F5] hover:text-[#111113] dark:text-[#A1A1AA] dark:hover:bg-[#1E1E24] dark:hover:text-[#F4F4F5]'
-            }`}
-          >
-            <span className="inline-flex items-center gap-3 whitespace-nowrap">
-              <Settings className="h-4 w-4" strokeWidth={activeTab === 'parametres' ? 2.2 : 1.9} />
-              <span>Paramètres</span>
-            </span>
-            <span
-              className={`font-mono text-[10.5px] ${
-                activeTab === 'parametres'
-                  ? 'opacity-80'
-                  : appUpdates.updateAvailable
-                    ? 'nb-text-accent font-semibold'
-                    : 'text-[#8E8E96] dark:text-[#71717A]'
-              }`}
-            >
-              {appUpdates.updateAvailable ? 'MAJ' : currency}
-            </span>
-          </button>
-
           {hasSecurity && (
             <button
               type="button"
@@ -1536,87 +1514,41 @@ export default function App() {
               <span>Verrouiller</span>
             </button>
           )}
-
-          <button
-            type="button"
-            onClick={() => setShareOpen(true)}
-            className="nb-nav-item flex h-9 w-full items-center gap-3 rounded-md px-3.5 text-[11px] font-medium text-[#62626B] transition-colors hover:bg-[#F2F2F5] hover:text-[#111113] dark:text-[#A1A1AA] dark:hover:bg-[#1E1E24] dark:hover:text-[#F4F4F5]"
-          >
-            <Share2 className="h-3.5 w-3.5" strokeWidth={1.9} />
-            <span>Partager</span>
-          </button>
-
-          <button
-            type="button"
-            onClick={handleOpenOnboarding}
-            className="nb-nav-item flex h-9 w-full items-center gap-3 rounded-md px-3.5 text-[11px] font-medium text-[#62626B] transition-colors hover:bg-[#F2F2F5] hover:text-[#111113] dark:text-[#A1A1AA] dark:hover:bg-[#1E1E24] dark:hover:text-[#F4F4F5]"
-          >
-            <Compass className="h-3.5 w-3.5" strokeWidth={1.9} />
-            <span>Présentation</span>
-          </button>
-
-          <button
-            type="button"
-            onClick={() => setActiveTab('legal')}
-            className={`nb-nav-item flex h-9 w-full items-center gap-3 rounded-md px-3.5 text-[11px] font-medium transition-colors ${
-              activeTab === 'legal'
-                ? 'nb-btn-accent'
-                : 'text-[#8E8E96] hover:bg-[#F2F2F5] hover:text-[#111113] dark:text-[#71717A] dark:hover:bg-[#1E1E24] dark:hover:text-[#F4F4F5]'
-            }`}
-          >
-            <Scale className="h-3.5 w-3.5" strokeWidth={1.9} />
-            <span>Mentions légales</span>
-          </button>
         </div>
       </aside>
 
       {/* Main Column */}
       <div className="flex min-w-0 flex-1 flex-col">
-        {/* Mobile Top App Bar */}
-        <header className="no-print sticky top-0 z-30 bg-[#F2F2F5]/90 pl-[env(safe-area-inset-left)] pr-[env(safe-area-inset-right)] pt-[env(safe-area-inset-top)] backdrop-blur-md dark:bg-[#0C0C0E]/90 lg:hidden">
-          <div className="flex h-[54px] items-center justify-between px-4 sm:px-5">
-          <div className="flex items-center gap-2">
-            <NBudgetLogo size={26} />
-            <div className="min-w-0 leading-none">
-              <div className="whitespace-nowrap text-[13.5px] font-bold tracking-[-0.03em] text-[#111113] dark:text-[#F4F4F5]">
-                <span>N</span>
-                <span className="ml-1 font-medium text-[#6E6E77] dark:text-[#A1A1AA]">Budget</span>
+        {/* Unified Top App Bar (Mobile & Desktop) */}
+        <header className="no-print sticky top-0 z-30 border-b border-black/[0.06] bg-[#F2F2F5]/90 pl-[env(safe-area-inset-left)] pr-[env(safe-area-inset-right)] pt-[env(safe-area-inset-top)] backdrop-blur-md dark:border-white/[0.07] dark:bg-[#0C0C0E]/90">
+          <div className="mx-auto flex h-[56px] max-w-[1440px] items-center justify-between gap-3 px-4 sm:px-6 lg:h-16 lg:px-8">
+            <div className="flex min-w-0 items-center gap-2.5">
+              <div className="shrink-0 lg:hidden">
+                <NBudgetLogo size={28} />
               </div>
-              <div className="mt-0.5 text-[9.5px] font-medium text-[#8E8E96] tabular-nums dark:text-[#71717A]">
-                Version {ANDROID_APP_IDENTITY.version}
+              <div className="min-w-0 leading-none">
+                <div className="truncate font-[var(--font-display)] text-[17px] font-bold tracking-[-0.02em] text-[#111113] dark:text-[#F4F4F5] lg:text-[20px]">
+                  <span>Budget</span>
+                </div>
+                <div className="mt-0.5 text-[10px] font-medium text-[#8E8E96] tabular-nums dark:text-[#71717A] lg:hidden">
+                  Version {ANDROID_APP_IDENTITY.version}
+                </div>
               </div>
             </div>
-          </div>
 
-          <div className="flex items-center gap-1.5">
-            <PWAInstallButton variant="icon" />
-
-            <button
-              type="button"
-              onClick={handleToggleTheme}
-              aria-label={theme === 'dark' ? 'Activer le mode clair' : 'Activer le mode sombre'}
-              className="flex h-9 w-9 items-center justify-center rounded-md bg-white/80 text-[#3F3F46] transition-colors hover:bg-white dark:bg-[#16161A] dark:text-[#E4E4E7] dark:hover:bg-[#222228]"
-            >
-              {theme === 'dark' ? (
-                <Sun className="h-[17px] w-[17px]" strokeWidth={1.9} />
-              ) : (
-                <Moon className="h-[17px] w-[17px]" strokeWidth={1.9} />
-              )}
-            </button>
-
-            <button
-              type="button"
-              onClick={() => setActiveTab('parametres')}
-              aria-label="Paramètres"
-              className={`flex h-9 w-9 items-center justify-center rounded-md transition-colors ${
-                activeTab === 'parametres'
-                  ? 'nb-btn-accent'
-                  : 'bg-white/80 text-[#3F3F46] hover:bg-white dark:bg-[#16161A] dark:text-[#E4E4E7] dark:hover:bg-[#222228]'
-              }`}
-            >
-              <Settings className="h-[17px] w-[17px]" strokeWidth={1.9} />
-            </button>
-          </div>
+            <div className="flex shrink-0 items-center gap-2">
+              <button
+                type="button"
+                onClick={() => navigateBack('/services')}
+                aria-label="Retour"
+                title="Retour"
+                className="flex h-10 w-10 shrink-0 cursor-pointer items-center justify-center rounded-full bg-white text-[#52525B] shadow-[0_1px_2px_rgba(0,0,0,0.05)] transition-colors hover:text-[#111113] dark:bg-[#1A1A20] dark:text-[#A1A1AA] dark:shadow-none dark:hover:text-[#F4F4F5]"
+              >
+                <ArrowLeft className="h-[18px] w-[18px]" strokeWidth={2} />
+              </button>
+              <PWAInstallButton variant="icon" />
+              <UserGravatarDropdown currentPath="/budget" settingsTarget="budget" />
+            </div>
           </div>
         </header>
 
@@ -1724,15 +1656,7 @@ export default function App() {
           )}
 
           {!dbReady ? (
-            <div className="space-y-4">
-              <div className="h-44 animate-pulse rounded-lg bg-white/70 dark:bg-[#16161A]" />
-              <div className="grid grid-cols-2 gap-3 lg:grid-cols-3">
-                <div className="h-28 animate-pulse rounded-lg bg-white/70 dark:bg-[#16161A]" />
-                <div className="h-28 animate-pulse rounded-lg bg-white/70 dark:bg-[#16161A]" />
-                <div className="col-span-2 h-28 animate-pulse rounded-lg bg-white/70 dark:bg-[#16161A] lg:col-span-1" />
-              </div>
-              <div className="h-64 animate-pulse rounded-lg bg-white/70 dark:bg-[#16161A]" />
-            </div>
+            <BudgetDashboardWireframe />
           ) : (
             <div key={activeTab} className="nb-page-enter min-w-0">
               {activeTab === 'tableau' && (
@@ -2272,168 +2196,45 @@ export default function App() {
             </div>
           </div>
 
-          <div className="space-y-1.5">
-            <p className="px-1 text-[11px] font-semibold text-[#6E6E77] dark:text-[#A1A1AA]">
-              Modules affectés à Budget
-            </p>
-            <div className="grid grid-cols-2 gap-2">
+            <div className="space-y-1.5">
+              <p className="px-1 text-[11px] font-semibold text-[#6E6E77] dark:text-[#A1A1AA]">
+                Module affecté à Budget
+              </p>
               <button
                 type="button"
                 onClick={() => {
                   setMoreMenuOpen(false);
                   navigateToApp(buildFinancesPath('budget', '/budget'));
                 }}
-                className="flex h-10 items-center justify-center gap-2 rounded-lg bg-[#F2F2F5] px-3 text-[12px] font-semibold text-[#111113] dark:bg-[#1C1C22] dark:text-[#F4F4F5]"
+                className="flex h-10 w-full items-center justify-center gap-2 rounded-lg bg-[#F2F2F5] px-3 text-[12px] font-semibold text-[#111113] dark:bg-[#1C1C22] dark:text-[#F4F4F5]"
               >
                 <Landmark className="nb-text-accent h-4 w-4 shrink-0" />
-                <span className="truncate">Finances</span>
-              </button>
-              <button
-                type="button"
-                onClick={() => {
-                  setMoreMenuOpen(false);
-                  navigateToApp(buildSettingsPath('budget', '/budget'));
-                }}
-                className="flex h-10 items-center justify-center gap-2 rounded-lg bg-[#F2F2F5] px-3 text-[12px] font-semibold text-[#111113] dark:bg-[#1C1C22] dark:text-[#F4F4F5]"
-              >
-                <Settings className="nb-text-accent h-4 w-4 shrink-0" />
-                <span className="truncate">Paramètres</span>
+                <span className="truncate">Finances · Budget</span>
               </button>
             </div>
-          </div>
 
-          <div className="space-y-1.5">
-            <p className="px-1 text-[11px] font-semibold text-[#6E6E77] dark:text-[#A1A1AA]">
-              Application &amp; accès
-            </p>
-            <div className="grid grid-cols-2 gap-2 pb-1">
-              <button
-                type="button"
-                onClick={() => navigateToApp('/')}
-                className="flex h-10 items-center justify-center gap-2 rounded-lg bg-[#111113] px-3 text-[12px] font-semibold text-white dark:bg-[#F4F4F5] dark:text-[#111113]"
-              >
-                <LayoutGrid className="h-4 w-4 shrink-0" />
-                <span>Accueil</span>
-              </button>
-              <button
-                type="button"
-                onClick={() => navigateToApp('/services')}
-                className="flex h-10 items-center justify-center gap-2 rounded-lg bg-[#F2F2F5] px-3 text-[12px] font-semibold text-[#111113] dark:bg-[#1C1C22] dark:text-[#F4F4F5]"
-              >
-                <Layers className="h-4 w-4 shrink-0" />
-                <span>Services</span>
-              </button>
-            </div>
+          {hasSecurity && (
             <div className="overflow-hidden rounded-lg bg-[#F7F7FA] dark:bg-[#1C1C22]">
               <button
                 type="button"
                 onClick={() => {
                   setMoreMenuOpen(false);
-                  setActiveTab('parametres');
+                  lockApp();
                 }}
                 className="flex min-h-[48px] w-full items-center justify-between gap-3 px-3.5 py-2.5 text-left transition-colors hover:bg-black/[0.03] dark:hover:bg-white/[0.04]"
               >
                 <span className="flex items-center gap-3">
                   <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-md bg-white text-[#111113] dark:bg-[#25252D] dark:text-[#F4F4F5]">
-                    <Settings className="h-4 w-4" strokeWidth={1.9} />
+                    <Lock className="h-4 w-4" strokeWidth={1.9} />
                   </span>
                   <span className="text-[13px] font-medium text-[#111113] dark:text-[#F4F4F5]">
-                    Paramètres
-                  </span>
-                </span>
-                <span className="flex items-center gap-2">
-                  <span
-                    className={`font-mono text-[11px] ${
-                      appUpdates.updateAvailable
-                        ? 'nb-text-accent font-semibold'
-                        : 'text-[#6E6E77] dark:text-[#A1A1AA]'
-                    }`}
-                  >
-                    {appUpdates.updateAvailable ? 'MAJ' : currency}
-                  </span>
-                  <ChevronRight className="h-4 w-4 text-[#A1A1AA] dark:text-[#71717A]" />
-                </span>
-              </button>
-
-              <button
-                type="button"
-                onClick={() => {
-                  setMoreMenuOpen(false);
-                  setShareOpen(true);
-                }}
-                className="flex min-h-[48px] w-full items-center justify-between gap-3 border-t border-black/[0.05] px-3.5 py-2.5 text-left transition-colors hover:bg-black/[0.03] dark:border-white/[0.06] dark:hover:bg-white/[0.04]"
-              >
-                <span className="flex items-center gap-3">
-                  <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-md bg-white text-[#111113] dark:bg-[#25252D] dark:text-[#F4F4F5]">
-                    <Share2 className="h-4 w-4" strokeWidth={1.9} />
-                  </span>
-                  <span className="text-[13px] font-medium text-[#111113] dark:text-[#F4F4F5]">
-                    Partager N Budget
+                    Verrouiller l’application
                   </span>
                 </span>
                 <ChevronRight className="h-4 w-4 text-[#A1A1AA] dark:text-[#71717A]" />
               </button>
-
-              <button
-                type="button"
-                onClick={() => {
-                  setMoreMenuOpen(false);
-                  handleOpenOnboarding();
-                }}
-                className="flex min-h-[48px] w-full items-center justify-between gap-3 border-t border-black/[0.05] px-3.5 py-2.5 text-left transition-colors hover:bg-black/[0.03] dark:border-white/[0.06] dark:hover:bg-white/[0.04]"
-              >
-                <span className="flex items-center gap-3">
-                  <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-md bg-white text-[#111113] dark:bg-[#25252D] dark:text-[#F4F4F5]">
-                    <Compass className="h-4 w-4" strokeWidth={1.9} />
-                  </span>
-                  <span className="text-[13px] font-medium text-[#111113] dark:text-[#F4F4F5]">
-                    Présentation
-                  </span>
-                </span>
-                <ChevronRight className="h-4 w-4 text-[#A1A1AA] dark:text-[#71717A]" />
-              </button>
-
-              <button
-                type="button"
-                onClick={() => {
-                  setMoreMenuOpen(false);
-                  setActiveTab('legal');
-                }}
-                className="flex min-h-[48px] w-full items-center justify-between gap-3 border-t border-black/[0.05] px-3.5 py-2.5 text-left transition-colors hover:bg-black/[0.03] dark:border-white/[0.06] dark:hover:bg-white/[0.04]"
-              >
-                <span className="flex items-center gap-3">
-                  <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-md bg-white text-[#111113] dark:bg-[#25252D] dark:text-[#F4F4F5]">
-                    <Scale className="h-4 w-4" strokeWidth={1.9} />
-                  </span>
-                  <span className="text-[13px] font-medium text-[#111113] dark:text-[#F4F4F5]">
-                    Mentions légales
-                  </span>
-                </span>
-                <ChevronRight className="h-4 w-4 text-[#A1A1AA] dark:text-[#71717A]" />
-              </button>
-
-              {hasSecurity && (
-                <button
-                  type="button"
-                  onClick={() => {
-                    setMoreMenuOpen(false);
-                    lockApp();
-                  }}
-                  className="flex min-h-[48px] w-full items-center justify-between gap-3 border-t border-black/[0.05] px-3.5 py-2.5 text-left transition-colors hover:bg-black/[0.03] dark:border-white/[0.06] dark:hover:bg-white/[0.04]"
-                >
-                  <span className="flex items-center gap-3">
-                    <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-md bg-white text-[#111113] dark:bg-[#25252D] dark:text-[#F4F4F5]">
-                      <Lock className="h-4 w-4" strokeWidth={1.9} />
-                    </span>
-                    <span className="text-[13px] font-medium text-[#111113] dark:text-[#F4F4F5]">
-                      Verrouiller l’application
-                    </span>
-                  </span>
-                  <ChevronRight className="h-4 w-4 text-[#A1A1AA] dark:text-[#71717A]" />
-                </button>
-              )}
             </div>
-          </div>
+          )}
         </div>
       </BottomSheetModal>
 

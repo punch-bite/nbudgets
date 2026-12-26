@@ -25,6 +25,7 @@ import {
   UserMinus,
   UserPlus,
 } from 'lucide-react';
+import { ListCardWireframe, WireframeBlock, WireframeRegion } from './Wireframe';
 import {
   CURRENCIES,
   CURRENCY_MAP,
@@ -1198,10 +1199,13 @@ export function AgenciesView({
 
       {/* Loading auth check */}
       {isCheckingAuth && (
-        <div className="rounded-xl border border-black/[0.06] bg-white p-6 dark:border-white/[0.07] dark:bg-[#16161A]">
-          <div className="h-6 w-48 animate-pulse rounded bg-[#F2F2F5] dark:bg-[#222228]" />
-          <div className="mt-3 h-4 w-80 max-w-full animate-pulse rounded bg-[#F2F2F5] dark:bg-[#222228]" />
-        </div>
+        <WireframeRegion
+          label="Vérification de votre connexion"
+          className="rounded-xl border border-black/[0.06] bg-white p-6 dark:border-white/[0.07] dark:bg-[#16161A]"
+        >
+          <WireframeBlock className="h-6 w-48" />
+          <WireframeBlock className="mt-3 h-4 w-80 max-w-full opacity-70" />
+        </WireframeRegion>
       )}
 
       {/* Signed-out gate */}
@@ -1302,11 +1306,14 @@ export function AgenciesView({
 
           {/* Loading agencies skeleton */}
           {loadingAgencies && (
-            <div className="space-y-4">
-              <div className="h-5 w-64 animate-pulse rounded bg-[#EBEBF0] dark:bg-[#222228]" />
-              <div className="h-10 w-full animate-pulse rounded-lg bg-[#EBEBF0] dark:bg-[#222228]" />
-              <div className="h-40 w-full animate-pulse rounded-xl bg-[#EBEBF0] dark:bg-[#222228]" />
-            </div>
+            <WireframeRegion label="Chargement des agences" className="space-y-4">
+              <div className="flex items-center justify-between gap-3">
+                <WireframeBlock className="h-5 w-52 max-w-full" />
+                <WireframeBlock className="h-9 w-28 !rounded-lg" />
+              </div>
+              <WireframeBlock className="h-11 w-full !rounded-lg" />
+              <ListCardWireframe rows={3} withAvatar rounded="xl" />
+            </WireframeRegion>
           )}
 
           {/* Empty state when signed in with no agencies */}
@@ -1559,7 +1566,9 @@ export function AgenciesView({
                         </div>
 
                         {loadingBudgetSource && (
-                          <div className="h-14 animate-pulse rounded-lg bg-[#F2F2F5] dark:bg-[#222228]" />
+                          <WireframeRegion label="Chargement du budget">
+                            <WireframeBlock className="h-14 w-full !rounded-lg" />
+                          </WireframeRegion>
                         )}
 
                         {!loadingBudgetSource && (
@@ -1753,10 +1762,11 @@ export function AgenciesView({
                     )}
 
                     {loadingDetails ? (
-                      <div className="mt-5 space-y-3">
-                        <div className="h-14 animate-pulse rounded-lg bg-[#F2F2F5] dark:bg-[#222228]" />
-                        <div className="h-14 animate-pulse rounded-lg bg-[#F2F2F5] dark:bg-[#222228]" />
-                      </div>
+                      <WireframeRegion label="Chargement des fichiers" className="mt-5 space-y-2.5">
+                        <WireframeBlock className="h-14 w-full !rounded-lg" />
+                        <WireframeBlock className="h-14 w-full !rounded-lg" />
+                        <WireframeBlock className="h-14 w-full !rounded-lg opacity-80" />
+                      </WireframeRegion>
                     ) : files.length === 0 ? (
                       <div className="py-10 text-center">
                         <FileJson className="mx-auto h-6 w-6 text-[#A1A1AA]" strokeWidth={1.7} />

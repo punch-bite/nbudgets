@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import {
   AlertCircle,
+  ArrowLeft,
   ArrowRight,
   Building2,
   CalendarClock,
@@ -17,7 +18,6 @@ import {
   Moon,
   MoreHorizontal,
   RefreshCw,
-  Settings,
   ShieldCheck,
   Sun,
   TrendingDown,
@@ -27,7 +27,7 @@ import {
 } from 'lucide-react';
 import { AgenciesView } from '../components/AgenciesView';
 import { AgencySubTab } from '../components/AgencyWorkspacePanel';
-import { navigateToApp } from '../components/AppSwitcher';
+import { navigateBack, navigateToApp } from '../components/AppSwitcher';
 import { BottomSheetModal } from '../components/BottomSheetModal';
 import { CategoryIcon } from '../components/CategoryIcon';
 import {
@@ -38,6 +38,8 @@ import {
 } from '../components/MicroserviceCharts';
 import { AgenciesLogo } from '../components/MicroserviceLogos';
 import { useSecurity } from '../components/SecurityProvider';
+import { UserGravatarDropdown } from '../components/UserGravatarDropdown';
+import { AgenciesDashboardWireframe } from '../components/Wireframe';
 import {
   CURRENCIES,
   CurrencyCode,
@@ -78,7 +80,6 @@ import {
 } from '../utils/idempotency';
 import {
   buildFinancesPath,
-  buildSettingsPath,
   useUnifiedPrefs,
 } from '../utils/unifiedTheme';
 
@@ -131,6 +132,7 @@ export function AgenciesApp() {
   const [invoices, setInvoices] = useState<SavedInvoiceRecord[]>([]);
   const [customCategories, setCustomCategories] = useState<CustomCategory[]>([]);
   const [loading, setLoading] = useState(true);
+  const [hasLoaded, setHasLoaded] = useState(false);
   const [toast, setToast] = useState<string | null>(null);
 
   const importLockRef = useRef(false);
@@ -198,6 +200,7 @@ export function AgenciesApp() {
       setCustomCategories(db.customCategories);
     } finally {
       setLoading(false);
+      setHasLoaded(true);
     }
   }, []);
 
@@ -652,17 +655,6 @@ export function AgenciesApp() {
               </span>
               <ChevronRight className="h-3.5 w-3.5 shrink-0 opacity-50" />
             </button>
-            <button
-              type="button"
-              onClick={() => navigateToApp(buildSettingsPath('agences', '/agences'))}
-              className="nb-nav-item flex h-10 w-full min-w-0 items-center justify-between gap-2 rounded-md px-3.5 text-[12.5px] font-medium text-[#62626B] transition-colors hover:bg-[#F2F2F5] hover:text-[#111113] dark:text-[#A1A1AA] dark:hover:bg-[#1E1E24] dark:hover:text-[#F4F4F5]"
-            >
-              <span className="inline-flex min-w-0 items-center gap-3">
-                <Settings className="h-4 w-4 shrink-0" strokeWidth={1.9} />
-                <span className="truncate">Paramètres · Agences</span>
-              </span>
-              <ChevronRight className="h-3.5 w-3.5 shrink-0 opacity-50" />
-            </button>
           </div>
         </nav>
 
@@ -746,55 +738,45 @@ export function AgenciesApp() {
 
       {/* Main Content */}
       <div className="flex min-w-0 flex-1 flex-col">
-        {/* Budget-Matched Mobile Header */}
-        <header className="no-print sticky top-0 z-30 bg-[#F2F2F5]/90 pl-[env(safe-area-inset-left)] pr-[env(safe-area-inset-right)] pt-[env(safe-area-inset-top)] backdrop-blur-md dark:bg-[#0C0C0E]/90 lg:hidden">
-          <div className="flex h-[54px] items-center justify-between px-4 sm:px-5">
-            <div className="flex min-w-0 items-center gap-2">
-              <AgenciesLogo size={26} />
-              <div className="min-w-0 leading-none">
-                <div className="whitespace-nowrap text-[13.5px] font-bold tracking-[-0.03em] text-[#111113] dark:text-[#F4F4F5]">
-                  <span>N</span>
-                  <span className="ml-1 font-medium text-[#6E6E77] dark:text-[#A1A1AA]">
-                    Agences
-                  </span>
-                </div>
+        {/* Unified Top Header (Mobile & Desktop) */}
+        <header className="no-print sticky top-0 z-30 border-b border-black/[0.06] bg-[#F2F2F5]/90 pl-[env(safe-area-inset-left)] pr-[env(safe-area-inset-right)] pt-[env(safe-area-inset-top)] backdrop-blur-md dark:border-white/[0.07] dark:bg-[#0C0C0E]/90">
+          <div className="mx-auto flex h-[56px] max-w-[1440px] items-center justify-between gap-3 px-4 sm:px-6 lg:h-16 lg:px-8">
+            <div className="flex min-w-0 items-center gap-2.5">
+              <div className="shrink-0 lg:hidden">
+                <AgenciesLogo size={28} />
               </div>
+              <span className="truncate font-[var(--font-display)] text-[17px] font-bold tracking-[-0.02em] text-[#111113] dark:text-[#F4F4F5] lg:text-[20px]">
+                Agences
+              </span>
             </div>
-            <div className="flex shrink-0 items-center gap-1.5">
+            <div className="flex shrink-0 items-center gap-2">
+              <button
+                type="button"
+                onClick={() => navigateBack('/services')}
+                aria-label="Retour"
+                title="Retour"
+                className="flex h-10 w-10 shrink-0 cursor-pointer items-center justify-center rounded-full bg-white text-[#52525B] shadow-[0_1px_2px_rgba(0,0,0,0.05)] transition-colors hover:text-[#111113] dark:bg-[#1A1A20] dark:text-[#A1A1AA] dark:shadow-none dark:hover:text-[#F4F4F5]"
+              >
+                <ArrowLeft className="h-[18px] w-[18px]" strokeWidth={2} />
+              </button>
               <button
                 type="button"
                 onClick={() => void loadLocalData()}
                 aria-label="Actualiser"
-                className="flex h-10 w-10 items-center justify-center rounded-md bg-white/80 text-[#3F3F46] transition-colors hover:bg-white dark:bg-[#16161A] dark:text-[#E4E4E7] dark:hover:bg-[#222228]"
+                className="flex h-10 w-10 items-center justify-center rounded-full bg-white text-[#52525B] shadow-[0_1px_2px_rgba(0,0,0,0.05)] transition-colors hover:text-[#111113] dark:bg-[#1A1A20] dark:text-[#A1A1AA] dark:shadow-none dark:hover:text-[#F4F4F5]"
               >
                 <RefreshCw className={`h-[16px] w-[16px] ${loading ? 'animate-spin' : ''}`} />
               </button>
-              <button
-                type="button"
-                onClick={handleToggleTheme}
-                aria-label="Thème"
-                className="flex h-10 w-10 items-center justify-center rounded-md bg-white/80 text-[#3F3F46] transition-colors hover:bg-white dark:bg-[#16161A] dark:text-[#E4E4E7] dark:hover:bg-[#222228]"
-              >
-                {theme === 'dark' ? (
-                  <Sun className="h-[17px] w-[17px]" strokeWidth={1.9} />
-                ) : (
-                  <Moon className="h-[17px] w-[17px]" strokeWidth={1.9} />
-                )}
-              </button>
-              <button
-                type="button"
-                onClick={() => navigateToApp(buildSettingsPath('agences', '/agences'))}
-                aria-label="Paramètres Agences"
-                className="flex h-10 w-10 items-center justify-center rounded-md bg-white/80 text-[#3F3F46] transition-colors hover:bg-white dark:bg-[#16161A] dark:text-[#E4E4E7] dark:hover:bg-[#222228]"
-              >
-                <Settings className="h-[17px] w-[17px]" strokeWidth={1.9} />
-              </button>
+              <UserGravatarDropdown currentPath="/agences" settingsTarget="agences" />
             </div>
           </div>
         </header>
 
         <main className="mx-auto w-full min-w-0 max-w-[1440px] flex-1 overflow-x-clip py-4 pb-[calc(5.5rem+env(safe-area-inset-bottom))] pl-[calc(1rem+env(safe-area-inset-left))] pr-[calc(1rem+env(safe-area-inset-right))] sm:py-5 sm:pl-[calc(1.5rem+env(safe-area-inset-left))] sm:pr-[calc(1.5rem+env(safe-area-inset-right))] lg:px-8 lg:py-6 lg:pb-10">
           {section === 'dashboard' ? (
+            loading && !hasLoaded ? (
+              <AgenciesDashboardWireframe />
+            ) : (
             <div className="nb-page-enter min-w-0 space-y-4">
               {/* Executive Header + Period Switcher */}
               <div className="flex flex-wrap items-end justify-between gap-3">
@@ -811,7 +793,7 @@ export function AgenciesApp() {
                   <div
                     role="tablist"
                     aria-label="Période d’analyse"
-                    className="inline-flex rounded-lg bg-white p-1 shadow-[0_1px_2px_rgba(0,0,0,0.03)] dark:bg-[#16161A] dark:shadow-none"
+                    className="inline-flex rounded-md border border-black/[0.07] bg-white p-0.5 dark:border-white/[0.08] dark:bg-[#121216]"
                   >
                     {(['month', '3m', '6m', 'year'] as AgenciesPeriod[]).map((p) => (
                       <button
@@ -820,7 +802,7 @@ export function AgenciesApp() {
                         role="tab"
                         aria-selected={period === p}
                         onClick={() => setPeriod(p)}
-                        className={`h-8 whitespace-nowrap rounded-md px-2.5 text-[11.5px] font-semibold transition-colors ${
+                        className={`h-7 whitespace-nowrap rounded px-2.5 text-[11px] font-semibold transition-colors ${
                           period === p
                             ? 'nb-btn-accent'
                             : 'text-[#6E6E77] hover:text-[#111113] dark:text-[#A1A1AA] dark:hover:text-[#F4F4F5]'
@@ -835,24 +817,24 @@ export function AgenciesApp() {
                     type="button"
                     onClick={() => void loadLocalData()}
                     aria-label="Actualiser"
-                    className="hidden h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-white text-[#62626B] shadow-[0_1px_2px_rgba(0,0,0,0.03)] hover:text-[#111113] dark:bg-[#16161A] dark:text-[#A1A1AA] dark:shadow-none dark:hover:text-[#F4F4F5] lg:flex"
+                    className="hidden h-9 w-9 shrink-0 items-center justify-center rounded-md border border-black/[0.08] bg-white text-[#62626B] transition-colors hover:bg-[#F7F7F9] hover:text-[#111113] dark:border-white/[0.09] dark:bg-[#121216] dark:text-[#A1A1AA] dark:hover:bg-[#18181D] dark:hover:text-[#F4F4F5] lg:flex"
                   >
-                    <RefreshCw className={`h-4 w-4 ${loading ? 'animate-spin' : ''}`} />
+                    <RefreshCw className={`h-3.5 w-3.5 ${loading ? 'animate-spin' : ''}`} strokeWidth={1.75} />
                   </button>
                   <button
                     type="button"
                     onClick={() => setSection('workspaces')}
-                    className="nb-btn-accent inline-flex h-10 shrink-0 items-center gap-1.5 whitespace-nowrap rounded-lg px-3.5 text-[12px] font-semibold transition-colors"
+                    className="nb-btn-accent inline-flex h-9 shrink-0 items-center gap-1.5 whitespace-nowrap rounded-md px-3.5 text-[12px] font-semibold transition-colors"
                   >
-                    <FolderOpen className="h-4 w-4 shrink-0" />
+                    <FolderOpen className="h-3.5 w-3.5 shrink-0" strokeWidth={1.75} />
                     <span>Espaces Drive</span>
                   </button>
                 </div>
               </div>
 
-              {/* 4 KPI Strip — Budget Noir Borderless Cards */}
-              <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
-                <div className="nb-card-enter min-w-0 overflow-hidden rounded-lg bg-white px-4 py-3.5 shadow-[0_1px_2px_rgba(0,0,0,0.03)] dark:bg-[#16161A] dark:shadow-none">
+              {/* Unified Hairline-Divided 4 KPI Strip */}
+              <div className="nb-card-enter grid grid-cols-2 divide-x divide-y divide-black/[0.07] overflow-hidden rounded-md border border-black/[0.07] bg-white dark:divide-white/[0.08] dark:border-white/[0.08] dark:bg-[#121216] lg:grid-cols-4 lg:divide-y-0">
+                <div className="min-w-0 px-4 py-3.5 sm:px-5 sm:py-4">
                   <div className="truncate text-[11px] font-medium text-[#6E6E77] dark:text-[#A1A1AA]">
                     Reçu · {PERIOD_LABELS[period]}
                   </div>
@@ -866,9 +848,9 @@ export function AgenciesApp() {
                     {analytics.incomeDelta !== null ? (
                       <>
                         {analytics.incomeDelta >= 0 ? (
-                          <TrendingUp className="h-3 w-3 shrink-0 text-[#059669] dark:text-[#34D399]" />
+                          <TrendingUp className="h-3 w-3 shrink-0 text-[#059669] dark:text-[#34D399]" strokeWidth={1.75} />
                         ) : (
-                          <TrendingDown className="h-3 w-3 shrink-0 text-[#E11D48] dark:text-[#FB7185]" />
+                          <TrendingDown className="h-3 w-3 shrink-0 text-[#E11D48] dark:text-[#FB7185]" strokeWidth={1.75} />
                         )}
                         <span>
                           {analytics.incomeDelta >= 0 ? '+' : ''}
@@ -881,7 +863,7 @@ export function AgenciesApp() {
                   </div>
                 </div>
 
-                <div className="nb-card-enter nb-stagger-1 min-w-0 overflow-hidden rounded-lg bg-white px-4 py-3.5 shadow-[0_1px_2px_rgba(0,0,0,0.03)] dark:bg-[#16161A] dark:shadow-none">
+                <div className="min-w-0 px-4 py-3.5 sm:px-5 sm:py-4">
                   <div className="truncate text-[11px] font-medium text-[#6E6E77] dark:text-[#A1A1AA]">
                     Dépensé · {PERIOD_LABELS[period]}
                   </div>
@@ -899,7 +881,7 @@ export function AgenciesApp() {
                   </div>
                 </div>
 
-                <div className="nb-card-enter nb-stagger-2 min-w-0 overflow-hidden rounded-lg bg-white px-4 py-3.5 shadow-[0_1px_2px_rgba(0,0,0,0.03)] dark:bg-[#16161A] dark:shadow-none">
+                <div className="min-w-0 px-4 py-3.5 sm:px-5 sm:py-4">
                   <div className="truncate text-[11px] font-medium text-[#6E6E77] dark:text-[#A1A1AA]">
                     Résultat net
                   </div>
@@ -919,7 +901,7 @@ export function AgenciesApp() {
                   </div>
                 </div>
 
-                <div className="nb-card-enter nb-stagger-3 min-w-0 overflow-hidden rounded-lg bg-white px-4 py-3.5 shadow-[0_1px_2px_rgba(0,0,0,0.03)] dark:bg-[#16161A] dark:shadow-none">
+                <div className="min-w-0 px-4 py-3.5 sm:px-5 sm:py-4">
                   <div className="truncate text-[11px] font-medium text-[#6E6E77] dark:text-[#A1A1AA]">
                     Épargne &amp; rappels
                   </div>
@@ -935,25 +917,25 @@ export function AgenciesApp() {
                 </div>
               </div>
 
-              {/* Charts Row */}
-              <div className="grid grid-cols-1 items-stretch gap-3 xl:grid-cols-12">
-                <section className="flex min-w-0 flex-col rounded-lg bg-white p-4 shadow-[0_1px_2px_rgba(0,0,0,0.03)] dark:bg-[#16161A] dark:shadow-none sm:p-5 xl:col-span-7">
+              {/* Unified Charts Band */}
+              <div className="grid grid-cols-1 divide-y divide-black/[0.07] overflow-hidden rounded-md border border-black/[0.07] bg-white dark:divide-white/[0.08] dark:border-white/[0.08] dark:bg-[#121216] xl:grid-cols-12 xl:divide-x xl:divide-y-0">
+                <section className="flex min-w-0 flex-col p-4 sm:p-5 xl:col-span-7">
                   <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
-                    <h2 className="font-[var(--font-display)] text-[13.5px] font-semibold">
+                    <h2 className="font-[var(--font-display)] text-[13.5px] font-semibold tracking-[-0.01em]">
                       Entrées et sorties
                     </h2>
                     <div
                       role="tablist"
-                      className="inline-flex rounded-md bg-[#F2F2F5] p-0.5 dark:bg-[#1C1C22]"
+                      className="inline-flex rounded-md border border-black/[0.07] bg-[#F7F7F9] p-0.5 dark:border-white/[0.08] dark:bg-[#0A0A0D]"
                     >
                       <button
                         type="button"
                         role="tab"
                         aria-selected={chartMode === 'bars'}
                         onClick={() => setChartMode('bars')}
-                        className={`h-8 whitespace-nowrap rounded px-2.5 text-[11px] font-semibold transition-colors ${
+                        className={`h-7 whitespace-nowrap rounded px-2.5 text-[11px] font-semibold transition-colors ${
                           chartMode === 'bars'
-                            ? 'nb-text-accent bg-white shadow-xs dark:bg-[#2A2A33]'
+                            ? 'nb-text-accent bg-white dark:bg-[#1B1B22]'
                             : 'text-[#6E6E77] dark:text-[#A1A1AA]'
                         }`}
                       >
@@ -964,9 +946,9 @@ export function AgenciesApp() {
                         role="tab"
                         aria-selected={chartMode === 'net'}
                         onClick={() => setChartMode('net')}
-                        className={`h-8 whitespace-nowrap rounded px-2.5 text-[11px] font-semibold transition-colors ${
+                        className={`h-7 whitespace-nowrap rounded px-2.5 text-[11px] font-semibold transition-colors ${
                           chartMode === 'net'
-                            ? 'nb-text-accent bg-white shadow-xs dark:bg-[#2A2A33]'
+                            ? 'nb-text-accent bg-white dark:bg-[#1B1B22]'
                             : 'text-[#6E6E77] dark:text-[#A1A1AA]'
                         }`}
                       >
@@ -1001,9 +983,9 @@ export function AgenciesApp() {
                   </div>
                 </section>
 
-                <section className="flex min-w-0 flex-col rounded-lg bg-white p-4 shadow-[0_1px_2px_rgba(0,0,0,0.03)] dark:bg-[#16161A] dark:shadow-none sm:p-5 xl:col-span-5">
+                <section className="flex min-w-0 flex-col p-4 sm:p-5 xl:col-span-5">
                   <div className="mb-3">
-                    <h2 className="font-[var(--font-display)] text-[13.5px] font-semibold">
+                    <h2 className="font-[var(--font-display)] text-[13.5px] font-semibold tracking-[-0.01em]">
                       Répartition des dépenses
                     </h2>
                   </div>
@@ -1018,31 +1000,31 @@ export function AgenciesApp() {
                 </section>
               </div>
 
-              {/* Secondary Row: Wallets + Upcoming Deadlines */}
-              <div className="grid grid-cols-1 items-stretch gap-3 lg:grid-cols-2">
-                <section className="flex min-w-0 flex-col rounded-lg bg-white shadow-[0_1px_2px_rgba(0,0,0,0.03)] dark:bg-[#16161A] dark:shadow-none">
-                  <div className="border-b border-black/[0.05] px-4 py-3 dark:border-white/[0.05]">
-                    <h2 className="font-[var(--font-display)] text-[13px] font-semibold">
+              {/* Unified Secondary Band: Wallets + Upcoming Deadlines */}
+              <div className="grid grid-cols-1 divide-y divide-black/[0.07] overflow-hidden rounded-md border border-black/[0.07] bg-white dark:divide-white/[0.08] dark:border-white/[0.08] dark:bg-[#121216] lg:grid-cols-2 lg:divide-x lg:divide-y-0">
+                <section className="flex min-w-0 flex-col">
+                  <div className="border-b border-black/[0.07] px-4 py-3 dark:border-white/[0.08]">
+                    <h2 className="font-[var(--font-display)] text-[13px] font-semibold tracking-[-0.01em]">
                       Portefeuilles
                     </h2>
                   </div>
                   <div className="flex-1 p-4">
                     <HorizontalBarList
                       items={analytics.walletBars}
-                      trackClass="bg-[#F2F2F5] dark:bg-[#222228]"
+                      trackClass="bg-[#EFEFF2] dark:bg-[#1E1E24]"
                       emptyText="Aucun portefeuille."
                     />
                   </div>
                 </section>
 
-                <section className="flex min-w-0 flex-col rounded-lg bg-white shadow-[0_1px_2px_rgba(0,0,0,0.03)] dark:bg-[#16161A] dark:shadow-none">
-                  <div className="flex items-center justify-between gap-2 border-b border-black/[0.05] px-4 py-3 dark:border-white/[0.05]">
-                    <h2 className="font-[var(--font-display)] text-[13px] font-semibold">
+                <section className="flex min-w-0 flex-col">
+                  <div className="flex items-center justify-between gap-2 border-b border-black/[0.07] px-4 py-3 dark:border-white/[0.08]">
+                    <h2 className="font-[var(--font-display)] text-[13px] font-semibold tracking-[-0.01em]">
                       Échéances
                     </h2>
-                    <CalendarClock className="nb-text-accent h-4 w-4 shrink-0" />
+                    <CalendarClock className="nb-text-accent h-4 w-4 shrink-0" strokeWidth={1.6} />
                   </div>
-                  <div className="flex-1 divide-y divide-black/[0.05] dark:divide-white/[0.05]">
+                  <div className="flex-1 divide-y divide-black/[0.06] dark:divide-white/[0.07]">
                     {analytics.upcomingReminders.length === 0 &&
                     analytics.activeRecurring.length === 0 ? (
                       <div className="flex h-full flex-col items-center justify-center px-4 py-7 text-center">
@@ -1094,14 +1076,14 @@ export function AgenciesApp() {
               </div>
 
               {/* Recent Operations */}
-              <section className="flex min-w-0 flex-col overflow-hidden rounded-lg bg-white shadow-[0_1px_2px_rgba(0,0,0,0.03)] dark:bg-[#16161A] dark:shadow-none">
-                <div className="flex flex-wrap items-center justify-between gap-2.5 border-b border-black/[0.05] px-4 py-3 dark:border-white/[0.05]">
-                  <h2 className="font-[var(--font-display)] text-[13px] font-semibold">
+              <section className="flex min-w-0 flex-col overflow-hidden rounded-md border border-black/[0.07] bg-white dark:border-white/[0.08] dark:bg-[#121216]">
+                <div className="flex flex-wrap items-center justify-between gap-2.5 border-b border-black/[0.07] px-4 py-3 dark:border-white/[0.08]">
+                  <h2 className="font-[var(--font-display)] text-[13px] font-semibold tracking-[-0.01em]">
                     Dernières opérations
                   </h2>
                   <div
                     role="tablist"
-                    className="inline-flex rounded-md bg-[#F2F2F5] p-0.5 dark:bg-[#1C1C22]"
+                    className="inline-flex rounded-md border border-black/[0.07] bg-[#F7F7F9] p-0.5 dark:border-white/[0.08] dark:bg-[#0A0A0D]"
                   >
                     {(
                       [
@@ -1116,9 +1098,9 @@ export function AgenciesApp() {
                         role="tab"
                         aria-selected={feedFilter === id}
                         onClick={() => setFeedFilter(id)}
-                        className={`h-8 whitespace-nowrap rounded px-2.5 text-[11px] font-semibold transition-colors ${
+                        className={`h-7 whitespace-nowrap rounded px-2.5 text-[11px] font-semibold transition-colors ${
                           feedFilter === id
-                            ? 'nb-text-accent bg-white shadow-xs dark:bg-[#2A2A33]'
+                            ? 'nb-text-accent bg-white dark:bg-[#1B1B22]'
                             : 'text-[#6E6E77] dark:text-[#A1A1AA]'
                         }`}
                       >
@@ -1128,7 +1110,7 @@ export function AgenciesApp() {
                   </div>
                 </div>
 
-                <div className="divide-y divide-black/[0.05] dark:divide-white/[0.05]">
+                <div className="divide-y divide-black/[0.06] dark:divide-white/[0.07]">
                   {filteredRecentExpenses.length === 0 ? (
                     <div className="flex flex-col items-center justify-center px-4 py-7 text-center">
                       <p className="text-[12px] text-[#6E6E77] dark:text-[#A1A1AA]">
@@ -1184,6 +1166,7 @@ export function AgenciesApp() {
                 </div>
               </section>
             </div>
+            )
           ) : (
             <AgenciesView
               expenses={expenses}
@@ -1447,57 +1430,25 @@ export function AgenciesApp() {
 
           <div className="space-y-2 border-t border-black/[0.06] pt-3 dark:border-white/[0.08]">
             <p className="px-1 text-[11px] font-semibold text-[#6E6E77] dark:text-[#A1A1AA]">
-              Modules affectés à Agences
+              Module affecté à Agences
             </p>
-            <div className="grid grid-cols-2 gap-2">
-              <button
-                type="button"
-                onClick={() => {
-                  setMoreMenuOpen(false);
-                  navigateToApp(buildFinancesPath('agences', '/agences'));
-                }}
-                className="flex h-10 items-center justify-center gap-2 rounded-lg bg-[#F2F2F5] px-3 text-[12px] font-semibold text-[#111113] dark:bg-[#1C1C22] dark:text-[#F4F4F5]"
-              >
-                <Landmark className="nb-text-accent h-4 w-4 shrink-0" />
-                <span className="truncate">Finances</span>
-              </button>
-              <button
-                type="button"
-                onClick={() => {
-                  setMoreMenuOpen(false);
-                  navigateToApp(buildSettingsPath('agences', '/agences'));
-                }}
-                className="flex h-10 items-center justify-center gap-2 rounded-lg bg-[#F2F2F5] px-3 text-[12px] font-semibold text-[#111113] dark:bg-[#1C1C22] dark:text-[#F4F4F5]"
-              >
-                <Settings className="nb-text-accent h-4 w-4 shrink-0" />
-                <span className="truncate">Paramètres</span>
-              </button>
-            </div>
+            <button
+              type="button"
+              onClick={() => {
+                setMoreMenuOpen(false);
+                navigateToApp(buildFinancesPath('agences', '/agences'));
+              }}
+              className="flex h-10 w-full items-center justify-center gap-2 rounded-lg bg-[#F2F2F5] px-3 text-[12px] font-semibold text-[#111113] dark:bg-[#1C1C22] dark:text-[#F4F4F5]"
+            >
+              <Landmark className="nb-text-accent h-4 w-4 shrink-0" />
+              <span className="truncate">Finances · Agences</span>
+            </button>
           </div>
 
           <div className="space-y-2 border-t border-black/[0.06] pt-3 dark:border-white/[0.08]">
             <p className="px-1 text-[11px] font-semibold text-[#6E6E77] dark:text-[#A1A1AA]">
-              Application &amp; accès
+              Réglages rapides
             </p>
-            <div className="grid grid-cols-2 gap-2">
-              <button
-                type="button"
-                onClick={() => navigateToApp('/')}
-                className="flex h-10 items-center justify-center gap-2 rounded-lg bg-[#111113] px-3 text-[12px] font-semibold text-white dark:bg-[#F4F4F5] dark:text-[#111113]"
-              >
-                <LayoutGrid className="h-4 w-4 shrink-0" />
-                <span>Accueil</span>
-              </button>
-              <button
-                type="button"
-                onClick={() => navigateToApp('/services')}
-                className="flex h-10 items-center justify-center gap-2 rounded-lg bg-[#F2F2F5] px-3 text-[12px] font-semibold text-[#111113] dark:bg-[#1C1C22] dark:text-[#F4F4F5]"
-              >
-                <Layers className="h-4 w-4 shrink-0" />
-                <span>Services</span>
-              </button>
-            </div>
-
             <div className="flex flex-wrap items-center gap-2 pt-1">
               <select
                 value={currency}

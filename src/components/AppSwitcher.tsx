@@ -4,7 +4,6 @@ import {
   Landmark,
   Layers,
   LayoutGrid,
-  Settings,
   User,
   Wallet,
 } from 'lucide-react';
@@ -23,13 +22,23 @@ export function navigateToApp(path: string): void {
   if (typeof window === 'undefined') return;
   const currentFull = `${window.location.pathname}${window.location.search}`;
   if (currentFull === path) return;
-  window.history.pushState({}, '', path);
+  window.history.pushState({ nbInternal: true }, '', path);
   window.dispatchEvent(new PopStateEvent('popstate'));
   window.scrollTo({ top: 0, behavior: 'auto' });
 }
 
+export function navigateBack(fallback = '/services'): void {
+  if (typeof window === 'undefined') return;
+  const state = window.history.state as { nbInternal?: boolean } | null;
+  if (state?.nbInternal && window.history.length > 1) {
+    window.history.back();
+    return;
+  }
+  navigateToApp(fallback);
+}
+
 interface AppEntry {
-  id: 'budget' | 'agences' | 'stock' | 'finances' | 'parametres' | 'profile';
+  id: 'budget' | 'agences' | 'stock' | 'finances' | 'profile';
   label: string;
   shortLabel: string;
   path: string;
@@ -64,13 +73,6 @@ export const MICROSERVICE_APPS: AppEntry[] = [
     shortLabel: 'Finances',
     path: '/finances',
     icon: Landmark,
-  },
-  {
-    id: 'parametres',
-    label: 'Paramètres',
-    shortLabel: 'Réglages',
-    path: '/parametres',
-    icon: Settings,
   },
   {
     id: 'profile',

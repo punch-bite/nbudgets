@@ -2,10 +2,12 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import {
   AlertTriangle,
   ArrowDownLeft,
+  ArrowLeft,
   ArrowRight,
   ArrowUpRight,
   BellPlus,
   Building2,
+  CheckCircle2,
   ChevronRight,
   ClipboardList,
   FileText,
@@ -20,21 +22,24 @@ import {
   Plus,
   RefreshCw,
   ScanBarcode,
-  Settings,
   Sun,
+  TrendingUp,
   Truck,
   Users,
 } from 'lucide-react';
-import { navigateToApp } from '../components/AppSwitcher';
+import { navigateBack, navigateToApp } from '../components/AppSwitcher';
 import { BottomSheetModal } from '../components/BottomSheetModal';
 import { useSecurity } from '../components/SecurityProvider';
+import { UserGravatarDropdown } from '../components/UserGravatarDropdown';
 import {
   BreakdownDonutChart,
   GroupedBarChart,
   HorizontalBarList,
+  TrendAreaChart,
 } from '../components/MicroserviceCharts';
 import { StockLogo } from '../components/MicroserviceLogos';
 import { StockStatusFilter, StockSubTab, StockView } from '../components/StockView';
+import { StockDashboardWireframe } from '../components/Wireframe';
 import {
   StockClient,
   StockCompanyProfile,
@@ -69,7 +74,6 @@ import {
 import { stableHash } from '../utils/idempotency';
 import {
   buildFinancesPath,
-  buildSettingsPath,
   useUnifiedPrefs,
 } from '../utils/unifiedTheme';
 
@@ -124,6 +128,7 @@ export function StockApp() {
   const [moreMenuOpen, setMoreMenuOpen] = useState(false);
   const [period, setPeriod] = useState<StockPeriod>('6m');
   const [chartMode, setChartMode] = useState<StockChartMode>('movements');
+  const [trendMode, setTrendMode] = useState<StockChartMode>('billing');
 
   const {
     theme,
@@ -150,10 +155,11 @@ export function StockApp() {
   const [invoices, setInvoices] = useState<StockInvoice[]>([]);
   const [company, setCompany] = useState<StockCompanyProfile | null>(null);
   const [loading, setLoading] = useState(true);
+  const [hasLoaded, setHasLoaded] = useState(false);
   const [feedTab, setFeedTab] = useState<'movements' | 'documents'>('movements');
   const [catalogueFilter, setCatalogueFilter] = useState<StockStatusFilter>('all');
   const [triggerAction, setTriggerAction] = useState<{
-    type: 'new-item' | 'scan';
+    type: 'new-item' | 'scan' | 'new-invoice';
     nonce: number;
   } | null>(null);
 
@@ -188,6 +194,7 @@ export function StockApp() {
       setCompany(ext.company);
     } finally {
       setLoading(false);
+      setHasLoaded(true);
     }
   }, []);
 
@@ -310,7 +317,7 @@ export function StockApp() {
 
   const openModuleWithAction = (
     target: StockSubTab,
-    action?: 'new-item' | 'scan',
+    action?: 'new-item' | 'scan' | 'new-invoice',
     filter?: StockStatusFilter
   ) => {
     if (filter) setCatalogueFilter(filter);
@@ -423,6 +430,50 @@ export function StockApp() {
         secondary: v.purchases,
       };
     });
+
+    const netBillingTrend = buckets.map((b) => {
+      const v = billMap.get(b.key) ?? { sales: 0, purchases: 0 };
+      return {
+        key: b.key,
+        label: b.label,
+        fullLabel: b.fullLabel,
+        value: Math.round((v.sales - v.purchases) * 100) / 100,
+      };
+    });
+
+    const netStockTrend = buckets.map((b) => {
+      const v = movMap.get(b.key) ?? { inQty: 0, outQty: 0 };
+      return {
+        key: b.key,
+        label: b.label,
+        fullLabel: b.fullLabel,
+        value: v.inQty - v.outQty,
+      };
+    });
+
+    const stockHealthDonut = [
+      {
+        id: 'ok',
+        label: 'En rayon',
+        value: okCount,
+        color: '#059669',
+        sublabel: 'Niveau normal',
+      },
+      {
+        id: 'low',
+        label: 'Bientôt vide',
+        value: lowCount,
+        color: '#D97706',
+        sublabel: 'Sous le seuil minimum',
+      },
+      {
+        id: 'out',
+        label: 'Épuisé',
+        value: outCount,
+        color: '#BE123C',
+        sublabel: 'Rupture de stock',
+      },
+    ];
 
     // Donut: inventory value by category
     const catValueMap = new Map<string, number>();
@@ -596,6 +647,7 @@ export function StockApp() {
     return {
       netRevenue: activeSales - creditNotes,
       purchases,
+      netProfit: activeSales - creditNotes - purchases,
       unsyncedCount,
       okCount,
       lowCount,
@@ -606,6 +658,9 @@ export function StockApp() {
       scopedMovementsCount: scopedMovements.length,
       movementSeries,
       billingSeries,
+      netBillingTrend,
+      netStockTrend,
+      stockHealthDonut,
       categoryDonut,
       pipelineBars,
       topClientBars,
@@ -762,17 +817,6 @@ export function StockApp() {
               </span>
               <ChevronRight className="h-3.5 w-3.5 shrink-0 opacity-50" />
             </button>
-            <button
-              type="button"
-              onClick={() => navigateToApp(buildSettingsPath('stock', '/stock'))}
-              className="nb-nav-item flex h-10 w-full min-w-0 items-center justify-between gap-2 rounded-md px-3.5 text-[12.5px] font-medium text-[#62626B] transition-colors hover:bg-[#F2F2F5] hover:text-[#111113] dark:text-[#A1A1AA] dark:hover:bg-[#1E1E24] dark:hover:text-[#F4F4F5]"
-            >
-              <span className="inline-flex min-w-0 items-center gap-3">
-                <Settings className="h-4 w-4 shrink-0" strokeWidth={1.9} />
-                <span className="truncate">Paramètres · Stock</span>
-              </span>
-              <ChevronRight className="h-3.5 w-3.5 shrink-0 opacity-50" />
-            </button>
           </div>
         </nav>
 
@@ -846,60 +890,48 @@ export function StockApp() {
 
       {/* Main Content */}
       <div className="flex min-w-0 flex-1 flex-col">
-        {/* Budget-Matched Mobile Header */}
-        <header className="no-print sticky top-0 z-30 bg-[#F2F2F5]/90 pl-[env(safe-area-inset-left)] pr-[env(safe-area-inset-right)] pt-[env(safe-area-inset-top)] backdrop-blur-md dark:bg-[#0C0C0E]/90 lg:hidden">
-          <div className="flex h-[54px] items-center justify-between gap-2 px-4 sm:px-5">
-            <div className="flex min-w-0 items-center gap-2">
-              <StockLogo size={26} />
-              <span className="truncate font-[var(--font-display)] text-[14px] font-bold tracking-[-0.03em]">
-                {company?.companyName || (
-                  <>
-                    <span>N</span>
-                    <span className="ml-1 font-medium text-[#6E6E77] dark:text-[#A1A1AA]">
-                      Stock
-                    </span>
-                  </>
-                )}
+        {/* Unified Top Header (Mobile & Desktop) */}
+        <header className="no-print sticky top-0 z-30 border-b border-black/[0.06] bg-[#F2F2F5]/90 pl-[env(safe-area-inset-left)] pr-[env(safe-area-inset-right)] pt-[env(safe-area-inset-top)] backdrop-blur-md dark:border-white/[0.07] dark:bg-[#0C0C0E]/90">
+          <div className="mx-auto flex h-[56px] max-w-[1440px] items-center justify-between gap-3 px-4 sm:px-6 lg:h-16 lg:px-8">
+            <div className="flex min-w-0 items-center gap-2.5">
+              <div className="shrink-0 lg:hidden">
+                <StockLogo size={28} />
+              </div>
+              <span className="truncate font-[var(--font-display)] text-[17px] font-bold tracking-[-0.02em] text-[#111113] dark:text-[#F4F4F5] lg:text-[20px]">
+                {company?.companyName || 'Stock'}
               </span>
             </div>
-            <div className="flex shrink-0 items-center gap-1.5">
+            <div className="flex shrink-0 items-center gap-2">
+              <button
+                type="button"
+                onClick={() => navigateBack('/services')}
+                aria-label="Retour"
+                title="Retour"
+                className="flex h-10 w-10 shrink-0 cursor-pointer items-center justify-center rounded-full bg-white text-[#52525B] shadow-[0_1px_2px_rgba(0,0,0,0.05)] transition-colors hover:text-[#111113] dark:bg-[#1A1A20] dark:text-[#A1A1AA] dark:shadow-none dark:hover:text-[#F4F4F5]"
+              >
+                <ArrowLeft className="h-[18px] w-[18px]" strokeWidth={2} />
+              </button>
               <button
                 type="button"
                 onClick={() => void loadStockOverview()}
                 aria-label="Actualiser"
-                className="flex h-10 w-10 shrink-0 items-center justify-center rounded-md bg-white/80 text-[#3F3F46] transition-colors hover:bg-white dark:bg-[#16161A] dark:text-[#E4E4E7] dark:hover:bg-[#222228]"
+                className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-white text-[#52525B] shadow-[0_1px_2px_rgba(0,0,0,0.05)] transition-colors hover:text-[#111113] dark:bg-[#1A1A20] dark:text-[#A1A1AA] dark:shadow-none dark:hover:text-[#F4F4F5]"
               >
                 <RefreshCw className={`h-[16px] w-[16px] ${loading ? 'animate-spin' : ''}`} />
               </button>
-              <button
-                type="button"
-                onClick={handleToggleTheme}
-                aria-label={theme === 'dark' ? 'Passer en mode clair' : 'Passer en mode sombre'}
-                className="flex h-10 w-10 shrink-0 items-center justify-center rounded-md bg-white/80 text-[#3F3F46] transition-colors hover:bg-white dark:bg-[#16161A] dark:text-[#E4E4E7] dark:hover:bg-[#222228]"
-              >
-                {theme === 'dark' ? (
-                  <Sun className="h-[17px] w-[17px]" strokeWidth={1.9} />
-                ) : (
-                  <Moon className="h-[17px] w-[17px]" strokeWidth={1.9} />
-                )}
-              </button>
-              <button
-                type="button"
-                onClick={() => navigateToApp(buildSettingsPath('stock', '/stock'))}
-                aria-label="Paramètres Stock"
-                className="flex h-10 w-10 shrink-0 items-center justify-center rounded-md bg-white/80 text-[#3F3F46] transition-colors hover:bg-white dark:bg-[#16161A] dark:text-[#E4E4E7] dark:hover:bg-[#222228]"
-              >
-                <Settings className="h-[17px] w-[17px]" strokeWidth={1.9} />
-              </button>
+              <UserGravatarDropdown currentPath="/stock" settingsTarget="stock" />
             </div>
           </div>
         </header>
 
         <main className="mx-auto w-full min-w-0 max-w-[1440px] flex-1 overflow-x-clip py-4 pb-[calc(5.5rem+env(safe-area-inset-bottom))] pl-[calc(1rem+env(safe-area-inset-left))] pr-[calc(1rem+env(safe-area-inset-right))] sm:py-5 sm:pl-[calc(1.5rem+env(safe-area-inset-left))] sm:pr-[calc(1.5rem+env(safe-area-inset-right))] lg:px-8 lg:py-6 lg:pb-10">
           {section === 'dashboard' ? (
+            loading && !hasLoaded ? (
+              <StockDashboardWireframe />
+            ) : (
             <div className="nb-page-enter min-w-0 space-y-4">
-              {/* Executive Header + Period Switcher */}
-              <div className="flex flex-wrap items-end justify-between gap-3">
+              {/* Clean Title Row */}
+              <div className="flex items-center justify-between gap-3">
                 <div className="min-w-0 flex-1">
                   <p className="nb-text-accent truncate text-[11px] font-medium">
                     {company?.companyName ? `${company.companyName} · ` : 'N Stock · '}Articles et ventes
@@ -909,197 +941,256 @@ export function StockApp() {
                   </h1>
                 </div>
 
-                <div className="flex flex-wrap items-center gap-1.5">
-                  <div
-                    role="tablist"
-                    aria-label="Période d’analyse"
-                    className="inline-flex rounded-lg bg-white p-1 shadow-[0_1px_2px_rgba(0,0,0,0.03)] dark:bg-[#16161A] dark:shadow-none"
-                  >
-                    {(['30d', '3m', '6m', 'all'] as StockPeriod[]).map((p) => (
-                      <button
-                        key={p}
-                        type="button"
-                        role="tab"
-                        aria-selected={period === p}
-                        onClick={() => setPeriod(p)}
-                        className={`h-8 whitespace-nowrap rounded-md px-2.5 text-[11.5px] font-semibold transition-colors ${
-                          period === p
-                            ? 'nb-btn-accent'
-                            : 'text-[#6E6E77] hover:text-[#111113] dark:text-[#A1A1AA] dark:hover:text-[#F4F4F5]'
-                        }`}
-                      >
-                        {PERIOD_LABELS[p]}
-                      </button>
-                    ))}
-                  </div>
-
-                  <button
-                    type="button"
-                    onClick={() => void loadStockOverview()}
-                    aria-label="Actualiser"
-                    className="hidden h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-white text-[#6E6E77] shadow-[0_1px_2px_rgba(0,0,0,0.03)] transition-colors hover:text-[#111113] dark:bg-[#16161A] dark:text-[#A1A1AA] dark:shadow-none dark:hover:text-[#F4F4F5] lg:flex"
-                  >
-                    <RefreshCw className={`h-4 w-4 ${loading ? 'animate-spin' : ''}`} />
-                  </button>
+                <div className="flex shrink-0 items-center gap-2">
                   <button
                     type="button"
                     onClick={() => openModuleWithAction('catalogue', 'scan')}
-                    className="inline-flex h-10 shrink-0 items-center gap-1.5 whitespace-nowrap rounded-lg bg-white px-3 text-[12px] font-medium shadow-[0_1px_2px_rgba(0,0,0,0.03)] transition-colors hover:bg-[#F7F7FA] dark:bg-[#16161A] dark:shadow-none dark:hover:bg-[#1C1C22]"
+                    aria-label="Scanner un article"
+                    className="inline-flex h-9 shrink-0 items-center justify-center gap-1.5 whitespace-nowrap rounded-md border border-black/[0.08] bg-white px-2.5 text-[12px] font-medium transition-colors hover:bg-[#F7F7F9] dark:border-white/[0.09] dark:bg-[#121216] dark:hover:bg-[#18181D] sm:px-3"
                   >
-                    <ScanBarcode className="nb-text-accent h-4 w-4 shrink-0" />
-                    <span>Scanner</span>
+                    <ScanBarcode className="nb-text-accent h-3.5 w-3.5 shrink-0" strokeWidth={1.75} />
+                    <span className="hidden sm:inline">Scanner</span>
                   </button>
                   <button
                     type="button"
                     onClick={() => openModuleWithAction('catalogue', 'new-item')}
-                    className="nb-btn-accent inline-flex h-10 shrink-0 items-center gap-1.5 whitespace-nowrap rounded-lg px-3.5 text-[12px] font-semibold transition-colors"
+                    className="nb-btn-accent inline-flex h-9 shrink-0 items-center gap-1.5 whitespace-nowrap rounded-md px-3.5 text-[12px] font-semibold transition-colors"
                   >
-                    <Plus className="h-4 w-4 shrink-0" />
+                    <Plus className="h-3.5 w-3.5 shrink-0" strokeWidth={2} />
                     <span>Ajouter</span>
                   </button>
                 </div>
               </div>
 
-              {/* 4 KPI Strip */}
-              <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
-                <button
-                  type="button"
-                  onClick={() => openModuleWithAction('catalogue', undefined, 'all')}
-                  className="nb-card-enter min-w-0 overflow-hidden rounded-lg bg-white px-4 py-3.5 text-left shadow-[0_1px_2px_rgba(0,0,0,0.03)] transition-colors hover:bg-[#FAFAFC] dark:bg-[#16161A] dark:shadow-none dark:hover:bg-[#1A1A20]"
-                >
-                  <div className="truncate text-[11px] font-medium text-[#6E6E77] dark:text-[#A1A1AA]">
-                    Valeur du stock
-                  </div>
-                  <div
-                    title={formatCurrency(summary.totalValue, currency)}
-                    className="nb-text-accent mt-1 truncate font-mono text-[16px] font-bold tabular-nums sm:text-[18.5px]"
-                  >
-                    {formatCurrency(summary.totalValue, currency)}
-                  </div>
-                  <div className="mt-1 truncate text-[10.5px] text-[#8E8E96] tabular-nums dark:text-[#71717A]">
-                    {suppliers.length} {suppliers.length > 1 ? 'fournisseurs' : 'fournisseur'} ·{' '}
-                    {summary.totalUnits.toLocaleString('fr-FR')} pièces
-                  </div>
-                </button>
+              {/* Signature Theme-Adapted Flat Dark Hero Band */}
+              <section className="nb-card-enter nb-stagger-1 relative overflow-hidden rounded-md border border-white/[0.08] bg-[linear-gradient(160deg,#16161B_0%,#0E0E12_100%)] text-white">
+                {/* Ambient radial theme glow */}
+                <div
+                  aria-hidden="true"
+                  className="pointer-events-none absolute -top-24 -right-24 h-72 w-72 rounded-full opacity-15"
+                  style={{
+                    background:
+                      'radial-gradient(circle at 92% 8%, var(--nb-accent) 0%, transparent 58%)',
+                  }}
+                />
 
-                <button
-                  type="button"
-                  onClick={() => setSection('factures')}
-                  className="nb-card-enter nb-stagger-1 min-w-0 overflow-hidden rounded-lg bg-white px-4 py-3.5 text-left shadow-[0_1px_2px_rgba(0,0,0,0.03)] transition-colors hover:bg-[#FAFAFC] dark:bg-[#16161A] dark:shadow-none dark:hover:bg-[#1A1A20]"
-                >
-                  <div className="truncate text-[11px] font-medium text-[#6E6E77] dark:text-[#A1A1AA]">
-                    Chiffre d’affaires net
-                  </div>
-                  <div
-                    title={formatCurrency(analytics.netRevenue, currency)}
-                    className="mt-1 truncate font-mono text-[16px] font-bold text-[#059669] tabular-nums dark:text-[#34D399] sm:text-[18.5px]"
-                  >
-                    {formatCurrency(analytics.netRevenue, currency)}
-                  </div>
-                  <div className="mt-1 truncate text-[10.5px] text-[#8E8E96] tabular-nums dark:text-[#71717A]">
-                    {analytics.unsyncedCount > 0
-                      ? `${analytics.unsyncedCount} à ajouter aux finances`
-                      : `Achats ${formatCurrency(analytics.purchases, currency, true)}`}
-                  </div>
-                </button>
+                {/* Focal Metric Row */}
+                <div className="relative flex flex-col gap-5 px-5 py-5 sm:px-6 sm:py-6 lg:flex-row lg:items-end lg:justify-between">
+                  <div className="min-w-0 flex-1">
+                    <div className="flex flex-wrap items-center gap-2 text-[11.5px] font-medium text-white/55">
+                      <span className="whitespace-nowrap">Valeur du stock</span>
+                      <span className="whitespace-nowrap text-[11px] text-white/40 tabular-nums">
+                        · {summary.totalUnits.toLocaleString('fr-FR')} pièces
+                      </span>
+                    </div>
 
-                <button
-                  type="button"
-                  onClick={() => openModuleWithAction('catalogue', undefined, 'all')}
-                  className="nb-card-enter nb-stagger-2 min-w-0 overflow-hidden rounded-lg bg-white px-4 py-3.5 text-left shadow-[0_1px_2px_rgba(0,0,0,0.03)] transition-colors hover:bg-[#FAFAFC] dark:bg-[#16161A] dark:shadow-none dark:hover:bg-[#1A1A20]"
-                >
-                  <div className="truncate text-[11px] font-medium text-[#6E6E77] dark:text-[#A1A1AA]">
-                    Articles enregistrés
-                  </div>
-                  <div className="mt-1 truncate font-mono text-[16px] font-bold tabular-nums sm:text-[18.5px]">
-                    {summary.totalItems}
-                  </div>
-                  <div className="mt-1 truncate text-[10.5px] text-[#8E8E96] tabular-nums dark:text-[#71717A]">
-                    {clients.length} {clients.length > 1 ? 'clients' : 'client'} ·{' '}
-                    {analytics.scopedMovementsCount}{' '}
-                    {analytics.scopedMovementsCount > 1 ? 'mouvements' : 'mouvement'}
-                  </div>
-                </button>
+                    <div
+                      title={formatCurrency(summary.totalValue, currency)}
+                      style={{ color: 'var(--nb-accent-bright)' }}
+                      className="nb-text-reveal-delay mt-2 truncate whitespace-nowrap font-mono text-[28px] font-bold leading-none tracking-[-0.04em] tabular-nums sm:text-[36px] lg:text-[40px]"
+                    >
+                      {formatCurrency(summary.totalValue, currency)}
+                    </div>
 
-                <button
-                  type="button"
-                  onClick={() =>
-                    openModuleWithAction(
-                      'catalogue',
-                      undefined,
-                      summary.outOfStockCount > 0 ? 'out' : 'low'
-                    )
-                  }
-                  className="nb-card-enter nb-stagger-3 min-w-0 overflow-hidden rounded-lg bg-white px-4 py-3.5 text-left shadow-[0_1px_2px_rgba(0,0,0,0.03)] transition-colors hover:bg-[#FAFAFC] dark:bg-[#16161A] dark:shadow-none dark:hover:bg-[#1A1A20]"
-                >
-                  <div className="flex min-w-0 items-center justify-between gap-1 text-[11px] font-medium text-[#6E6E77] dark:text-[#A1A1AA]">
-                    <span className="truncate">À recommander</span>
-                    {criticalItems.length > 0 && (
-                      <AlertTriangle className="h-3.5 w-3.5 shrink-0 text-[#DC2626] dark:text-[#FB7185]" />
+                    {items.length > 0 && (
+                      <div className="mt-3 max-w-md">
+                        <div className="flex h-[3px] w-full overflow-hidden rounded-full bg-white/10">
+                          {analytics.okPct > 0 && (
+                            <div
+                              className="h-full transition-all duration-300"
+                              style={{
+                                width: `${analytics.okPct}%`,
+                                backgroundColor: 'var(--nb-accent-bright)',
+                              }}
+                            />
+                          )}
+                          {analytics.lowPct > 0 && (
+                            <div
+                              className="h-full bg-[#FBBF24] transition-all duration-300"
+                              style={{ width: `${analytics.lowPct}%` }}
+                            />
+                          )}
+                          {analytics.outPct > 0 && (
+                            <div
+                              className="h-full bg-[#FB7185] transition-all duration-300"
+                              style={{ width: `${analytics.outPct}%` }}
+                            />
+                          )}
+                        </div>
+                      </div>
                     )}
+
+                    <div className="mt-3 flex flex-wrap items-center gap-x-4 gap-y-1.5 text-[11.5px]">
+                      <span className="inline-flex items-center gap-1.5 whitespace-nowrap text-white/70 tabular-nums">
+                        <CheckCircle2 className="h-3.5 w-3.5 text-white/45" strokeWidth={1.6} />
+                        <span>En rayon</span>
+                        <strong
+                          className="font-mono font-semibold"
+                          style={{ color: 'var(--nb-accent-bright)' }}
+                        >
+                          {analytics.okPct}%
+                        </strong>
+                      </span>
+                      <span className="inline-flex items-center gap-1.5 whitespace-nowrap text-white/70 tabular-nums">
+                        <Users className="h-3.5 w-3.5 text-white/45" strokeWidth={1.6} />
+                        <span>Clients</span>
+                        <strong className="font-mono font-semibold text-white">
+                          {clients.length}
+                        </strong>
+                      </span>
+                      <span className="inline-flex items-center gap-1.5 whitespace-nowrap text-white/70 tabular-nums">
+                        <Truck className="h-3.5 w-3.5 text-white/45" strokeWidth={1.6} />
+                        <span>Fournisseurs</span>
+                        <strong className="font-mono font-semibold text-white">
+                          {suppliers.length}
+                        </strong>
+                      </span>
+                      {analytics.unsyncedCount > 0 && (
+                        <span className="whitespace-nowrap font-mono text-[11px] font-medium text-[#FBBF24] tabular-nums">
+                          {analytics.unsyncedCount} à synchroniser
+                        </span>
+                      )}
+                    </div>
                   </div>
+
+                  {/* Period Switcher */}
                   <div
-                    className={`mt-1 truncate font-mono text-[16px] font-bold tabular-nums sm:text-[18.5px] ${
-                      criticalItems.length > 0 ? 'text-[#DC2626] dark:text-[#FB7185]' : ''
+                    role="tablist"
+                    aria-label="Période d’analyse"
+                    className="inline-flex w-full shrink-0 items-center justify-between gap-0.5 rounded-md border border-white/[0.08] bg-white/[0.04] p-0.5 sm:w-auto lg:justify-start"
+                  >
+                    {(['30d', '3m', '6m', 'all'] as StockPeriod[]).map((p) => {
+                      const active = period === p;
+                      return (
+                        <button
+                          key={p}
+                          type="button"
+                          role="tab"
+                          aria-selected={active}
+                          onClick={() => setPeriod(p)}
+                          className={`h-7 flex-1 whitespace-nowrap rounded px-2.5 text-[11px] font-semibold transition-colors sm:flex-none sm:px-3 ${
+                            active
+                              ? 'bg-white text-[#111113]'
+                              : 'text-white/60 hover:text-white'
+                          }`}
+                        >
+                          {PERIOD_LABELS[p]}
+                        </button>
+                      );
+                    })}
+                  </div>
+                </div>
+
+                {/* Bottom Hairline-Divided 4-Column Metric Strip */}
+                <div
+                  className="relative grid grid-cols-2 divide-x divide-y divide-white/[0.08] border-t border-white/[0.08] sm:grid-cols-4 sm:divide-y-0"
+                  role="group"
+                  aria-label="Indicateurs clés du stock"
+                >
+                  <button
+                    type="button"
+                    onClick={() => setSection('factures')}
+                    className="flex min-w-0 flex-col items-start px-4 py-3 text-left transition-colors hover:bg-white/[0.04] focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-inset focus-visible:ring-white sm:px-5 sm:py-3.5"
+                  >
+                    <span className="flex items-center gap-1.5 whitespace-nowrap text-[10.5px] font-medium text-white/50 sm:text-[11px]">
+                      <TrendingUp className="h-3.5 w-3.5 shrink-0" strokeWidth={1.6} />
+                      <span>CA net</span>
+                    </span>
+                    <span
+                      title={formatCurrency(analytics.netRevenue, currency)}
+                      className="mt-1 w-full truncate whitespace-nowrap font-mono text-[13.5px] font-semibold tracking-tight text-[#34D399] tabular-nums sm:text-[15.5px]"
+                    >
+                      {formatCurrency(analytics.netRevenue, currency, true)}
+                    </span>
+                    <span className="mt-0.5 w-full truncate text-[10px] text-white/40 tabular-nums">
+                      {PERIOD_LABELS[period]}
+                    </span>
+                  </button>
+
+                  <button
+                    type="button"
+                    onClick={() => setSection('factures')}
+                    className="flex min-w-0 flex-col items-start px-4 py-3 text-left transition-colors hover:bg-white/[0.04] focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-inset focus-visible:ring-white sm:px-5 sm:py-3.5"
+                  >
+                    <span className="flex items-center gap-1.5 whitespace-nowrap text-[10.5px] font-medium text-white/50 sm:text-[11px]">
+                      <ArrowDownLeft className="h-3.5 w-3.5 shrink-0" strokeWidth={1.6} />
+                      <span>Achats</span>
+                    </span>
+                    <span
+                      title={formatCurrency(analytics.purchases, currency)}
+                      className="mt-1 w-full truncate whitespace-nowrap font-mono text-[13.5px] font-semibold tracking-tight text-white tabular-nums sm:text-[15.5px]"
+                    >
+                      {formatCurrency(analytics.purchases, currency, true)}
+                    </span>
+                    <span className="mt-0.5 w-full truncate text-[10px] text-white/40 tabular-nums">
+                      Marge {formatCurrency(analytics.netProfit, currency, true)}
+                    </span>
+                  </button>
+
+                  <button
+                    type="button"
+                    onClick={() => openModuleWithAction('catalogue', undefined, 'all')}
+                    className="flex min-w-0 flex-col items-start px-4 py-3 text-left transition-colors hover:bg-white/[0.04] focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-inset focus-visible:ring-white sm:px-5 sm:py-3.5"
+                  >
+                    <span className="flex items-center gap-1.5 whitespace-nowrap text-[10.5px] font-medium text-white/50 sm:text-[11px]">
+                      <Package className="h-3.5 w-3.5 shrink-0" strokeWidth={1.6} />
+                      <span>Articles</span>
+                    </span>
+                    <span className="mt-1 w-full truncate whitespace-nowrap font-mono text-[13.5px] font-semibold tracking-tight text-white tabular-nums sm:text-[15.5px]">
+                      {summary.totalItems}
+                    </span>
+                    <span className="mt-0.5 w-full truncate text-[10px] text-white/40 tabular-nums">
+                      {analytics.scopedMovementsCount}{' '}
+                      {analytics.scopedMovementsCount > 1 ? 'mouvements' : 'mouvement'}
+                    </span>
+                  </button>
+
+                  <button
+                    type="button"
+                    onClick={() =>
+                      openModuleWithAction(
+                        'catalogue',
+                        undefined,
+                        summary.outOfStockCount > 0 ? 'out' : 'low'
+                      )
+                    }
+                    className={`flex min-w-0 flex-col items-start px-4 py-3 text-left transition-colors focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-inset focus-visible:ring-white sm:px-5 sm:py-3.5 ${
+                      criticalItems.length > 0
+                        ? 'bg-[#BE123C]/15 hover:bg-[#BE123C]/25'
+                        : 'hover:bg-white/[0.04]'
                     }`}
                   >
-                    {criticalItems.length}
-                  </div>
-                  <div className="mt-1 truncate text-[10.5px] text-[#8E8E96] tabular-nums dark:text-[#71717A]">
-                    {summary.outOfStockCount} épuisé{summary.outOfStockCount > 1 ? 's' : ''} ·{' '}
-                    {summary.lowStockCount} bientôt vide
-                  </div>
-                </button>
-              </div>
-
-              {/* Inventory Health Strip */}
-              <div className="nb-card-enter min-w-0 overflow-hidden rounded-lg bg-white px-4 py-3 shadow-[0_1px_2px_rgba(0,0,0,0.03)] dark:bg-[#16161A] dark:shadow-none">
-                <div className="flex flex-wrap items-center justify-between gap-2 text-[11.5px]">
-                  <h2 className="font-[var(--font-display)] text-[13.5px] font-semibold">
-                    Santé du stock
-                  </h2>
-                  <div className="flex flex-wrap items-center gap-x-3.5 gap-y-1 text-[#6E6E77] tabular-nums dark:text-[#A1A1AA]">
-                    <span className="text-[#059669] dark:text-[#34D399]">
-                      En rayon {analytics.okPct}% ({analytics.okCount})
+                    <span
+                      className={`flex items-center gap-1.5 whitespace-nowrap text-[10.5px] font-medium sm:text-[11px] ${
+                        criticalItems.length > 0 ? 'text-[#FDA4AF]' : 'text-white/50'
+                      }`}
+                    >
+                      <AlertTriangle className="h-3.5 w-3.5 shrink-0" strokeWidth={1.6} />
+                      <span>À recommander</span>
                     </span>
-                    <span className="text-[#D97706] dark:text-[#FBBF24]">
-                      Bientôt vide {analytics.lowPct}% ({analytics.lowCount})
+                    <span
+                      className={`mt-1 w-full truncate whitespace-nowrap font-mono text-[13.5px] font-semibold tracking-tight tabular-nums sm:text-[15.5px] ${
+                        criticalItems.length > 0 ? 'text-[#FECDD3]' : 'text-white'
+                      }`}
+                    >
+                      {criticalItems.length}
                     </span>
-                    <span className="text-[#BE123C] dark:text-[#FDA4AF]">
-                      Épuisé {analytics.outPct}% ({analytics.outCount})
+                    <span className="mt-0.5 w-full truncate text-[10px] text-white/50 tabular-nums">
+                      {summary.outOfStockCount} épuisé{summary.outOfStockCount > 1 ? 's' : ''} ·{' '}
+                      {summary.lowStockCount} bas
                     </span>
-                  </div>
+                  </button>
                 </div>
-                <div className="mt-2 flex h-1.5 w-full overflow-hidden rounded-full bg-[#F2F2F5] dark:bg-[#222228]">
-                  {analytics.okPct > 0 && (
-                    <div
-                      className="h-full bg-[#059669] transition-all dark:bg-[#34D399]"
-                      style={{ width: `${analytics.okPct}%` }}
-                    />
-                  )}
-                  {analytics.lowPct > 0 && (
-                    <div
-                      className="h-full bg-[#D97706] transition-all dark:bg-[#F59E0B]"
-                      style={{ width: `${analytics.lowPct}%` }}
-                    />
-                  )}
-                  {analytics.outPct > 0 && (
-                    <div
-                      className="h-full bg-[#BE123C] transition-all dark:bg-[#FB7185]"
-                      style={{ width: `${analytics.outPct}%` }}
-                    />
-                  )}
-                </div>
-              </div>
+              </section>
 
-              {/* Primary Charts Row: Movements/Billing + Category Value Donut */}
-              <div className="grid grid-cols-1 items-stretch gap-3 xl:grid-cols-12">
-                <section className="nb-card-enter flex min-w-0 flex-col rounded-lg bg-white p-4 shadow-[0_1px_2px_rgba(0,0,0,0.03)] dark:bg-[#16161A] dark:shadow-none sm:p-5 xl:col-span-7">
+              {/* Unified Primary Charts Band */}
+              <div className="nb-card-enter grid grid-cols-1 divide-y divide-black/[0.07] overflow-hidden rounded-md border border-black/[0.07] bg-white dark:divide-white/[0.08] dark:border-white/[0.08] dark:bg-[#121216] xl:grid-cols-12 xl:divide-x xl:divide-y-0">
+                <section className="flex min-w-0 flex-col p-4 sm:p-5 xl:col-span-7">
                   <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
                     <div className="min-w-0">
-                      <h2 className="font-[var(--font-display)] text-[13.5px] font-semibold">
+                      <h2 className="font-[var(--font-display)] text-[13.5px] font-semibold tracking-[-0.01em]">
                         {chartMode === 'movements'
-                          ? 'Mouvements mensuels de stock'
+                          ? 'Mouvements mensuels'
                           : 'Ventes et achats facturés'}
                       </h2>
                       <p className="text-[11px] text-[#6E6E77] dark:text-[#A1A1AA]">
@@ -1110,16 +1201,17 @@ export function StockApp() {
                     </div>
                     <div
                       role="tablist"
-                      className="inline-flex rounded-md bg-[#F2F2F5] p-0.5 dark:bg-[#1C1C22]"
+                      aria-label="Série du graphique en barres"
+                      className="inline-flex rounded-md border border-black/[0.07] bg-[#F7F7F9] p-0.5 dark:border-white/[0.08] dark:bg-[#0A0A0D]"
                     >
                       <button
                         type="button"
                         role="tab"
                         aria-selected={chartMode === 'movements'}
                         onClick={() => setChartMode('movements')}
-                        className={`h-8 whitespace-nowrap rounded px-2.5 text-[11px] font-semibold transition-colors ${
+                        className={`h-7 whitespace-nowrap rounded px-2.5 text-[11px] font-semibold transition-colors ${
                           chartMode === 'movements'
-                            ? 'nb-text-accent bg-white shadow-xs dark:bg-[#2A2A33]'
+                            ? 'nb-text-accent bg-white dark:bg-[#1B1B22]'
                             : 'text-[#6E6E77] dark:text-[#A1A1AA]'
                         }`}
                       >
@@ -1130,9 +1222,9 @@ export function StockApp() {
                         role="tab"
                         aria-selected={chartMode === 'billing'}
                         onClick={() => setChartMode('billing')}
-                        className={`h-8 whitespace-nowrap rounded px-2.5 text-[11px] font-semibold transition-colors ${
+                        className={`h-7 whitespace-nowrap rounded px-2.5 text-[11px] font-semibold transition-colors ${
                           chartMode === 'billing'
-                            ? 'nb-text-accent bg-white shadow-xs dark:bg-[#2A2A33]'
+                            ? 'nb-text-accent bg-white dark:bg-[#1B1B22]'
                             : 'text-[#6E6E77] dark:text-[#A1A1AA]'
                         }`}
                       >
@@ -1170,13 +1262,84 @@ export function StockApp() {
                   </div>
                 </section>
 
-                <section className="nb-card-enter flex min-w-0 flex-col rounded-lg bg-white p-4 shadow-[0_1px_2px_rgba(0,0,0,0.03)] dark:bg-[#16161A] dark:shadow-none sm:p-5 xl:col-span-5">
+                <section className="flex min-w-0 flex-col p-4 sm:p-5 xl:col-span-5">
+                  <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
+                    <div className="min-w-0">
+                      <h2 className="font-[var(--font-display)] text-[13.5px] font-semibold tracking-[-0.01em]">
+                        {trendMode === 'billing' ? 'Solde net mensuel' : 'Variation nette du stock'}
+                      </h2>
+                      <p className="text-[11px] text-[#6E6E77] dark:text-[#A1A1AA]">
+                        {trendMode === 'billing'
+                          ? 'Écart entre ventes et achats'
+                          : 'Différence entre entrées et sorties'}
+                      </p>
+                    </div>
+                    <div
+                      role="tablist"
+                      aria-label="Série de la courbe nette"
+                      className="inline-flex rounded-md border border-black/[0.07] bg-[#F7F7F9] p-0.5 dark:border-white/[0.08] dark:bg-[#0A0A0D]"
+                    >
+                      <button
+                        type="button"
+                        role="tab"
+                        aria-selected={trendMode === 'billing'}
+                        onClick={() => setTrendMode('billing')}
+                        className={`h-7 whitespace-nowrap rounded px-2.5 text-[11px] font-semibold transition-colors ${
+                          trendMode === 'billing'
+                            ? 'nb-text-accent bg-white dark:bg-[#1B1B22]'
+                            : 'text-[#6E6E77] dark:text-[#A1A1AA]'
+                        }`}
+                      >
+                        Factures
+                      </button>
+                      <button
+                        type="button"
+                        role="tab"
+                        aria-selected={trendMode === 'movements'}
+                        onClick={() => setTrendMode('movements')}
+                        className={`h-7 whitespace-nowrap rounded px-2.5 text-[11px] font-semibold transition-colors ${
+                          trendMode === 'movements'
+                            ? 'nb-text-accent bg-white dark:bg-[#1B1B22]'
+                            : 'text-[#6E6E77] dark:text-[#A1A1AA]'
+                        }`}
+                      >
+                        Stock
+                      </button>
+                    </div>
+                  </div>
+                  <div className="flex flex-1 items-center">
+                    {trendMode === 'billing' ? (
+                      <TrendAreaChart
+                        data={analytics.netBillingTrend}
+                        strokeColor={accentPalette.primary}
+                        fillId="stock-net-billing-grad"
+                        fillColor={accentPalette.primary}
+                        formatValue={(v) => formatCurrency(v, currency, true)}
+                        emptyText="Créez des ventes ou achats pour suivre le solde net."
+                      />
+                    ) : (
+                      <TrendAreaChart
+                        data={analytics.netStockTrend}
+                        strokeColor={accentPalette.primary}
+                        fillId="stock-net-mov-grad"
+                        fillColor={accentPalette.primary}
+                        formatValue={(v) => `${v.toLocaleString('fr-FR')} u.`}
+                        emptyText="Enregistrez des mouvements pour visualiser la tendance."
+                      />
+                    )}
+                  </div>
+                </section>
+              </div>
+
+              {/* Unboxed Dual Donut Row directly on canvas */}
+              <div className="grid grid-cols-1 divide-y divide-black/[0.07] border-t border-black/[0.07] pt-1 dark:divide-white/[0.08] dark:border-white/[0.08] lg:grid-cols-2 lg:divide-x lg:divide-y-0">
+                <section className="flex min-w-0 flex-col py-4 lg:pr-6">
                   <div className="mb-3">
-                    <h2 className="font-[var(--font-display)] text-[13.5px] font-semibold">
+                    <h2 className="font-[var(--font-display)] text-[13.5px] font-semibold tracking-[-0.01em]">
                       Valeur par catégorie
                     </h2>
                     <p className="text-[11px] text-[#6E6E77] dark:text-[#A1A1AA]">
-                      Ce que vaut chaque catégorie
+                      Ce que vaut chaque catégorie en stock
                     </p>
                   </div>
                   <div className="flex flex-1 items-center">
@@ -1188,13 +1351,50 @@ export function StockApp() {
                     />
                   </div>
                 </section>
+
+                <section className="flex min-w-0 flex-col py-4 lg:pl-6">
+                  <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
+                    <div className="min-w-0">
+                      <h2 className="font-[var(--font-display)] text-[13.5px] font-semibold tracking-[-0.01em]">
+                        Santé du stock
+                      </h2>
+                      <p className="text-[11px] text-[#6E6E77] dark:text-[#A1A1AA]">
+                        Disponibilité de vos articles par niveau d’alerte
+                      </p>
+                    </div>
+                    {criticalItems.length > 0 && (
+                      <button
+                        type="button"
+                        onClick={() =>
+                          openModuleWithAction(
+                            'catalogue',
+                            undefined,
+                            summary.outOfStockCount > 0 ? 'out' : 'low'
+                          )
+                        }
+                        className="nb-text-accent inline-flex shrink-0 items-center gap-1 text-[11.5px] font-semibold transition-opacity hover:opacity-75"
+                      >
+                        Voir les alertes
+                        <ArrowRight className="h-3.5 w-3.5" strokeWidth={1.75} />
+                      </button>
+                    )}
+                  </div>
+                  <div className="flex flex-1 items-center">
+                    <BreakdownDonutChart
+                      segments={analytics.stockHealthDonut}
+                      formatValue={(v) => `${v} art.`}
+                      centerLabel="Articles"
+                      emptyText="Ajoutez des articles pour suivre la santé du stock."
+                    />
+                  </div>
+                </section>
               </div>
 
-              {/* Pipeline + Top Clients & Suppliers */}
-              <div className="grid grid-cols-1 items-stretch gap-3 lg:grid-cols-3">
-                <section className="nb-card-enter flex min-w-0 flex-col rounded-lg bg-white shadow-[0_1px_2px_rgba(0,0,0,0.03)] dark:bg-[#16161A] dark:shadow-none">
-                  <div className="border-b border-black/[0.05] px-4 py-3 dark:border-white/[0.06]">
-                    <h2 className="font-[var(--font-display)] text-[13.5px] font-semibold">
+              {/* Unified 3-Column Rankings Band */}
+              <div className="nb-card-enter grid grid-cols-1 divide-y divide-black/[0.07] overflow-hidden rounded-md border border-black/[0.07] bg-white dark:divide-white/[0.08] dark:border-white/[0.08] dark:bg-[#121216] lg:grid-cols-3 lg:divide-x lg:divide-y-0">
+                <section className="flex min-w-0 flex-col">
+                  <div className="border-b border-black/[0.07] px-4 py-3 dark:border-white/[0.08]">
+                    <h2 className="font-[var(--font-display)] text-[13px] font-semibold tracking-[-0.01em]">
                       Suivi des documents
                     </h2>
                     <p className="text-[11px] text-[#6E6E77] dark:text-[#A1A1AA]">
@@ -1204,15 +1404,15 @@ export function StockApp() {
                   <div className="flex-1 p-4">
                     <HorizontalBarList
                       items={analytics.pipelineBars}
-                      trackClass="bg-[#F2F2F5] dark:bg-[#222228]"
+                      trackClass="bg-[#EFEFF2] dark:bg-[#1E1E24]"
                       emptyText="Aucun document émis sur cette période."
                     />
                   </div>
                 </section>
 
-                <section className="nb-card-enter flex min-w-0 flex-col rounded-lg bg-white shadow-[0_1px_2px_rgba(0,0,0,0.03)] dark:bg-[#16161A] dark:shadow-none">
-                  <div className="border-b border-black/[0.05] px-4 py-3 dark:border-white/[0.06]">
-                    <h2 className="font-[var(--font-display)] text-[13.5px] font-semibold">
+                <section className="flex min-w-0 flex-col">
+                  <div className="border-b border-black/[0.07] px-4 py-3 dark:border-white/[0.08]">
+                    <h2 className="font-[var(--font-display)] text-[13px] font-semibold tracking-[-0.01em]">
                       Principaux clients
                     </h2>
                     <p className="text-[11px] text-[#6E6E77] dark:text-[#A1A1AA]">
@@ -1222,15 +1422,15 @@ export function StockApp() {
                   <div className="flex-1 p-4">
                     <HorizontalBarList
                       items={analytics.topClientBars}
-                      trackClass="bg-[#F2F2F5] dark:bg-[#222228]"
+                      trackClass="bg-[#EFEFF2] dark:bg-[#1E1E24]"
                       emptyText="Aucune vente client enregistrée sur cette période."
                     />
                   </div>
                 </section>
 
-                <section className="nb-card-enter flex min-w-0 flex-col rounded-lg bg-white shadow-[0_1px_2px_rgba(0,0,0,0.03)] dark:bg-[#16161A] dark:shadow-none">
-                  <div className="border-b border-black/[0.05] px-4 py-3 dark:border-white/[0.06]">
-                    <h2 className="font-[var(--font-display)] text-[13.5px] font-semibold">
+                <section className="flex min-w-0 flex-col">
+                  <div className="border-b border-black/[0.07] px-4 py-3 dark:border-white/[0.08]">
+                    <h2 className="font-[var(--font-display)] text-[13px] font-semibold tracking-[-0.01em]">
                       Principaux fournisseurs
                     </h2>
                     <p className="text-[11px] text-[#6E6E77] dark:text-[#A1A1AA]">
@@ -1240,20 +1440,20 @@ export function StockApp() {
                   <div className="flex-1 p-4">
                     <HorizontalBarList
                       items={analytics.topSupplierBars}
-                      trackClass="bg-[#F2F2F5] dark:bg-[#222228]"
+                      trackClass="bg-[#EFEFF2] dark:bg-[#1E1E24]"
                       emptyText="Associez des fournisseurs à vos articles ou achats."
                     />
                   </div>
                 </section>
               </div>
 
-              {/* Balanced 2-Column Operational Grid */}
-              <div className="grid grid-cols-1 items-stretch gap-3 lg:grid-cols-2">
+              {/* Unified 2-Column Operational Band */}
+              <div className="nb-card-enter grid grid-cols-1 divide-y divide-black/[0.07] overflow-hidden rounded-md border border-black/[0.07] bg-white dark:divide-white/[0.08] dark:border-white/[0.08] dark:bg-[#121216] lg:grid-cols-2 lg:divide-x lg:divide-y-0">
                 {/* Critical Stock Alerts */}
-                <section className="nb-card-enter flex min-w-0 flex-col overflow-hidden rounded-lg bg-white shadow-[0_1px_2px_rgba(0,0,0,0.03)] dark:bg-[#16161A] dark:shadow-none">
-                  <div className="flex flex-wrap items-center justify-between gap-2 border-b border-black/[0.05] px-4 py-3 dark:border-white/[0.06]">
+                <section className="flex min-w-0 flex-col">
+                  <div className="flex flex-wrap items-center justify-between gap-2 border-b border-black/[0.07] px-4 py-3 dark:border-white/[0.08]">
                     <div className="min-w-0">
-                      <h2 className="font-[var(--font-display)] text-[13.5px] font-semibold">
+                      <h2 className="font-[var(--font-display)] text-[13px] font-semibold tracking-[-0.01em]">
                         À réapprovisionner bientôt
                       </h2>
                       <p className="text-[11px] text-[#6E6E77] dark:text-[#A1A1AA]">
@@ -1264,14 +1464,14 @@ export function StockApp() {
                       <button
                         type="button"
                         onClick={() => void handleCreateRestockReminder(criticalItems)}
-                        className="inline-flex h-8 shrink-0 items-center gap-1.5 rounded-md bg-[#FFF1F2] px-2.5 text-[11px] font-semibold text-[#BE123C] transition-colors hover:bg-[#FFE4E6] dark:bg-[#4C0519]/40 dark:text-[#FDA4AF]"
+                        className="inline-flex h-7 shrink-0 items-center gap-1.5 rounded-md border border-[#BE123C]/20 bg-[#FFF1F2] px-2.5 text-[11px] font-semibold text-[#BE123C] transition-colors hover:bg-[#FFE4E6] dark:border-[#FB7185]/25 dark:bg-[#4C0519]/40 dark:text-[#FDA4AF]"
                       >
-                        <BellPlus className="h-3.5 w-3.5 shrink-0" />
+                        <BellPlus className="h-3.5 w-3.5 shrink-0" strokeWidth={1.75} />
                         <span>Me le rappeler</span>
                       </button>
                     )}
                   </div>
-                  <div className="flex-1 divide-y divide-black/[0.05] dark:divide-white/[0.06]">
+                  <div className="flex-1 divide-y divide-black/[0.06] dark:divide-white/[0.07]">
                     {criticalItems.length === 0 ? (
                       <div className="flex h-full flex-col items-center justify-center px-4 py-7 text-center">
                         <p className="text-[12.5px] font-medium">Tout est en ordre</p>
@@ -1285,7 +1485,7 @@ export function StockApp() {
                         return (
                           <div
                             key={item.id}
-                            className="flex min-h-[46px] min-w-0 items-center justify-between gap-3 px-4 py-2.5"
+                            className="flex min-h-[44px] min-w-0 items-center justify-between gap-3 px-4 py-2.5"
                           >
                             <div className="min-w-0 flex-1">
                               <div className="truncate text-[12.5px] font-medium">{item.name}</div>
@@ -1307,7 +1507,7 @@ export function StockApp() {
                       })
                     )}
                   </div>
-                  <div className="border-t border-black/[0.05] px-4 py-3 dark:border-white/[0.06]">
+                  <div className="border-t border-black/[0.07] px-4 py-2.5 dark:border-white/[0.08]">
                     <button
                       type="button"
                       onClick={() =>
@@ -1320,29 +1520,29 @@ export function StockApp() {
                       className="nb-text-accent inline-flex items-center gap-1.5 text-[11.5px] font-semibold transition-opacity hover:opacity-75"
                     >
                       Voir tous mes articles
-                      <ArrowRight className="h-3.5 w-3.5 shrink-0" />
+                      <ArrowRight className="h-3.5 w-3.5 shrink-0" strokeWidth={1.75} />
                     </button>
                   </div>
                 </section>
 
                 {/* Recent Activity */}
-                <section className="nb-card-enter flex min-w-0 flex-col overflow-hidden rounded-lg bg-white shadow-[0_1px_2px_rgba(0,0,0,0.03)] dark:bg-[#16161A] dark:shadow-none">
-                  <div className="flex flex-wrap items-center justify-between gap-2 border-b border-black/[0.05] px-4 py-3 dark:border-white/[0.06]">
-                    <h2 className="font-[var(--font-display)] text-[13.5px] font-semibold">
+                <section className="flex min-w-0 flex-col">
+                  <div className="flex flex-wrap items-center justify-between gap-2 border-b border-black/[0.07] px-4 py-3 dark:border-white/[0.08]">
+                    <h2 className="font-[var(--font-display)] text-[13px] font-semibold tracking-[-0.01em]">
                       Dernières nouvelles
                     </h2>
                     <div
                       role="tablist"
-                      className="inline-flex rounded-md bg-[#F2F2F5] p-0.5 dark:bg-[#1C1C22]"
+                      className="inline-flex rounded-md border border-black/[0.07] bg-[#F7F7F9] p-0.5 dark:border-white/[0.08] dark:bg-[#0A0A0D]"
                     >
                       <button
                         type="button"
                         role="tab"
                         aria-selected={feedTab === 'movements'}
                         onClick={() => setFeedTab('movements')}
-                        className={`h-8 rounded px-2.5 text-[11px] font-semibold transition-colors ${
+                        className={`h-7 rounded px-2.5 text-[11px] font-semibold transition-colors ${
                           feedTab === 'movements'
-                            ? 'nb-text-accent bg-white shadow-xs dark:bg-[#2A2A33]'
+                            ? 'nb-text-accent bg-white dark:bg-[#1B1B22]'
                             : 'text-[#6E6E77] dark:text-[#A1A1AA]'
                         }`}
                       >
@@ -1353,9 +1553,9 @@ export function StockApp() {
                         role="tab"
                         aria-selected={feedTab === 'documents'}
                         onClick={() => setFeedTab('documents')}
-                        className={`h-8 rounded px-2.5 text-[11px] font-semibold transition-colors ${
+                        className={`h-7 rounded px-2.5 text-[11px] font-semibold transition-colors ${
                           feedTab === 'documents'
-                            ? 'nb-text-accent bg-white shadow-xs dark:bg-[#2A2A33]'
+                            ? 'nb-text-accent bg-white dark:bg-[#1B1B22]'
                             : 'text-[#6E6E77] dark:text-[#A1A1AA]'
                         }`}
                       >
@@ -1363,7 +1563,7 @@ export function StockApp() {
                       </button>
                     </div>
                   </div>
-                  <div className="flex-1 divide-y divide-black/[0.05] dark:divide-white/[0.06]">
+                  <div className="flex-1 divide-y divide-black/[0.06] dark:divide-white/[0.07]">
                     {feedTab === 'movements' ? (
                       movements.length === 0 ? (
                         <div className="flex h-full flex-col items-center justify-center px-4 py-7 text-center">
@@ -1376,13 +1576,13 @@ export function StockApp() {
                         movements.slice(0, 6).map((mov) => (
                           <div
                             key={mov.id}
-                            className="flex min-h-[46px] min-w-0 items-center justify-between gap-3 px-4 py-2.5"
+                            className="flex min-h-[44px] min-w-0 items-center justify-between gap-3 px-4 py-2.5"
                           >
                             <div className="flex min-w-0 flex-1 items-center gap-2.5">
                               {mov.type === 'in' ? (
-                                <ArrowDownLeft className="h-3.5 w-3.5 shrink-0 text-[#059669] dark:text-[#34D399]" />
+                                <ArrowDownLeft className="h-3.5 w-3.5 shrink-0 text-[#059669] dark:text-[#34D399]" strokeWidth={1.75} />
                               ) : (
-                                <ArrowUpRight className="nb-text-accent h-3.5 w-3.5 shrink-0" />
+                                <ArrowUpRight className="nb-text-accent h-3.5 w-3.5 shrink-0" strokeWidth={1.75} />
                               )}
                               <div className="min-w-0 flex-1">
                                 <div className="truncate text-[12.5px] font-medium">
@@ -1411,7 +1611,7 @@ export function StockApp() {
                       invoices.slice(0, 6).map((inv) => (
                         <div
                           key={inv.id}
-                          className="flex min-h-[46px] min-w-0 items-center justify-between gap-3 px-4 py-2.5"
+                          className="flex min-h-[44px] min-w-0 items-center justify-between gap-3 px-4 py-2.5"
                         >
                           <div className="min-w-0 flex-1">
                             <div className="truncate text-[12.5px] font-medium">
@@ -1437,7 +1637,7 @@ export function StockApp() {
                       ))
                     )}
                   </div>
-                  <div className="border-t border-black/[0.05] px-4 py-3 dark:border-white/[0.06]">
+                  <div className="border-t border-black/[0.07] px-4 py-2.5 dark:border-white/[0.08]">
                     <button
                       type="button"
                       onClick={() =>
@@ -1448,15 +1648,16 @@ export function StockApp() {
                       {feedTab === 'movements'
                         ? 'Voir toutes les entrées et sorties'
                         : 'Ouvrir mes factures'}
-                      <ArrowRight className="h-3.5 w-3.5 shrink-0" />
+                      <ArrowRight className="h-3.5 w-3.5 shrink-0" strokeWidth={1.75} />
                     </button>
                   </div>
                 </section>
               </div>
             </div>
+            )
           ) : (
             <div className="min-w-0 space-y-4">
-              <div className="no-print flex flex-wrap items-end justify-between gap-3">
+              <div className="no-print flex items-center justify-between gap-3">
                 <div className="min-w-0 flex-1">
                   <div className="truncate text-[11px] font-medium text-[#6E6E77] dark:text-[#A1A1AA]">
                     <button
@@ -1469,19 +1670,19 @@ export function StockApp() {
                     <span aria-hidden="true"> / </span>
                     <span>{sectionTitle}</span>
                   </div>
-                  <h1 className="mt-0.5 break-words font-[var(--font-display)] text-[19px] font-bold tracking-[-0.03em] sm:text-[22px]">
+                  <h1 className="mt-0.5 truncate font-[var(--font-display)] text-[19px] font-bold tracking-[-0.03em] sm:text-[22px]">
                     {sectionTitle}
                   </h1>
                 </div>
                 {section === 'catalogue' && (
-                  <div className="flex flex-wrap items-center gap-1.5">
+                  <div className="flex shrink-0 items-center gap-1.5">
                     <button
                       type="button"
                       onClick={() => openModuleWithAction('catalogue', 'scan')}
                       className="inline-flex h-10 shrink-0 items-center gap-1.5 rounded-lg bg-white px-3 text-[12px] font-medium shadow-[0_1px_2px_rgba(0,0,0,0.03)] hover:bg-[#F7F7FA] dark:bg-[#16161A] dark:shadow-none dark:hover:bg-[#1C1C22]"
                     >
                       <ScanBarcode className="nb-text-accent h-4 w-4 shrink-0" />
-                      <span>Scanner</span>
+                      <span className="hidden sm:inline">Scanner</span>
                     </button>
                     <button
                       type="button"
@@ -1492,6 +1693,16 @@ export function StockApp() {
                       <span>Ajouter</span>
                     </button>
                   </div>
+                )}
+                {section === 'factures' && (
+                  <button
+                    type="button"
+                    onClick={() => openModuleWithAction('factures', 'new-invoice')}
+                    className="nb-btn-accent inline-flex h-10 shrink-0 items-center gap-1.5 whitespace-nowrap rounded-lg px-3.5 text-[12.5px] font-semibold"
+                  >
+                    <Plus className="h-4 w-4 shrink-0" />
+                    <span>Ajouter</span>
+                  </button>
                 )}
               </div>
 
@@ -1816,56 +2027,25 @@ export function StockApp() {
 
           <div className="space-y-2 border-t border-black/[0.06] pt-3 dark:border-white/[0.08]">
             <p className="px-1 text-[11px] font-semibold text-[#6E6E77] dark:text-[#A1A1AA]">
-              Modules affectés à Stock
+              Module affecté à Stock
             </p>
-            <div className="grid grid-cols-2 gap-2">
-              <button
-                type="button"
-                onClick={() => {
-                  setMoreMenuOpen(false);
-                  navigateToApp(buildFinancesPath('stock', '/stock'));
-                }}
-                className="flex h-10 items-center justify-center gap-2 rounded-lg bg-[#F2F2F5] px-3 text-[12px] font-semibold text-[#111113] dark:bg-[#1C1C22] dark:text-[#F4F4F5]"
-              >
-                <Landmark className="nb-text-accent h-4 w-4 shrink-0" />
-                <span className="truncate">Finances</span>
-              </button>
-              <button
-                type="button"
-                onClick={() => {
-                  setMoreMenuOpen(false);
-                  navigateToApp(buildSettingsPath('stock', '/stock'));
-                }}
-                className="flex h-10 items-center justify-center gap-2 rounded-lg bg-[#F2F2F5] px-3 text-[12px] font-semibold text-[#111113] dark:bg-[#1C1C22] dark:text-[#F4F4F5]"
-              >
-                <Settings className="nb-text-accent h-4 w-4 shrink-0" />
-                <span className="truncate">Paramètres</span>
-              </button>
-            </div>
+            <button
+              type="button"
+              onClick={() => {
+                setMoreMenuOpen(false);
+                navigateToApp(buildFinancesPath('stock', '/stock'));
+              }}
+              className="flex h-10 w-full items-center justify-center gap-2 rounded-lg bg-[#F2F2F5] px-3 text-[12px] font-semibold text-[#111113] dark:bg-[#1C1C22] dark:text-[#F4F4F5]"
+            >
+              <Landmark className="nb-text-accent h-4 w-4 shrink-0" />
+              <span className="truncate">Finances · Stock</span>
+            </button>
           </div>
 
           <div className="space-y-2 border-t border-black/[0.06] pt-3 dark:border-white/[0.08]">
             <p className="px-1 text-[11px] font-semibold text-[#6E6E77] dark:text-[#A1A1AA]">
-              Navigation &amp; réglages
+              Réglages rapides
             </p>
-            <div className="grid grid-cols-2 gap-2">
-              <button
-                type="button"
-                onClick={() => navigateToApp('/')}
-                className="flex h-10 items-center justify-center gap-2 rounded-lg bg-[#111113] px-3 text-[12px] font-semibold text-white dark:bg-[#F4F4F5] dark:text-[#111113]"
-              >
-                <LayoutGrid className="h-4 w-4 shrink-0" />
-                <span>Accueil</span>
-              </button>
-              <button
-                type="button"
-                onClick={() => navigateToApp('/services')}
-                className="flex h-10 items-center justify-center gap-2 rounded-lg bg-[#F2F2F5] px-3 text-[12px] font-semibold text-[#111113] dark:bg-[#1C1C22] dark:text-[#F4F4F5]"
-              >
-                <Layers className="h-4 w-4 shrink-0" />
-                <span>Services</span>
-              </button>
-            </div>
             <div className="flex flex-wrap items-center gap-2 pt-1">
               <select
                 value={currency}

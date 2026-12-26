@@ -1036,6 +1036,9 @@ export async function setUserProfileLocal(profile: UserProfile): Promise<void> {
   } catch {
     // Cached in localStorage above
   }
+  if (typeof window !== 'undefined') {
+    window.dispatchEvent(new CustomEvent('nbudget:profile-updated', { detail: sanitized }));
+  }
 }
 
 export async function setCurrencyLocal(currency: CurrencyCode): Promise<void> {

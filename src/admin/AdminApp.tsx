@@ -1,4 +1,5 @@
 import { FormEvent, useCallback, useEffect, useState } from 'react';
+import { WireframeBlock, WireframeRegion } from '../components/Wireframe';
 import {
   Activity,
   ArrowLeft,
@@ -236,10 +237,21 @@ export function AdminApp({ onExitToApp }: AdminAppProps) {
 
   if (authLoading) {
     return (
-      <div className="flex min-h-dvh items-center justify-center bg-[#F4F5F7] dark:bg-[#0B0D10]">
-        <div className="text-[13px] font-medium text-[#6E6E77] dark:text-[#A1A1AA]">
-          Chargement de la console administrateur…
-        </div>
+      <div className="flex min-h-dvh items-center justify-center bg-[#F4F5F7] p-4 dark:bg-[#0B0D10]">
+        <WireframeRegion
+          label="Chargement de la console administrateur"
+          className="w-full max-w-[400px] space-y-4 rounded-xl border border-black/[0.08] bg-white p-6 shadow-sm dark:border-white/[0.08] dark:bg-[#14171D] sm:p-7"
+        >
+          <div className="flex items-center gap-3">
+            <WireframeBlock className="h-9 w-9 !rounded-lg" />
+            <div className="flex-1 space-y-1.5">
+              <WireframeBlock className="h-4 w-36" />
+              <WireframeBlock className="h-3 w-48 max-w-full opacity-65" />
+            </div>
+          </div>
+          <WireframeBlock className="h-11 w-full !rounded-lg" />
+          <WireframeBlock className="h-11 w-full !rounded-lg" />
+        </WireframeRegion>
       </div>
     );
   }

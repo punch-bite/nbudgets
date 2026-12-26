@@ -49,6 +49,8 @@ CREATE TABLE IF NOT EXISTS stock_items (
   min_threshold NUMERIC(14, 2) NOT NULL DEFAULT 0,
   unit VARCHAR(24) NOT NULL DEFAULT 'unité',
   unit_price NUMERIC(14, 2) NOT NULL DEFAULT 0,
+  tax_rate NUMERIC(5, 2) NOT NULL DEFAULT 0,
+  image_data_url TEXT NOT NULL DEFAULT '',
   supplier VARCHAR(100) NOT NULL DEFAULT '',
   location VARCHAR(100) NOT NULL DEFAULT '',
   created_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),

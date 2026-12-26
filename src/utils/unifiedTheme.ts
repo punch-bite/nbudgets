@@ -30,6 +30,7 @@ export interface ScopedMicroserviceConfig {
 export type ServiceScopedSettingsMap = Record<MicroserviceScope, ScopedMicroserviceConfig>;
 
 export const UNIFIED_PREFS_EVENT = 'nbudget:prefs-updated';
+export const PROFILE_UPDATED_EVENT = 'nbudget:profile-updated';
 const CURRENCY_CACHE_KEY = 'clairbudget_currency_v1';
 const SERVICE_PREFS_STORAGE_KEY = 'nbudget_service_prefs_v1';
 const FINANCES_SCOPE_STORAGE_KEY = 'nbudget_finances_scope_v1';
@@ -44,44 +45,44 @@ export const MICROSERVICE_SCOPE_META: {
 }[] = [
   {
     id: 'global',
-    label: 'Global (tous services)',
+    label: 'Vue globale',
     shortLabel: 'Global',
-    description: 'Consolidation et réglages communs à toute la suite',
+    description: 'Synthèse et préférences communes à tous vos services',
     path: '/',
   },
   {
     id: 'budget',
     label: 'Budget',
     shortLabel: 'Budget',
-    description: 'Opérations quotidiennes, projets et enveloppes personnelles',
+    description: 'Dépenses, revenus, projets et rappels',
     path: '/budget',
   },
   {
     id: 'agences',
-    label: 'Agences Drive',
+    label: 'Agences',
     shortLabel: 'Agences',
-    description: 'Espaces collaboratifs Google Drive et budgets d’équipe',
+    description: 'Dossiers partagés Google Drive et équipes',
     path: '/agences',
   },
   {
     id: 'stock',
-    label: 'Stock & Facturation',
+    label: 'Stock',
     shortLabel: 'Stock',
-    description: 'Inventaire, clients, fournisseurs et chiffre d’affaires',
+    description: 'Inventaire, clients, fournisseurs et factures',
     path: '/stock',
   },
   {
     id: 'finances',
     label: 'Finances',
     shortLabel: 'Finances',
-    description: 'Portefeuilles, plafonds, épargne et récurrences',
+    description: 'Comptes, plafonds, épargne et récurrences',
     path: '/finances',
   },
   {
     id: 'profile',
-    label: 'Profil Utilisateur',
+    label: 'Profil',
     shortLabel: 'Profil',
-    description: 'Gestion du compte, identité, sécurité et synchronisation',
+    description: 'Identité, appareil et synchronisation',
     path: '/profile',
   },
 ];
@@ -212,6 +213,11 @@ export function dispatchUnifiedPrefsUpdate(): void {
   window.dispatchEvent(new CustomEvent(UNIFIED_PREFS_EVENT));
 }
 
+export function dispatchProfileUpdated(): void {
+  if (typeof window === 'undefined') return;
+  window.dispatchEvent(new CustomEvent(PROFILE_UPDATED_EVENT));
+}
+
 export async function updateUnifiedTheme(nextTheme: ThemeMode): Promise<void> {
   applyDocumentTheme(nextTheme, loadCachedAccent());
   await setThemeLocal(nextTheme);
@@ -236,7 +242,8 @@ export function isValidMicroserviceScope(val: string | null | undefined): val is
     val === 'budget' ||
     val === 'agences' ||
     val === 'stock' ||
-    val === 'finances'
+    val === 'finances' ||
+    val === 'profile'
   );
 }
 

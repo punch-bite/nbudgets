@@ -23,6 +23,8 @@ export interface StockItemRecord {
   minThreshold: number;
   unit: string;
   unitPrice: number;
+  taxRate: number;
+  imageDataUrl: string;
   supplier: string;
   location: string;
   createdAt: number;
@@ -184,6 +186,8 @@ function mapItemRow(r: Record<string, unknown>): StockItemRecord {
     minThreshold: Number(r.min_threshold) || 0,
     unit: String(r.unit || 'unité'),
     unitPrice: Number(r.unit_price) || 0,
+    taxRate: Number(r.tax_rate) || 0,
+    imageDataUrl: String(r.image_data_url || ''),
     supplier: String(r.supplier || ''),
     location: String(r.location || ''),
     createdAt: new Date(String(r.created_at)).getTime(),
@@ -216,7 +220,7 @@ function sanitizeLogoDataUrl(raw: unknown): string {
   if (!/^data:image\/(png|jpeg|jpg|webp);base64,[A-Za-z0-9+/=]+$/.test(trimmed)) {
     return '';
   }
-  return trimmed.length <= 160_000 ? trimmed : '';
+  return trimmed.length <= 220_000 ? trimmed : '';
 }
 
 function mapCompanyRow(r: Record<string, unknown>): StockCompanyProfileRecord {
@@ -577,6 +581,8 @@ export function createStockServiceRouter(): Router {
     const minThreshold = sanitizeNumber(body.minThreshold, 0, 0, 1e9);
     const unit = sanitizeText(body.unit || 'unité', 24) || 'unité';
     const unitPrice = sanitizeNumber(body.unitPrice, 0, 0, 1e11);
+    const taxRate = sanitizeNumber(body.taxRate, 0, 0, 100);
+    const imageDataUrl = sanitizeLogoDataUrl(body.imageDataUrl);
     const supplier = sanitizeText(body.supplier, 100);
     const location = sanitizeText(body.location, 100);
 
@@ -586,11 +592,25 @@ export function createStockServiceRouter(): Router {
         await ensureMicroservicesSchema(pool);
         const result = await pool.query(
           `
-            INSERT INTO stock_items (id, workspace_id, sku, name, category, quantity, min_threshold, unit, unit_price, supplier, location)
-            VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11)
+            INSERT INTO stock_items (id, workspace_id, sku, name, category, quantity, min_threshold, unit, unit_price, tax_rate, image_data_url, supplier, location)
+            VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13)
             RETURNING *;
           `,
-          [id, workspaceId, sku, name, category, quantity, minThreshold, unit, unitPrice, supplier, location]
+          [
+            id,
+            workspaceId,
+            sku,
+            name,
+            category,
+            quantity,
+            minThreshold,
+            unit,
+            unitPrice,
+            taxRate,
+            imageDataUrl,
+            supplier,
+            location,
+          ]
         );
         const item = mapItemRow(result.rows[0] as Record<string, unknown>);
         if (quantity > 0) {
@@ -621,6 +641,8 @@ export function createStockServiceRouter(): Router {
       minThreshold,
       unit,
       unitPrice,
+      taxRate,
+      imageDataUrl,
       supplier,
       location,
       createdAt: now,
@@ -662,6 +684,8 @@ export function createStockServiceRouter(): Router {
     const minThreshold = sanitizeNumber(body.minThreshold, 0, 0, 1e9);
     const unit = sanitizeText(body.unit || 'unité', 24) || 'unité';
     const unitPrice = sanitizeNumber(body.unitPrice, 0, 0, 1e11);
+    const taxRate = sanitizeNumber(body.taxRate, 0, 0, 100);
+    const imageDataUrl = sanitizeLogoDataUrl(body.imageDataUrl);
     const supplier = sanitizeText(body.supplier, 100);
     const location = sanitizeText(body.location, 100);
 
@@ -672,11 +696,24 @@ export function createStockServiceRouter(): Router {
         const result = await pool.query(
           `
             UPDATE stock_items
-            SET sku = $3, name = $4, category = $5, min_threshold = $6, unit = $7, unit_price = $8, supplier = $9, location = $10, updated_at = NOW()
+            SET sku = $3, name = $4, category = $5, min_threshold = $6, unit = $7, unit_price = $8, tax_rate = $9, image_data_url = $10, supplier = $11, location = $12, updated_at = NOW()
             WHERE id = $1 AND workspace_id = $2
             RETURNING *;
           `,
-          [id, workspaceId, sku, name, category, minThreshold, unit, unitPrice, supplier, location]
+          [
+            id,
+            workspaceId,
+            sku,
+            name,
+            category,
+            minThreshold,
+            unit,
+            unitPrice,
+            taxRate,
+            imageDataUrl,
+            supplier,
+            location,
+          ]
         );
         if ((result.rowCount || 0) === 0) {
           res.status(404).json({ ok: false, error: 'Article introuvable.' });
@@ -703,6 +740,8 @@ export function createStockServiceRouter(): Router {
       minThreshold,
       unit,
       unitPrice,
+      taxRate,
+      imageDataUrl,
       supplier,
       location,
       updatedAt: Date.now(),
@@ -2050,12 +2089,13 @@ export function createStockServiceRouter(): Router {
           if (!name) continue;
           await pool.query(
             `
-              INSERT INTO stock_items (id, workspace_id, sku, name, category, quantity, min_threshold, unit, unit_price, supplier, location)
-              VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11)
+              INSERT INTO stock_items (id, workspace_id, sku, name, category, quantity, min_threshold, unit, unit_price, tax_rate, image_data_url, supplier, location)
+              VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,$13)
               ON CONFLICT (id) DO UPDATE SET
                 sku = EXCLUDED.sku, name = EXCLUDED.name, category = EXCLUDED.category,
                 quantity = EXCLUDED.quantity, min_threshold = EXCLUDED.min_threshold,
                 unit = EXCLUDED.unit, unit_price = EXCLUDED.unit_price,
+                tax_rate = EXCLUDED.tax_rate, image_data_url = EXCLUDED.image_data_url,
                 supplier = EXCLUDED.supplier, location = EXCLUDED.location, updated_at = NOW();
             `,
             [
@@ -2068,6 +2108,8 @@ export function createStockServiceRouter(): Router {
               sanitizeNumber(o.minThreshold, 0, 0, 1e9),
               sanitizeText(o.unit || 'unité', 24) || 'unité',
               sanitizeNumber(o.unitPrice, 0, 0, 1e11),
+              sanitizeNumber(o.taxRate, 0, 0, 100),
+              sanitizeLogoDataUrl(o.imageDataUrl),
               sanitizeText(o.supplier, 100),
               sanitizeText(o.location, 100),
             ]
@@ -2238,6 +2280,8 @@ export function createStockServiceRouter(): Router {
         minThreshold: sanitizeNumber(o.minThreshold, 0, 0, 1e9),
         unit: sanitizeText(o.unit || 'unité', 24) || 'unité',
         unitPrice: sanitizeNumber(o.unitPrice, 0, 0, 1e11),
+        taxRate: sanitizeNumber(o.taxRate, 0, 0, 100),
+        imageDataUrl: sanitizeLogoDataUrl(o.imageDataUrl),
         supplier: sanitizeText(o.supplier, 100),
         location: sanitizeText(o.location, 100),
         createdAt: now,

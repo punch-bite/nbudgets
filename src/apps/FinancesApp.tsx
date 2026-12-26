@@ -19,14 +19,13 @@ import {
   Package,
   RefreshCw,
   Repeat,
-  Settings,
   SlidersHorizontal,
   Sun,
   Tag,
   Target,
   Wallet,
 } from 'lucide-react';
-import { navigateToApp } from '../components/AppSwitcher';
+import { navigateBack, navigateToApp } from '../components/AppSwitcher';
 import { BottomSheetModal } from '../components/BottomSheetModal';
 import { FinancesSubTab, FinancesView } from '../components/FinancesView';
 import {
@@ -40,6 +39,8 @@ import {
 import { FinancesLogo } from '../components/MicroserviceLogos';
 import { useSecurity } from '../components/SecurityProvider';
 import { SelectField } from '../components/SelectField';
+import { UserGravatarDropdown } from '../components/UserGravatarDropdown';
+import { FinancesPageWireframe } from '../components/Wireframe';
 import {
   StockInvoice,
   fetchStockExtendedData,
@@ -79,7 +80,6 @@ import {
 import {
   MICROSERVICE_SCOPE_META,
   MicroserviceScope,
-  buildSettingsPath,
   isValidMicroserviceScope,
   loadLastFinancesScope,
   saveLastFinancesScope,
@@ -118,6 +118,7 @@ export function FinancesApp() {
   const { hasSecurity, lockApp } = useSecurity();
   const {
     theme,
+    accent,
     currency,
     servicePrefs,
     accentPalette,
@@ -132,6 +133,7 @@ export function FinancesApp() {
   const [section, setSection] = useState<FinancesSection>('dashboard');
   const [moreMenuOpen, setMoreMenuOpen] = useState(false);
   const [loading, setLoading] = useState(true);
+  const [hasLoaded, setHasLoaded] = useState(false);
   const [syncingInvoiceId, setSyncingInvoiceId] = useState<string | null>(null);
   const [toast, setToast] = useState<string | null>(null);
 
@@ -174,6 +176,7 @@ export function FinancesApp() {
       setStockInvoices(stockExt.invoices);
     } finally {
       setLoading(false);
+      setHasLoaded(true);
     }
   }, []);
 
@@ -573,7 +576,10 @@ export function FinancesApp() {
   ];
 
   return (
-    <div className="min-h-screen bg-[#F5F5F7] dark:bg-[#0D0D10] text-[#111113] dark:text-[#F4F4F6] flex flex-col lg:flex-row">
+    <div
+      data-accent={accent}
+      className="min-h-dvh bg-[#F2F2F5] dark:bg-[#0C0C0E] text-[#111113] dark:text-[#F4F4F5] flex flex-col lg:flex-row"
+    >
       {/* Desktop Left Sidebar */}
       <aside className="hidden lg:flex lg:w-60 lg:flex-col lg:shrink-0 bg-white/90 dark:bg-[#141418] lg:sticky lg:top-0 lg:h-screen lg:px-4 lg:py-5 lg:justify-between">
         <div>
@@ -638,17 +644,6 @@ export function FinancesApp() {
             )}
             <button
               type="button"
-              onClick={() => navigateToApp(buildSettingsPath(scope, '/finances'))}
-              className="w-full flex items-center justify-between px-3 py-2 rounded-lg text-[12.5px] font-medium text-[#6E6E77] dark:text-[#9898A3] hover:text-[#111113] dark:hover:text-[#F4F4F6] hover:bg-[#F5F5F7] dark:hover:bg-[#1C1C22] transition-colors cursor-pointer"
-            >
-              <span className="flex items-center gap-2.5 truncate">
-                <Settings className="h-4 w-4 shrink-0" />
-                <span className="truncate">Paramètres · {currentScopeMeta.shortLabel}</span>
-              </span>
-              <ChevronRight className="h-3.5 w-3.5 shrink-0 text-[#9CA3AF]" />
-            </button>
-            <button
-              type="button"
               onClick={() => navigateToApp('/')}
               className="w-full flex items-center gap-2.5 px-3 py-2 rounded-lg text-[12.5px] font-medium text-[#6E6E77] dark:text-[#9898A3] hover:text-[#111113] dark:hover:text-[#F4F4F6] hover:bg-[#F5F5F7] dark:hover:bg-[#1C1C22] transition-colors cursor-pointer"
             >
@@ -705,68 +700,60 @@ export function FinancesApp() {
 
       {/* Main Column */}
       <div className="flex-1 min-w-0 flex flex-col">
-        {/* Mobile Header */}
-        <header className="lg:hidden sticky top-0 z-30 h-[54px] bg-[#F5F5F7]/90 dark:bg-[#0D0D10]/90 backdrop-blur-md px-4 flex items-center justify-between">
+        {/* Unified Header (Mobile & Desktop) */}
+        <header className="sticky top-0 z-30 h-[56px] lg:h-16 border-b border-black/[0.06] dark:border-white/[0.07] bg-[#F2F2F5]/90 dark:bg-[#0C0C0E]/90 backdrop-blur-md px-4 lg:px-8 flex items-center justify-between gap-3">
           <div className="flex items-center gap-2.5 min-w-0">
-            <FinancesLogo size={30} />
+            <div className="lg:hidden shrink-0">
+              <FinancesLogo size={28} />
+            </div>
             <div className="min-w-0">
-              <p className="text-[14px] font-bold tracking-tight text-[#111113] dark:text-[#F4F4F6] leading-none truncate">
+              <p className="font-[var(--font-display)] text-[17px] lg:text-[20px] font-bold tracking-[-0.02em] text-[#111113] dark:text-[#F4F4F5] leading-none truncate">
                 Finances
               </p>
-              <p className="text-[10.5px] font-medium text-[#6E6E77] dark:text-[#8E8E98] leading-tight mt-0.5 truncate">
+              <p className="text-[11px] font-medium text-[#6E6E77] dark:text-[#8E8E98] leading-tight mt-0.5 truncate lg:hidden">
                 {currentScopeMeta.shortLabel}
               </p>
             </div>
           </div>
 
-          <div className="flex items-center gap-1 shrink-0">
-            {returnTo && (
-              <button
-                type="button"
-                onClick={handleReturnToSource}
-                aria-label="Retour au microservice"
-                title="Retour au microservice"
-                className="h-10 w-10 flex items-center justify-center rounded-lg nb-text-accent hover:bg-black/[0.04] dark:hover:bg-white/[0.06] cursor-pointer"
-              >
-                <ArrowLeft className="h-[18px] w-[18px]" />
-              </button>
-            )}
+          <div className="flex items-center gap-2 shrink-0">
+            <button
+              type="button"
+              onClick={() => (returnTo ? handleReturnToSource() : navigateBack('/services'))}
+              aria-label="Retour"
+              title="Retour"
+              className="flex h-10 w-10 shrink-0 cursor-pointer items-center justify-center rounded-full bg-white text-[#52525B] shadow-[0_1px_2px_rgba(0,0,0,0.05)] transition-colors hover:text-[#111113] dark:bg-[#1A1A20] dark:text-[#A1A1AA] dark:shadow-none dark:hover:text-[#F4F4F5]"
+            >
+              <ArrowLeft className="h-[18px] w-[18px]" strokeWidth={2} />
+            </button>
             <button
               type="button"
               onClick={() => void loadAll()}
               aria-label="Actualiser"
-              className="h-10 w-10 flex items-center justify-center rounded-lg text-[#52525B] dark:text-[#A1A1AA] hover:bg-black/[0.04] dark:hover:bg-white/[0.06] cursor-pointer"
+              className="h-10 w-10 flex items-center justify-center rounded-full bg-white dark:bg-[#1A1A20] text-[#52525B] dark:text-[#A1A1AA] shadow-[0_1px_2px_rgba(0,0,0,0.05)] dark:shadow-none hover:text-[#111113] dark:hover:text-[#F4F4F5] cursor-pointer"
             >
-              <RefreshCw className={`h-[18px] w-[18px] ${loading ? 'animate-spin' : ''}`} />
+              <RefreshCw className={`h-[16px] w-[16px] ${loading ? 'animate-spin' : ''}`} />
             </button>
-            <button
-              type="button"
-              onClick={() => navigateToApp(buildSettingsPath(scope, '/finances'))}
-              aria-label="Paramètres Finances"
-              title={`Paramètres · ${currentScopeMeta.shortLabel}`}
-              className="h-10 w-10 flex items-center justify-center rounded-lg text-[#52525B] dark:text-[#A1A1AA] hover:bg-black/[0.04] dark:hover:bg-white/[0.06] cursor-pointer"
-            >
-              <Settings className="h-[18px] w-[18px]" />
-            </button>
+            <UserGravatarDropdown currentPath="/finances" settingsTarget={scope} />
           </div>
         </header>
 
         <main className="flex-1 px-4 lg:px-8 pt-3 lg:pt-6 pb-24 lg:pb-8 max-w-6xl w-full mx-auto space-y-4 lg:space-y-5">
-          {/* Affectation Bar (always visible so user can assign Finances to any microservice at any moment) */}
-          <section className="bg-white dark:bg-[#141418] rounded-lg p-3 sm:p-3.5 shadow-[0_1px_2px_rgba(0,0,0,0.03)] flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2.5">
+          {/* Affectation Bar (unboxed hairline toolbar) */}
+          <section className="flex flex-col gap-2.5 border-b border-black/[0.07] pb-3.5 dark:border-white/[0.08] sm:flex-row sm:items-center sm:justify-between">
             <div className="min-w-0">
               <div className="flex items-center gap-2">
-                <SlidersHorizontal className="h-3.5 w-3.5 nb-text-accent shrink-0" />
+                <SlidersHorizontal className="nb-text-accent h-3.5 w-3.5 shrink-0" strokeWidth={1.75} />
                 <p className="text-[11px] font-semibold uppercase tracking-[0.06em] text-[#7A7A85] dark:text-[#8E8E98]">
                   Affectation active
                 </p>
               </div>
-              <p className="text-[12.5px] font-medium text-[#111113] dark:text-[#F4F4F6] mt-0.5 truncate">
+              <p className="mt-0.5 truncate text-[12.5px] font-medium text-[#111113] dark:text-[#F4F4F6]">
                 {currentScopeMeta.label} — {currentScopeMeta.description}
               </p>
             </div>
 
-            <div className="flex items-center gap-1 flex-wrap">
+            <div className="flex flex-wrap items-center gap-1">
               {ASSIGNABLE_SCOPES.map((itemScope) => {
                 const meta = MICROSERVICE_SCOPE_META.find((m) => m.id === itemScope)!;
                 const active = scope === itemScope;
@@ -775,10 +762,10 @@ export function FinancesApp() {
                     key={itemScope}
                     type="button"
                     onClick={() => setScope(itemScope)}
-                    className={`h-8 px-2.5 rounded-lg text-[11.5px] font-semibold transition-colors cursor-pointer whitespace-nowrap ${
+                    className={`h-8 cursor-pointer whitespace-nowrap rounded-md px-2.5 text-[11.5px] font-semibold transition-colors ${
                       active
-                        ? 'nb-btn-accent shadow-xs'
-                        : 'bg-[#F5F5F7] dark:bg-[#1C1C22] text-[#6E6E77] dark:text-[#A1A1AA] hover:text-[#111113] dark:hover:text-[#F4F4F6]'
+                        ? 'nb-btn-accent'
+                        : 'border border-black/[0.08] bg-white text-[#6E6E77] hover:text-[#111113] dark:border-white/[0.09] dark:bg-[#121216] dark:text-[#A1A1AA] dark:hover:text-[#F4F4F6]'
                     }`}
                   >
                     {meta.shortLabel}
@@ -789,98 +776,93 @@ export function FinancesApp() {
                 <button
                   type="button"
                   onClick={() => navigateToApp(currentScopeMeta.path)}
-                  className="h-8 px-2.5 rounded-lg text-[11.5px] font-semibold nb-text-accent hover:bg-black/[0.04] dark:hover:bg-white/[0.06] inline-flex items-center gap-1 cursor-pointer whitespace-nowrap"
+                  className="nb-text-accent inline-flex h-8 cursor-pointer items-center gap-1 whitespace-nowrap rounded-md px-2.5 text-[11.5px] font-semibold hover:bg-black/[0.04] dark:hover:bg-white/[0.06]"
                 >
                   <span>Ouvrir</span>
-                  <ArrowRight className="h-3 w-3" />
+                  <ArrowRight className="h-3 w-3" strokeWidth={1.75} />
                 </button>
               )}
             </div>
           </section>
 
           {section === 'dashboard' ? (
+            loading && !hasLoaded ? (
+              <FinancesPageWireframe />
+            ) : (
             <div className="space-y-4 lg:space-y-5">
-              {/* 4 KPI Cards */}
-              <div className="grid grid-cols-2 lg:grid-cols-4 gap-3">
-                <div className="bg-white dark:bg-[#141418] rounded-lg p-3.5 shadow-[0_1px_2px_rgba(0,0,0,0.03)]">
-                  <div className="flex items-center justify-between gap-2 mb-1.5">
-                    <span className="text-[11px] font-medium text-[#7A7A85] dark:text-[#8E8E98] truncate">
+              {/* Unified Hairline-Divided 4 KPI Strip */}
+              <div className="grid grid-cols-2 divide-x divide-y divide-black/[0.07] overflow-hidden rounded-md border border-black/[0.07] bg-white dark:divide-white/[0.08] dark:border-white/[0.08] dark:bg-[#121216] lg:grid-cols-4 lg:divide-y-0">
+                <div className="min-w-0 px-4 py-3.5 sm:px-5 sm:py-4">
+                  <div className="mb-1 flex items-center justify-between gap-2">
+                    <span className="truncate text-[11px] font-medium text-[#7A7A85] dark:text-[#8E8E98]">
                       Trésorerie totale
                     </span>
-                    <span className="h-7 w-7 rounded-lg nb-bg-accent-soft nb-text-accent flex items-center justify-center shrink-0">
-                      <Landmark className="h-3.5 w-3.5" />
-                    </span>
+                    <Landmark className="nb-text-accent h-3.5 w-3.5 shrink-0" strokeWidth={1.6} />
                   </div>
-                  <p className="text-[18px] lg:text-[20px] font-bold tracking-tight tabular-nums text-[#111113] dark:text-[#F4F4F6] truncate">
+                  <p className="truncate font-mono text-[17px] font-bold tracking-tight text-[#111113] tabular-nums dark:text-[#F4F4F6] lg:text-[19px]">
                     {formatCurrency(totalTreasury, currency)}
                   </p>
-                  <p className="text-[11px] text-[#7A7A85] dark:text-[#8E8E98] mt-1 tabular-nums truncate">
+                  <p className="mt-1 truncate text-[11px] text-[#7A7A85] tabular-nums dark:text-[#8E8E98]">
                     {wallets.length} compte(s) actif(s)
                   </p>
                 </div>
 
-                <div className="bg-white dark:bg-[#141418] rounded-lg p-3.5 shadow-[0_1px_2px_rgba(0,0,0,0.03)]">
-                  <div className="flex items-center justify-between gap-2 mb-1.5">
-                    <span className="text-[11px] font-medium text-[#7A7A85] dark:text-[#8E8E98] truncate">
+                <div className="min-w-0 px-4 py-3.5 sm:px-5 sm:py-4">
+                  <div className="mb-1 flex items-center justify-between gap-2">
+                    <span className="truncate text-[11px] font-medium text-[#7A7A85] dark:text-[#8E8E98]">
                       Entrées · {currentScopeMeta.shortLabel}
                     </span>
-                    <span className="h-7 w-7 rounded-lg bg-[#ECFDF5] dark:bg-[#064E3B]/40 text-[#059669] dark:text-[#34D399] flex items-center justify-center shrink-0">
-                      <ArrowDownLeft className="h-3.5 w-3.5" />
-                    </span>
+                    <ArrowDownLeft className="h-3.5 w-3.5 shrink-0 text-[#059669] dark:text-[#34D399]" strokeWidth={1.6} />
                   </div>
-                  <p className="text-[18px] lg:text-[20px] font-bold tracking-tight tabular-nums text-[#059669] dark:text-[#34D399] truncate">
+                  <p className="truncate font-mono text-[17px] font-bold tracking-tight text-[#059669] tabular-nums dark:text-[#34D399] lg:text-[19px]">
                     +{formatCurrency(periodStats.incomes, currency)}
                   </p>
-                  <p className="text-[11px] text-[#7A7A85] dark:text-[#8E8E98] mt-1 tabular-nums truncate">
+                  <p className="mt-1 truncate text-[11px] text-[#7A7A85] tabular-nums dark:text-[#8E8E98]">
                     {scopedExpenses.filter((e) => isIncomeEntry(e)).length} encaissement(s)
                   </p>
                 </div>
 
-                <div className="bg-white dark:bg-[#141418] rounded-lg p-3.5 shadow-[0_1px_2px_rgba(0,0,0,0.03)]">
-                  <div className="flex items-center justify-between gap-2 mb-1.5">
-                    <span className="text-[11px] font-medium text-[#7A7A85] dark:text-[#8E8E98] truncate">
+                <div className="min-w-0 px-4 py-3.5 sm:px-5 sm:py-4">
+                  <div className="mb-1 flex items-center justify-between gap-2">
+                    <span className="truncate text-[11px] font-medium text-[#7A7A85] dark:text-[#8E8E98]">
                       Sorties · {currentScopeMeta.shortLabel}
                     </span>
-                    <span className="h-7 w-7 rounded-lg bg-[#FFF1F2] dark:bg-[#881337]/35 text-[#BE123C] dark:text-[#FDA4AF] flex items-center justify-center shrink-0">
-                      <ArrowUpRight className="h-3.5 w-3.5" />
-                    </span>
+                    <ArrowUpRight className="h-3.5 w-3.5 shrink-0 text-[#BE123C] dark:text-[#FDA4AF]" strokeWidth={1.6} />
                   </div>
-                  <p className="text-[18px] lg:text-[20px] font-bold tracking-tight tabular-nums text-[#111113] dark:text-[#F4F4F6] truncate">
+                  <p className="truncate font-mono text-[17px] font-bold tracking-tight text-[#111113] tabular-nums dark:text-[#F4F4F6] lg:text-[19px]">
                     {formatCurrency(periodStats.outflows, currency)}
                   </p>
-                  <p className="text-[11px] text-[#7A7A85] dark:text-[#8E8E98] mt-1 tabular-nums truncate">
+                  <p className="mt-1 truncate text-[11px] text-[#7A7A85] tabular-nums dark:text-[#8E8E98]">
                     {scopedExpenses.filter((e) => !isIncomeEntry(e)).length} décaissement(s)
                   </p>
                 </div>
 
-                <div className="bg-white dark:bg-[#141418] rounded-lg p-3.5 shadow-[0_1px_2px_rgba(0,0,0,0.03)]">
-                  <div className="flex items-center justify-between gap-2 mb-1.5">
-                    <span className="text-[11px] font-medium text-[#7A7A85] dark:text-[#8E8E98] truncate">
+                <div className="min-w-0 px-4 py-3.5 sm:px-5 sm:py-4">
+                  <div className="mb-1 flex items-center justify-between gap-2">
+                    <span className="truncate text-[11px] font-medium text-[#7A7A85] dark:text-[#8E8E98]">
                       {scope === 'stock' ? 'Factures à sync.' : 'Alertes plafonds'}
                     </span>
-                    <span className="h-7 w-7 rounded-lg nb-bg-accent-soft nb-text-accent flex items-center justify-center shrink-0">
-                      {scope === 'stock' ? (
-                        <FileSpreadsheet className="h-3.5 w-3.5" />
-                      ) : (
-                        <AlertTriangle className="h-3.5 w-3.5" />
-                      )}
-                    </span>
+                    {scope === 'stock' ? (
+                      <FileSpreadsheet className="nb-text-accent h-3.5 w-3.5 shrink-0" strokeWidth={1.6} />
+                    ) : (
+                      <AlertTriangle className="nb-text-accent h-3.5 w-3.5 shrink-0" strokeWidth={1.6} />
+                    )}
                   </div>
                   {scope === 'stock' ? (
                     <>
-                      <p className="text-[18px] lg:text-[20px] font-bold tracking-tight tabular-nums text-[#111113] dark:text-[#F4F4F6]">
+                      <p className="font-mono text-[17px] font-bold tracking-tight text-[#111113] tabular-nums dark:text-[#F4F4F6] lg:text-[19px]">
                         {pendingStockInvoices.length}
                       </p>
-                      <p className="text-[11px] text-[#7A7A85] dark:text-[#8E8E98] mt-1 tabular-nums truncate">
+                      <p className="mt-1 truncate text-[11px] text-[#7A7A85] tabular-nums dark:text-[#8E8E98]">
                         Marge nette {formatCurrency(periodStats.net, currency)}
                       </p>
                     </>
                   ) : (
                     <>
-                      <p className="text-[18px] lg:text-[20px] font-bold tracking-tight tabular-nums text-[#111113] dark:text-[#F4F4F6]">
+                      <p className="font-mono text-[17px] font-bold tracking-tight text-[#111113] tabular-nums dark:text-[#F4F4F6] lg:text-[19px]">
                         {scopedBudgetAlerts.length}
                       </p>
-                      <p className="text-[11px] text-[#7A7A85] dark:text-[#8E8E98] mt-1 tabular-nums truncate">
+                      <p className="mt-1 truncate text-[11px] text-[#7A7A85] tabular-nums dark:text-[#8E8E98]">
                         Seuil configuré à {currentScopedConfig.alertThresholdPct}%
                       </p>
                     </>
@@ -888,30 +870,20 @@ export function FinancesApp() {
                 </div>
               </div>
 
-              {/* Quick Scoped Finances Assignment Strip */}
-              <section className="bg-white dark:bg-[#141418] rounded-lg p-4 shadow-[0_1px_2px_rgba(0,0,0,0.03)] space-y-3.5">
-                <div className="flex flex-wrap items-center justify-between gap-2">
-                  <div>
-                    <h2 className="text-[13.5px] font-semibold text-[#111113] dark:text-[#F4F4F6]">
-                      Paramètres financiers affectés à {currentScopeMeta.shortLabel}
-                    </h2>
-                    <p className="text-[11.5px] text-[#7A7A85] dark:text-[#8E8E98]">
-                      Ajustez le compte par défaut, les seuils d’alerte et la synchronisation sans quitter Finances.
-                    </p>
-                  </div>
-                  <button
-                    type="button"
-                    onClick={() => navigateToApp(buildSettingsPath(scope, '/finances'))}
-                    className="h-8 px-3 rounded-lg bg-[#F5F5F7] dark:bg-[#1C1C22] text-[12px] font-semibold text-[#111113] dark:text-[#F4F4F6] hover:opacity-90 inline-flex items-center gap-1.5 cursor-pointer"
-                  >
-                    <Settings className="h-3.5 w-3.5 nb-text-accent" />
-                    <span>Réglages complets</span>
-                  </button>
+              {/* Scoped Finances Assignment Band */}
+              <section className="overflow-hidden rounded-md border border-black/[0.07] bg-white dark:border-white/[0.08] dark:bg-[#121216]">
+                <div className="border-b border-black/[0.07] px-4 py-3 dark:border-white/[0.08]">
+                  <h2 className="text-[13px] font-semibold tracking-[-0.01em] text-[#111113] dark:text-[#F4F4F6]">
+                    Règles financières affectées à {currentScopeMeta.shortLabel}
+                  </h2>
+                  <p className="text-[11px] text-[#7A7A85] dark:text-[#8E8E98]">
+                    Ajustez le compte par défaut, les seuils d’alerte et la synchronisation sans quitter Finances.
+                  </p>
                 </div>
 
-                <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
-                  <div>
-                    <label className="block text-[11px] font-medium text-[#7A7A85] dark:text-[#8E8E98] mb-1">
+                <div className="grid grid-cols-1 divide-y divide-black/[0.07] dark:divide-white/[0.08] sm:grid-cols-2 lg:grid-cols-4 lg:divide-x lg:divide-y-0">
+                  <div className="p-3.5 sm:px-4">
+                    <label className="mb-1.5 block text-[11px] font-medium text-[#7A7A85] dark:text-[#8E8E98]">
                       Compte affecté par défaut
                     </label>
                     <SelectField
@@ -933,8 +905,8 @@ export function FinancesApp() {
                     </SelectField>
                   </div>
 
-                  <div>
-                    <label className="block text-[11px] font-medium text-[#7A7A85] dark:text-[#8E8E98] mb-1">
+                  <div className="p-3.5 sm:px-4">
+                    <label className="mb-1.5 block text-[11px] font-medium text-[#7A7A85] dark:text-[#8E8E98]">
                       Seuil d’alerte budget ({currentScopedConfig.alertThresholdPct}%)
                     </label>
                     <div className="grid grid-cols-4 gap-1">
@@ -947,10 +919,10 @@ export function FinancesApp() {
                             onClick={() =>
                               updateScopedSettings(scope, { alertThresholdPct: pct })
                             }
-                            className={`h-9 rounded-lg text-[11.5px] font-semibold tabular-nums cursor-pointer ${
+                            className={`h-8 cursor-pointer rounded-md text-[11px] font-semibold tabular-nums ${
                               selected
                                 ? 'nb-btn-accent'
-                                : 'bg-[#F5F5F7] dark:bg-[#1C1C22] text-[#6E6E77] dark:text-[#A1A1AA]'
+                                : 'border border-black/[0.07] bg-[#F7F7F9] text-[#6E6E77] dark:border-white/[0.08] dark:bg-[#0A0A0D] dark:text-[#A1A1AA]'
                             }`}
                           >
                             {pct}%
@@ -960,12 +932,12 @@ export function FinancesApp() {
                     </div>
                   </div>
 
-                  <div className="flex items-center justify-between gap-3 rounded-lg bg-[#F5F5F7] dark:bg-[#1C1C22] px-3 py-2">
+                  <div className="flex items-center justify-between gap-3 p-3.5 sm:px-4">
                     <div className="min-w-0">
-                      <p className="text-[12px] font-semibold text-[#111113] dark:text-[#F4F4F6] truncate">
+                      <p className="truncate text-[12px] font-semibold text-[#111113] dark:text-[#F4F4F6]">
                         Sync. auto Finances
                       </p>
-                      <p className="text-[10.5px] text-[#7A7A85] dark:text-[#8E8E98] truncate">
+                      <p className="truncate text-[10.5px] text-[#7A7A85] dark:text-[#8E8E98]">
                         {scope === 'stock' ? 'Factures validées' : 'Opérations liées'}
                       </p>
                     </div>
@@ -978,7 +950,7 @@ export function FinancesApp() {
                           autoSyncToFinances: !currentScopedConfig.autoSyncToFinances,
                         })
                       }
-                      className={`h-6 w-11 rounded-full p-0.5 transition-colors shrink-0 cursor-pointer ${
+                      className={`h-6 w-11 shrink-0 cursor-pointer rounded-full p-0.5 transition-colors ${
                         currentScopedConfig.autoSyncToFinances
                           ? 'nb-fill-accent'
                           : 'bg-[#D1D1D6] dark:bg-[#3A3A44]'
@@ -992,12 +964,12 @@ export function FinancesApp() {
                     </button>
                   </div>
 
-                  <div className="flex items-center justify-between gap-3 rounded-lg bg-[#F5F5F7] dark:bg-[#1C1C22] px-3 py-2">
+                  <div className="flex items-center justify-between gap-3 p-3.5 sm:px-4">
                     <div className="min-w-0">
-                      <p className="text-[12px] font-semibold text-[#111113] dark:text-[#F4F4F6] truncate">
+                      <p className="truncate text-[12px] font-semibold text-[#111113] dark:text-[#F4F4F6]">
                         Inclure au bilan global
                       </p>
-                      <p className="text-[10.5px] text-[#7A7A85] dark:text-[#8E8E98] truncate">
+                      <p className="truncate text-[10.5px] text-[#7A7A85] dark:text-[#8E8E98]">
                         Consolidation multi-services
                       </p>
                     </div>
@@ -1010,7 +982,7 @@ export function FinancesApp() {
                           includeInGlobalFinances: !currentScopedConfig.includeInGlobalFinances,
                         })
                       }
-                      className={`h-6 w-11 rounded-full p-0.5 transition-colors shrink-0 cursor-pointer ${
+                      className={`h-6 w-11 shrink-0 cursor-pointer rounded-full p-0.5 transition-colors ${
                         currentScopedConfig.includeInGlobalFinances
                           ? 'nb-fill-accent'
                           : 'bg-[#D1D1D6] dark:bg-[#3A3A44]'
@@ -1028,19 +1000,19 @@ export function FinancesApp() {
                 </div>
               </section>
 
-              {/* Charts Row */}
-              <div className="grid grid-cols-1 lg:grid-cols-12 gap-4">
-                <section className="lg:col-span-7 bg-white dark:bg-[#141418] rounded-lg p-4 shadow-[0_1px_2px_rgba(0,0,0,0.03)]">
-                  <div className="flex items-center justify-between mb-3">
+              {/* Unified Charts Band */}
+              <div className="grid grid-cols-1 divide-y divide-black/[0.07] overflow-hidden rounded-md border border-black/[0.07] bg-white dark:divide-white/[0.08] dark:border-white/[0.08] dark:bg-[#121216] lg:grid-cols-12 lg:divide-x lg:divide-y-0">
+                <section className="p-4 sm:p-5 lg:col-span-7">
+                  <div className="mb-3 flex items-center justify-between">
                     <div>
-                      <h2 className="text-[13.5px] font-semibold text-[#111113] dark:text-[#F4F4F6]">
+                      <h2 className="text-[13.5px] font-semibold tracking-[-0.01em] text-[#111113] dark:text-[#F4F4F6]">
                         Flux financiers (6 mois)
                       </h2>
                       <p className="text-[11px] text-[#7A7A85] dark:text-[#8E8E98]">
                         Périmètre : {currentScopeMeta.shortLabel}
                       </p>
                     </div>
-                    <span className="text-[11px] font-semibold tabular-nums nb-text-accent">
+                    <span className="nb-text-accent text-[11px] font-semibold tabular-nums">
                       Net {formatCurrency(periodStats.net, currency)}
                     </span>
                   </div>
@@ -1057,10 +1029,10 @@ export function FinancesApp() {
                   />
                 </section>
 
-                <section className="lg:col-span-5 bg-white dark:bg-[#141418] rounded-lg p-4 shadow-[0_1px_2px_rgba(0,0,0,0.03)] space-y-3">
+                <section className="space-y-3 p-4 sm:p-5 lg:col-span-5">
                   <div className="flex items-center justify-between">
                     <div>
-                      <h2 className="text-[13.5px] font-semibold text-[#111113] dark:text-[#F4F4F6]">
+                      <h2 className="text-[13.5px] font-semibold tracking-[-0.01em] text-[#111113] dark:text-[#F4F4F6]">
                         Répartition des comptes
                       </h2>
                       <p className="text-[11px] text-[#7A7A85] dark:text-[#8E8E98]">
@@ -1070,7 +1042,7 @@ export function FinancesApp() {
                     <button
                       type="button"
                       onClick={() => setSection('portefeuilles')}
-                      className="text-[11.5px] font-semibold nb-text-accent hover:underline cursor-pointer"
+                      className="nb-text-accent cursor-pointer text-[11.5px] font-semibold hover:underline"
                     >
                       Gérer
                     </button>
@@ -1086,14 +1058,12 @@ export function FinancesApp() {
 
               {/* Contextual Service Integrations */}
               {(scope === 'stock' || scope === 'global') && (
-                <section className="bg-white dark:bg-[#141418] rounded-lg p-4 shadow-[0_1px_2px_rgba(0,0,0,0.03)] space-y-3">
+                <section className="space-y-3 rounded-md border border-black/[0.07] bg-white p-4 dark:border-white/[0.08] dark:bg-[#121216] sm:p-5">
                   <div className="flex flex-wrap items-center justify-between gap-2">
                     <div className="flex items-center gap-2.5">
-                      <span className="h-8 w-8 rounded-lg nb-bg-accent-soft nb-text-accent flex items-center justify-center shrink-0">
-                        <Package className="h-4 w-4" />
-                      </span>
+                      <Package className="nb-text-accent h-4 w-4 shrink-0" strokeWidth={1.75} />
                       <div>
-                        <h3 className="text-[13.5px] font-semibold text-[#111113] dark:text-[#F4F4F6]">
+                        <h3 className="text-[13px] font-semibold tracking-[-0.01em] text-[#111113] dark:text-[#F4F4F6]">
                           Factures Stock à comptabiliser
                         </h3>
                         <p className="text-[11px] text-[#7A7A85] dark:text-[#8E8E98]">
@@ -1111,7 +1081,7 @@ export function FinancesApp() {
                           type="button"
                           onClick={() => void handleSyncAllInvoices()}
                           disabled={Boolean(syncingInvoiceId)}
-                          className="h-8 px-3 rounded-lg nb-btn-accent text-[12px] font-semibold disabled:opacity-60 cursor-pointer"
+                          className="nb-btn-accent h-8 cursor-pointer rounded-md px-3 text-[12px] font-semibold disabled:opacity-60"
                         >
                           Tout comptabiliser ({pendingStockInvoices.length})
                         </button>
@@ -1119,7 +1089,7 @@ export function FinancesApp() {
                       <button
                         type="button"
                         onClick={() => navigateToApp('/stock')}
-                        className="h-8 px-3 rounded-lg bg-[#F5F5F7] dark:bg-[#1C1C22] text-[12px] font-semibold text-[#111113] dark:text-[#F4F4F6] cursor-pointer"
+                        className="h-8 cursor-pointer rounded-md border border-black/[0.08] bg-[#F7F7F9] px-3 text-[12px] font-semibold text-[#111113] dark:border-white/[0.09] dark:bg-[#18181D] dark:text-[#F4F4F6]"
                       >
                         Ouvrir Stock
                       </button>
@@ -1127,12 +1097,12 @@ export function FinancesApp() {
                   </div>
 
                   {pendingStockInvoices.length === 0 ? (
-                    <div className="flex items-center gap-2 rounded-lg bg-[#F5F5F7] dark:bg-[#1C1C22] px-3 py-2.5 text-[12px] text-[#6E6E77] dark:text-[#9898A3]">
-                      <CheckCircle2 className="h-4 w-4 text-[#059669] shrink-0" />
+                    <div className="flex items-center gap-2 border-t border-black/[0.06] pt-3 text-[12px] text-[#6E6E77] dark:border-white/[0.07] dark:text-[#9898A3]">
+                      <CheckCircle2 className="h-4 w-4 shrink-0 text-[#059669]" strokeWidth={1.75} />
                       <span>Toutes les factures Stock éligibles sont déjà synchronisées avec Finances.</span>
                     </div>
                   ) : (
-                    <div className="divide-y divide-[#F0F0F4] dark:divide-[#23232A]">
+                    <div className="divide-y divide-black/[0.06] border-t border-black/[0.07] dark:divide-white/[0.07] dark:border-white/[0.08]">
                       {pendingStockInvoices.slice(0, 6).map((inv) => (
                         <div
                           key={inv.id}
@@ -1186,13 +1156,6 @@ export function FinancesApp() {
                   <div className="flex items-center gap-2 shrink-0">
                     <button
                       type="button"
-                      onClick={() => navigateToApp(buildSettingsPath('agences', '/finances?scope=agences'))}
-                      className="h-8 px-3 rounded-lg bg-[#F5F5F7] dark:bg-[#1C1C22] text-[12px] font-semibold text-[#111113] dark:text-[#F4F4F6] cursor-pointer"
-                    >
-                      Régler
-                    </button>
-                    <button
-                      type="button"
                       onClick={() => navigateToApp('/agences')}
                       className="h-8 px-3 rounded-lg nb-btn-accent text-[12px] font-semibold cursor-pointer"
                     >
@@ -1238,6 +1201,7 @@ export function FinancesApp() {
                 </section>
               )}
             </div>
+            )
           ) : (
             <FinancesView
               controlledTab={section}
@@ -1387,11 +1351,8 @@ export function FinancesApp() {
             </div>
           </div>
 
-          <div className="space-y-1.5">
-            <p className="text-[11px] font-semibold uppercase tracking-[0.06em] text-[#7A7A85] dark:text-[#8E8E98]">
-              Navigation suite
-            </p>
-            {returnTo && (
+          {returnTo && (
+            <div className="space-y-1.5">
               <button
                 type="button"
                 onClick={() => {
@@ -1402,50 +1363,12 @@ export function FinancesApp() {
               >
                 <span className="flex items-center gap-2.5">
                   <ArrowLeft className="h-4 w-4" />
-                  <span>Retour au microservice source</span>
+                  <span>Retour au service source</span>
                 </span>
                 <ChevronRight className="h-4 w-4" />
               </button>
-            )}
-            <button
-              type="button"
-              onClick={() => {
-                setMoreMenuOpen(false);
-                navigateToApp(buildSettingsPath(scope, '/finances'));
-              }}
-              className="w-full flex items-center justify-between px-3.5 py-3 rounded-lg bg-[#F5F5F7] dark:bg-[#1C1C22] text-[13px] font-semibold text-[#111113] dark:text-[#F4F4F6] cursor-pointer"
-            >
-              <span className="flex items-center gap-2.5">
-                <Settings className="h-4 w-4 nb-text-accent" />
-                <span>Paramètres · {currentScopeMeta.shortLabel}</span>
-              </span>
-              <ChevronRight className="h-4 w-4 text-[#9CA3AF]" />
-            </button>
-            <div className="grid grid-cols-2 gap-2">
-              <button
-                type="button"
-                onClick={() => {
-                  setMoreMenuOpen(false);
-                  navigateToApp('/');
-                }}
-                className="h-11 px-3 rounded-lg bg-[#F5F5F7] dark:bg-[#1C1C22] flex items-center justify-center gap-2 text-[12.5px] font-semibold text-[#111113] dark:text-[#F4F4F6] cursor-pointer"
-              >
-                <LayoutGrid className="h-4 w-4 nb-text-accent" />
-                <span>Accueil</span>
-              </button>
-              <button
-                type="button"
-                onClick={() => {
-                  setMoreMenuOpen(false);
-                  navigateToApp('/services');
-                }}
-                className="h-11 px-3 rounded-lg bg-[#F5F5F7] dark:bg-[#1C1C22] flex items-center justify-center gap-2 text-[12.5px] font-semibold text-[#111113] dark:text-[#F4F4F6] cursor-pointer"
-              >
-                <Layers className="h-4 w-4 nb-text-accent" />
-                <span>Services</span>
-              </button>
             </div>
-          </div>
+          )}
 
           <div className="pt-2 border-t border-[#ECECF1] dark:border-[#23232A] flex items-center gap-2">
             <div className="flex-1">
