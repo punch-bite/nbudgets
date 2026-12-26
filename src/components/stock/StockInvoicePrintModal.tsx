@@ -3,6 +3,8 @@ import { createPortal } from 'react-dom';
 import {
   AlertCircle,
   CheckCircle2,
+  ChevronLeft,
+  ChevronRight,
   Clock,
   Copy,
   Download,
@@ -20,6 +22,7 @@ import {
 } from '../../services/stockClient';
 import { CurrencyCode } from '../../types/expense';
 import { formatCurrency } from '../../utils/format';
+import { BottomSheetModal } from '../BottomSheetModal';
 import {
   INVOICE_ACCENT_OPTIONS,
   INVOICE_DOC_HEADER_LABELS,
@@ -58,6 +61,7 @@ export function StockInvoicePrintModal({
   const [prefs, setPrefs] = useState<InvoicePrintPreferences>(() =>
     loadInvoicePrintPreferences()
   );
+  const [drawerOpen, setDrawerOpen] = useState(false);
 
   const updatePrefs = (patch: Partial<InvoicePrintPreferences>) => {
     setPrefs((prev) => {
@@ -217,6 +221,16 @@ export function StockInvoicePrintModal({
 
             <button
               type="button"
+              onClick={() => setDrawerOpen(true)}
+              className="inline-flex h-9 items-center gap-1.5 rounded-md border border-white/15 bg-white/10 px-3 text-[12px] font-medium text-white hover:bg-white/20"
+              title="Choisir un modèle de facture"
+            >
+              <LayoutTemplate className="h-4 w-4" />
+              <span className="hidden sm:inline">Modèles</span>
+            </button>
+
+            <button
+              type="button"
               onClick={handleDownloadHtml}
               className="inline-flex h-9 items-center gap-1.5 rounded-md border border-white/15 bg-white/10 px-3 text-[12px] font-medium text-white hover:bg-white/20"
               title="Télécharger la facture au format HTML autonome"
@@ -231,7 +245,8 @@ export function StockInvoicePrintModal({
               className="inline-flex h-9 items-center gap-1.5 rounded-md bg-white px-3.5 text-[12px] font-semibold text-[#111113] hover:bg-[#F2F2F5]"
             >
               <Printer className="h-4 w-4" />
-              <span>Imprimer / PDF</span>
+              <span className="hidden sm:inline">Imprimer / </span>
+              <span>PDF</span>
             </button>
 
             <button
@@ -726,20 +741,49 @@ export function StockInvoicePrintModal({
             </div>
           )}
         </article>
+      </div>
 
-        {/* Carousel of Reusable Template Presets (hidden on print) */}
-        <div className="no-print mx-auto mt-6 max-w-[210mm] space-y-2.5 pb-8">
-          <div className="flex items-center justify-between px-1">
-            <span className="text-[12px] font-semibold text-[#A1A1AA]">
-              Modèles de factures réutilisables ({INVOICE_TEMPLATES.length})
-            </span>
-            <span className="text-[11px] text-[#71717A]">
-              Cliquez sur un modèle pour l’appliquer instantanément
-            </span>
+      {/* Template Carousel Bottom Drawer */}
+      <BottomSheetModal
+        open={drawerOpen}
+        onClose={() => setDrawerOpen(false)}
+        title={`Modèles de factures (${INVOICE_TEMPLATES.length} presets)`}
+        size="xl"
+      >
+        <div className="space-y-4 py-2">
+          <div className="flex items-center justify-between">
+            <p className="text-[12px] text-[#52525B] dark:text-[#A1A1AA]">
+              Sélectionnez un modèle pour styliser instantanément votre facture en temps réel.
+            </p>
+            <div className="flex items-center gap-1.5">
+              <button
+                type="button"
+                onClick={() => {
+                  const el = document.getElementById('nb-template-carousel-drawer');
+                  if (el) el.scrollBy({ left: -220, behavior: 'smooth' });
+                }}
+                className="flex h-7 w-7 items-center justify-center rounded-md border border-black/10 bg-[#F2F2F5] text-[#111113] transition-colors hover:bg-black/10 dark:border-white/15 dark:bg-white/10 dark:text-white"
+                aria-label="Défiler vers la gauche"
+              >
+                <ChevronLeft className="h-4 w-4" />
+              </button>
+              <button
+                type="button"
+                onClick={() => {
+                  const el = document.getElementById('nb-template-carousel-drawer');
+                  if (el) el.scrollBy({ left: 220, behavior: 'smooth' });
+                }}
+                className="flex h-7 w-7 items-center justify-center rounded-md border border-black/10 bg-[#F2F2F5] text-[#111113] transition-colors hover:bg-black/10 dark:border-white/15 dark:bg-white/10 dark:text-white"
+                aria-label="Défiler vers la droite"
+              >
+                <ChevronRight className="h-4 w-4" />
+              </button>
+            </div>
           </div>
 
           <div
-            className="flex gap-3 overflow-x-auto pb-2 pt-1 scrollbar-none"
+            id="nb-template-carousel-drawer"
+            className="flex gap-3.5 overflow-x-auto pb-3 pt-1 px-1 scroll-smooth scrollbar-none"
             style={{ scrollbarWidth: 'none', msOverflowStyle: 'none' }}
             role="region"
             aria-label="Carrousel des modèles de factures"
@@ -750,42 +794,48 @@ export function StockInvoicePrintModal({
                 <button
                   key={tpl.id}
                   type="button"
-                  onClick={() => updatePrefs({ templateId: tpl.id as InvoiceTemplateId })}
-                  className={`group relative flex w-[180px] shrink-0 flex-col overflow-hidden rounded-lg border text-left transition-all hover:scale-[1.02] ${
+                  onClick={() => {
+                    updatePrefs({ templateId: tpl.id as InvoiceTemplateId });
+                  }}
+                  className={`group relative flex w-[185px] shrink-0 flex-col overflow-hidden rounded-xl border text-left transition-all duration-300 ease-out hover:-translate-y-1.5 hover:shadow-xl active:scale-[0.98] ${
                     active
-                      ? 'border-white bg-[#1C1C24] shadow-lg ring-2 ring-white/40'
-                      : 'border-white/10 bg-[#141418] hover:border-white/25 hover:bg-[#1A1A22]'
+                      ? 'border-[#111113] bg-[#111113] text-white shadow-lg ring-2 ring-[#111113]/40 dark:border-white dark:bg-[#1E1E28] dark:ring-white/50 scale-[1.02]'
+                      : 'border-black/[0.08] bg-[#FAFAFC] hover:border-black/25 hover:bg-[#F2F2F5] dark:border-white/10 dark:bg-[#141418] dark:hover:border-white/30 dark:hover:bg-[#1A1A22]'
                   }`}
                 >
                   {/* Miniature Top Banner */}
                   <div
-                    className="h-10 w-full p-2.5 flex items-center justify-between text-white"
+                    className="h-11 w-full p-2.5 flex items-center justify-between text-white"
                     style={{ backgroundColor: tpl.previewBg }}
                   >
                     <span className="font-mono text-[10px] font-bold uppercase tracking-wider opacity-90">
                       {tpl.badge}
                     </span>
-                    <div className="h-2 w-5 rounded-full bg-white/20" />
+                    <div className="h-2 w-5 rounded-full bg-white/20 transition-all group-hover:w-7" />
                   </div>
 
                   {/* Body Content */}
-                  <div className="flex flex-col justify-between p-3 flex-1 text-white">
+                  <div className="flex flex-col justify-between p-3.5 flex-1">
                     <div>
-                      <div className="text-[12.5px] font-bold group-hover:text-white">
+                      <div className={`text-[13px] font-bold tracking-tight ${active ? 'text-white' : 'text-[#111113] dark:text-white'}`}>
                         {tpl.label}
                       </div>
-                      <div className="mt-1 line-clamp-2 text-[10.5px] text-[#A1A1AA]">
+                      <div className={`mt-1 line-clamp-2 text-[10.5px] leading-relaxed ${active ? 'text-[#D4D4D8]' : 'text-[#6E6E77] dark:text-[#A1A1AA]'}`}>
                         {tpl.description}
                       </div>
                     </div>
 
-                    <div className="mt-3 flex items-center justify-between border-t border-white/10 pt-2 text-[10px]">
-                      <span className={active ? 'font-semibold text-white' : 'text-[#8E8E96]'}>
-                        {active ? 'Actif' : 'Sélectionner'}
+                    <div className="mt-3.5 flex items-center justify-between border-t border-black/10 pt-2 text-[10.5px] dark:border-white/10">
+                      <span className={active ? 'font-semibold text-white' : 'text-[#52525B] dark:text-[#8E8E96]'}>
+                        {active ? 'Modèle actif' : 'Appliquer'}
                       </span>
-                      {active && (
-                        <span className="flex h-4 w-4 items-center justify-center rounded-full bg-white text-[9px] font-bold text-[#111113]">
+                      {active ? (
+                        <span className="flex h-4 w-4 items-center justify-center rounded-full bg-white text-[9px] font-bold text-[#111113] shadow">
                           ✓
+                        </span>
+                      ) : (
+                        <span className="opacity-0 transition-opacity group-hover:opacity-100 text-xs text-[#111113] dark:text-white/60">
+                          →
                         </span>
                       )}
                     </div>
@@ -794,8 +844,18 @@ export function StockInvoicePrintModal({
               );
             })}
           </div>
+
+          <div className="flex justify-end pt-2">
+            <button
+              type="button"
+              onClick={() => setDrawerOpen(false)}
+              className="nb-btn-accent h-10 rounded-lg px-5 text-[12.5px] font-semibold"
+            >
+              Fermer le tiroir
+            </button>
+          </div>
         </div>
-      </div>
+      </BottomSheetModal>
     </div>,
     document.body
   );
